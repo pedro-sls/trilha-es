@@ -2,10 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import type { SearchDocument } from "@/application/search";
+import type { Search, SearchDocument } from "@/application/search";
 import { loadSearch } from "@/composition/search";
-
-type Search = (query: string) => readonly SearchDocument[];
 
 const KIND_LABELS: Record<SearchDocument["kind"], string> = {
   discipline: "Matéria",
@@ -20,6 +18,23 @@ function isTyping(target: EventTarget | null): boolean {
     (target.isContentEditable ||
       ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
   );
+}
+
+interface Status {
+  readonly failed: boolean;
+  readonly loaded: boolean;
+  readonly query: string;
+  readonly count: number;
+}
+
+function describeStatus({ failed, loaded, query, count }: Status): string {
+  if (failed) return "A busca não carregou. Verifique a conexão, feche e abra de novo.";
+  if (!loaded) return "Carregando a busca…";
+  if (!query.trim()) {
+    return "Digite o nome de uma matéria ou um assunto, como “repetição”.";
+  }
+  if (!count) return "Nada encontrado. Tente outro termo.";
+  return `${count} ${count === 1 ? "resultado" : "resultados"}`;
 }
 
 export function SearchDialog() {
@@ -78,7 +93,7 @@ export function SearchDialog() {
     <>
       <button
         type="button"
-        className="button"
+        className="button button-band max-sm:w-11 max-sm:px-0"
         onClick={open}
         aria-keyshortcuts="Control+K /"
       >
@@ -94,8 +109,8 @@ export function SearchDialog() {
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-4-4" />
         </svg>
-        Buscar
-        <kbd className="border-line text-ink-muted hidden rounded border px-1.5 text-xs font-normal md:inline">
+        <span className="max-sm:sr-only">Buscar</span>
+        <kbd className="hidden rounded border border-current px-1.5 text-xs font-normal md:inline">
           Ctrl K
         </kbd>
       </button>
@@ -154,15 +169,12 @@ export function SearchDialog() {
           ))}
         </ul>
         <p role="status" className="text-ink-muted mt-2 text-sm">
-          {failed
-            ? "A busca não carregou. Verifique a conexão, feche e abra de novo."
-            : !search
-              ? "Carregando a busca…"
-              : !query.trim()
-                ? "Digite o nome de uma matéria ou um assunto, como “repetição”."
-                : results.length
-                  ? `${results.length} ${results.length === 1 ? "resultado" : "resultados"}`
-                  : "Nada encontrado. Tente outro termo."}
+          {describeStatus({
+            failed,
+            loaded: search !== null,
+            query,
+            count: results.length,
+          })}
         </p>
       </dialog>
     </>
