@@ -11,9 +11,23 @@ import sys
 import tempfile
 import traceback
 
+# Bridges to JavaScript, which could reach the page's data or, in Node, the machine.
+BLOCKED_PACKAGES = {"js", "pyodide_js", "pyodide", "_pyodide", "_pyodide_core"}
 STUDENT_FILE = "<seu código>"
 MAX_OUTPUT = 10_000
 MAX_MESSAGE = 300
+
+
+def block_javascript():
+    """Hardening, not a sandbox: exercises still need to be reviewed."""
+    sys.meta_path[:] = [
+        finder
+        for finder in sys.meta_path
+        if type(finder).__module__.partition(".")[0] not in BLOCKED_PACKAGES
+    ]
+    loaded = [name for name in sys.modules if name.partition(".")[0] in BLOCKED_PACKAGES]
+    for name in BLOCKED_PACKAGES.union(loaded):
+        sys.modules[name] = None
 
 
 class OutputLimit(BaseException):
@@ -149,4 +163,7 @@ def execute(source, stdin, assertion):
             sys.path_importer_cache.pop(directory, None)
             os.chdir(saved_directory)
     return json.dumps({"output": printed, "error": error, "failure": failure})
+
+
+block_javascript()
 `;

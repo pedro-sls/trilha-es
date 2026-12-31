@@ -124,3 +124,16 @@ describe("isolation between runs", () => {
     expect(run(second, []).error).toBeUndefined();
   });
 });
+
+describe("access to JavaScript", () => {
+  it.each([
+    "import js",
+    "import pyodide_js",
+    "from pyodide.code import run_js",
+    "import _pyodide_core",
+    "import sys\ndel sys.modules['js']\nimport js",
+    "__import__('j' + 's')",
+  ])("is blocked for %j", (source) => {
+    expect(run(source, []).error).toMatch(/O módulo `\w+(\.\w+)*` não está disponível/);
+  });
+});

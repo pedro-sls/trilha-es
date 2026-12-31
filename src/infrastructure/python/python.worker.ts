@@ -4,7 +4,20 @@ import type { RunRequest, WorkerResponse } from "./protocol";
 /** Copied from the `pyodide` package into `public/` before each build. */
 const PYODIDE_URL = "/pyodide/";
 
+/**
+ * Exercises come from contributors and share the site's origin. These channels
+ * would let them read the student's session, which Supabase broadcasts to tabs.
+ */
+function removeSharedChannels(): void {
+  for (const name of ["BroadcastChannel", "indexedDB", "caches"]) {
+    for (let owner: object | null = self; owner; owner = Object.getPrototypeOf(owner)) {
+      Reflect.deleteProperty(owner, name);
+    }
+  }
+}
+
 async function load(): Promise<RunPython> {
+  removeSharedChannels();
   // The bundler starts a classic worker, which Pyodide detects through
   // `importScripts` and refuses. Every chunk of this worker is loaded by now.
   Object.assign(self, {
