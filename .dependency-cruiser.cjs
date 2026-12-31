@@ -18,8 +18,9 @@ module.exports = {
     {
       name: "application-depends-only-on-domain",
       severity: "error",
-      from: { path: "^src/application/" },
-      to: { path: "^src/(infrastructure|composition|components|app)/" },
+      comment: "MiniSearch is the one library the use cases rely on directly.",
+      from: { path: "^src/application/", pathNot: "\\.test\\.ts$" },
+      to: { pathNot: "^src/(domain|application)/|node_modules/minisearch/" },
     },
     {
       name: "infrastructure-ignores-presentation",
@@ -33,6 +34,25 @@ module.exports = {
       severity: "error",
       from: { path: "^src/(app|components)/" },
       to: { path: "^src/infrastructure/" },
+    },
+    {
+      name: "components-stay-in-the-browser",
+      comment: "Content is read from disk, which only works at build time.",
+      severity: "error",
+      from: { path: "^src/components/" },
+      to: { path: "^src/composition/content\\.ts$" },
+    },
+    {
+      name: "adapters-own-their-libraries",
+      severity: "error",
+      from: { path: "^src/(app|components)/" },
+      to: { path: "node_modules/(@supabase|pyodide|zod|yaml|shiki|@shikijs)/" },
+    },
+    {
+      name: "composition-ignores-presentation",
+      severity: "error",
+      from: { path: "^src/composition/" },
+      to: { path: "^src/(app|components)/" },
     },
   ],
   options: {
