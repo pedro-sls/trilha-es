@@ -136,8 +136,11 @@ describe("visitor", () => {
     const listener = vi.fn();
     service.subscribe(listener);
 
-    expect(service.getSnapshot()).toBe(service.getSnapshot());
+    const before = service.getSnapshot();
+    expect(service.getSnapshot()).toBe(before);
     await service.toggle(LOOPS);
+
+    expect(service.getSnapshot()).not.toBe(before);
     expect(listener).toHaveBeenCalled();
   });
 

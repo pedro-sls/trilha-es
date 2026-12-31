@@ -19,16 +19,19 @@ function normalize(text: string): string {
     .replace(/\n+$/, "");
 }
 
+function outputMismatch(expected: string, actual: string): string {
+  return `Saída esperada:\n${expected}\n\nSua saída:\n${actual || "(nada)"}`;
+}
+
 function judge(test: CodeTest, execution: Execution): TestResult {
   const { name } = test;
   const problem = execution.error ?? execution.failure;
   if (problem !== null) return { name, passed: false, message: problem };
   if (test.kind === "assertion") return { name, passed: true };
-  if (normalize(execution.output) === normalize(test.expectedOutput)) {
-    return { name, passed: true };
-  }
-  const message = `Saída esperada:\n${normalize(test.expectedOutput)}\n\nSua saída:\n${normalize(execution.output) || "(nada)"}`;
-  return { name, passed: false, message };
+  const expected = normalize(test.expectedOutput);
+  const actual = normalize(execution.output);
+  if (actual === expected) return { name, passed: true };
+  return { name, passed: false, message: outputMismatch(expected, actual) };
 }
 
 export function createPythonRunner(pyodide: PyodideAPI): RunPython {

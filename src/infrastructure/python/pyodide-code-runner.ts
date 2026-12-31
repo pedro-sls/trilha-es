@@ -83,7 +83,9 @@ export class PyodideCodeRunner implements CodeRunner {
         result.type === "timeout" ? RUNNER_ERRORS.timeout : RUNNER_ERRORS.crash;
       return this.abort(request, result, error);
     } catch {
-      return this.abort(request, { type: "crashed" }, RUNNER_ERRORS.load);
+      // The worker could not even be created or reached.
+      this.stop();
+      return failure(request.tests, RUNNER_ERRORS.load);
     }
   }
 

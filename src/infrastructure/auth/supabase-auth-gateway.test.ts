@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SupabaseAuthGateway } from "./supabase-auth-gateway";
 
 function gateway(auth: object, rpc = vi.fn()) {
@@ -13,6 +13,8 @@ const session = (user_metadata: object, email?: string) => ({
 });
 
 describe("SupabaseAuthGateway", () => {
+  afterEach(() => vi.useRealTimers());
+
   it.each([
     [{ full_name: "Ana Lima" }, "ana@x.test", "Ana Lima"],
     [{ name: "Ana" }, "ana@x.test", "Ana"],
@@ -41,7 +43,6 @@ describe("SupabaseAuthGateway", () => {
     expect(listener).not.toHaveBeenCalled();
     vi.runAllTimers();
     expect(listener).toHaveBeenCalledWith(null);
-    vi.useRealTimers();
   });
 
   it("asks Google to return to the current page", async () => {

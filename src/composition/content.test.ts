@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { contentRepository } from "./content";
 
-describe("published content", () => {
+// The first test to run parses the whole content folder, slow on a busy machine.
+describe("published content", { timeout: 30_000 }, () => {
   it("matches the weekly load per semester of the official flowchart", async () => {
     const curriculum = await contentRepository.getCurriculum();
 
@@ -20,5 +21,5 @@ describe("published content", () => {
         contentRepository.findTopic(disciplineSlug, slug),
       ).resolves.toBeDefined();
     }
-  }, 30_000);
+  });
 });

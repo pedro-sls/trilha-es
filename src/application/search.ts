@@ -1,4 +1,6 @@
 import MiniSearch from "minisearch";
+import type { Curriculum, Discipline } from "@/domain/curriculum";
+import type { TopicSummary } from "@/domain/topic";
 import type { ContentRepository } from "./ports";
 import { disciplinePath, topicPath } from "./routes";
 
@@ -44,33 +46,44 @@ export async function buildSearchDocuments(
   repository: ContentRepository,
 ): Promise<SearchDocument[]> {
   const curriculum = await repository.getCurriculum();
+  const topics = await repository.listTopics();
 
-  const disciplines = curriculum.disciplines.map(async (discipline) => {
-    const plan = await repository.findPlan(discipline.slug);
-    return {
-      id: `discipline:${discipline.slug}`,
-      url: disciplinePath(discipline.slug),
-      title: discipline.name,
-      kind: "discipline" as const,
-      disciplineName: discipline.name,
-      text: [plan?.syllabus, ...(plan?.plannedTopics ?? [])].join(" ").trim(),
-    };
-  });
+  return Promise.all([
+    ...curriculum.disciplines.map((item) => disciplineDocument(repository, item)),
+    ...topics.map((item) => topicDocument(repository, curriculum, item)),
+  ]);
+}
 
-  const topics = (await repository.listTopics()).map(async (summary) => {
-    const topic = await repository.findTopic(summary.disciplineSlug, summary.slug);
-    const sections = [topic?.explanation, topic?.commonMistakes, topic?.industryUse];
-    return {
-      id: `topic:${summary.id}`,
-      url: topicPath(summary.id),
-      title: summary.title,
-      kind: "topic" as const,
-      disciplineName: curriculum.findBySlug(summary.disciplineSlug)?.name ?? "",
-      text: toPlainText([summary.summary, ...sections].join(" ")),
-    };
-  });
+async function disciplineDocument(
+  repository: ContentRepository,
+  discipline: Discipline,
+): Promise<SearchDocument> {
+  const plan = await repository.findPlan(discipline.slug);
+  return {
+    id: `discipline:${discipline.slug}`,
+    url: disciplinePath(discipline.slug),
+    title: discipline.name,
+    kind: "discipline",
+    disciplineName: discipline.name,
+    text: [plan?.syllabus, ...(plan?.plannedTopics ?? [])].join(" ").trim(),
+  };
+}
 
-  return Promise.all([...disciplines, ...topics]);
+async function topicDocument(
+  repository: ContentRepository,
+  curriculum: Curriculum,
+  summary: TopicSummary,
+): Promise<SearchDocument> {
+  const topic = await repository.findTopic(summary.disciplineSlug, summary.slug);
+  const sections = [topic?.explanation, topic?.commonMistakes, topic?.industryUse];
+  return {
+    id: `topic:${summary.id}`,
+    url: topicPath(summary.id),
+    title: summary.title,
+    kind: "topic",
+    disciplineName: curriculum.findBySlug(summary.disciplineSlug)?.name ?? "",
+    text: toPlainText([summary.summary, ...sections].join(" ")),
+  };
 }
 
 /** Only meant for our own rendered HTML, to feed the index; not a sanitizer. */

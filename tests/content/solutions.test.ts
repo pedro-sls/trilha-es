@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPyodide } from "pyodide";
@@ -9,7 +9,7 @@ import { createPythonRunner, type RunPython } from "@/infrastructure/python/harn
 
 const TOPICS = fileURLToPath(new URL("../../content/topics", import.meta.url));
 
-const exercises = (existsSync(TOPICS) ? readdirSync(TOPICS, { recursive: true }) : [])
+const exercises = readdirSync(TOPICS, { recursive: true })
   .map((entry) => join(TOPICS, String(entry)))
   .filter((path) => path.endsWith("exercises.yaml"))
   .flatMap((path) => {

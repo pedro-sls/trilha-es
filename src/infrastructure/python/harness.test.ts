@@ -98,8 +98,15 @@ describe("errors", () => {
 
 describe("isolation between runs", () => {
   it.each([
-    ["namespace", "x = 1", "print(x)"],
-    ["files", "open('a.txt', 'w').write('1')", "open('a.txt')"],
+    ["namespace", "x = 1", "print(x)", "`x` não foi definido"],
+    ["files", "open('a.txt', 'w').write('1')", "open('a.txt')", "FileNotFoundError"],
+  ])("does not leak the %s", (_what, first, second, message) => {
+    expect(run(first, []).error).toBeUndefined();
+
+    expect(run(second, []).error).toContain(message);
+  });
+
+  it.each([
     ["builtins", "import builtins\nbuiltins.len = None", "len([])"],
     [
       "modules",
@@ -111,14 +118,9 @@ describe("isolation between runs", () => {
       "open('mine.py', 'w').write('v = 1')\nimport mine",
       "import sys\nassert 'mine' not in sys.modules",
     ],
-  ])("resets %s", (_what, first, second) => {
+  ])("restores the %s", (_what, first, second) => {
     expect(run(first, []).error).toBeUndefined();
-    const report = run(second, []);
 
-    if (_what === "namespace" || _what === "files") {
-      expect(report.error).toBeDefined();
-    } else {
-      expect(report.error).toBeUndefined();
-    }
+    expect(run(second, []).error).toBeUndefined();
   });
 });

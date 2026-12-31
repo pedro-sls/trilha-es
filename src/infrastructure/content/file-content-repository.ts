@@ -103,7 +103,8 @@ async function loadPlans(root: string, curriculum: Curriculum) {
   for (const entry of await listEntries({ root, path: "disciplines" })) {
     const file = { root, path: `disciplines/${entry.name}` };
     const disciplineSlug = entry.name.replace(/\.yaml$/, "");
-    if (disciplineSlug === entry.name || !curriculum.findBySlug(disciplineSlug)) {
+    const isYaml = entry.name.endsWith(".yaml");
+    if (!isYaml || !curriculum.findBySlug(disciplineSlug)) {
       throw new ContentError(
         displayPath(file),
         "nome do arquivo",
