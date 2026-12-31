@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+coverage
+package-lock.json
+public/pyodide
+public/search-index.json
+content/curriculum.json
