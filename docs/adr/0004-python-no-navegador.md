@@ -1,0 +1,23 @@
+# 0004. Python no navegador com Pyodide em Web Worker
+
+- Status: Aceita
+- Data: 2026-12-31
+
+## Contexto
+
+Os exercícios de código precisam executar Python sem custo de servidor e sem rodar código de
+estudantes em infraestrutura do projeto. Laços infinitos são comuns em quem está aprendendo.
+
+## Decisão
+
+Executar o código com Pyodide dentro de um Web Worker, com os arquivos servidos pelo próprio
+site. Passado o tempo limite, o worker é encerrado e outro é criado na próxima execução.
+
+## Consequências
+
+- Nenhum código é enviado a servidores.
+- A primeira execução baixa alguns megabytes.
+- A política de segurança precisa permitir WebAssembly (`'wasm-unsafe-eval'`).
+- Os exercícios vêm de contribuidores e rodam na origem do site: o worker só se conecta ao
+  próprio site e não tem canais compartilhados com as abas.
+- Só há exercícios executáveis em Python.
