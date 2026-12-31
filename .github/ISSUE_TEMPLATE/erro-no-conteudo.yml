@@ -1,0 +1,22 @@
+name: Erro no conteúdo
+description: Texto, exemplo ou exercício com erro ou confuso.
+title: "Conteúdo: "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Onde está
+      description: Endereço da página ou nome da matéria e do tópico.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: O que está errado
+      description: Copie o trecho e explique o problema. Não inclua dados pessoais.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Sugestão de correção

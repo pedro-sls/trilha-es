@@ -1,0 +1,25 @@
+name: Novo tópico
+description: Pedir ou se oferecer para escrever um tópico.
+title: "Novo tópico: "
+body:
+  - type: input
+    id: discipline
+    attributes:
+      label: Matéria
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: Assunto
+    validations:
+      required: true
+  - type: dropdown
+    id: author
+    attributes:
+      label: Você quer escrever?
+      options:
+        - Sim, quero escrever
+        - Não, é um pedido
+    validations:
+      required: true

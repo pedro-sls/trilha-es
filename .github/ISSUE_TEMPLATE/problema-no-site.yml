@@ -1,0 +1,25 @@
+name: Problema no site
+description: Algo não funciona ou aparece errado. Falhas de segurança vão pelo SECURITY.md.
+title: "Site: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: O que aconteceu
+      description: E o que você esperava que acontecesse. Não inclua dados pessoais.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abri a página...
+        2. Cliquei em...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Navegador e aparelho
+      placeholder: Chrome no Android
