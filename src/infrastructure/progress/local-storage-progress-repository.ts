@@ -1,16 +1,19 @@
-import type { LocalProgressRepository } from "@/application/progress-service";
-import { EMPTY_PROGRESS, type Progress, type ProgressItemId } from "@/domain/progress";
+import type { LocalProgressRepository } from "@/application/ports";
+import {
+  EMPTY_PROGRESS,
+  isProgressItemId,
+  mergeProgress,
+  type Progress,
+  type ProgressItemId,
+} from "@/domain/progress";
 
 export const STORAGE_KEY = "trilha-es:progress";
 
-/** Same format the database accepts, so bad data cannot block the upload. */
-const ITEM_ID =
-  /^(topic:[a-z0-9-]+\/[a-z0-9-]+|exercise:[a-z0-9-]+\/[a-z0-9-]+#[a-z0-9-]+)$/;
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
 function isEntry([item, completedAt]: [string, unknown]): boolean {
   return (
-    ITEM_ID.test(item) &&
+    isProgressItemId(item) &&
     typeof completedAt === "string" &&
     ISO_INSTANT.test(completedAt) &&
     !Number.isNaN(Date.parse(completedAt))
@@ -49,17 +52,13 @@ export class LocalStorageProgressRepository implements LocalProgressRepository {
   }
 
   async save(progress: Progress): Promise<void> {
-    this.write({ ...this.read(), ...progress });
+    this.write(mergeProgress(this.read(), progress));
   }
 
   async remove(item: ProgressItemId): Promise<void> {
     const next = { ...this.read() };
     delete next[item];
     this.write(next);
-  }
-
-  async clear(): Promise<void> {
-    this.write(EMPTY_PROGRESS);
   }
 
   onExternalChange(listener: () => void): () => void {

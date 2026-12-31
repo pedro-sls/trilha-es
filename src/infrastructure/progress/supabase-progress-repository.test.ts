@@ -63,7 +63,7 @@ describe("SupabaseProgressRepository", () => {
       Response.json({ message: "denied" }, { status: 403 }),
     );
 
-    await expect(setup.repository.clear()).rejects.toMatchObject({
+    await expect(setup.repository.remove("topic:a/b")).rejects.toMatchObject({
       message: "denied",
     });
   });

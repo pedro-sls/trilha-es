@@ -57,9 +57,4 @@ export class SupabaseProgressRepository implements ProgressRepository {
       .eq("item_id", item);
     if (error) throw error;
   }
-
-  async clear(): Promise<void> {
-    const { error } = await this.client.from(TABLE).delete().eq("user_id", this.userId);
-    if (error) throw error;
-  }
 }

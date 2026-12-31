@@ -7,7 +7,8 @@ create table public.progress (
   primary key (user_id, item_id),
   constraint progress_item_id_format check (
     char_length(item_id) <= 200
-    and item_id ~ '^(topic:[a-z0-9-]+/[a-z0-9-]+|exercise:[a-z0-9-]+/[a-z0-9-]+#[a-z0-9-]+)$'
+    -- Same rule as isProgressItemId in src/domain/progress.ts; a test compares them.
+    and item_id ~ '^(topic:[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*|exercise:[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*#[a-z0-9]+(-[a-z0-9]+)*)$'
   )
 );
 

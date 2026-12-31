@@ -1,11 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
-import { exerciseItem, topicItem, type Progress } from "@/domain/progress";
-import type { AuthGateway, ProgressRepository, User } from "./ports";
 import {
-  PROGRESS_ERRORS,
-  ProgressService,
-  type LocalProgressRepository,
-} from "./progress-service";
+  exerciseItem,
+  mergeProgress,
+  topicItem,
+  type Progress,
+} from "@/domain/progress";
+import type {
+  AuthGateway,
+  LocalProgressRepository,
+  ProgressRepository,
+  User,
+} from "./ports";
+import { PROGRESS_ERRORS, ProgressService } from "./progress-service";
 
 const LOOPS = topicItem("programacao/lacos");
 const SUM = exerciseItem("programacao/lacos", "soma");
@@ -45,7 +51,7 @@ class MemoryRepository implements LocalProgressRepository {
 
   async save(progress: Progress) {
     await this.touch();
-    this.items = { ...this.items, ...progress };
+    this.items = mergeProgress(this.items, progress);
   }
 
   async remove(item: keyof Progress) {
@@ -53,11 +59,6 @@ class MemoryRepository implements LocalProgressRepository {
     const next = { ...this.items };
     delete next[item];
     this.items = next;
-  }
-
-  async clear() {
-    await this.touch();
-    this.items = {};
   }
 
   private async touch() {
@@ -217,6 +218,20 @@ describe("signing in", () => {
     expect(service.getSnapshot().error).toBeNull();
   });
 
+  it("keeps what reached the account when another tab changes the device", async () => {
+    const { service, local, accounts, progress } = setup({ user: ANA });
+    const load = vi.spyOn(accounts.ana, "load").mockRejectedValue(new Error("down"));
+    await service.start();
+    // The retry after this write fails too, so the account stays unsynced.
+    await service.complete(LOOPS);
+    await settle();
+    local.changeElsewhere({ [SUM]: EARLY });
+    await settle();
+
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(progress()).toEqual({ [LOOPS]: NOW.toISOString(), [SUM]: EARLY });
+  });
+
   it("does not bring back an item unmarked while the account was unsynced", async () => {
     const { service, local, accounts, progress } = setup({
       device: { [LOOPS]: EARLY },
@@ -313,6 +328,19 @@ describe("leaving the account", () => {
       expect(service.getSnapshot().user).toBeNull();
     },
   );
+
+  it("ignores changes while signing out", async () => {
+    const { service, local, accounts } = setup({ user: ANA });
+    await service.start();
+    const leaving = service.signOut();
+    expect(service.getSnapshot().status).toBe("loading");
+    await service.toggle(LOOPS);
+    await leaving;
+
+    expect(accounts.ana.items).toEqual({});
+    expect(local.items).toEqual({});
+    expect(service.getSnapshot().status).toBe("ready");
+  });
 
   it("stays signed in and explains when signing out fails", async () => {
     const { service, auth } = setup({ user: ANA });

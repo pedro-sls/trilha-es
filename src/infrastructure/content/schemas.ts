@@ -1,11 +1,13 @@
 import { z } from "zod";
+import { SLUG_PATTERN } from "@/domain/progress";
 import type { TopicId } from "@/domain/topic";
 
 const text = z.string().trim().min(1);
 const code = z.string().min(1);
-const SLUG = "[a-z0-9]+(?:-[a-z0-9]+)*";
-const TOPIC_ID = new RegExp(`^${SLUG}/${SLUG}$`);
-const slug = z.string().regex(new RegExp(`^${SLUG}$`), "use o formato nome-com-hifens");
+const TOPIC_ID = new RegExp(`^${SLUG_PATTERN}/${SLUG_PATTERN}$`);
+const slug = z
+  .string()
+  .regex(new RegExp(`^${SLUG_PATTERN}$`), "use o formato nome-com-hifens");
 const topicRef = z.custom<TopicId>(
   (value) => typeof value === "string" && TOPIC_ID.test(value),
   "use o formato <matéria>/<tópico>",

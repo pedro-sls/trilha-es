@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { isProgressItemId, MAX_PROGRESS_ITEM_LENGTH } from "@/domain/progress";
 
 const ANA = "00000000-0000-4000-8000-00000000000a";
 const BIA = "00000000-0000-4000-8000-00000000000b";
@@ -123,14 +124,35 @@ describe("ownership", () => {
 });
 
 describe("constraints", () => {
-  it.each(["", "topic:a", "topic:A/b", "exercise:a/b", `topic:a/${"b".repeat(200)}`])(
-    "rejects the item id %j",
-    async (item) => {
-      await expect(as("authenticated", ANA, insert(ANA, item))).rejects.toThrow(
-        /progress_item_id_format/,
-      );
-    },
-  );
+  const longest = `topic:a/${"b".repeat(MAX_PROGRESS_ITEM_LENGTH - "topic:a/".length)}`;
+
+  it.each([
+    "topic:a/b",
+    "topic:introducao-a-programacao/08-strings",
+    "exercise:a/b#contar-vogais",
+    longest,
+  ])("accepts the item id %j, as the application does", async (item) => {
+    expect(isProgressItemId(item)).toBe(true);
+    await as("authenticated", ANA, insert(ANA, item));
+  });
+
+  it.each([
+    "",
+    "topic:a",
+    "topic:A/b",
+    "topic:a/-b",
+    "topic:a/b-",
+    "topic:a/b--c",
+    "topic:a/b#c",
+    "exercise:a/b",
+    "quiz:a/b",
+    `${longest}b`,
+  ])("rejects the item id %j, as the application does", async (item) => {
+    expect(isProgressItemId(item)).toBe(false);
+    await expect(as("authenticated", ANA, insert(ANA, item))).rejects.toThrow(
+      /progress_item_id_format/,
+    );
+  });
 
   it("caps the rows of one account", async () => {
     const fill = (from: number, to: number) => `

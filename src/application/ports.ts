@@ -12,10 +12,15 @@ export interface ContentRepository {
 
 export interface ProgressRepository {
   load(): Promise<Progress>;
-  /** Adds items without dropping the ones already stored. */
+  /** Adds items without dropping others. An item already stored keeps its date. */
   save(progress: Progress): Promise<void>;
   remove(item: ProgressItemId): Promise<void>;
-  clear(): Promise<void>;
+}
+
+/** Progress kept on this device, possibly written by several tabs. */
+export interface LocalProgressRepository extends ProgressRepository {
+  /** Reports writes made elsewhere, such as another tab. */
+  onExternalChange(listener: () => void): () => void;
 }
 
 export interface User {

@@ -1,19 +1,16 @@
 import {
   EMPTY_PROGRESS,
   isCompleted,
+  mergeProgress,
   type Progress,
   type ProgressItemId,
 } from "@/domain/progress";
-import type { AuthGateway, ProgressRepository, User } from "./ports";
-
-/**
- * Progress kept on this device. `save` adds items without discarding the ones
- * already stored, so several tabs can write to it.
- */
-export interface LocalProgressRepository extends ProgressRepository {
-  /** Reports writes made elsewhere, such as another tab. */
-  onExternalChange(listener: () => void): () => void;
-}
+import type {
+  AuthGateway,
+  LocalProgressRepository,
+  ProgressRepository,
+  User,
+} from "./ports";
 
 export interface AccountServices {
   readonly auth: AuthGateway;
@@ -60,6 +57,8 @@ export class ProgressService {
   private error: string | null = null;
   private authResolved = false;
   private syncing = false;
+  /** Signing out or deleting the account: changes made now would be lost. */
+  private leaving = false;
   /** Whether `confirmed` holds what the account has. */
   private synced = false;
   /** Grows on every user switch, so that late answers can be discarded. */
@@ -177,7 +176,8 @@ export class ProgressService {
     const session = this.session;
     const progress = await this.local.load().catch(() => EMPTY_PROGRESS);
     if (session !== this.session || this.synced) return;
-    this.confirmed = progress;
+    // Signed in, the device only adds to what was already written to the account.
+    this.confirmed = this.user ? mergeProgress(this.confirmed, progress) : progress;
     this.publish();
   }
 
@@ -204,7 +204,7 @@ export class ProgressService {
       // Confirmed by the account, even if the student has left in the meantime.
       await this.discardLocal(device);
       if (session !== this.session) return;
-      this.confirmed = { ...device, ...stored };
+      this.confirmed = mergeProgress(stored, device);
       this.synced = true;
       this.error = null;
     } catch {
@@ -223,6 +223,7 @@ export class ProgressService {
   }
 
   private change(change: Change): Promise<void> {
+    if (this.leaving) return Promise.resolve();
     const session = this.session;
     const target =
       this.user && this.account ? this.account.repositoryFor(this.user.id) : this.local;
@@ -271,14 +272,18 @@ export class ProgressService {
     leave: (auth: AuthGateway) => Promise<void>,
     failureMessage: string,
   ): Promise<void> {
-    if (!this.account) return;
+    if (!this.account || this.leaving) return;
+    this.leaving = true;
+    this.publish();
     await this.queue;
     try {
       await leave(this.account.auth);
       this.setUser(null);
     } catch {
-      this.fail(failureMessage);
+      this.error = failureMessage;
     }
+    this.leaving = false;
+    this.publish();
   }
 
   private enqueue(task: () => Promise<void>): Promise<void> {
@@ -293,7 +298,7 @@ export class ProgressService {
 
   private buildSnapshot(): ProgressSnapshot {
     return {
-      status: this.authResolved && !this.syncing ? "ready" : "loading",
+      status: this.authResolved && !this.syncing && !this.leaving ? "ready" : "loading",
       progress: this.pending.reduce(applyChange, this.confirmed),
       user: this.user,
       accountsEnabled: this.account !== null,

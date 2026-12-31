@@ -1,4 +1,10 @@
-import { exerciseItem, topicItem, type ProgressItemId } from "@/domain/progress";
+import {
+  exerciseItem,
+  isProgressItemId,
+  MAX_PROGRESS_ITEM_LENGTH,
+  SLUG_PATTERN,
+  topicItem,
+} from "@/domain/progress";
 import { topicId, type Topic, type TopicId, type TopicSummary } from "@/domain/topic";
 import { ContentError } from "./content-error";
 import {
@@ -13,9 +19,7 @@ import { parseMarkdown } from "./markdown";
 import { exercisesSchema, frontmatterSchema } from "./schemas";
 import { splitSections, type Sections } from "./sections";
 
-/** Longest progress item the database accepts. */
-const MAX_ITEM_LENGTH = 200;
-const FOLDER = /^(\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+const FOLDER = new RegExp(`^(\\d{2})-(${SLUG_PATTERN})$`);
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 
 /** A validated topic whose markdown has not been rendered yet. */
@@ -94,9 +98,10 @@ async function loadTopic(
   };
 }
 
-function assertStorable(file: string, item: ProgressItemId): void {
-  if (item.length > MAX_ITEM_LENGTH) {
-    const reason = `"${item}" passa de ${MAX_ITEM_LENGTH} caracteres`;
+/** Slugs are already validated, so only the length can still be wrong. */
+function assertStorable(file: string, item: string): void {
+  if (!isProgressItemId(item)) {
+    const reason = `"${item}" passa de ${MAX_PROGRESS_ITEM_LENGTH} caracteres`;
     throw new ContentError(file, "id", reason);
   }
 }
