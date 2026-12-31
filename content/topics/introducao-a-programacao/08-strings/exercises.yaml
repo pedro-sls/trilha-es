@@ -1,0 +1,181 @@
+quiz:
+  - id: metodo-sem-atribuicao
+    prompt: >-
+      O programa executa `s = "abc"`, `s.upper()` e `print(s)`. O que aparece?
+    options: ["ABC", "abc", "None", "Uma mensagem de erro"]
+    answerIndex: 1
+    explanation: >-
+      `upper` devolve uma string nova, que não foi guardada. A string original não muda, porque
+      strings são imutáveis. Para ver ABC, seria preciso escrever `s = s.upper()`.
+  - id: fatia-de-texto
+    prompt: Com `s = "programa"`, o que `s[3:6]` produz?
+    options: ["`'ogr'`", "`'gram'`", "`'ram'`", "`'gra'`"]
+    answerIndex: 3
+    explanation: >-
+      Contando a partir de 0, os índices 3, 4 e 5 guardam as letras g, r e a. O índice 6 é o limite
+      final e não entra. Se você contou a partir de 1, chegou a `'ogr'`.
+  - id: tipo-das-partes
+    prompt: >-
+      O programa executa `partes = "3;4".split(";")` e `print(partes[0] + partes[1])`. O que aparece?
+    options: ["34", "7", "3;4", "Uma mensagem de erro"]
+    answerIndex: 0
+    explanation: >-
+      `split` devolve uma lista de strings, e `+` entre strings junta os textos. Para somar, converta
+      as partes: `int(partes[0]) + int(partes[1])`.
+  - id: uso-do-join
+    prompt: Com `nomes = ["Ana", "Rui"]`, qual expressão produz o texto Ana, Rui?
+    options:
+      - '`nomes.join(", ")`'
+      - '`", ".split(nomes)`'
+      - '`", ".join(nomes)`'
+      - '`nomes + ", "`'
+    answerIndex: 2
+    explanation: >-
+      `join` é um método da string que serve de separador e recebe a lista como argumento. Listas não
+      têm o método `join`, e somar uma lista com uma string causa erro.
+  - id: teste-de-digitos
+    prompt: "Qual destas expressões resulta em `True`?"
+    options:
+      ['`"12.5".isdigit()`', '`"007".isdigit()`', '`"-3".isdigit()`', '`"".isdigit()`']
+    answerIndex: 1
+    explanation: >-
+      `isdigit` exige ao menos um caractere e que todos sejam dígitos. O ponto e o sinal de menos não
+      são dígitos, e a string vazia não tem nenhum caractere. Por isso, `isdigit` não serve para
+      reconhecer números negativos ou com casas decimais.
+code:
+  - id: contar-vogais
+    title: Contar vogais
+    prompt: >-
+      Leia uma frase e mostre quantas vogais ela tem. Considere só as letras a, e, i, o e u, tanto
+      minúsculas quanto maiúsculas. As frases de teste não têm acentos. Exemplo: para `Boa Aula`, a
+      saída é `5`.
+    starterCode: |
+      frase = input()
+      vogais = 0
+      print(vogais)
+    hints:
+      - Percorra a frase caractere por caractere e use um contador.
+      - Comparar com cinco letras usando `or` funciona, mas há um operador que verifica se um texto está dentro de outro.
+      - Para não tratar maiúsculas em separado, converta a frase com `lower()` antes do laço.
+    solution: |
+      frase = input()
+      vogais = 0
+      for letra in frase.lower():
+          if letra in "aeiou":
+              vogais += 1
+      print(vogais)
+    solutionExplanation: >-
+      A conversão para minúsculas reduz de dez para cinco as letras a verificar. A expressão
+      `letra in "aeiou"` substitui cinco comparações ligadas por `or`. Espaços e consoantes não
+      atendem à condição e são ignorados.
+    tests:
+      - kind: output
+        name: maiúsculas e minúsculas
+        stdin: ["Boa Aula"]
+        expectedOutput: "5"
+      - kind: output
+        name: nenhuma vogal
+        stdin: ["xyz 123"]
+        expectedOutput: "0"
+      - kind: output
+        name: só vogais maiúsculas
+        stdin: ["AEIOU"]
+        expectedOutput: "5"
+      - kind: output
+        name: frase vazia
+        stdin: [""]
+        expectedOutput: "0"
+  - id: iniciais-do-nome
+    title: Iniciais do nome
+    prompt: >-
+      Leia um nome completo, com ao menos uma palavra, e mostre as iniciais de todas as palavras, em
+      maiúsculas e sem separação. Pode haver espaços a mais no início, no fim ou entre as palavras.
+      Exemplo: para `maria clara souza`, a saída é `MCS`.
+    starterCode: |
+      nome = input()
+      iniciais = nome[0]
+      print(iniciais)
+    hints:
+      - Obtenha primeiro uma lista com as palavras do nome.
+      - O método `split()` sem argumento já ignora os espaços repetidos.
+      - Percorra as palavras e acrescente o primeiro caractere de cada uma a uma string que começa vazia.
+    solution: |
+      nome = input()
+      iniciais = ""
+      for palavra in nome.split():
+          iniciais += palavra[0]
+      print(iniciais.upper())
+    solutionExplanation: >-
+      `split()` devolve só as palavras, sem partes vazias, e por isso `palavra[0]` sempre existe. Com
+      `split(" ")`, dois espaços seguidos produziriam uma string vazia, e acessar o índice 0 dela
+      causaria erro. A conversão para maiúsculas é feita uma vez, no final.
+    tests:
+      - kind: output
+        name: três palavras em minúsculas
+        stdin: ["maria clara souza"]
+        expectedOutput: MCS
+      - kind: output
+        name: uma única palavra
+        stdin: ["Bruno"]
+        expectedOutput: B
+      - kind: output
+        name: espaços a mais
+        stdin: ["  ana   LIMA "]
+        expectedOutput: AL
+  - id: compactar-repeticoes
+    title: Compactar repetições
+    prompt: >-
+      Leia um texto só com letras, com ao menos uma letra, e mostre uma versão compactada: cada grupo
+      de letras iguais e seguidas vira a letra acompanhada do tamanho do grupo. Exemplo: para
+      `aaabbc`, a saída é `a3b2c1`. Grupos separados não se juntam: para `aba`, a saída é `a1b1a1`.
+      Maiúsculas e minúsculas são letras diferentes.
+    starterCode: |
+      texto = input()
+      resultado = ""
+      for letra in texto:
+          resultado += letra + str(texto.count(letra))
+      print(resultado)
+    hints:
+      - O método `count` conta o texto inteiro, e não o grupo atual. Você precisa contar enquanto percorre.
+      - Guarde a letra do grupo atual e o tamanho dele. O que muda quando a próxima letra é igual, e quando é diferente?
+      - Ao encontrar uma letra diferente, acrescente o grupo encerrado ao resultado e comece outro com tamanho 1.
+      - Nenhuma letra diferente aparece depois do último grupo. Acrescente-o quando o laço terminar.
+    solution: |
+      texto = input()
+      resultado = ""
+      atual = texto[0]
+      quantidade = 0
+      for letra in texto:
+          if letra == atual:
+              quantidade += 1
+          else:
+              resultado += f"{atual}{quantidade}"
+              atual = letra
+              quantidade = 1
+      resultado += f"{atual}{quantidade}"
+      print(resultado)
+    solutionExplanation: >-
+      O programa lembra duas coisas: a letra do grupo atual e quantas vezes ela apareceu. Uma letra
+      diferente encerra o grupo. Como o último grupo não é seguido por outra letra, ele precisa ser
+      acrescentado depois do laço. Esquecer essa linha é o erro mais frequente neste problema.
+    tests:
+      - kind: output
+        name: grupos de tamanhos diferentes
+        stdin: ["aaabbc"]
+        expectedOutput: a3b2c1
+      - kind: output
+        name: a mesma letra em grupos separados
+        stdin: ["aba"]
+        expectedOutput: a1b1a1
+      - kind: output
+        name: uma única letra
+        stdin: ["z"]
+        expectedOutput: z1
+      - kind: output
+        name: grupo com dez letras
+        stdin: ["kkkkkkkkkk"]
+        expectedOutput: k10
+      - kind: output
+        name: maiúscula diferente de minúscula
+        stdin: ["Aaa"]
+        expectedOutput: A1a2

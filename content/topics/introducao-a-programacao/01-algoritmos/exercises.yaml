@@ -1,0 +1,103 @@
+quiz:
+  - id: passo-ambiguo
+    prompt: Qual destes passos pode fazer parte de um algoritmo sem precisar de mais explicações?
+    options:
+      - Espere um tempo adequado
+      - Escolha um bom preço para o produto
+      - Multiplique o preço pela quantidade
+      - Arredonde o valor se for necessário
+    answerIndex: 2
+    explanation: >-
+      Multiplicar o preço pela quantidade só pode ser entendido de um jeito. Os outros passos
+      dependem de interpretação: ninguém disse o que é "adequado", "bom" ou "necessário".
+  - id: ordem-das-linhas
+    prompt: >-
+      Um programa tem três linhas, nesta ordem: `print(total)`, `total = 10 + 5` e
+      `print("fim")`. O que acontece ao executá-lo?
+    options:
+      - Mostra 15 e depois fim
+      - Para na primeira linha, com erro
+      - Mostra fim e depois 15
+      - Mostra 0 e depois fim
+    answerIndex: 1
+    explanation: >-
+      As linhas são executadas de cima para baixo. Na primeira, `total` ainda não existe, então o
+      Python interrompe o programa com `NameError`. As linhas seguintes não chegam a ser executadas.
+  - id: tipo-de-erro
+    prompt: >-
+      Um programa deveria calcular a média de duas notas. Ele roda até o fim sem nenhuma mensagem,
+      mas mostra 12 para as notas 6 e 6. Que tipo de erro é esse?
+    options:
+      - Erro de lógica
+      - Erro de sintaxe
+      - Erro de execução
+      - Não há erro, pois o programa terminou
+    answerIndex: 0
+    explanation: >-
+      O texto do programa é válido e a execução chega ao fim, mas o resultado não resolve o
+      problema: faltou dividir por 2. O Python não detecta erros de lógica, e por isso você
+      precisa comparar a saída com um resultado esperado.
+  - id: texto-ou-conta
+    prompt: O que `print("7 + 3")` mostra na tela?
+    options:
+      - "10"
+      - "73"
+      - Uma mensagem de erro
+      - 7 + 3
+    answerIndex: 3
+    explanation: >-
+      O que está entre aspas é texto, e `print` mostra o texto como foi escrito. Para ver 10, a
+      conta precisa estar sem aspas: `print(7 + 3)`.
+  - id: entrada-da-viagem
+    prompt: >-
+      Você quer calcular quantos litros de combustível um carro gasta em uma viagem. Quais dados
+      formam a entrada desse problema?
+    options:
+      - O total de litros gastos
+      - A distância da viagem e quantos quilômetros o carro faz por litro
+      - A divisão da distância pelo consumo
+      - O preço do litro e o total de litros
+    answerIndex: 1
+    explanation: >-
+      A entrada são os dados de que você precisa para começar. A divisão é o processamento, e o
+      total de litros é a saída. O preço só importaria se a pergunta fosse o custo da viagem.
+code:
+  - id: ordenar-passos-do-troco
+    title: Passos fora de ordem
+    prompt: >-
+      O programa deveria ler o valor pago, ler o preço, calcular o troco e mostrá-lo. As quatro
+      linhas estão certas, mas fora de ordem. Reorganize-as sem alterar o conteúdo de nenhuma. O
+      primeiro número informado é o valor pago, e o segundo é o preço. A saída deve ter só o troco,
+      um número inteiro. As linhas com `int(input())` leem um número inteiro digitado; você vai
+      estudar esse comando mais adiante. Exemplo: para 50 e 18, a saída é `32`.
+    starterCode: |
+      print(troco)
+      preco = int(input())
+      troco = pago - preco
+      pago = int(input())
+    hints:
+      - Separe as linhas em entrada, processamento e saída. Em que ordem esses grupos devem aparecer?
+      - Para cada linha, veja quais nomes ela usa. Todos já precisam ter recebido um valor nas linhas acima.
+      - As duas leituras vêm primeiro. Confira no enunciado qual dos dois valores é informado antes.
+    solution: |
+      pago = int(input())
+      preco = int(input())
+      troco = pago - preco
+      print(troco)
+    solutionExplanation: >-
+      Primeiro entram os dados, na ordem em que são informados. Depois vem o cálculo, que depende
+      dos dois. Por último, a exibição, que depende do cálculo. Se você trocar as duas leituras
+      entre si, o programa roda, mas o troco sai com o sinal invertido: um erro de lógica.
+    tests:
+      - kind: output
+        name: pagou 50 por um lanche de 18
+        stdin: ["50", "18"]
+        expectedOutput: "32"
+      - kind: output
+        name: pagou o valor exato
+        stdin: ["20", "20"]
+        expectedOutput: "0"
+      - kind: output
+        name: pagou 100 por um item de 1
+        stdin: ["100", "1"]
+        expectedOutput: "99"

@@ -1,0 +1,191 @@
+quiz:
+  - id: valor-do-momento
+    prompt: >-
+      Um programa executa, nesta ordem, `a = 5`, `b = a` e `a = 8`. Quanto vale `b` no final?
+    options: ["8", "5", "13", "Nada, porque `a` mudou"]
+    answerIndex: 1
+    explanation: >-
+      Quando `b = a` foi executado, `a` valia 5, e foi esse valor que `b` recebeu. A atribuição
+      seguinte muda só `a`. Não existe um vínculo permanente entre as duas variáveis.
+  - id: divisao-inteira-e-resto
+    prompt: Quais são os valores de `17 // 5` e `17 % 5`, nessa ordem?
+    options: ["3.4 e 2", "2 e 3", "3 e 2", "3 e 0.4"]
+    answerIndex: 2
+    explanation: >-
+      O 5 cabe 3 vezes inteiras em 17, o que dá 15, e sobram 2. O valor 3.4 seria o resultado de
+      `17 / 5`, a divisão com casas decimais.
+  - id: precedencia
+    prompt: Qual é o valor de `2 + 3 * 2 ** 2`?
+    options: ["14", "20", "38", "100"]
+    answerIndex: 0
+    explanation: >-
+      A potência vem primeiro: `2 ** 2` vale 4. Depois a multiplicação: `3 * 4` vale 12. Por fim a
+      soma: `2 + 12` vale 14. O valor 20 surge quando a soma é feita antes da multiplicação.
+  - id: tipo-da-divisao
+    prompt: O que `print(8 / 4)` mostra?
+    options: ["2", "0", "2,0", "2.0"]
+    answerIndex: 3
+    explanation: >-
+      O operador `/` sempre produz um `float`, mesmo quando a divisão é exata, e o Python escreve
+      decimais com ponto. Para obter o inteiro 2, use `8 // 4`.
+  - id: numero-em-texto
+    prompt: O que `print("3" + "4")` mostra?
+    options: ["7", "Uma mensagem de erro", "34", "3 + 4"]
+    answerIndex: 2
+    explanation: >-
+      As aspas fazem de `"3"` e `"4"` dois textos. Entre textos, `+` junta um ao outro. Erro
+      haveria se um lado fosse texto e o outro fosse número, como em `"3" + 4`.
+code:
+  - id: caixas-e-sobra
+    title: Caixas completas
+    prompt: >-
+      Uma loja embala canecas em caixas de tamanho fixo. As duas primeiras linhas do programa já
+      leem o total de canecas e quantas cabem em cada caixa. Mostre duas linhas: na primeira,
+      quantas caixas completas podem ser montadas; na segunda, quantas canecas sobram. Mostre só os
+      números. Exemplo: para 17 canecas e caixas de 5, a saída é `3` na primeira linha e `2` na
+      segunda.
+    starterCode: |
+      canecas = int(input())
+      por_caixa = int(input())
+      caixas = canecas / por_caixa
+      sobra = 0
+      print(caixas)
+      print(sobra)
+    hints:
+      - Execute o código inicial e observe o tipo do número de caixas. Faz sentido ter uma parte decimal?
+      - Existe um operador que devolve só a parte inteira da divisão e outro que devolve o que sobra.
+      - Releia na tabela de operadores os exemplos de `//` e `%`.
+    solution: |
+      canecas = int(input())
+      por_caixa = int(input())
+      caixas = canecas // por_caixa
+      sobra = canecas % por_caixa
+      print(caixas)
+      print(sobra)
+    solutionExplanation: >-
+      A divisão inteira `//` conta quantos grupos completos cabem no total, e `%` informa o que não
+      coube em nenhum grupo. Quando há menos canecas do que uma caixa comporta, o resultado é 0
+      caixas e todas as canecas sobram, sem nenhum tratamento especial.
+    tests:
+      - kind: output
+        name: 17 canecas em caixas de 5
+        stdin: ["17", "5"]
+        expectedOutput: |-
+          3
+          2
+      - kind: output
+        name: divisão exata
+        stdin: ["24", "6"]
+        expectedOutput: |-
+          4
+          0
+      - kind: output
+        name: menos canecas do que uma caixa
+        stdin: ["3", "10"]
+        expectedOutput: |-
+          0
+          3
+  - id: segundos-em-relogio
+    title: Horas, minutos e segundos
+    prompt: >-
+      A primeira linha do programa já lê uma duração em segundos. Converta-a e mostre três linhas:
+      horas, minutos e segundos, só com os números. Minutos e segundos devem ficar entre 0 e 59.
+      Exemplo: para 3725, a saída é `1`, `2` e `5`, um valor por linha.
+    starterCode: |
+      total = int(input())
+      horas = 0
+      minutos = 0
+      segundos = 0
+      print(horas)
+      print(minutos)
+      print(segundos)
+    hints:
+      - Uma hora tem 3600 segundos. Quantas horas completas cabem no total?
+      - Depois de separar as horas, guarde em uma variável os segundos que sobraram.
+      - Aplique à sobra o mesmo raciocínio, agora com grupos de 60 segundos.
+    solution: |
+      total = int(input())
+      horas = total // 3600
+      resto = total % 3600
+      minutos = resto // 60
+      segundos = resto % 60
+      print(horas)
+      print(minutos)
+      print(segundos)
+    solutionExplanation: >-
+      O problema é resolvido em duas etapas iguais. Primeiro as horas são separadas e o que sobra
+      fica em `resto`. Depois os minutos são separados desse resto, e a nova sobra são os segundos.
+      A variável intermediária evita repetir a mesma conta e deixa cada linha fácil de conferir.
+    tests:
+      - kind: output
+        name: 3725 segundos
+        stdin: ["3725"]
+        expectedOutput: |-
+          1
+          2
+          5
+      - kind: output
+        name: menos de um minuto
+        stdin: ["59"]
+        expectedOutput: |-
+          0
+          0
+          59
+      - kind: output
+        name: duas horas exatas
+        stdin: ["7200"]
+        expectedOutput: |-
+          2
+          0
+          0
+      - kind: output
+        name: duração zero
+        stdin: ["0"]
+        expectedOutput: |-
+          0
+          0
+          0
+  - id: inverter-tres-digitos
+    title: Número ao contrário
+    prompt: >-
+      A primeira linha do programa já lê um inteiro de 100 a 999. Usando só operações aritméticas,
+      calcule o número formado pelos mesmos dígitos na ordem inversa e mostre-o. Exemplo: para 472,
+      a saída é `274`. Se o número terminar em zero, os zeros que ficariam à esquerda desaparecem:
+      para 120, a saída é `21`.
+    starterCode: |
+      numero = int(input())
+      invertido = numero
+      print(invertido)
+    hints:
+      - Pense em como separar as unidades, as dezenas e as centenas em três variáveis.
+      - O resto da divisão por 10 é o último dígito. A divisão inteira por 10 descarta esse dígito.
+      - Com os três dígitos separados, lembre que 274 é o mesmo que 2 centenas, 7 dezenas e 4 unidades.
+    solution: |
+      numero = int(input())
+      unidade = numero % 10
+      dezena = numero // 10 % 10
+      centena = numero // 100
+      invertido = unidade * 100 + dezena * 10 + centena
+      print(invertido)
+    solutionExplanation: >-
+      Cada dígito é isolado com `//` e `%`. Em `numero // 10 % 10`, os operadores têm a mesma
+      precedência e são calculados da esquerda para a direita: 472 vira 47, e o resto por 10 é 7.
+      Depois o número é remontado com a antiga unidade valendo centenas. Como o resultado é um
+      número, e não um texto, os zeros à esquerda não aparecem.
+    tests:
+      - kind: output
+        name: três dígitos diferentes
+        stdin: ["472"]
+        expectedOutput: "274"
+      - kind: output
+        name: termina em zero
+        stdin: ["120"]
+        expectedOutput: "21"
+      - kind: output
+        name: zero no meio
+        stdin: ["905"]
+        expectedOutput: "509"
+      - kind: output
+        name: menor valor permitido
+        stdin: ["100"]
+        expectedOutput: "1"

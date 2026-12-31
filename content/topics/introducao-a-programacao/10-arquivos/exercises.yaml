@@ -1,0 +1,265 @@
+quiz:
+  - id: modo-que-apaga
+    prompt: >-
+      O arquivo `log.txt` já tem 50 linhas. Um programa o abre com `open("log.txt", "w")`, não escreve
+      nada e o fecha. Quantas linhas o arquivo tem depois?
+    options: ["50", "0", "51", "Depende do tamanho do arquivo"]
+    answerIndex: 1
+    explanation: >-
+      O modo `"w"` esvazia o arquivo no momento da abertura, mesmo que nada seja escrito depois. Para
+      manter o conteúdo e acrescentar ao final, use `"a"`.
+  - id: conteudo-gravado
+    prompt: >-
+      Em um arquivo aberto para escrita, o programa executa `arquivo.write("a")` e depois
+      `arquivo.write("b\n")`. Quantas linhas de texto o arquivo terá?
+    options: ["Nenhuma", "2", "1", "3"]
+    answerIndex: 2
+    explanation: >-
+      `write` não acrescenta quebra de linha. As duas letras ficam juntas, formando a linha `ab`, que
+      termina no `\n` gravado pela segunda chamada.
+  - id: linha-lida
+    prompt: >-
+      Um arquivo tem uma única linha, com o texto `sim` seguido de uma quebra de linha. Dentro de
+      `for linha in arquivo`, qual comparação resulta em `True`?
+    options:
+      - '`linha == "sim"`'
+      - "`linha == True`"
+      - '`linha.split() == "sim"`'
+      - '`linha.strip() == "sim"`'
+    answerIndex: 3
+    explanation: >-
+      A linha lida inclui o `\n` do final, e por isso não é igual a `"sim"`. O método `strip` remove
+      essa quebra. Já `split` devolve uma lista, que nunca é igual a uma string.
+  - id: except-especifico
+    prompt: Por que escrever `except FileNotFoundError` em vez de um `except` sem o nome da exceção?
+    options:
+      - Para tratar só a situação prevista e deixar que outros erros apareçam
+      - Porque o `except` sem nome causa erro de sintaxe
+      - Porque o `except` sem nome cria o arquivo que faltava
+      - Para que o programa execute mais rápido
+    answerIndex: 0
+    explanation: >-
+      Um `except` sem nome é aceito pelo Python, mas captura qualquer exceção, inclusive as causadas
+      por defeitos no seu código. O programa seguiria com a mensagem errada, e a causa real ficaria
+      escondida.
+  - id: tipo-lido-do-arquivo
+    prompt: >-
+      Um arquivo contém a linha `10;20`. Depois de `a, b = linha.strip().split(";")`, o que vale
+      `a + b`?
+    options: ["30", '`"1020"`', '`"10;20"`', "Ocorre um erro"]
+    answerIndex: 1
+    explanation: >-
+      Tudo o que se lê de um arquivo de texto é string, e `split` não converte as partes. O operador
+      `+` junta os dois textos. Para somar, use `int(a) + int(b)`.
+code:
+  - id: contar-linhas-preenchidas
+    title: Contar linhas preenchidas
+    prompt: >-
+      Complete a função `contar_preenchidas(caminho)`, que devolve quantas linhas do arquivo têm algum
+      conteúdo. Linhas vazias ou só com espaços não contam. O programa já cria o arquivo
+      `contatos.txt` e mostra o resultado para ele, que deve ser `3`. Os testes também chamam a função
+      com outros arquivos. Não altere as linhas que vêm depois da função.
+    starterCode: |
+      def contar_preenchidas(caminho):
+          return 0
+
+
+      with open("contatos.txt", "w", encoding="utf-8") as arquivo:
+          arquivo.write("Ana\n\nBruno\n   \nClara\n")
+
+      print(contar_preenchidas("contatos.txt"))
+    hints:
+      - Abra o arquivo recebido em `caminho` para leitura e percorra as linhas com `for`.
+      - Use um contador. O que sobra de uma linha só com espaços depois de `strip()`?
+      - Some 1 somente quando `linha.strip()` for diferente de uma string vazia.
+    solution: |
+      def contar_preenchidas(caminho):
+          quantidade = 0
+          with open(caminho, encoding="utf-8") as arquivo:
+              for linha in arquivo:
+                  if linha.strip() != "":
+                      quantidade += 1
+          return quantidade
+
+
+      with open("contatos.txt", "w", encoding="utf-8") as arquivo:
+          arquivo.write("Ana\n\nBruno\n   \nClara\n")
+
+      print(contar_preenchidas("contatos.txt"))
+    solutionExplanation: >-
+      `strip` remove espaços e quebras de linha das pontas, então uma linha sem conteúdo vira uma
+      string vazia. Usar o parâmetro `caminho` no `open`, e não o nome de um arquivo fixo, é o que
+      permite aplicar a função a qualquer arquivo.
+    tests:
+      - kind: output
+        name: arquivo contatos.txt
+        stdin: []
+        expectedOutput: "3"
+      - kind: assertion
+        name: arquivo vazio
+        stdin: []
+        code: |
+          with open("teste_vazio.txt", "w", encoding="utf-8") as arquivo:
+              pass
+          resultado = contar_preenchidas("teste_vazio.txt")
+          assert resultado == 0, f"para um arquivo vazio, o esperado é 0, mas veio {resultado}"
+      - kind: assertion
+        name: última linha sem quebra no final
+        stdin: []
+        code: |
+          with open("teste_final.txt", "w", encoding="utf-8") as arquivo:
+              arquivo.write("um\n\n\ndois")
+          resultado = contar_preenchidas("teste_final.txt")
+          assert resultado == 2, f"o esperado é 2, mas veio {resultado}"
+  - id: total-de-vendas
+    title: Total de vendas
+    prompt: >-
+      Cada linha de um arquivo de vendas tem o formato `produto;quantidade;preco`, com quantidade
+      inteira e preço decimal com ponto. Complete a função `total_vendas(caminho)`, que devolve a soma
+      de quantidade vezes preço de todas as linhas. Linhas vazias devem ser ignoradas, e um arquivo
+      sem vendas resulta em 0. O programa já cria `vendas.txt` e mostra o total com duas casas
+      decimais, que deve ser `37.50`. Não altere as linhas que vêm depois da função.
+    starterCode: |
+      def total_vendas(caminho):
+          total = 0
+          return total
+
+
+      with open("vendas.txt", "w", encoding="utf-8") as arquivo:
+          arquivo.write("caneta;10;1.50\n")
+          arquivo.write("caderno;2;11.25\n")
+
+      print(f"{total_vendas('vendas.txt'):.2f}")
+    hints:
+      - Resolva primeiro uma única linha. Como obter as três partes de `caneta;10;1.50`?
+      - As partes vêm como texto. Converta a quantidade e o preço antes de multiplicar.
+      - Remova a quebra de linha com `strip()` e só divida a linha se ela não estiver vazia.
+    solution: |
+      def total_vendas(caminho):
+          total = 0
+          with open(caminho, encoding="utf-8") as arquivo:
+              for linha in arquivo:
+                  linha = linha.strip()
+                  if linha != "":
+                      produto, quantidade, preco = linha.split(";")
+                      total += int(quantidade) * float(preco)
+          return total
+
+
+      with open("vendas.txt", "w", encoding="utf-8") as arquivo:
+          arquivo.write("caneta;10;1.50\n")
+          arquivo.write("caderno;2;11.25\n")
+
+      print(f"{total_vendas('vendas.txt'):.2f}")
+    solutionExplanation: >-
+      Cada linha passa por três etapas: limpar, dividir e converter. O teste de linha vazia vem antes
+      do `split`, porque uma linha sem conteúdo não tem três partes, e a atribuição às três variáveis
+      falharia. O acumulador começa em 0, que já é a resposta para um arquivo sem vendas.
+    tests:
+      - kind: output
+        name: arquivo vendas.txt
+        stdin: []
+        expectedOutput: "37.50"
+      - kind: assertion
+        name: linhas vazias no meio e no fim
+        stdin: []
+        code: |
+          with open("teste_vendas.txt", "w", encoding="utf-8") as arquivo:
+              arquivo.write("pão;3;0.75\n\nleite;1;5.25\n\n")
+          resultado = total_vendas("teste_vendas.txt")
+          assert abs(resultado - 7.5) < 0.001, f"o esperado é 7.5, mas veio {resultado}"
+      - kind: assertion
+        name: arquivo sem vendas
+        stdin: []
+        code: |
+          with open("teste_sem_vendas.txt", "w", encoding="utf-8") as arquivo:
+              pass
+          resultado = total_vendas("teste_sem_vendas.txt")
+          assert resultado == 0, f"para um arquivo vazio, o esperado é 0, mas veio {resultado}"
+  - id: separar-aprovados
+    title: Arquivo de aprovados
+    prompt: >-
+      Cada linha do arquivo de origem tem o formato `nome;nota`, com nota inteira, e não há linhas
+      vazias. Complete a função `separar_aprovados(origem, destino)`, que grava no arquivo de destino
+      só os nomes de quem tem nota maior ou igual a 70, um por linha e na mesma ordem. Se o destino já
+      existir, o conteúdo antigo deve ser substituído. A função devolve a quantidade de nomes
+      gravados. O programa já cria `turma.txt` e mostra a quantidade e depois o conteúdo de
+      `aprovados.txt`; a saída deve ser `2`, `Ana` e `Caio`, um por linha. Não altere as linhas que
+      vêm depois da função.
+    starterCode: |
+      def separar_aprovados(origem, destino):
+          with open(destino, "a", encoding="utf-8") as saida:
+              saida.write("")
+          return 0
+
+
+      with open("turma.txt", "w", encoding="utf-8") as arquivo:
+          arquivo.write("Ana;85\nBia;69\nCaio;70\n")
+
+      print(separar_aprovados("turma.txt", "aprovados.txt"))
+      with open("aprovados.txt", encoding="utf-8") as arquivo:
+          print(arquivo.read())
+    hints:
+      - Divida o problema em ler os dados, escolher os aprovados e gravar. Uma lista pode ligar essas etapas.
+      - Percorra a origem, separe nome e nota com `split` e guarde em uma lista os nomes aprovados.
+      - O modo `"a"` mantém o conteúdo antigo do destino. Qual modo começa do zero?
+      - Ao gravar cada nome, acrescente `"\n"`. O tamanho da lista é o valor a devolver.
+    solution: |
+      def separar_aprovados(origem, destino):
+          aprovados = []
+          with open(origem, encoding="utf-8") as entrada:
+              for linha in entrada:
+                  nome, nota = linha.strip().split(";")
+                  if int(nota) >= 70:
+                      aprovados.append(nome)
+
+          with open(destino, "w", encoding="utf-8") as saida:
+              for nome in aprovados:
+                  saida.write(nome + "\n")
+
+          return len(aprovados)
+
+
+      with open("turma.txt", "w", encoding="utf-8") as arquivo:
+          arquivo.write("Ana;85\nBia;69\nCaio;70\n")
+
+      print(separar_aprovados("turma.txt", "aprovados.txt"))
+      with open("aprovados.txt", encoding="utf-8") as arquivo:
+          print(arquivo.read())
+    solutionExplanation: >-
+      A lista separa a leitura da gravação, e cada etapa pode ser conferida sozinha. O modo `"w"`
+      substitui o conteúdo antigo e cria o arquivo mesmo quando ninguém foi aprovado. A nota é
+      convertida com `int` antes da comparação, porque comparar um texto com um número usando `>=`
+      causaria erro.
+    tests:
+      - kind: output
+        name: turma do exemplo
+        stdin: []
+        expectedOutput: |-
+          2
+          Ana
+          Caio
+      - kind: assertion
+        name: substitui o conteúdo antigo do destino
+        stdin: []
+        code: |
+          with open("teste_origem.txt", "w", encoding="utf-8") as arquivo:
+              arquivo.write("João;100\nLia;10\n")
+          with open("teste_destino.txt", "w", encoding="utf-8") as arquivo:
+              arquivo.write("conteúdo antigo\n")
+          quantidade = separar_aprovados("teste_origem.txt", "teste_destino.txt")
+          with open("teste_destino.txt", encoding="utf-8") as arquivo:
+              conteudo = arquivo.read()
+          assert quantidade == 1, f"a função deveria devolver 1, mas devolveu {quantidade}"
+          assert conteudo.split("\n") == ["João", ""], f"o destino deveria ter só a linha João, mas tem {conteudo!r}"
+      - kind: assertion
+        name: ninguém aprovado
+        stdin: []
+        code: |
+          with open("teste_origem.txt", "w", encoding="utf-8") as arquivo:
+              arquivo.write("Lia;10\nRui;69\n")
+          quantidade = separar_aprovados("teste_origem.txt", "teste_destino_vazio.txt")
+          with open("teste_destino_vazio.txt", encoding="utf-8") as arquivo:
+              conteudo = arquivo.read()
+          assert quantidade == 0, f"a função deveria devolver 0, mas devolveu {quantidade}"
+          assert conteudo == "", f"o destino deveria estar vazio, mas tem {conteudo!r}"

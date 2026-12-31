@@ -1,0 +1,193 @@
+quiz:
+  - id: ultimo-indice
+    prompt: Uma lista `v` tem 8 elementos. Qual expressão acessa o último deles?
+    options: ["`v[8]`", "`v[7]`", "`v[len(v)]`", "`v[0]`"]
+    answerIndex: 1
+    explanation: >-
+      Os índices começam em 0, então vão de 0 a 7. Tanto `v[8]` quanto `v[len(v)]` procuram uma
+      posição que não existe e causam `IndexError`. Outra forma correta seria `v[-1]`.
+  - id: apelido-de-lista
+    prompt: >-
+      O programa executa `a = [1, 2]`, `b = a` e `b.append(3)`. O que `print(a)` mostra?
+    options: ["[1, 2]", "[3]", "None", "[1, 2, 3]"]
+    answerIndex: 3
+    explanation: >-
+      `b = a` não copia a lista. Os dois nomes se referem à mesma lista, portanto o elemento
+      acrescentado por meio de `b` também aparece em `a`. Para ter uma cópia, use `b = a[:]`.
+  - id: limites-da-fatia
+    prompt: Com `v = [10, 20, 30, 40, 50]`, o que `v[1:3]` produz?
+    options: ["[20, 30]", "[10, 20, 30]", "[20, 30, 40]", "[10, 20]"]
+    answerIndex: 0
+    explanation: >-
+      A fatia começa no índice 1, que guarda 20, e para antes do índice 3. Entram os índices 1 e 2.
+      A quantidade de elementos é a diferença entre os limites: 3 - 1.
+  - id: candidato-inicial
+    prompt: >-
+      Para achar o maior valor de uma lista, um programa começa com `maior = 0` e troca `maior`
+      sempre que encontra um elemento maior. Para qual lista a resposta sai errada?
+    options: ["[3, 0, 8]", "[5]", "[-7, -2, -9]", "[0, 0, 0]"]
+    answerIndex: 2
+    explanation: >-
+      Nenhum elemento dessa lista é maior que 0, então o programa responde 0, que nem está nela. O
+      certo é -2. Começar com o primeiro elemento da lista evita o problema.
+  - id: elemento-ou-indice
+    prompt: "Com `v = [4, 6, 8]`, o que mostra o laço `for x in v: print(x)`?"
+    options:
+      - "0, 1 e 2, um por linha"
+      - "4, 6 e 8, um por linha"
+      - "[4, 6, 8] três vezes"
+      - "1, 2 e 3, um por linha"
+    answerIndex: 1
+    explanation: >-
+      Ao percorrer uma lista, a variável do laço recebe os próprios elementos. Os índices 0, 1 e 2
+      apareceriam com `for x in range(len(v))`.
+code:
+  - id: ordem-inversa
+    title: Ordem inversa
+    prompt: >-
+      Leia um inteiro N, maior ou igual a 1, e depois N números inteiros, um por linha. Mostre os
+      números lidos do último para o primeiro, um por linha. Exemplo: para N igual a 3 e os números
+      5, 8 e 2, a saída é `2`, `8` e `5`, um por linha.
+    starterCode: |
+      n = int(input())
+      numeros = []
+      for i in range(n):
+          numeros.append(int(input()))
+
+      for numero in numeros:
+          print(numero)
+    hints:
+      - A leitura já está pronta. O que precisa mudar é a ordem em que a lista é percorrida.
+      - Você pode percorrer os índices em vez dos elementos. Qual é o primeiro índice a visitar, e qual é o último?
+      - O `range` aceita passo negativo. Lembre que o limite final não entra na sequência.
+    solution: |
+      n = int(input())
+      numeros = []
+      for i in range(n):
+          numeros.append(int(input()))
+
+      for i in range(n - 1, -1, -1):
+          print(numeros[i])
+    solutionExplanation: >-
+      O último índice é `n - 1`. Para que o índice 0 seja visitado, o limite final precisa ser -1,
+      que não entra na sequência. O Python também oferece `reversed(numeros)`, que percorre a lista
+      de trás para frente sem usar índices.
+    tests:
+      - kind: output
+        name: três números
+        stdin: ["3", "5", "8", "2"]
+        expectedOutput: |-
+          2
+          8
+          5
+      - kind: output
+        name: um único número
+        stdin: ["1", "42"]
+        expectedOutput: "42"
+      - kind: output
+        name: valores repetidos e negativos
+        stdin: ["4", "-1", "7", "7", "0"]
+        expectedOutput: |-
+          0
+          7
+          7
+          -1
+  - id: acima-da-media
+    title: Acima da média
+    prompt: >-
+      Leia um inteiro N, maior ou igual a 1, e depois N temperaturas inteiras, uma por linha. Mostre
+      só a quantidade de temperaturas estritamente maiores que a média de todas elas. Exemplo: para
+      as 4 temperaturas 31, 29, 33 e 30, a média é 30.75 e a saída é `2`.
+    starterCode: |
+      n = int(input())
+      temperaturas = []
+      for i in range(n):
+          temperaturas.append(int(input()))
+
+      acima = 0
+      print(acima)
+    hints:
+      - A média só fica conhecida depois da última leitura. Por isso a comparação precisa de outro laço.
+      - Calcule a soma com um acumulador ou com `sum` e divida pela quantidade de elementos.
+      - No segundo laço, some 1 a `acima` sempre que a temperatura for maior que a média.
+    solution: |
+      n = int(input())
+      temperaturas = []
+      for i in range(n):
+          temperaturas.append(int(input()))
+
+      media = sum(temperaturas) / n
+
+      acima = 0
+      for temperatura in temperaturas:
+          if temperatura > media:
+              acima += 1
+      print(acima)
+    solutionExplanation: >-
+      O programa percorre os dados duas vezes: uma para obter a média e outra para comparar. É a
+      lista que torna isso possível, pois ela conserva os valores depois da leitura. Se todas as
+      temperaturas forem iguais, nenhuma supera a média, e a resposta é 0.
+    tests:
+      - kind: output
+        name: quatro temperaturas
+        stdin: ["4", "31", "29", "33", "30"]
+        expectedOutput: "2"
+      - kind: output
+        name: todas iguais
+        stdin: ["3", "25", "25", "25"]
+        expectedOutput: "0"
+      - kind: output
+        name: uma única temperatura
+        stdin: ["1", "18"]
+        expectedOutput: "0"
+      - kind: output
+        name: temperaturas negativas
+        stdin: ["3", "-10", "-2", "-3"]
+        expectedOutput: "2"
+  - id: sem-repeticoes
+    title: Lista sem repetições
+    prompt: >-
+      Leia um inteiro N, maior ou igual a 1, e depois N números inteiros, um por linha. Monte uma
+      lista chamada `unicos` com cada número uma única vez, na ordem em que apareceu pela primeira
+      vez, e mostre-a com `print(unicos)`. Exemplo: para os 5 números 3, 7, 3, 1 e 7, a saída é
+      `[3, 7, 1]`.
+    starterCode: |
+      n = int(input())
+      unicos = []
+      for i in range(n):
+          numero = int(input())
+          unicos.append(numero)
+      print(unicos)
+    hints:
+      - O código inicial guarda todos os números. Em que condição um número não deveria entrar?
+      - Antes de acrescentar, verifique se o número já está na lista `unicos`.
+      - O operador `in` responde se um valor está em uma lista, e `not in` responde o contrário.
+    solution: |
+      n = int(input())
+      unicos = []
+      for i in range(n):
+          numero = int(input())
+          if numero not in unicos:
+              unicos.append(numero)
+      print(unicos)
+    solutionExplanation: >-
+      A própria lista de resultados serve de memória: ela diz quais números já apareceram. Como cada
+      número só entra na primeira vez, a ordem de chegada é preservada. Também não é preciso guardar
+      a lista completa, porque a decisão é tomada no momento da leitura.
+    tests:
+      - kind: output
+        name: repetições intercaladas
+        stdin: ["5", "3", "7", "3", "1", "7"]
+        expectedOutput: "[3, 7, 1]"
+      - kind: output
+        name: todos iguais
+        stdin: ["3", "4", "4", "4"]
+        expectedOutput: "[4]"
+      - kind: output
+        name: nenhuma repetição
+        stdin: ["3", "9", "0", "-9"]
+        expectedOutput: "[9, 0, -9]"
+      - kind: assertion
+        name: a lista se chama unicos
+        stdin: ["4", "2", "2", "5", "2"]
+        code: 'assert unicos == [2, 5], f"unicos deveria ser [2, 5], mas é {unicos}"'

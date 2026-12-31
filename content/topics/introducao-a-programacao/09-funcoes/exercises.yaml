@@ -1,0 +1,208 @@
+quiz:
+  - id: funcao-sem-return
+    prompt: >-
+      Uma função `f(x)` contém só a linha `print(x + 1)`. O programa executa `y = f(4)`. Quanto vale
+      `y`?
+    options: ["5", 'O texto `"5"`', "`None`", "4"]
+    answerIndex: 2
+    explanation: >-
+      O 5 aparece na tela, mas não é devolvido. Sem `return`, a chamada vale `None`. Para que `y`
+      valesse 5, a função precisaria ter `return x + 1`.
+  - id: parametro-e-atribuicao
+    prompt: >-
+      Uma função `mudar(x)` contém só a linha `x = 10`. O programa executa `x = 3`, `mudar(x)` e
+      `print(x)`. O que aparece?
+    options: ["3", "10", "None", "Uma mensagem de erro"]
+    answerIndex: 0
+    explanation: >-
+      O `x` da função é uma variável local, mesmo tendo o nome igual ao da variável de fora. A
+      atribuição faz só o nome local se referir a outro valor.
+  - id: parametro-e-lista
+    prompt: >-
+      Uma função `limpar(v)` contém só a linha `v = []`. O programa executa `dados = [1, 2]`,
+      `limpar(dados)` e `print(dados)`. O que aparece?
+    options: ["[]", "None", "Uma mensagem de erro", "[1, 2]"]
+    answerIndex: 3
+    explanation: >-
+      Atribuir ao parâmetro não modifica a lista recebida; só faz o nome local `v` se referir a uma
+      lista nova. O resultado seria outro se a função usasse um método que altera a lista, como
+      `v.append(3)`.
+  - id: valor-padrao
+    prompt: >-
+      Uma função é definida com `def preco_final(valor, desconto=5, taxa=0)` e devolve
+      `valor - desconto + taxa`. O que devolve a chamada `preco_final(100, taxa=8)`?
+    options: ["92", "103", "108", "95"]
+    answerIndex: 1
+    explanation: >-
+      `valor` recebe 100, `taxa` recebe 8 pelo nome e `desconto` fica com o valor padrão, 5. A conta é
+      100 - 5 + 8.
+  - id: return-encerra
+    prompt: >-
+      Uma função tem, nesta ordem, as linhas `print("A")`, `return 1` e `print("B")`. O programa
+      executa `print(f())`. O que aparece, uma linha por item?
+    options: ["A, B e 1", "1 e A", "A e 1", "Só 1"]
+    answerIndex: 2
+    explanation: >-
+      A função mostra A, encontra o `return` e termina, sem chegar à linha do B. O valor devolvido, 1,
+      é então mostrado pelo `print` externo.
+code:
+  - id: aplicar-desconto
+    title: Função de desconto
+    prompt: >-
+      Escreva a função `aplicar_desconto(preco, percentual)`, que devolve o preço depois do desconto.
+      O percentual é um número de 0 a 100 e, se não for informado, vale 10. A função não deve mostrar
+      nada na tela. Exemplos: `aplicar_desconto(200, 25)` devolve 150 e `aplicar_desconto(200)`
+      devolve 180.
+    starterCode: |
+      def aplicar_desconto(preco, percentual):
+          print(preco - percentual)
+    hints:
+      - O código inicial subtrai o próprio percentual. Quanto valem 25 por cento de 200?
+      - Quem chama a função precisa receber o resultado. Que comando faz isso?
+      - Para tornar um parâmetro opcional, dê a ele um valor na linha do `def`.
+    solution: |
+      def aplicar_desconto(preco, percentual=10):
+          desconto = preco * percentual / 100
+          return preco - desconto
+    solutionExplanation: >-
+      O valor padrão na definição torna o segundo argumento opcional. O `return` entrega o resultado a
+      quem chamou, que decide se vai mostrá-lo, guardá-lo ou usá-lo em outra conta. A variável
+      `desconto` é local e dá nome ao passo intermediário.
+    tests:
+      - kind: assertion
+        name: desconto de 25 por cento
+        stdin: []
+        code: |
+          resultado = aplicar_desconto(200, 25)
+          assert resultado is not None, "a função deveria devolver o resultado com return"
+          assert abs(resultado - 150) < 0.001, f"para 200 e 25, o esperado é 150, mas veio {resultado}"
+      - kind: assertion
+        name: percentual padrão de 10
+        stdin: []
+        code: |
+          resultado = aplicar_desconto(200)
+          assert resultado is not None, "a função deveria devolver o resultado com return"
+          assert abs(resultado - 180) < 0.001, f"para 200 sem percentual, o esperado é 180, mas veio {resultado}"
+      - kind: assertion
+        name: sem desconto e desconto total
+        stdin: []
+        code: |
+          assert aplicar_desconto(80, 0) == 80, "com 0 por cento, o preço não deveria mudar"
+          assert aplicar_desconto(80, 100) == 0, "com 100 por cento, o preço deveria ser 0"
+  - id: contar-primos
+    title: Uma função que usa outra
+    prompt: >-
+      Escreva duas funções. `eh_primo(numero)` recebe um inteiro maior ou igual a 0 e devolve `True`
+      se ele for primo ou `False` se não for. `contar_primos(limite)` devolve quantos primos existem
+      de 1 até `limite`, incluindo o próprio limite, e deve chamar `eh_primo`. Lembre que 0 e 1 não
+      são primos. Exemplo: `contar_primos(10)` devolve 4, por causa de 2, 3, 5 e 7.
+    starterCode: |
+      def eh_primo(numero):
+          for divisor in range(2, numero):
+              if numero % divisor == 0:
+                  return False
+              return True
+
+
+      def contar_primos(limite):
+          return 0
+    hints:
+      - Teste `eh_primo` antes de escrever a outra função. O que o código inicial responde para 9, e por quê?
+      - Só depois de testar todos os divisores é possível afirmar que o número é primo. Observe o recuo do último `return`.
+      - Trate os números menores que 2 no início de `eh_primo`, com um `return` próprio.
+      - Em `contar_primos`, use um contador e aumente-o sempre que `eh_primo` devolver `True`.
+    solution: |
+      def eh_primo(numero):
+          if numero < 2:
+              return False
+          for divisor in range(2, numero):
+              if numero % divisor == 0:
+                  return False
+          return True
+
+
+      def contar_primos(limite):
+          quantidade = 0
+          for numero in range(1, limite + 1):
+              if eh_primo(numero):
+                  quantidade += 1
+          return quantidade
+    solutionExplanation: >-
+      Cada função resolve uma parte. `eh_primo` usa o `return` para sair assim que encontra um
+      divisor, e o `return True` só é alcançado quando o laço termina sem achar nenhum. Com essa parte
+      pronta, `contar_primos` fica parecida com a descrição do problema.
+    tests:
+      - kind: assertion
+        name: eh_primo reconhece primos
+        stdin: []
+        code: |
+          for n in [2, 3, 13, 97]:
+              assert eh_primo(n) is True, f"eh_primo({n}) deveria devolver True"
+      - kind: assertion
+        name: eh_primo rejeita os demais
+        stdin: []
+        code: |
+          for n in [0, 1, 4, 9, 25, 100]:
+              assert eh_primo(n) is False, f"eh_primo({n}) deveria devolver False"
+      - kind: assertion
+        name: contar_primos em limites diferentes
+        stdin: []
+        code: |
+          for limite, esperado in [(1, 0), (2, 1), (10, 4), (13, 6)]:
+              obtido = contar_primos(limite)
+              assert obtido == esperado, f"contar_primos({limite}) deveria devolver {esperado}, mas devolveu {obtido}"
+  - id: ajustar-notas
+    title: Ajuste de notas sem efeito colateral
+    prompt: >-
+      Escreva a função `ajustar_notas(notas, bonus, maximo)`, que devolve uma nova lista com o bônus
+      somado a cada nota. Nenhuma nota da nova lista pode passar de `maximo`: se passar, ela vira
+      `maximo`. Se não for informado, `maximo` vale 100. A lista recebida não pode ser alterada.
+      Exemplo: `ajustar_notas([50, 95], 10)` devolve `[60, 100]`.
+    starterCode: |
+      def ajustar_notas(notas, bonus, maximo=100):
+          for i in range(len(notas)):
+              notas[i] += bonus
+          return notas
+    hints:
+      - Chame a função do código inicial e mostre a lista original depois. O que aconteceu com ela?
+      - Em vez de trocar os elementos da lista recebida, preencha com `append` uma lista criada dentro da função.
+      - Calcule a nota com o bônus em uma variável e compare-a com o máximo antes de acrescentá-la.
+    solution: |
+      def ajustar_notas(notas, bonus, maximo=100):
+          ajustadas = []
+          for nota in notas:
+              nova = nota + bonus
+              if nova > maximo:
+                  nova = maximo
+              ajustadas.append(nova)
+          return ajustadas
+    solutionExplanation: >-
+      O parâmetro `notas` é outro nome para a lista de quem chamou, então `notas[i] += bonus` a
+      alteraria. Criar a lista `ajustadas` evita esse efeito. Com uma lista vazia, o laço não executa,
+      e a função devolve uma lista vazia. `min(nota + bonus, maximo)` também limitaria o valor.
+    tests:
+      - kind: assertion
+        name: soma o bônus e respeita o máximo
+        stdin: []
+        code: |
+          resultado = ajustar_notas([50, 95], 10)
+          assert resultado == [60, 100], f"o esperado é [60, 100], mas veio {resultado}"
+      - kind: assertion
+        name: não altera a lista recebida
+        stdin: []
+        code: |
+          originais = [50, 95]
+          ajustar_notas(originais, 10)
+          assert originais == [50, 95], f"a lista original foi alterada para {originais}"
+      - kind: assertion
+        name: máximo informado
+        stdin: []
+        code: |
+          resultado = ajustar_notas([7, 9, 10], 1, 10)
+          assert resultado == [8, 10, 10], f"com máximo 10, o esperado é [8, 10, 10], mas veio {resultado}"
+      - kind: assertion
+        name: lista vazia
+        stdin: []
+        code: |
+          resultado = ajustar_notas([], 5)
+          assert resultado == [], f"para uma lista vazia, o esperado é [], mas veio {resultado}"

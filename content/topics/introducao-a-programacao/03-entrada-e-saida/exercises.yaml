@@ -1,0 +1,162 @@
+quiz:
+  - id: tipo-do-input
+    prompt: >-
+      A pessoa digita 25 quando o programa executa `idade = input()`. O que fica guardado em
+      `idade`?
+    options:
+      - "O número inteiro `25`"
+      - "O número decimal `25.0`"
+      - "Depende do que o programa fizer depois"
+      - 'O texto `"25"`'
+    answerIndex: 3
+    explanation: >-
+      `input` sempre devolve uma string, seja qual for a digitação. Para obter o número, é preciso
+      converter: `idade = int(input())`.
+  - id: soma-de-textos
+    prompt: >-
+      O programa executa `a = input()`, `b = input()` e `print(a + b)`. A pessoa digita 2 e depois
+      3. O que aparece na tela?
+    options: ["23", "5", "Uma mensagem de erro", "2 3"]
+    answerIndex: 0
+    explanation: >-
+      As duas variáveis guardam textos, e `+` entre textos junta um ao outro, sem espaço. Não há
+      erro, e por isso esse engano pode passar despercebido.
+  - id: fstring-formatada
+    prompt: 'Se `x = 3.14159`, o que `print(f"{x:.2f}")` mostra?'
+    options: ["3.14159", "x:.2f", "3.14", "3"]
+    answerIndex: 2
+    explanation: >-
+      O formato `.2f` apresenta o número com duas casas decimais. O valor guardado em `x` continua
+      sendo 3.14159.
+  - id: efeito-do-end
+    prompt: >-
+      O programa executa `print("A", end="-")` e depois `print("B")`. Qual é a saída?
+    options:
+      - "A na primeira linha e B na segunda"
+      - "A-B em uma única linha"
+      - "A- na primeira linha e B na segunda"
+      - "AB- em uma única linha"
+    answerIndex: 1
+    explanation: >-
+      `end` substitui a quebra de linha que `print` coloca no final. Com `end="-"`, o primeiro
+      `print` termina com um hífen, e o segundo continua na mesma linha.
+  - id: conversao-que-falha
+    prompt: Qual destas conversões interrompe o programa com erro?
+    options: ['`float("7")`', '`int("7.0")`', '`int("-7")`', '`float("7.0")`']
+    answerIndex: 1
+    explanation: >-
+      `int` só aceita textos que representam inteiros, e o ponto em `"7.0"` já impede a conversão.
+      `float` aceita textos com ou sem casas decimais, e o sinal de menos é permitido nos dois.
+code:
+  - id: frase-de-apresentacao
+    title: Frase de apresentação
+    prompt: >-
+      Leia um nome e depois uma cidade, cada um em uma linha. Mostre a frase no formato
+      `Ana mora em Patos.`, trocando o nome e a cidade pelos valores lidos. Atenção ao ponto final,
+      que fica colado na cidade.
+    starterCode: |
+      nome = input()
+      print("nome mora em cidade.")
+    hints:
+      - O programa ainda não lê a cidade. Você precisa de mais uma leitura.
+      - Dentro de aspas comuns, `nome` é só uma palavra. Que recurso encaixa o valor de uma variável em um texto?
+      - Em uma f-string, cada variável fica entre chaves, e o ponto final vem logo depois da última chave.
+    solution: |
+      nome = input()
+      cidade = input()
+      print(f"{nome} mora em {cidade}.")
+    solutionExplanation: >-
+      Como os dois dados são textos, nenhuma conversão é necessária. A f-string dá controle sobre
+      cada espaço. Com vírgulas no `print`, sairia um espaço indesejado antes do ponto final.
+    tests:
+      - kind: output
+        name: nome e cidade simples
+        stdin: ["Ana", "Patos"]
+        expectedOutput: Ana mora em Patos.
+      - kind: output
+        name: cidade com duas palavras
+        stdin: ["Rui", "João Pessoa"]
+        expectedOutput: Rui mora em João Pessoa.
+      - kind: output
+        name: nome composto
+        stdin: ["Maria Clara", "Sousa"]
+        expectedOutput: Maria Clara mora em Sousa.
+  - id: total-da-compra
+    title: Total da compra
+    prompt: >-
+      Leia o preço unitário de um produto, que pode ter casas decimais, e depois a quantidade, um
+      número inteiro. Mostre o total no formato `Total: R$ 13.50`, sempre com duas casas decimais e
+      ponto como separador. Exemplo: para preço 4.5 e quantidade 3, a saída é `Total: R$ 13.50`.
+    starterCode: |
+      preco = input()
+      quantidade = input()
+      print("Total: R$")
+    hints:
+      - O que `input` devolve não serve para multiplicar. De que tipo deve ser cada um dos dois valores?
+      - Converta o preço com `float` e a quantidade com `int`, e guarde o produto em uma variável.
+      - Na f-string, o formato `:.2f` dentro das chaves fixa as duas casas decimais.
+    solution: |
+      preco = float(input())
+      quantidade = int(input())
+      total = preco * quantidade
+      print(f"Total: R$ {total:.2f}")
+    solutionExplanation: >-
+      Cada dado é convertido para o tipo que combina com seu significado. O cálculo fica separado
+      da apresentação, e o formato `:.2f` só afeta o texto exibido. Ele também completa com zeros,
+      e por isso 13.5 aparece como 13.50.
+    tests:
+      - kind: output
+        name: preço com casa decimal
+        stdin: ["4.5", "3"]
+        expectedOutput: "Total: R$ 13.50"
+      - kind: output
+        name: preço inteiro
+        stdin: ["10", "2"]
+        expectedOutput: "Total: R$ 20.00"
+      - kind: output
+        name: quantidade zero
+        stdin: ["7.9", "0"]
+        expectedOutput: "Total: R$ 0.00"
+      - kind: output
+        name: preço com centavos
+        stdin: ["19.99", "12"]
+        expectedOutput: "Total: R$ 239.88"
+  - id: horario-formatado
+    title: Horário no formato HH:MM
+    prompt: >-
+      Leia a quantidade de minutos passados desde a meia-noite, um inteiro de 0 a 1439. Mostre o
+      horário correspondente no formato `HH:MM`, com dois dígitos em cada parte. Exemplo: para 545,
+      a saída é `09:05`.
+    starterCode: |
+      total = int(input())
+      print(total, "00", sep=":")
+    hints:
+      - Separe o total em horas completas e minutos restantes, como na conversão de durações.
+      - Os operadores `//` e `%` com 60 resolvem a conta. O que falta é o zero à esquerda.
+      - O formato `:02d` em uma f-string completa um inteiro com zero até ter dois dígitos.
+    solution: |
+      total = int(input())
+      horas = total // 60
+      minutos = total % 60
+      print(f"{horas:02d}:{minutos:02d}")
+    solutionExplanation: >-
+      A conta é a mesma da conversão de durações. Os dois-pontos entre as chaves são texto comum,
+      enquanto os que estão dentro das chaves introduzem o formato. O `02d` afeta só a exibição:
+      `horas` continua sendo o número 9, e não o texto "09".
+    tests:
+      - kind: output
+        name: zero à esquerda nas duas partes
+        stdin: ["545"]
+        expectedOutput: "09:05"
+      - kind: output
+        name: meia-noite
+        stdin: ["0"]
+        expectedOutput: "00:00"
+      - kind: output
+        name: último minuto do dia
+        stdin: ["1439"]
+        expectedOutput: "23:59"
+      - kind: output
+        name: hora exata
+        stdin: ["600"]
+        expectedOutput: "10:00"

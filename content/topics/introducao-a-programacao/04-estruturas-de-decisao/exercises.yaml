@@ -1,0 +1,209 @@
+quiz:
+  - id: primeiro-caminho-verdadeiro
+    prompt: >-
+      Um programa testa `if x > 5`, que mostra A, depois `elif x > 10`, que mostra B, e por fim
+      `else`, que mostra C. O que aparece quando `x` vale 12?
+    options: ["B", "A e B", "A", "C"]
+    answerIndex: 2
+    explanation: >-
+      As condições são testadas em ordem, e só o primeiro bloco verdadeiro executa. Como 12 é maior
+      que 5, aparece A e o restante é ignorado. O bloco B nunca seria alcançado, porque todo número
+      maior que 10 também é maior que 5.
+  - id: condicao-de-intervalo
+    prompt: Qual condição é verdadeira somente quando `idade` está entre 18 e 65, incluindo os dois extremos?
+    options:
+      - "`idade >= 18 and idade <= 65`"
+      - "`idade >= 18 or idade <= 65`"
+      - "`idade > 18 and idade < 65`"
+      - "`not (idade >= 18 and idade <= 65)`"
+    answerIndex: 0
+    explanation: >-
+      As duas exigências valem ao mesmo tempo, então o operador é `and`. Com `or`, qualquer idade
+      passaria, pois todo número é maior ou igual a 18 ou menor ou igual a 65. A versão com `>` e
+      `<` deixa os extremos de fora.
+  - id: negacao-de-and
+    prompt: Qual expressão equivale a `not (a and b)`?
+    options:
+      - "`not a and not b`"
+      - "`a or b`"
+      - "`not a and b`"
+      - "`not a or not b`"
+    answerIndex: 3
+    explanation: >-
+      `a and b` deixa de ser verdadeiro assim que uma das partes é falsa. Basta, portanto, que `a`
+      seja falso ou que `b` seja falso. A opção `not a and not b` exigiria que as duas fossem
+      falsas.
+  - id: ifs-independentes
+    prompt: >-
+      Com `n = 6`, um programa testa `if n % 2 == 0`, que mostra par, e em seguida, em outro `if`
+      separado, testa `n % 3 == 0`, que mostra múltiplo de 3. O que aparece?
+    options:
+      - Só par
+      - par e depois múltiplo de 3
+      - Só múltiplo de 3
+      - Nada
+    answerIndex: 1
+    explanation: >-
+      Dois comandos `if` separados são duas decisões independentes, e as duas condições são
+      verdadeiras para 6. Só a primeira mensagem apareceria se o segundo teste fosse um `elif`.
+  - id: or-incompleto
+    prompt: >-
+      Com `cor = "azul"`, o que faz a condição `cor == "verde" or "amarelo"`?
+    options:
+      - "É falsa, porque azul não é nenhuma das duas cores"
+      - "Provoca um erro de sintaxe"
+      - "É tratada como verdadeira, seja qual for a cor"
+      - "É verdadeira só quando a cor é amarelo"
+    answerIndex: 2
+    explanation: >-
+      O lado direito do `or` é só o texto `"amarelo"`, que não é comparado com nada. Um texto não
+      vazio conta como verdadeiro em uma condição. O correto é repetir a comparação:
+      `cor == "verde" or cor == "amarelo"`.
+code:
+  - id: situacao-na-disciplina
+    title: Situação na disciplina
+    prompt: >-
+      Em uma disciplina, quem tem média maior ou igual a 70 está aprovado. Quem tem média maior ou
+      igual a 40 e menor que 70 faz avaliação final. Abaixo de 40, a pessoa está reprovada. Leia a
+      média, que pode ter casas decimais, e mostre exatamente uma destas opções: `Aprovado`,
+      `Avaliação final` ou `Reprovado`.
+    starterCode: |
+      media = float(input())
+      if media > 70:
+          print("Aprovado")
+      if media > 40:
+          print("Avaliação final")
+      print("Reprovado")
+    hints:
+      - Execute o código inicial com a média 85. Quantas mensagens aparecem, e por quê?
+      - As três situações se excluem. Que comandos fazem com que só um caminho seja executado?
+      - Confira também as fronteiras. O que o enunciado diz sobre as médias 70 e 40 exatas?
+    solution: |
+      media = float(input())
+      if media >= 70:
+          print("Aprovado")
+      elif media >= 40:
+          print("Avaliação final")
+      else:
+          print("Reprovado")
+    solutionExplanation: >-
+      A sequência `if`, `elif` e `else` garante uma única mensagem. O segundo teste não precisa
+      conferir se a média é menor que 70: se fosse 70 ou mais, o primeiro bloco já teria sido
+      executado. O `>=` inclui as fronteiras, como pede o enunciado.
+    tests:
+      - kind: output
+        name: média alta
+        stdin: ["85"]
+        expectedOutput: Aprovado
+      - kind: output
+        name: exatamente 70
+        stdin: ["70"]
+        expectedOutput: Aprovado
+      - kind: output
+        name: logo abaixo de 70
+        stdin: ["69.9"]
+        expectedOutput: Avaliação final
+      - kind: output
+        name: exatamente 40
+        stdin: ["40"]
+        expectedOutput: Avaliação final
+      - kind: output
+        name: logo abaixo de 40
+        stdin: ["39.9"]
+        expectedOutput: Reprovado
+  - id: frete-da-loja
+    title: Frete da loja
+    prompt: >-
+      Uma loja cobra frete de 10 reais para entregas na mesma cidade e de 25 reais para outras
+      cidades. O frete é grátis em compras de 200 reais ou mais, mas só para a mesma cidade. Em
+      compras de 200 reais ou mais para outras cidades, o frete cai para 15 reais. Leia o valor da
+      compra, que pode ter casas decimais, e depois `s` se a entrega for na mesma cidade ou `n` se
+      não for. Mostre só o valor do frete, como número inteiro: `0`, `10`, `15` ou `25`.
+    starterCode: |
+      valor = float(input())
+      mesma_cidade = input() == "s"
+      frete = 25
+      print(frete)
+    hints:
+      - Há duas perguntas com duas respostas cada. Liste as quatro combinações e o frete de cada uma.
+      - Você pode decidir primeiro pela cidade e, dentro de cada caso, pelo valor da compra.
+      - "`mesma_cidade` já guarda verdadeiro ou falso, então pode ser usada diretamente em um `if`."
+    solution: |
+      valor = float(input())
+      mesma_cidade = input() == "s"
+      compra_grande = valor >= 200
+
+      if mesma_cidade and compra_grande:
+          frete = 0
+      elif mesma_cidade:
+          frete = 10
+      elif compra_grande:
+          frete = 15
+      else:
+          frete = 25
+
+      print(frete)
+    solutionExplanation: >-
+      Dar um nome à condição `valor >= 200` deixa as decisões parecidas com o texto do enunciado. O
+      primeiro teste trata o caso mais específico, em que as duas condições valem. Depois dele, o
+      `elif mesma_cidade` só é alcançado em compras menores. Um `if` aninhado também resolveria.
+    tests:
+      - kind: output
+        name: compra pequena na mesma cidade
+        stdin: ["50", "s"]
+        expectedOutput: "10"
+      - kind: output
+        name: exatamente 200 na mesma cidade
+        stdin: ["200", "s"]
+        expectedOutput: "0"
+      - kind: output
+        name: logo abaixo de 200 em outra cidade
+        stdin: ["199.99", "n"]
+        expectedOutput: "25"
+      - kind: output
+        name: compra grande para outra cidade
+        stdin: ["350", "n"]
+        expectedOutput: "15"
+  - id: ano-bissexto
+    title: Ano bissexto
+    prompt: >-
+      Um ano é bissexto quando é divisível por 4, com uma exceção: anos divisíveis por 100 só são
+      bissextos se também forem divisíveis por 400. Leia um ano, um inteiro positivo, e mostre
+      `bissexto` ou `comum`. Exemplos: 2024 é bissexto, 1900 é comum e 2000 é bissexto.
+    starterCode: |
+      ano = int(input())
+      if ano % 4 == 0:
+          print("bissexto")
+      else:
+          print("comum")
+    hints:
+      - O código inicial acerta a maioria dos anos. Em quais dos exemplos do enunciado ele falha?
+      - Há dois jeitos de um ano ser bissexto. Descreva cada um em português antes de programar.
+      - O primeiro jeito é ser divisível por 4 e não ser divisível por 100. Falta juntar o segundo jeito com `or`.
+    solution: |
+      ano = int(input())
+      if (ano % 4 == 0 and ano % 100 != 0) or ano % 400 == 0:
+          print("bissexto")
+      else:
+          print("comum")
+    solutionExplanation: >-
+      A condição junta dois casos com `or`: os anos divisíveis por 4 que não são divisíveis por 100 e
+      os divisíveis por 400. Os parênteses não mudam o resultado, porque `and` já é avaliado antes de
+      `or`, mas deixam os dois casos visíveis para quem lê.
+    tests:
+      - kind: output
+        name: divisível por 4
+        stdin: ["2024"]
+        expectedOutput: bissexto
+      - kind: output
+        name: não divisível por 4
+        stdin: ["2023"]
+        expectedOutput: comum
+      - kind: output
+        name: divisível por 100, mas não por 400
+        stdin: ["1900"]
+        expectedOutput: comum
+      - kind: output
+        name: divisível por 400
+        stdin: ["2000"]
+        expectedOutput: bissexto

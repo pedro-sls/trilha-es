@@ -1,0 +1,195 @@
+quiz:
+  - id: valores-do-range
+    prompt: Quais valores `range(2, 10, 3)` produz?
+    options: ["2, 5, 8, 11", "3, 6, 9", "2, 5, 8", "2, 3, 4, 5, 6, 7, 8, 9"]
+    answerIndex: 2
+    explanation: >-
+      A contagem começa em 2 e avança de 3 em 3 enquanto for menor que 10. Depois do 8 viria 11, que
+      passa do limite.
+  - id: iteracoes-do-while
+    prompt: >-
+      Antes de um laço, `n` vale 10. O laço é `while n > 0` e o bloco contém só `n -= 3`. Quantas
+      vezes o bloco executa?
+    options: ["4", "3", "10", "O laço nunca termina"]
+    answerIndex: 0
+    explanation: >-
+      Os valores de `n` são 10, 7, 4, 1 e depois -2. O bloco executa quando `n` vale 10, 7, 4 e 1, ou
+      seja, 4 vezes. Dividir 10 por 3 e ficar com 3 esquece a iteração em que `n` vale 1.
+  - id: while-que-nao-executa
+    prompt: >-
+      Com `x = 5`, o programa encontra `while x < 5`, cujo bloco mostra `x` e soma 1 a ele. O que
+      acontece?
+    options:
+      - Mostra 5 uma vez e termina
+      - Repete para sempre
+      - Para com uma mensagem de erro
+      - O bloco não executa e o programa segue adiante
+    answerIndex: 3
+    explanation: >-
+      A condição é testada antes da primeira iteração. Como 5 não é menor que 5, o bloco é pulado.
+      Um `while` pode executar o bloco zero vezes, e isso não é um erro.
+  - id: acumulador-de-produto
+    prompt: >-
+      Você quer multiplicar todos os números de 1 a 5, guardando o resultado em `produto`. Que valor
+      `produto` deve ter antes do laço?
+    options: ["0", "1", "5", "Nenhum, pois o laço cria a variável"]
+    answerIndex: 1
+    explanation: >-
+      Multiplicar por 1 não altera o resultado, então 1 é o ponto de partida neutro. Com 0, todos os
+      produtos dariam 0. Sem valor inicial, `produto *= n` usaria uma variável que não existe.
+  - id: escolha-do-laco
+    prompt: Em qual destas situações `while` é mais adequado do que `for` com `range`?
+    options:
+      - Mostrar a tabuada do 7, de 1 a 10
+      - Ler exatamente 12 valores, um por mês
+      - Pedir a senha até a pessoa acertar
+      - Somar os números pares de 2 a 100
+    answerIndex: 2
+    explanation: >-
+      Não dá para saber quantas tentativas a pessoa fará, e a parada depende do que for digitado.
+      Nas outras situações, a quantidade de repetições já é conhecida antes de o laço começar.
+code:
+  - id: soma-dos-pares
+    title: Soma dos pares
+    prompt: >-
+      Leia um inteiro N, maior ou igual a 1, e mostre a soma de todos os números pares de 1 até N,
+      incluindo N se ele for par. Se não houver nenhum par, mostre `0`. Exemplo: para 6, a saída é
+      `12`, pois 2 + 4 + 6 é 12.
+    starterCode: |
+      n = int(input())
+      soma = 0
+      for numero in range(1, n):
+          soma += numero
+      print(soma)
+    hints:
+      - Para N igual a 6, quais valores o laço do código inicial percorre? O 6 está entre eles?
+      - Falta escolher quais números entram na soma. O que o resto da divisão por 2 informa?
+      - Outra opção é fazer o `range` começar em 2 e avançar de 2 em 2, sem nenhum `if`.
+    solution: |
+      n = int(input())
+      soma = 0
+      for numero in range(2, n + 1, 2):
+          soma += numero
+      print(soma)
+    solutionExplanation: >-
+      Com início em 2 e passo 2, o `range` já produz só números pares, e `n + 1` garante que N seja
+      incluído quando for par. Para N igual a 1, a sequência é vazia, o bloco não executa e a soma
+      continua 0. Percorrer de 1 a N com um `if numero % 2 == 0` também está certo.
+    tests:
+      - kind: output
+        name: N par
+        stdin: ["6"]
+        expectedOutput: "12"
+      - kind: output
+        name: N ímpar
+        stdin: ["7"]
+        expectedOutput: "12"
+      - kind: output
+        name: nenhum par
+        stdin: ["1"]
+        expectedOutput: "0"
+      - kind: output
+        name: N maior
+        stdin: ["100"]
+        expectedOutput: "2550"
+  - id: media-com-sentinela
+    title: Média até o fim da lista
+    prompt: >-
+      Leia notas, uma por linha, até que seja digitado -1, que apenas encerra a leitura e não é uma
+      nota. As notas podem ter casas decimais. Mostre a média com duas casas decimais, no formato
+      `Média: 7.50`. Se nenhuma nota for digitada antes do -1, mostre `Nenhuma nota`.
+    starterCode: |
+      nota = float(input())
+      soma = 0
+      quantidade = 0
+      print(f"Média: {soma:.2f}")
+    hints:
+      - Você precisa de um laço que continue enquanto o valor lido for diferente do sentinela.
+      - Dentro do bloco, atualize a soma e a quantidade e só depois leia a próxima nota.
+      - Dividir por zero interrompe o programa. Confira a quantidade antes de calcular a média.
+    solution: |
+      soma = 0
+      quantidade = 0
+      nota = float(input())
+      while nota != -1:
+          soma += nota
+          quantidade += 1
+          nota = float(input())
+
+      if quantidade == 0:
+          print("Nenhuma nota")
+      else:
+          print(f"Média: {soma / quantidade:.2f}")
+    solutionExplanation: >-
+      A leitura antes do laço permite que o primeiro teste já tenha um valor, e a leitura no fim do
+      bloco faz com que o -1 seja testado antes de ser somado. O `if` final trata a lista vazia, que
+      causaria uma divisão por zero.
+    tests:
+      - kind: output
+        name: duas notas
+        stdin: ["8", "7", "-1"]
+        expectedOutput: "Média: 7.50"
+      - kind: output
+        name: nenhuma nota
+        stdin: ["-1"]
+        expectedOutput: Nenhuma nota
+      - kind: output
+        name: uma nota zero
+        stdin: ["0", "-1"]
+        expectedOutput: "Média: 0.00"
+      - kind: output
+        name: notas com casas decimais
+        stdin: ["6.5", "9", "10", "4.5", "-1"]
+        expectedOutput: "Média: 7.50"
+  - id: numero-primo
+    title: Número primo
+    prompt: >-
+      Um número primo é um inteiro maior que 1 que só é divisível por 1 e por ele mesmo. Leia um
+      inteiro maior ou igual a 0 e mostre `primo` ou `não primo`.
+    starterCode: |
+      numero = int(input())
+      if numero % 2 == 0:
+          print("não primo")
+      else:
+          print("primo")
+    hints:
+      - O código inicial testa só o divisor 2. Quais outros divisores precisam ser testados?
+      - Comece supondo que o número é primo e mude de ideia se encontrar um divisor entre 2 e o número menos 1.
+      - A resposta só pode ser mostrada depois do laço. E o que a definição diz sobre 0 e 1?
+    solution: |
+      numero = int(input())
+      primo = numero > 1
+      for divisor in range(2, numero):
+          if numero % divisor == 0:
+              primo = False
+              break
+
+      if primo:
+          print("primo")
+      else:
+          print("não primo")
+    solutionExplanation: >-
+      A variável `primo` começa com a resposta certa para 0 e 1, casos em que o `range` é vazio e o
+      laço não executa. Para os demais, basta um divisor para mudar a resposta, e o `break` evita
+      testes inúteis. O número 2 também dá certo: não há divisores a testar, e ele continua primo.
+    tests:
+      - kind: output
+        name: primo ímpar
+        stdin: ["13"]
+        expectedOutput: primo
+      - kind: output
+        name: ímpar que não é primo
+        stdin: ["9"]
+        expectedOutput: não primo
+      - kind: output
+        name: o único primo par
+        stdin: ["2"]
+        expectedOutput: primo
+      - kind: output
+        name: o número 1
+        stdin: ["1"]
+        expectedOutput: não primo
+      - kind: output
+        name: o número 0
+        stdin: ["0"]
+        expectedOutput: não primo

@@ -1,0 +1,240 @@
+quiz:
+  - id: acesso-por-indices
+    prompt: Com `m = [[1, 2, 3], [4, 5, 6]]`, qual expressão acessa o número 6?
+    options: ["`m[2][3]`", "`m[2][1]`", "`m[1][2]`", "`m[1, 2]`"]
+    answerIndex: 2
+    explanation: >-
+      O 6 está na segunda linha, de índice 1, e na terceira coluna, de índice 2. A linha vem primeiro.
+      A forma `m[1, 2]` causa erro em listas do Python, porque cada índice precisa dos próprios
+      colchetes.
+  - id: dimensoes-da-matriz
+    prompt: Com `m = [[0, 0, 0, 0], [0, 0, 0, 0]]`, quanto valem `len(m)` e `len(m[0])`?
+    options: ["2 e 4", "4 e 2", "8 e 4", "8 e 2"]
+    answerIndex: 0
+    explanation: >-
+      `m` é uma lista com 2 elementos, que são as linhas. `m[0]` é a primeira linha, com 4 elementos.
+      `len(m)` não conta todos os números da matriz, só a quantidade de linhas.
+  - id: linhas-compartilhadas
+    prompt: >-
+      O programa executa `linha = [0, 0]`, `m = [linha, linha]` e `m[0][1] = 7`. Como fica `m`?
+    options:
+      - "[[0, 7], [0, 0]]"
+      - "[[7, 0], [0, 0]]"
+      - "[[0, 0], [0, 0]]"
+      - "[[0, 7], [0, 7]]"
+    answerIndex: 3
+    explanation: >-
+      As duas posições de `m` se referem à mesma lista, então a mudança aparece nas duas linhas. Para
+      ter linhas independentes, é preciso criar uma lista nova para cada uma.
+  - id: iteracoes-aninhadas
+    prompt: >-
+      Um `for i in range(3)` contém um `for j in range(4)`, e o bloco interno tem um `print`. Quantas
+      vezes esse `print` executa?
+    options: ["7", "12", "4", "3"]
+    answerIndex: 1
+    explanation: >-
+      Para cada um dos 3 valores de `i`, o laço interno executa por completo, com 4 iterações. São 3
+      vezes 4, e não 3 mais 4.
+  - id: o-que-o-laco-soma
+    prompt: >-
+      Em uma matriz quadrada `m`, um laço em que `i` vai de 0 até a última linha soma `m[i][0]`. O
+      que está sendo somado?
+    options:
+      - A primeira linha
+      - A diagonal principal
+      - A matriz inteira
+      - A primeira coluna
+    answerIndex: 3
+    explanation: >-
+      A linha varia e a coluna fica fixa em 0, o que percorre a primeira coluna de cima para baixo. A
+      primeira linha seria `m[0][i]`, e a diagonal principal seria `m[i][i]`.
+code:
+  - id: soma-de-cada-linha
+    title: Soma de cada linha
+    prompt: >-
+      Leia o número de linhas e o número de colunas de uma matriz, ambos maiores ou iguais a 1, um
+      por linha. O programa já lê em seguida os elementos, que são inteiros informados um por linha,
+      e monta a matriz. Mostre a soma dos elementos de cada linha da matriz, uma soma por linha da
+      saída. Exemplo: para a matriz `[[1, 2, 3], [4, 5, 6]]`, a saída é `6` e depois `15`.
+    starterCode: |
+      linhas = int(input())
+      colunas = int(input())
+      matriz = []
+      for i in range(linhas):
+          linha = []
+          for j in range(colunas):
+              linha.append(int(input()))
+          matriz.append(linha)
+
+      print(matriz)
+    hints:
+      - Ao percorrer a matriz com um `for`, o que a variável do laço recebe em cada iteração?
+      - Cada linha é uma lista comum. Some os elementos dela como você faria com um vetor.
+      - Se usar um acumulador, ele precisa voltar a zero a cada nova linha.
+    solution: |
+      linhas = int(input())
+      colunas = int(input())
+      matriz = []
+      for i in range(linhas):
+          linha = []
+          for j in range(colunas):
+              linha.append(int(input()))
+          matriz.append(linha)
+
+      for linha in matriz:
+          print(sum(linha))
+    solutionExplanation: >-
+      Como a matriz é uma lista de linhas, um único laço entrega cada linha pronta, e `sum` faz a
+      soma. Com laços aninhados e um acumulador zerado a cada linha, o resultado seria o mesmo.
+    tests:
+      - kind: output
+        name: matriz 2 por 3
+        stdin: ["2", "3", "1", "2", "3", "4", "5", "6"]
+        expectedOutput: |-
+          6
+          15
+      - kind: output
+        name: matriz 3 por 1
+        stdin: ["3", "1", "7", "0", "-7"]
+        expectedOutput: |-
+          7
+          0
+          -7
+      - kind: output
+        name: um único elemento
+        stdin: ["1", "1", "9"]
+        expectedOutput: "9"
+  - id: matriz-transposta
+    title: Matriz transposta
+    prompt: >-
+      A transposta de uma matriz troca linhas por colunas: a primeira linha vira a primeira coluna, e
+      assim por diante. O programa já lê o número de linhas, o número de colunas e os elementos,
+      inteiros informados um por linha. Mostre a transposta, com uma linha da matriz por linha da
+      saída e os valores separados por um espaço. Exemplo: para `[[1, 2, 3], [4, 5, 6]]`, a saída tem
+      três linhas: `1 4`, `2 5` e `3 6`.
+    starterCode: |
+      linhas = int(input())
+      colunas = int(input())
+      matriz = []
+      for i in range(linhas):
+          linha = []
+          for j in range(colunas):
+              linha.append(int(input()))
+          matriz.append(linha)
+
+      for i in range(linhas):
+          for j in range(colunas):
+              print(matriz[i][j], end=" ")
+          print()
+    hints:
+      - Quantas linhas a transposta tem, se a matriz original é 2 por 3?
+      - Cada linha da saída é uma coluna da matriz original. Qual índice fica fixo enquanto ela é mostrada?
+      - Inverta a ordem dos dois laços da exibição e mantenha a linha como primeiro índice no acesso ao elemento.
+    solution: |
+      linhas = int(input())
+      colunas = int(input())
+      matriz = []
+      for i in range(linhas):
+          linha = []
+          for j in range(colunas):
+              linha.append(int(input()))
+          matriz.append(linha)
+
+      for j in range(colunas):
+          for i in range(linhas):
+              print(matriz[i][j], end=" ")
+          print()
+    solutionExplanation: >-
+      A exibição percorre a matriz por colunas: `j` fica fixo no laço externo e `i` varia no interno.
+      O acesso continua sendo `matriz[i][j]`, pois a matriz original não mudou. O espaço que sobra no
+      fim de cada linha é ignorado na correção.
+    tests:
+      - kind: output
+        name: matriz 2 por 3
+        stdin: ["2", "3", "1", "2", "3", "4", "5", "6"]
+        expectedOutput: |-
+          1 4
+          2 5
+          3 6
+      - kind: output
+        name: matriz quadrada
+        stdin: ["2", "2", "1", "2", "3", "4"]
+        expectedOutput: |-
+          1 3
+          2 4
+      - kind: output
+        name: uma única linha
+        stdin: ["1", "3", "7", "8", "9"]
+        expectedOutput: |-
+          7
+          8
+          9
+  - id: matriz-simetrica
+    title: Matriz simétrica
+    prompt: >-
+      Uma matriz quadrada é simétrica quando o elemento da linha i e coluna j é igual ao da linha j e
+      coluna i, para todas as posições. O programa já lê a ordem N, maior ou igual a 1, e os N vezes N
+      elementos inteiros, um por linha. Mostre `simétrica` ou `não simétrica`. Exemplo: a matriz
+      `[[1, 2], [2, 5]]` é simétrica.
+    starterCode: |
+      n = int(input())
+      matriz = []
+      for i in range(n):
+          linha = []
+          for j in range(n):
+              linha.append(int(input()))
+          matriz.append(linha)
+
+      if matriz[0][0] == matriz[n - 1][n - 1]:
+          print("simétrica")
+      else:
+          print("não simétrica")
+    hints:
+      - Desenhe uma matriz 3 por 3 e ligue os pares de posições que precisam ser iguais.
+      - Uma única diferença já basta para a resposta ser negativa. Que valor inicial faz sentido para uma variável que guarda a resposta?
+      - Percorra todas as posições com dois laços, compare cada elemento com o seu par e mostre a resposta só depois dos laços.
+    solution: |
+      n = int(input())
+      matriz = []
+      for i in range(n):
+          linha = []
+          for j in range(n):
+              linha.append(int(input()))
+          matriz.append(linha)
+
+      simetrica = True
+      for i in range(n):
+          for j in range(i):
+              if matriz[i][j] != matriz[j][i]:
+                  simetrica = False
+
+      if simetrica:
+          print("simétrica")
+      else:
+          print("não simétrica")
+    solutionExplanation: >-
+      A resposta começa como verdadeira e muda se algum par for diferente, como na busca por divisores
+      de um número primo. O laço interno vai só até `i`, o que percorre a parte abaixo da diagonal e
+      compara cada par uma vez. Percorrer a matriz toda daria o mesmo resultado, com comparações
+      repetidas.
+    tests:
+      - kind: output
+        name: simétrica 2 por 2
+        stdin: ["2", "1", "2", "2", "5"]
+        expectedOutput: simétrica
+      - kind: output
+        name: um par diferente
+        stdin: ["3", "1", "2", "3", "2", "4", "5", "3", "6", "1"]
+        expectedOutput: não simétrica
+      - kind: output
+        name: simétrica 3 por 3
+        stdin: ["3", "1", "2", "3", "2", "4", "5", "3", "5", "6"]
+        expectedOutput: simétrica
+      - kind: output
+        name: um único elemento
+        stdin: ["1", "8"]
+        expectedOutput: simétrica
+      - kind: output
+        name: diferença no primeiro par
+        stdin: ["3", "1", "2", "3", "9", "4", "5", "3", "5", "1"]
+        expectedOutput: não simétrica
