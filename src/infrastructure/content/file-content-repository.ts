@@ -54,6 +54,7 @@ export class FileContentRepository implements ContentRepository {
     return {
       ...source.summary,
       ...source.details,
+      sourcePath: source.file,
       explanation: await renderMarkdown(explanation),
       commonMistakes: await renderMarkdown(commonMistakes),
       industryUse: await renderMarkdown(industryUse),

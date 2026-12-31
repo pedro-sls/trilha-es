@@ -1,5 +1,6 @@
 import MiniSearch from "minisearch";
 import type { ContentRepository } from "./ports";
+import { disciplinePath, topicPath } from "./routes";
 
 export interface SearchDocument {
   readonly id: string;
@@ -48,7 +49,7 @@ export async function buildSearchDocuments(
     const plan = await repository.findPlan(discipline.slug);
     return {
       id: `discipline:${discipline.slug}`,
-      url: `/materias/${discipline.slug}/`,
+      url: disciplinePath(discipline.slug),
       title: discipline.name,
       kind: "discipline" as const,
       disciplineName: discipline.name,
@@ -61,7 +62,7 @@ export async function buildSearchDocuments(
     const sections = [topic?.explanation, topic?.commonMistakes, topic?.industryUse];
     return {
       id: `topic:${summary.id}`,
-      url: `/materias/${summary.id}/`,
+      url: topicPath(summary.id),
       title: summary.title,
       kind: "topic" as const,
       disciplineName: curriculum.findBySlug(summary.disciplineSlug)?.name ?? "",

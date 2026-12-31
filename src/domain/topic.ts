@@ -70,6 +70,8 @@ export interface TopicSummary {
 export type SafeHtml = string & { readonly __brand: "SafeHtml" };
 
 export interface Topic extends TopicSummary {
+  /** Repository path of the text, so readers can suggest corrections. */
+  readonly sourcePath: string;
   readonly explanation: SafeHtml;
   readonly commonMistakes: SafeHtml;
   readonly industryUse: SafeHtml;

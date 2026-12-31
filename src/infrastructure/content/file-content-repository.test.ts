@@ -132,6 +132,7 @@ describe("FileContentRepository", () => {
     ]);
     const topic = await repository().findTopic("programacao", "variaveis");
     expect(topic).toMatchObject({
+      sourcePath: `content/${FOLDER}/topic.md`,
       explanation: "<p>Texto.</p>",
       commonMistakes: "<p>Erro.</p>",
       industryUse: "<p>Uso.</p>",

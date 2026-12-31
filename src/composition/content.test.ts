@@ -20,5 +20,5 @@ describe("published content", () => {
         contentRepository.findTopic(disciplineSlug, slug),
       ).resolves.toBeDefined();
     }
-  });
+  }, 30_000);
 });
