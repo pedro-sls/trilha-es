@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { REPOSITORY_URL } from "@/components/site";
+import { PRIVACY_CONTACT_URL } from "@/components/site";
 
 export const metadata: Metadata = {
   title: "Privacidade",
@@ -31,21 +31,42 @@ export default function PrivacyPage() {
           Usamos esses dados apenas para reconhecer sua conta e mostrar seu progresso em
           outros aparelhos. O código que você escreve nos exercícios não é enviado.
         </p>
-        <h2>Onde os dados ficam</h2>
+        <h2>Por que guardamos</h2>
         <p>
-          O login e o progresso são armazenados no{" "}
-          <a href="https://supabase.com/privacy">Supabase</a>, que atua como operador
-          dos dados em nosso nome.
+          A conta é opcional e existe só para salvar o seu progresso e mostrá-lo em
+          outros aparelhos. Se você não quiser que esses dados sejam tratados, basta não
+          entrar: o site inteiro funciona sem conta.
         </p>
-        <h2>Como apagar</h2>
+        <h2>Quem mais trata os dados</h2>
+        <ul>
+          <li>
+            O <a href="https://supabase.com/privacy">Supabase</a> faz o login e armazena
+            a conta e o progresso. O serviço de autenticação dele também registra o
+            endereço IP e o navegador usados.
+          </li>
+          <li>
+            A <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> hospeda
+            o site e registra o endereço IP e o navegador de quem o acessa.
+          </li>
+        </ul>
+        <p>Essas empresas podem tratar os dados fora do Brasil.</p>
+        <h2>Por quanto tempo e como apagar</h2>
         <p>
-          Entre na sua conta, abra o menu com o seu nome no topo e escolha “Apagar
-          conta”. A conta e o progresso ligado a ela são removidos de forma permanente.
+          A conta e o progresso ficam guardados até você excluí-los. Para isso, entre na
+          sua conta, abra o menu com o seu nome no topo e escolha “Apagar conta”. Cópias
+          de segurança e registros mantidos pelos provedores podem durar mais algum
+          tempo depois disso.
         </p>
-        <h2>Dúvidas</h2>
+        <h2>Menores de 18 anos</h2>
         <p>
-          Abra um pedido no <a href={`${REPOSITORY_URL}/issues`}>GitHub do projeto</a>.
-          Os pedidos são públicos, então não escreva dados pessoais neles.
+          Se você tem menos de 18 anos, crie uma conta apenas com a ciência do seu
+          responsável. Para estudar e praticar, não é preciso ter conta.
+        </p>
+        <h2>Responsável e contato</h2>
+        <p>
+          O responsável pelos dados é o mantenedor do projeto no GitHub. Entre em
+          contato pela <a href={PRIVACY_CONTACT_URL}>página do repositório</a>. As
+          issues são públicas: não escreva dados pessoais nelas.
         </p>
       </div>
     </article>

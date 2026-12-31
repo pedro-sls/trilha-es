@@ -4,11 +4,12 @@ import { useState, useSyncExternalStore } from "react";
 import type { User } from "@/application/ports";
 import { useProgress } from "./use-progress";
 
-const welcomeKey = (user: User) => `trilha-es:welcomed:${user.id}`;
+// Deliberately without the user id, which must not outlive the session on this device.
+const WELCOME_KEY = "trilha-es:welcomed";
 
-function alreadyWelcomed(user: User): boolean {
+function alreadyWelcomed(): boolean {
   try {
-    return localStorage.getItem(welcomeKey(user)) !== null;
+    return localStorage.getItem(WELCOME_KEY) !== null;
   } catch {
     return true;
   }
@@ -18,7 +19,7 @@ function Welcome({ user }: { user: User }) {
   const [dismissed, setDismissed] = useState(false);
   const seen = useSyncExternalStore(
     () => () => {},
-    () => alreadyWelcomed(user),
+    alreadyWelcomed,
     () => true,
   );
 
@@ -26,7 +27,7 @@ function Welcome({ user }: { user: User }) {
 
   function dismiss() {
     try {
-      localStorage.setItem(welcomeKey(user), "1");
+      localStorage.setItem(WELCOME_KEY, "1");
     } catch {
       // Without storage the message simply shows again next visit.
     }
