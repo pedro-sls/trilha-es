@@ -54,6 +54,7 @@ describe("buildSearchDocuments", () => {
     } as const;
     const topic: Topic = {
       ...summary,
+      sourcePath: "content/topics/prog/01-lacos/topic.md",
       explanation: '<p>a &#x3C; b <span style="x">ok</span></p>' as SafeHtml,
       commonMistakes: "<p>erro</p>" as SafeHtml,
       industryUse: "<p>uso</p>" as SafeHtml,
