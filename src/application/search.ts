@@ -1,0 +1,82 @@
+import MiniSearch from "minisearch";
+import type { ContentRepository } from "./ports";
+
+export interface SearchDocument {
+  readonly id: string;
+  readonly url: string;
+  readonly title: string;
+  readonly kind: "discipline" | "topic";
+  readonly disciplineName: string;
+  readonly text: string;
+}
+
+export type Search = (query: string) => readonly SearchDocument[];
+
+/** Ignores accents, matches prefixes and forgives small typos. */
+export function createSearch(documents: readonly SearchDocument[]): Search {
+  const byId = new Map(documents.map((document) => [document.id, document]));
+  const index = new MiniSearch<SearchDocument>({
+    fields: ["title", "disciplineName", "text"],
+    processTerm: normalize,
+    searchOptions: {
+      boost: { title: 4, disciplineName: 2 },
+      prefix: true,
+      // Short words have too many neighbours one letter away.
+      fuzzy: (term) => (term.length > 3 ? 0.2 : false),
+      combineWith: "AND",
+    },
+  });
+  index.addAll(documents);
+
+  return (query) => index.search(query).flatMap(({ id }) => byId.get(String(id)) ?? []);
+}
+
+function normalize(term: string): string {
+  return term
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+}
+
+/** One entry per discipline and per published topic. */
+export async function buildSearchDocuments(
+  repository: ContentRepository,
+): Promise<SearchDocument[]> {
+  const curriculum = await repository.getCurriculum();
+
+  const disciplines = curriculum.disciplines.map(async (discipline) => {
+    const plan = await repository.findPlan(discipline.slug);
+    return {
+      id: `discipline:${discipline.slug}`,
+      url: `/materias/${discipline.slug}/`,
+      title: discipline.name,
+      kind: "discipline" as const,
+      disciplineName: discipline.name,
+      text: [plan?.syllabus, ...(plan?.plannedTopics ?? [])].join(" ").trim(),
+    };
+  });
+
+  const topics = (await repository.listTopics()).map(async (summary) => {
+    const topic = await repository.findTopic(summary.disciplineSlug, summary.slug);
+    const sections = [topic?.explanation, topic?.commonMistakes, topic?.industryUse];
+    return {
+      id: `topic:${summary.id}`,
+      url: `/materias/${summary.id}/`,
+      title: summary.title,
+      kind: "topic" as const,
+      disciplineName: curriculum.findBySlug(summary.disciplineSlug)?.name ?? "",
+      text: toPlainText([summary.summary, ...sections].join(" ")),
+    };
+  });
+
+  return Promise.all([...disciplines, ...topics]);
+}
+
+/** Only meant for our own rendered HTML, to feed the index; not a sanitizer. */
+function toPlainText(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, "")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/\s+/g, " ")
+    .trim();
+}
