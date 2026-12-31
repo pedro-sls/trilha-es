@@ -43,7 +43,11 @@ export class SupabaseAuthGateway implements AuthGateway {
   async signInWithGoogle(): Promise<void> {
     const { error } = await this.client.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: this.returnUrl() },
+      options: {
+        redirectTo: this.returnUrl(),
+        // On a shared computer, Google could silently reuse someone else's account.
+        queryParams: { prompt: "select_account" },
+      },
     });
     if (error) throw error;
   }

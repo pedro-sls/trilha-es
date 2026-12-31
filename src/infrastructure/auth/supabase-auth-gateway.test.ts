@@ -45,13 +45,16 @@ describe("SupabaseAuthGateway", () => {
     expect(listener).toHaveBeenCalledWith(null);
   });
 
-  it("asks Google to return to the current page", async () => {
+  it("asks Google for an account and to return to the current page", async () => {
     const signInWithOAuth = vi.fn(async () => ({ error: null }));
     await gateway({ signInWithOAuth }).signInWithGoogle();
 
     expect(signInWithOAuth).toHaveBeenCalledWith({
       provider: "google",
-      options: { redirectTo: "https://site.test/sobre/" },
+      options: {
+        redirectTo: "https://site.test/sobre/",
+        queryParams: { prompt: "select_account" },
+      },
     });
   });
 
