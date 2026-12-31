@@ -12,6 +12,7 @@ export interface ContentRepository {
 
 export interface ProgressRepository {
   load(): Promise<Progress>;
+  /** Adds items without dropping the ones already stored. */
   save(progress: Progress): Promise<void>;
   remove(item: ProgressItemId): Promise<void>;
   clear(): Promise<void>;
