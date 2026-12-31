@@ -4,6 +4,8 @@ import type { TopicId } from "@/domain/topic";
 
 const text = z.string().trim().min(1);
 const code = z.string().min(1);
+/** Repeated items would confuse readers, who could not tell them apart. */
+const distinctTexts = z.array(text).refine(isDistinct, "há textos repetidos");
 const TOPIC_ID = new RegExp(`^${SLUG_PATTERN}/${SLUG_PATTERN}$`);
 const slug = z
   .string()
@@ -37,7 +39,7 @@ export const curriculumSchema = z.strictObject({
 
 export const planSchema = z.strictObject({
   syllabus: text,
-  plannedTopics: z.array(text),
+  plannedTopics: distinctTexts,
   basicBibliography: z.array(bookSchema),
 });
 
@@ -53,7 +55,7 @@ const quizSchema = z
   .strictObject({
     id: slug,
     prompt: text,
-    options: z.array(text).min(2),
+    options: distinctTexts.min(2),
     answerIndex: z.int().nonnegative(),
     explanation: text,
   })
@@ -69,7 +71,7 @@ const codeExerciseSchema = z.strictObject({
   title: text,
   prompt: text,
   starterCode: z.string(),
-  hints: z.array(text).min(2),
+  hints: distinctTexts.min(2),
   solution: code,
   solutionExplanation: text,
   tests: z
@@ -83,10 +85,15 @@ const codeExerciseSchema = z.strictObject({
         z.strictObject({ kind: z.literal("assertion"), ...testBase, code }),
       ]),
     )
-    .min(1),
+    .min(1)
+    .refine((tests) => isDistinct(tests.map(({ name }) => name)), "há nomes repetidos"),
 });
 
 export const exercisesSchema = z.strictObject({
   quiz: z.array(quizSchema),
   code: z.array(codeExerciseSchema),
 });
+
+function isDistinct(values: readonly string[]): boolean {
+  return new Set(values).size === values.length;
+}

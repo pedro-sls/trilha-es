@@ -297,6 +297,12 @@ describe("content validation", () => {
     [{ code: [{ ...EXERCISE, id: QUESTION.id }] }, "code[0].id"],
     [{ code: [{ ...EXERCISE, hints: ["só uma"] }] }, "code[0].hints"],
     [{ code: [{ ...EXERCISE, tests: [] }] }, "code[0].tests"],
+    [{ quiz: [{ ...QUESTION, options: ["1", "1"] }] }, "quiz[0].options"],
+    [{ code: [{ ...EXERCISE, hints: ["igual", "igual"] }] }, "code[0].hints"],
+    [
+      { code: [{ ...EXERCISE, tests: [...EXERCISE.tests, ...EXERCISE.tests] }] },
+      "code[0].tests",
+    ],
   ])("rejects invalid exercises %#", async (files, field) => {
     await writeTopic(FOLDER, files);
 

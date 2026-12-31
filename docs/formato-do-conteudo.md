@@ -97,6 +97,7 @@ code:
 - `stdin` tem uma linha por chamada de `input()`. O texto passado a `input("...")` não entra na
   saída comparada.
 - A comparação ignora espaços no fim das linhas e linhas vazias no fim.
+- Opções de uma questão, dicas e nomes de testes não podem se repetir dentro do mesmo exercício.
 - `code` pode ser `[]`. Todo exercício de código precisa de ao menos duas dicas e um teste.
 - Os testes automáticos executam cada `solution` contra os próprios `tests` e conferem que o
   `starterCode` não passa.
