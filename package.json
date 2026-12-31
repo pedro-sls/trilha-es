@@ -14,7 +14,8 @@
     "assets": "tsx scripts/copy-pyodide.ts && tsx scripts/build-search-index.ts",
     "predev": "npm run assets",
     "prebuild": "npm run assets",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lint:layers": "depcruise src"
   },
   "dependencies": {
     "@codemirror/lang-python": "^6.2.1",
