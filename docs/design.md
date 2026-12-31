@@ -1,0 +1,69 @@
+# Trilha ES: documento de design
+
+## Por quê
+
+Calouros e veteranos de Engenharia de Software do IFPB (João Pessoa) precisam descobrir o que
+vão estudar em cada matéria, entender o assunto, praticar e saber onde aquilo aparece no
+trabalho. Hoje essa informação está espalhada em PDFs.
+
+Este é um projeto independente de estudantes. Não é um canal oficial do IFPB.
+
+## Primeira versão
+
+- Mapa do curso inteiro, com pré-requisitos e o que cada matéria libera.
+- Página de cada matéria. Do 1º ao 4º semestre, inclui ementa, tópicos previstos e bibliografia.
+- Introdução à Programação completa: explicação, erros comuns, uso em empresas, exercícios de
+  fixação e de código com dicas graduais e solução comentada.
+- Indicação dos tópicos que convém rever antes de cada assunto.
+- Busca por matérias e tópicos.
+- Progresso salvo no navegador e, com login opcional, sincronizado entre aparelhos.
+- Link "Sugerir correção" que abre o arquivo do tópico no GitHub.
+
+## Fora do escopo
+
+Ranking, comentários, chat com IA, provas antigas, painel de edição, login com senha e exercícios
+de Java.
+
+## Restrições
+
+- Custo zero: Cloudflare (arquivos estáticos) e Supabase (login e progresso), planos gratuitos.
+- O conteúdo precisa funcionar sem login e com o Supabase fora do ar. Projetos gratuitos pausam
+  após uma semana sem uso.
+- Livros são citados como referência. Textos e exercícios são originais.
+- Coleta mínima de dados: só a conta de login e os itens concluídos.
+- Acessibilidade WCAG 2.2 AA.
+
+## Abordagens consideradas
+
+| Abordagem                                | A favor                                                         | Contra                                                               |
+| ---------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Site estático + Supabase (escolhida)** | Sem servidor próprio; login pronto; conteúdo independe do banco | Dois fornecedores                                                    |
+| Tudo na Cloudflare (Workers + D1)        | Um fornecedor                                                   | Login mantido por nós; 10 ms de CPU por requisição no plano gratuito |
+| Conteúdo no banco, com painel            | Edição sem GitHub                                               | Mais custo, mais superfície de ataque, sem revisão por pull request  |
+
+## Camadas
+
+As dependências apontam sempre para dentro:
+
+```text
+app, components  ->  application  ->  domain
+infrastructure   ->  application  ->  domain
+```
+
+- `domain`: regras puras, sem framework.
+- `application`: casos de uso e contratos (`ports.ts`).
+- `infrastructure`: arquivos, Supabase, `localStorage` e Pyodide implementam os contratos.
+- `app` e `components`: telas. A ligação entre contratos e implementações fica em
+  `src/composition`.
+
+## Progresso
+
+- Sem login, fica em `localStorage`.
+- Ao entrar, o progresso do navegador é unido ao da conta e a cópia local é apagada depois que o
+  envio dá certo. A partir daí, a conta é a fonte da verdade.
+- Ao sair, nenhum progresso da conta permanece no aparelho, que pode ser compartilhado.
+
+## Execução de código
+
+O Python roda no navegador do aluno, com Pyodide em um Web Worker. O worker é encerrado ao passar
+do tempo limite, o que interrompe laços infinitos. Nenhum código é enviado a servidores.
