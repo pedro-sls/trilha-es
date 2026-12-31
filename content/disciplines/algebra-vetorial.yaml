@@ -1,0 +1,30 @@
+syllabus: >-
+  Álgebra de vetores no plano e no espaço tridimensional, retas e planos; cônicas e quádricas.
+plannedTopics:
+  - Segmento de reta orientado e relação de equipolência
+  - "Vetores: definição, adição e multiplicação por escalar"
+  - Dependência e independência linear, bases e coordenadas
+  - Norma de um vetor e ângulo entre vetores
+  - Produto escalar e bases ortogonais e ortonormais
+  - Produto vetorial
+  - Produto misto
+  - "Planos: formas de determinação"
+  - "Retas: equações vetorial, paramétricas e simétricas"
+  - Posições relativas, interseções e ângulos entre retas e planos
+  - Distâncias entre pontos, retas e planos
+  - "Cônicas: circunferência, elipse, hipérbole e parábola"
+  - Translação e rotação de eixos
+  - Superfícies cilíndricas, de revolução e esférica
+  - Elipsoide, paraboloides, hiperboloides e cone
+basicBibliography:
+  - author: SANTOS, N. M.
+    title: Vetores e matrizes
+    publisher: LTC
+  - author: SWOKOWSKI, Earl W.
+    title: Cálculo com geometria analítica, v. 1
+    publisher: Makron Books
+    year: 1994
+  - author: SIMMONS
+    title: Cálculo com geometria analítica, v. 2
+    publisher: Pearson Makron Books
+    year: 2005

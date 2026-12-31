@@ -1,0 +1,32 @@
+syllabus: >-
+  Conceitos relacionados a requisitos e engenharia de requisitos. Aspectos da engenharia de
+  requisitos e suas relações com o processo de desenvolvimento de software. “Ciclo de vida” de
+  requisitos e processos associados. Tipos de requisitos. Conceitos relacionados a projeto de
+  software. Aspectos relacionados ao projeto de software e suas relações com o processo de
+  desenvolvimento de software. Conexão entre as etapas de requisitos e projeto. Linguagem visual
+  de modelagem de software. Metodologias, técnicas e ferramentas para apoio à engenharia de
+  requisitos e ao projeto de software. Especificação e documentação textual e visual de requisitos
+  funcionais e não funcionais, e de projeto de software. Desenvolvimento de projeto de software em
+  grupo empregando teoria e prática em requisitos e projeto de software.
+plannedTopics:
+  - Introdução à Engenharia de Requisitos
+  - Processos e atividades de requisitos
+  - Requisitos em projetos ágeis de software
+  - Elicitação de requisitos
+  - Especificação de requisitos
+  - Conexão entre as etapas de requisitos e projeto
+  - Gestão de requisitos
+  - Projeto para execução do processo de Engenharia de Requisitos
+basicBibliography:
+  - author: SOMMERVILLE, Ian
+    title: Engenharia de software
+    publisher: Pearson
+    year: 2019
+  - author: PRESSMAN, Roger S.; MAXIM, Bruce R.
+    title: "Engenharia de software: uma abordagem profissional"
+    publisher: AMGH
+    year: 2021
+  - author: POHL, Klaus
+    title: "Requirements engineering: fundamentals, principles, and techniques"
+    publisher: Springer
+    year: 2010

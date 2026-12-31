@@ -1,0 +1,34 @@
+syllabus: >-
+  Linguagem de Script de aplicações Web no lado cliente. Sintaxe da Linguagem de Script: tipos,
+  expressões, sentenças, funções, objetos e JSON, expressão regular, módulos, callbacks e noções
+  de programação funcional. Geração dinâmica de conteúdo Web no navegador. Manipulação do Document
+  Object Model e de recursos do Navegador. Framework/bibliotecas de geração de conteúdo dinâmico.
+  Consumo de dados de API de modo assíncrono. Uso de serviços de nuvem para manter dados e
+  garantir autenticação de usuários.
+plannedTopics:
+  - Fundamentos da linguagem de script e padrões ECMA e W3C
+  - Introdução ao JavaScript e elementos básicos
+  - Expressões e sentenças
+  - Funções
+  - Objetos
+  - "Objetos nativos: String, Number e Date"
+  - "Objetos nativos: Array"
+  - Expressões regulares com RegExp
+  - Eventos do navegador
+  - Objetos do browser
+  - API DOM e HTML DOM
+  - AJAX e Fetch API
+  - Frameworks e bibliotecas
+basicBibliography:
+  - author: FREEMAN, Eric T.; ROBSON, Elisabeth
+    title: Use a cabeça! Programação JavaScript
+    publisher: Alta Books
+    year: 2016
+  - author: HAVERBEKE, Marijn
+    title: "Eloquent JavaScript: a modern introduction to programming"
+    publisher: No Starch Press
+    year: 2018
+  - author: SILVA, Maurício Samy
+    title: "JavaScript: guia do programador"
+    publisher: Novatec
+    year: 2010

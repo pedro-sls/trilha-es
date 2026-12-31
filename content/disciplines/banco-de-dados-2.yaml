@@ -1,0 +1,32 @@
+syllabus: >-
+  SQL: operações de conjuntos, junções externas e recursivas, subconsultas, reescrita e melhoria
+  de consultas. Criação e utilização de visões. Planejamento, uso e avaliação de índices. SQL para
+  segurança de dados. Princípios de administração de SGBD Relacional. Gerenciamento de transações,
+  concorrência e falhas. Criação e utilização de cursores, procedimentos e funções armazenados, e
+  de gatilhos.
+plannedTopics:
+  - "SQL: operações de conjuntos"
+  - Junções externas e recursivas
+  - Subconsultas
+  - Reescrita e melhoria de consultas
+  - Criação e utilização de visões
+  - Planejamento, uso e avaliação de índices
+  - SQL para segurança de dados
+  - Princípios de administração de SGBD relacional
+  - Gerenciamento de transações, concorrência e falhas
+  - Cursores
+  - Procedimentos e funções armazenados
+  - Gatilhos
+basicBibliography:
+  - author: ELMASRI, Ramez; NAVATHE, Shamkant B.
+    title: Sistemas de banco de dados
+    publisher: Pearson/Addison Wesley
+    year: 2019
+  - author: RAMAKRISHNAN, Raghu; GEHRKE, Johannes
+    title: Sistemas de gerenciamento de banco de dados
+    publisher: Artmed
+    year: 2008
+  - author: SILBERSCHATZ, Abraham; KORTH, Henry; SUDARSHAN, S.
+    title: Sistema de banco de dados
+    publisher: GEN LTC
+    year: 2020

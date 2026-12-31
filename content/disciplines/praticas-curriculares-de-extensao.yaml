@@ -1,0 +1,36 @@
+syllabus: >-
+  Contexto histórico-filosófico da Extensão Universitária no Brasil. Concepções e conceitos de
+  extensão. Áreas temáticas e linhas da extensão. Caracterização e classificação das ações de
+  extensão. Princípios, diretrizes, objetivos e dimensões da política de extensão do IFPB.
+  Procedimentos pedagógicos, metodológicos e técnico-científicos para a prática extensionista
+  articulada ao ensino, à pesquisa e à reflexão acerca de valores culturais, sociais e ambientais.
+  Abordagens e metodologias participativas em Engenharia de Software. Elaboração de projetos de
+  extensão.
+plannedTopics:
+  - Contexto histórico-filosófico da Extensão Universitária no Brasil
+  - Concepções e conceitos de extensão
+  - Áreas temáticas e linhas da extensão
+  - Caracterização e classificação das ações de extensão
+  - Princípios, diretrizes, objetivos e dimensões da política de extensão do IFPB
+  - Procedimentos pedagógicos, metodológicos e técnico-científicos para a prática extensionista
+  - Experiências de extensão em Engenharia de Software
+  - Abordagens e metodologias participativas em Engenharia de Software
+  - Ideação de projetos de extensão
+  - Prototipação de projetos de extensão
+basicBibliography:
+  - author: ARAÚJO FILHO, T.; THIOLLENT, M. J.
+    title: "Metodologia para projetos de extensão: apresentação e discussão"
+    publisher: Cubo Multimídia
+    year: 2008
+  - author: FORPROEX – Fórum de Pró-Reitores de Extensão das Universidades Públicas Brasileiras; SESu/MEC
+    title: Política nacional de extensão universitária
+    publisher: FORPROEX
+    year: 2012
+  - author: INSTITUTO FEDERAL DE EDUCAÇÃO, CIÊNCIA E TECNOLOGIA DA PARAÍBA
+    title: "Resolução nº 96/2021: dispõe sobre aprovação da Política de Extensão do Instituto Federal de Educação, Ciência e Tecnologia da Paraíba"
+    publisher: IFPB
+    year: 2021
+  - author: MELO, José Francisco de
+    title: Extensão popular
+    publisher: Editora da UFPB
+    year: 2014

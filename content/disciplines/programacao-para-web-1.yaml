@@ -1,0 +1,34 @@
+syllabus: >-
+  Arquitetura da Web entre o cliente e o servidor. Linguagens de Marcação e de Estilo. Design
+  Responsivo. Componentes de bibliotecas visuais Web. Introdução a controle de versão. Publicação
+  de conteúdo estático na Web. Introdução à programação no contexto da Web. Troca de dados entre
+  cliente e servidor.
+plannedTopics:
+  - Fundamentos de uma aplicação Web e arquitetura cliente-servidor (URL, HTTP, HTML)
+  - "Estrutura de um documento HTML: elementos, atributos e entidades"
+  - Títulos, parágrafos, ênfase, imagens, listas e links
+  - Tabelas e formulários
+  - Integrações com serviços Web
+  - "Sintaxe do CSS: seletores, propriedades, funções, at-rules e media queries"
+  - Cascata, herança, tipografia e plano de fundo
+  - Box model, posicionamento e layout com CSS
+  - Design responsivo e mobile-first
+  - "Componentes Web: criação e reutilização"
+  - Introdução ao controle de versão
+  - Servidores Web e publicação de conteúdo estático com GitHub Pages
+  - "Aplicação Web com backend: rotas, requisições e respostas"
+  - Integração entre formulários e o servidor
+  - Geração dinâmica de páginas Web no servidor
+basicBibliography:
+  - author: DUCKETT, Jon
+    title: "HTML e CSS: projete e construa websites"
+    publisher: Alta Books
+    year: 2016
+  - author: GRINBERG, Miguel
+    title: "Desenvolvimento web com Flask: desenvolvendo aplicações web com Python"
+    publisher: Novatec
+    year: 2018
+  - author: AQUILES, Alexandre
+    title: Controlando versões com Git e GitHub
+    publisher: Casa do Código
+    year: 2014

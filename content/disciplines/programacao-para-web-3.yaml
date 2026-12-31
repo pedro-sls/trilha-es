@@ -1,0 +1,29 @@
+syllabus: >-
+  Arquiteturas de aplicações Web. Mapeamento objeto-relacional. Conceitos e ciclo de vida de
+  objetos persistentes; Gerenciamento de mudanças estruturais de dados persistentes; APIs e
+  linguagens para consultas; Armazenamento em cache; Componentes de Negócio; Gerenciamento de
+  transações; Construção de APIs. Segurança: autenticação e autorização.
+plannedTopics:
+  - Arquiteturas de aplicações Web
+  - Mapeamento objeto-relacional
+  - Conceitos e ciclo de vida de objetos persistentes
+  - Mudanças estruturais de dados persistentes
+  - APIs e linguagens para consultas
+  - Armazenamento em cache
+  - Componentes de negócio
+  - Gerenciamento de transações
+  - Construção de APIs
+  - "Segurança: autenticação e autorização"
+basicBibliography:
+  - author: CASCIARO, Mario; MAMMINO, Luciano
+    title: "Node.js design patterns: design and implement production-grade Node.js applications using proven patterns and techniques"
+    publisher: Packt Publishing
+    year: 2020
+  - author: HECKLER, Mark
+    title: "Spring Boot: up and running: building cloud native Java and Kotlin applications"
+    publisher: O'Reilly
+    year: 2021
+  - author: KEITH, Mike; SCHINCARIOL, Merrick; KEITH, Jeremy
+    title: "Pro JPA 2: mastering the Java Persistence API"
+    publisher: Apress
+    year: 2009

@@ -1,0 +1,35 @@
+syllabus: >-
+  Arquitetura TCP/IP. Funções e protocolos de inter-rede. Endereçamento e roteamento IP.
+  Detalhamento de serviços e funcionalidades da camada de transporte. Protocolo TCP:
+  estabelecimento de conexão, controle de fluxo, controle de congestionamento, janela deslizante,
+  ACK e retransmissão, cálculo do RTO. Extensões do TCP. O protocolo UDP. Aplicabilidade de
+  protocolos de transporte aos requisitos da aplicação. Programação de aplicações cliente-servidor
+  e API de sockets: exemplos com TCP e UDP. Protocolos de aplicação: HTTP, SMTP, POP3, DNS, DHCP.
+plannedTopics:
+  - Arquitetura TCP/IP
+  - Funções e protocolos de inter-rede
+  - Endereçamento e roteamento IP
+  - Serviços e funcionalidades da camada de transporte
+  - "TCP: estabelecimento de conexão"
+  - "TCP: controle de fluxo, janela deslizante e controle de congestionamento"
+  - "TCP: ACK, retransmissão e cálculo do RTO"
+  - Extensões do TCP
+  - Protocolo UDP
+  - Escolha do protocolo de transporte conforme os requisitos da aplicação
+  - Programação cliente-servidor e API de sockets com TCP e UDP
+  - "Protocolos de aplicação: HTTP"
+  - "Protocolos de aplicação: SMTP e POP3"
+  - "Protocolos de aplicação: DNS e DHCP"
+basicBibliography:
+  - author: COMER, Douglas E.
+    title: Interligação em redes com TCP/IP, v. 1
+    publisher: Campus
+    year: 2006
+  - author: KUROSE, James F.; ROSS, Keith W.
+    title: "Redes de computadores e a Internet: uma abordagem top-down"
+    publisher: Pearson
+    year: 2006
+  - author: TANENBAUM, Andrew S.; WETHERALL, David
+    title: Redes de computadores
+    publisher: Pearson
+    year: 2011

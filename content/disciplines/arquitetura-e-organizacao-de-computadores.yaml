@@ -1,0 +1,33 @@
+syllabus: >-
+  Informática: Evolução e Conceitos; A Informação e sua Representação; Sistemas de Numeração,
+  Aritmética Binária e Portas Lógicas; Arquitetura de von Neumann e seus componentes; Arquitetura
+  do processador. Hierarquia de memória. Relações entre os conceitos de máquina e programa;
+  Conceito de compilação e interpretação.
+plannedTopics:
+  - Conceitos básicos, histórico e evolução dos computadores
+  - Arquitetura de von Neumann e componentes básicos de um computador
+  - Classificação dos computadores
+  - Sistemas binário, octal e hexadecimal
+  - Conversões entre sistemas numéricos
+  - Aritmética binária
+  - Representação de texto, inteiros e ponto flutuante
+  - Portas lógicas
+  - Expressões lógicas e tabelas da verdade
+  - "Circuitos lógicos: conversão de e para expressões e equivalência"
+  - Unidade central de processamento e seu funcionamento
+  - Memória
+  - Barramentos do sistema
+  - Ciclo de busca, decodificação e execução de instruções
+basicBibliography:
+  - author: FOROUZAN, Behrouz; MOSHARRAF, Firouz
+    title: Fundamentos da ciência da computação
+    publisher: Cengage Learning
+    year: 2011
+  - author: MONTEIRO, Mario Antonio
+    title: Introdução à organização de computadores
+    publisher: LTC
+    year: 2011
+  - author: STALLINGS, W.
+    title: Arquitetura e organização de computadores
+    publisher: Pearson
+    year: 2017

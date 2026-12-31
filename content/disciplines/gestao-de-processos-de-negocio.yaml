@@ -1,0 +1,38 @@
+syllabus: >-
+  Conceitos sobre engenharia de processos. Introdução à modelagem de processos de negócio.
+  Aspectos da modelagem de processos e suas relações com o processo de desenvolvimento de
+  software. Metodologias, técnicas e ferramentas para apoio à modelagem de processos de negócio.
+  Linguagem visual de modelagem de processos de negócio: elementos essenciais da modelagem de
+  processos de negócio; elementos avançados da modelagem de processos de negócio. Especificação e
+  documentação textual e visual de processos de negócio. Desenvolvimento de projeto de software em
+  grupo empregando teoria e prática em engenharia de processos. Automação de Processos.
+plannedTopics:
+  - Conceitos sobre engenharia de processos
+  - Introdução à modelagem de processos de negócio
+  - Modelagem de processos e o desenvolvimento de software
+  - Metodologias, técnicas e ferramentas de apoio à modelagem
+  - "Linguagem visual de modelagem: elementos essenciais"
+  - "Linguagem visual de modelagem: elementos avançados"
+  - Especificação e documentação textual e visual de processos
+  - Projeto de software em grupo com engenharia de processos
+  - Automação de processos
+basicBibliography:
+  - author: BALDAM, Roquemar et al.
+    title: "Gerenciamento de processos de negócios: BPM – Business Process Management"
+    publisher: Érica
+    year: 2014
+  - author: OBJECT MANAGEMENT GROUP
+    title: Business Process Model and Notation (BPMN) specification, version 2.0.2
+    year: 2014
+  - author: DUMAS, Marlon et al. (Ed.)
+    title: Fundamentals of business process management
+    publisher: Springer
+    year: 2018
+  - author: VALLE, Rogério; BARBARÁ, Saulo (Org.)
+    title: "Análise e modelagem de processos de negócios: foco na notação BPMN (Business Process Modeling Notation)"
+    publisher: Atlas
+    year: 2016
+  - author: SILVER, B.
+    title: "BPMN method and style with BPMN implementer's guide: a structured approach for business process modeling and implementation using BPMN 2"
+    publisher: Cody-Cassidy Press
+    year: 2011

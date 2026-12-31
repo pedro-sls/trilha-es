@@ -1,0 +1,40 @@
+syllabus: >-
+  Conceitos Básicos de Bancos de Dados. Modelos de Bancos de Dados. Sistemas de Gerenciamento de
+  Bancos de Dados (SGBDs). Modelo Conceitual: Abordagem Entidade-Relacionamento. Modelo Lógico
+  Relacional. Álgebra Relacional. Derivação do Modelo Lógico Relacional a partir do Modelo
+  Conceitual. Dicionário de Dados. Engenharia Reversa. Dependências Funcionais e Normalização.
+  Linguagem SQL: Manipulação e Definição de Dados (DML e DDL). Consulta de Dados (DQL): consultas
+  simples, funções de agregação, agrupamento, produto cartesiano e junção interna. Projeto e
+  implementação de Banco de Dados Relacional.
+plannedTopics:
+  - Conceitos básicos e modelos de bancos de dados
+  - Sistemas de Gerenciamento de Bancos de Dados (SGBDs)
+  - "Modelo conceitual: abordagem entidade-relacionamento"
+  - Modelo lógico relacional
+  - Álgebra relacional
+  - Derivação do modelo lógico a partir do conceitual
+  - Dicionário de dados
+  - Engenharia reversa
+  - Dependências funcionais e normalização
+  - "SQL: definição e manipulação de dados (DDL e DML)"
+  - Consultas simples (DQL)
+  - Funções de agregação e agrupamento
+  - Produto cartesiano e junção interna
+  - Projeto e implementação de banco de dados relacional
+basicBibliography:
+  - author: DATE, C. J.
+    title: Introdução a sistemas de bancos de dados
+    publisher: GEN LTC
+    year: 2004
+  - author: ELMASRI, Ramez; NAVATHE, Shamkant B.
+    title: Sistemas de banco de dados
+    publisher: Pearson/Addison Wesley
+    year: 2019
+  - author: HEUSER, Carlos Alberto
+    title: Projeto de banco de dados
+    publisher: Bookman
+    year: 2009
+  - author: SILBERSCHATZ, Abraham; KORTH, Henry; SUDARSHAN, S.
+    title: Sistema de banco de dados
+    publisher: GEN LTC
+    year: 2020

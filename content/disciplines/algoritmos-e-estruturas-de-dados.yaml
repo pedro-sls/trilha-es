@@ -1,0 +1,34 @@
+syllabus: >-
+  Tipos de estruturas de dados (lineares, não-lineares). Representação, manipulação e aplicação de
+  estruturas lineares de dados: listas, pilhas e filas. Recursividade. Métodos de Pesquisa e
+  Classificação Interna de Dados. Hashing. Representação, manipulação e aplicação de estruturas
+  não-lineares de dados: árvores binárias, árvores AVL e grafos.
+plannedTopics:
+  - "Tipos de estruturas de dados: lineares e não lineares"
+  - Listas
+  - Pilhas
+  - Filas
+  - Recursividade
+  - Métodos de pesquisa
+  - Classificação interna de dados
+  - Hashing
+  - Árvores binárias
+  - Árvores AVL
+  - Grafos
+basicBibliography:
+  - author: CELES, Waldemar; CERQUEIRA, Renato; RANGEL, José Lucas
+    title: "Introdução a estruturas de dados: com técnicas de programação em C"
+    publisher: Elsevier
+    year: 2004
+  - author: CORMEN, T. H.; LEISERSON, C.
+    title: "Algoritmos: teoria e prática"
+    publisher: Elsevier
+    year: 2002
+  - author: LAMBERT, Kenneth A.
+    title: "Fundamentos de Python: estrutura de dados"
+    publisher: Cengage Learning
+    year: 2022
+  - author: TENENBAUM, Aaron M.; LANGSAM, Yedidyah; AUGENSTEIN, Moshe J.
+    title: Estruturas de dados usando C
+    publisher: Makron Books
+    year: 1995

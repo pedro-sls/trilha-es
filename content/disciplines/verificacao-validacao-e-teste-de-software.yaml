@@ -1,0 +1,25 @@
+syllabus: >-
+  Introdução à Engenharia de Testes. Processos da Engenharia de Testes. Inspeções e testes de
+  software. Normas e modelos de qualidade de produto. Métricas de qualidade de produto. Validação
+  de sistemas críticos. Práticas e estratégias para implementação de testes.
+plannedTopics:
+  - Introdução à Engenharia de Testes
+  - Processos da Engenharia de Testes
+  - Inspeções e testes de software
+  - Normas e modelos de qualidade de produto
+  - Métricas de qualidade de produto
+  - Validação de sistemas críticos
+  - Práticas e estratégias para implementação de testes
+basicBibliography:
+  - author: MALDONADO, José C.; DELAMARO, Márcio E.; JINO, Mario
+    title: Introdução ao teste de software
+    publisher: Campus
+    year: 2007
+  - author: SOMMERVILLE, I.
+    title: Engenharia de software
+    publisher: Pearson
+    year: 2018
+  - author: PRESSMAN, Roger S.; MAXIM, Bruce R.
+    title: "Engenharia de software: uma abordagem profissional"
+    publisher: AMGH
+    year: 2016

@@ -1,0 +1,24 @@
+syllabus: >-
+  Matrizes e Sistemas de equações lineares, Espaços vetoriais, Transformações lineares,
+  Autovalores e autovetores, Produto interno, Diagonalização de operadores.
+plannedTopics:
+  - Matrizes
+  - Sistemas de equações lineares
+  - Espaços vetoriais
+  - Transformações lineares
+  - Autovalores e autovetores
+  - Produto interno
+  - Diagonalização de operadores
+basicBibliography:
+  - author: LIPSCHUTZ, S.; LIPSON, M.
+    title: Álgebra linear (Coleção Schaum)
+    publisher: Bookman
+    year: 2011
+  - author: POOLE, D.
+    title: Álgebra linear
+    publisher: Cengage Learning
+    year: 2014
+  - author: STEINBRUCH, A.; WINTERLE, P.
+    title: Álgebra linear
+    publisher: Pearson
+    year: 1987

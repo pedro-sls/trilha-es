@@ -1,0 +1,44 @@
+syllabus: >-
+  Introdução a Sistemas Operacionais: Definições e objetivos de um sistema operacional. História e
+  evolução dos sistemas operacionais. Tipos de sistemas operacionais: monotarefa, multitarefa,
+  monousuário, multiusuário, distribuídos. Gerenciamento de Processos: Conceitos de processo,
+  threads e escalonamento. Estados de um processo. Comunicação e sincronização de processos.
+  Deadlocks: prevenção, detecção e recuperação. Gerenciamento de Memória: Memória principal e
+  memória secundária. Técnicas de gerenciamento de memória: paginação, segmentação, memória
+  virtual. Gerenciamento de Armazenamento: Hierarquia de armazenamento, gerenciamento de disco,
+  filesystems. Sistemas de Arquivos: Conceitos, acesso e organização de arquivos. Diretórios e
+  métodos de alocação de arquivos. Proteção e segurança. Sistemas Operacionais de Rede: Conceitos
+  de redes. Protocolos de comunicação. Serviços de rede. Sistemas Operacionais Distribuídos:
+  Conceitos e características. Sincronização em ambiente distribuído. Conceitos e Técnicas de
+  Virtualização e Conteinerização. Estudo de Caso de Sistemas Operacionais: Analisar sistemas
+  operacionais reais como Unix, Linux, Windows e macOS. Experiência prática através de projetos
+  que envolvem o uso e modificação de um sistema operacional open source.
+plannedTopics:
+  - Definições, objetivos, história e evolução dos sistemas operacionais
+  - Tipos de sistemas operacionais
+  - Processos, estados, threads e escalonamento
+  - Comunicação e sincronização de processos
+  - "Deadlocks: prevenção, detecção e recuperação"
+  - Memória principal e memória secundária
+  - Paginação, segmentação e memória virtual
+  - Hierarquia de armazenamento e gerenciamento de disco
+  - "Sistemas de arquivos: acesso, organização, diretórios e alocação"
+  - Proteção e segurança
+  - "Sistemas operacionais de rede: protocolos e serviços"
+  - Sistemas operacionais distribuídos e sincronização
+  - Virtualização e conteinerização
+  - "Estudo de caso: Unix, Linux, Windows e macOS"
+  - Uso e modificação de um sistema operacional open source
+basicBibliography:
+  - author: MACHADO, Francis Berenger; MAIA, Luiz Paulo
+    title: Fundamentos de sistemas operacionais
+    publisher: LTC
+    year: 2011
+  - author: SILBERSCHATZ, Abraham; GALVIN, Peter Baer; GAGNE, Greg
+    title: Fundamentos de sistemas operacionais
+    publisher: LTC
+    year: 2010
+  - author: TANENBAUM, Andrew S.; WOODHULL, Albert S.
+    title: "Sistemas operacionais: projeto e implementação"
+    publisher: Bookman
+    year: 2008

@@ -1,0 +1,27 @@
+syllabus: >-
+  Definição e Evolução da Engenharia de Software. Estudo dos modelos de ciclos de vida de software
+  e das disciplinas relacionadas à Engenharia de Software. Processos para desenvolvimento de
+  software. Perspectivas e desafios da Engenharia de Software. Diferença entre Engenharia de
+  Software e outras Engenharias. Definição de processo de software. Ciclos de vida de software.
+plannedTopics:
+  - História, conceitos e principais áreas da Engenharia de Software
+  - "Processos de software: modelos de ciclo de vida"
+  - "Processos de software: principais atividades"
+  - Desenvolvimento ágil de software
+  - Introdução ao Scrum e ao XP
+  - Requisitos de software
+  - Modelagem de software
+  - Arquitetura de software
+  - Codificação no processo de Engenharia de Software
+  - "Qualidade de software: introdução aos testes"
+basicBibliography:
+  - author: PRESSMAN, R. S.
+    title: "Engenharia de software: uma abordagem profissional"
+    publisher: AMGH
+    year: 2016
+  - author: SOMMERVILLE, I.
+    title: Engenharia de software
+    publisher: Pearson Prentice Hall
+    year: 2011
+  - author: VALENTE, M. T.
+    title: "Engenharia de software moderna: princípios e práticas para desenvolvimento de software com produtividade"

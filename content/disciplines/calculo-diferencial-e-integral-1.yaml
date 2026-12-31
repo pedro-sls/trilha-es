@@ -1,0 +1,35 @@
+syllabus: >-
+  Conjuntos Numéricos. Funções reais (polinomiais, racionais, exponencial, logarítmica,
+  trigonométrica). Limite e continuidade de funções, derivada de uma função (conceito, regras de
+  derivação e regra da cadeia), aplicações da derivada: Regra de L'Hôpital, extremos locais e
+  globais e problemas de otimização. Integral indefinida, integral definida, teorema fundamental
+  do cálculo, cálculo de área de regiões planas.
+plannedTopics:
+  - Números reais, intervalos, valor absoluto e desigualdades
+  - "Funções: conceito, domínio, contradomínio e imagem"
+  - Funções elementares, pares e ímpares, e seus gráficos
+  - Funções injetoras, sobrejetoras, bijetoras e invertíveis
+  - "Limites: noção intuitiva, propriedades básicas e limites laterais"
+  - Teorema do Confronto, limites infinitos e limites no infinito
+  - "Derivada: conceito, interpretação geométrica e regras básicas"
+  - Derivadas das funções elementares, composta, inversa e trigonométricas inversas
+  - Problemas de taxa de variação
+  - Máximos e mínimos; Teoremas de Rolle e do Valor Médio
+  - Regra de L'Hôpital no cálculo de limites
+  - Crescimento, concavidade e esboço de gráficos
+  - Primitivas, conceito de integral e Teorema Fundamental do Cálculo
+  - Técnicas de integração
+  - Cálculo de área
+basicBibliography:
+  - author: FLEMMING, Diva Marília; GONÇALVES, Mirian Buss
+    title: "Cálculo A: funções, limite, derivação e integração"
+    publisher: Pearson Prentice Hall
+    year: 2006
+  - author: ANTON, Howard; BIVENS, Irl; DAVIS, Stephen
+    title: Cálculo, v. 1
+    publisher: Bookman
+    year: 2014
+  - author: STEWART, James
+    title: Cálculo, v. 1
+    publisher: Cengage Learning
+    year: 2015

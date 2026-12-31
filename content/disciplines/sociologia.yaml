@@ -1,0 +1,43 @@
+syllabus: >-
+  Pensamento sociológico clássico e a relação indivíduo e sociedade. Perspectivas sociológicas
+  contemporâneas: mundo do trabalho e a nova questão social. História e Cultura Afro-brasileira e
+  indígena, de acordo com a Lei n° 11.645/2008 e seus desdobramentos na atualidade. Diversidade e
+  desigualdade raciais. Direitos Humanos. A formação ética profissional do engenheiro de software.
+  As novas tecnologias e seus impactos na sociedade.
+plannedTopics:
+  - Pensamento sociológico clássico e a relação indivíduo e sociedade
+  - "Perspectivas contemporâneas: mundo do trabalho e a nova questão social"
+  - História e cultura afro-brasileira e indígena (Lei nº 11.645/2008)
+  - Diversidade e desigualdade raciais
+  - Direitos Humanos
+  - Formação ética profissional do engenheiro de software
+  - Novas tecnologias e seus impactos na sociedade
+basicBibliography:
+  - author: ANTUNES, Ricardo (org.)
+    title: A dialética do trabalho
+    publisher: Expressão Popular
+    year: 2004
+  - author: BARGER, R. N.
+    title: "Ética na computação: uma abordagem baseada em casos"
+    publisher: LTC
+    year: 2011
+  - author: HALL, Stuart
+    title: A identidade cultural na pós-modernidade
+    publisher: Lamparina
+    year: 2015
+  - author: LARAIA, Roque de Barros
+    title: "Cultura: um conceito antropológico"
+    publisher: Zahar
+    year: 2009
+  - author: MARTINS, Carlos Benedito
+    title: O que é sociologia
+    publisher: Brasiliense
+    year: 2001
+  - author: SELL, Carlos Eduardo
+    title: "Sociologia clássica: Marx, Durkheim e Weber"
+    publisher: Vozes
+    year: 2015
+  - author: VANNUCHI, Paulo de Tarso et al.
+    title: "Norberto Bobbio: democracia, direitos humanos, guerra e paz"
+    publisher: UFPB
+    year: 2013

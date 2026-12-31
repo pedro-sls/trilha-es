@@ -1,0 +1,30 @@
+syllabus: >-
+  Problemas algorítmicos. Linguagem algorítmica. Lógica de programação estruturada. Variáveis,
+  atribuição e expressões. Entrada e saída padrão. Estruturas de controle sequencial, condicional
+  e repetitiva. Vetores e matrizes. Manipulação de cadeias de caracteres. Modularização.
+  Mecanismos de passagem de parâmetros. Armazenamento de dados em arquivos. Linguagem de
+  programação. Depuração de programas.
+plannedTopics:
+  - Conceitos de algoritmo e programação
+  - "Introdução à linguagem Python: variáveis, atribuição e expressões aritméticas"
+  - Comandos de entrada e saída
+  - Estruturas de decisão e expressões lógicas
+  - Estruturas de repetição
+  - Vetores
+  - Matrizes
+  - Manipulação de strings
+  - Funções e passagem de parâmetros
+  - Manipulação de arquivos
+basicBibliography:
+  - author: CORMEN, Thomas H. et al.
+    title: "Algoritmos: teoria e prática"
+    publisher: Elsevier
+    year: 2012
+  - author: MANZANO, José Augusto N. G.; OLIVEIRA, Jayr Figueiredo de
+    title: "Algoritmos: lógica para desenvolvimento de programação de computadores"
+    publisher: Érica
+    year: 2014
+  - author: MENEZES, Nilo Ney Coutinho
+    title: "Introdução à programação com Python: algoritmos e lógica de programação para iniciantes"
+    publisher: Novatec
+    year: 2010

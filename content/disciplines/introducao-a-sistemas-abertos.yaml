@@ -1,0 +1,39 @@
+syllabus: >-
+  Introdução ao software livre. Introdução ao sistema operacional GNU/Linux. Distribuições Linux.
+  Padrão da Hierarquia do Sistema de Arquivos (FHS – Filesystem Hierarchy Standard). Escolha de
+  uma distribuição Linux. Noções básicas de virtualização. Instalação do Linux. Comandos no Linux
+  na prática: iniciar e encerrar uma sessão; limpar a tela do terminal; reinicializar ou desligar
+  o sistema; ajuda do sistema; criação de uma conta de usuário; tornar-se superusuário; instalação
+  de pacote de software; navegação em diretórios; manipulação de arquivos e diretórios; paginação;
+  filtragem; redirecionamento de entrada e saída e pipe; diversos; localização de arquivos;
+  arquivamento, compactação e descompactação; links físicos e simbólicos; administração de
+  propriedades e permissões de arquivos e diretórios.
+plannedTopics:
+  - "Software livre: definição, Projeto GNU, Free Software Foundation, open source e licença GPL"
+  - Distribuições Linux e escolha de uma distribuição
+  - Padrão da Hierarquia do Sistema de Arquivos (FHS)
+  - Virtualização e criação de uma máquina virtual
+  - Instalação do Linux com e sem interface gráfica
+  - "Terminal: comandos, prompt, sessão, ajuda e desligamento"
+  - Navegação na estrutura de diretórios
+  - Criação, edição e manipulação de arquivos e diretórios
+  - Administração de pacotes de software
+  - Arquivamento, compactação e descompactação
+  - Administração de usuários e superusuário
+  - Paginação, filtragem, redirecionamento e pipe
+  - Localização de arquivos
+  - Links físicos e simbólicos
+  - Propriedades e permissões de arquivos e diretórios
+basicBibliography:
+  - author: NOAL, Luiz Antonio Jacques
+    title: Linux para linuxers
+    publisher: Novatec
+    year: 2016
+  - author: MOTA FILHO, João Eriberto
+    title: "Descobrindo o Linux: entenda o sistema operacional GNU/Linux"
+    publisher: Novatec
+    year: 2012
+  - author: WARD, Brian
+    title: "Como o Linux funciona: o que todo superusuário deveria saber"
+    publisher: Novatec
+    year: 2015

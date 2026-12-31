@@ -1,0 +1,30 @@
+syllabus: >-
+  Programação orientada a objetos: classe, objeto, interface, relacionamento, herança,
+  polimorfismo, coleções e exceções. Interface funcional: função de primeira classe, expressões
+  lambda e fluxos. Linguagem de programação orientada a objetos e funcional. Interface do usuário
+  gráfica e textual. Noções de Persistência de Objetos.
+plannedTopics:
+  - Classe e objeto
+  - Interface
+  - Relacionamento
+  - Herança
+  - Polimorfismo
+  - Coleções
+  - Exceções
+  - "Interface funcional: função de primeira classe, expressões lambda e fluxos"
+  - Linguagem de programação orientada a objetos e funcional
+  - Interface do usuário gráfica e textual
+  - Noções de persistência de objetos
+basicBibliography:
+  - author: DEITEL, Paul; DEITEL, Harvey
+    title: "Java: como programar"
+    publisher: Pearson
+    year: 2010
+  - author: HORSTMANN, Cay; CORNELL, Gary
+    title: "Core Java, v. I: fundamentos"
+    publisher: Pearson Education
+    year: 2009
+  - author: SIERRA, Kathy; BATES, Bert
+    title: "Use a cabeça: Java"
+    publisher: Alta Books
+    year: 2007

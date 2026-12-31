@@ -1,0 +1,32 @@
+syllabus: >-
+  A ciência e a produção do conhecimento. As tecnologias e a qualidade de vida. As tecnologias
+  limpas. Introdução à problemática ambiental. Os principais impactos ambientais no ar (poluição
+  atmosférica, aquecimento global), no solo (resíduos sólidos domésticos e industriais) e na água
+  (crise hídrica, saneamento básico, poluição biológica, química e física). A educação ambiental:
+  princípios e práticas. Gestão de Resíduos Sólidos e Líquidos. Licenciamento Ambiental.
+  Certificação Ambiental. Política Nacional de Meio Ambiente.
+plannedTopics:
+  - "Tecnologia e meio ambiente: desenvolvimento e qualidade de vida"
+  - Emissões de CO2 e outros gases de efeito estufa desde a Revolução Industrial
+  - Educação ambiental e defesa do patrimônio natural e cultural
+  - Gestão de resíduos sólidos e líquidos; tratamento e reuso de águas residuárias
+  - Bacias hidrográficas e fundamentos da hidrologia
+  - Fontes limpas de energia
+  - "Licenciamento ambiental: etapas e avaliação de impactos (EIA/RIMA)"
+  - "Certificação ambiental: série ISO 14000, sistemas de gestão ambiental e Selo Verde"
+  - Política Nacional de Meio Ambiente e unidades de conservação
+  - Floresta Nacional da Restinga de Cabedelo
+  - Código Florestal Brasileiro e Lei de Crimes Ambientais
+basicBibliography:
+  - author: BARBIERI, J. C.
+    title: "Gestão ambiental empresarial: conceitos, modelos e instrumentos"
+    publisher: Saraiva
+    year: 2012
+  - author: BRAGA, B.
+    title: Introdução à engenharia ambiental
+    publisher: Pearson
+    year: 2005
+  - author: PHILIPPI JR., A.; PELICIONI, M. C. F.
+    title: Educação ambiental e sustentabilidade
+    publisher: Manole
+    year: 2014
