@@ -20,7 +20,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="button w-11 px-0"
+      className="button button-band w-11 px-0"
       onClick={toggleTheme}
       aria-label="Alternar entre tema claro e escuro"
       title="Alternar tema"

@@ -101,36 +101,64 @@ test("a studied topic stays marked", async ({ page }) => {
 test("a student solves a code exercise in the browser", async ({ page }) => {
   test.slow();
   const problems = watchForProblems(page);
-  await page.goto(TOPIC);
-  await page.getByRole("button", { name: "Resolver no navegador" }).first().click();
   const editor = page.getByRole("textbox", { name: /Código de/ });
+  const run = page.getByRole("button", { name: "Executar" });
 
-  await editor.press("Tab");
-  await expect(editor).not.toBeFocused();
+  async function runCode(code: string) {
+    await editor.fill(code);
+    await run.click();
+  }
 
-  await page.getByRole("button", { name: "Executar" }).click();
-  await expect(page.getByText(/de \d+ testes passaram/)).toBeVisible({
-    timeout: 60_000,
+  await test.step("opens the editor without trapping the keyboard", async () => {
+    await page.goto(TOPIC);
+    await page.getByRole("button", { name: "Resolver no navegador" }).first().click();
+    await editor.press("Tab");
+    await expect(editor).not.toBeFocused();
   });
 
-  await editor.fill(
-    "pago = int(input())\npreco = int(input())\ntroco = pago - preco\nprint(troco)",
-  );
-  await page.getByRole("button", { name: "Executar" }).click();
-  await expect(page.getByText(/Tudo certo/)).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText("✓ Resolvido")).toBeVisible();
-
-  await editor.fill("while True:\n    pass");
-  await page.getByRole("button", { name: "Executar" }).click();
-  await expect(page.getByText(/foi interrompido/).first()).toBeVisible({
-    timeout: 30_000,
+  await test.step("fails with the starter code", async () => {
+    await run.click();
+    await expect(page.getByText(/de \d+ testes passaram/)).toBeVisible({
+      timeout: 60_000,
+    });
   });
 
-  await editor.fill("print(0)");
-  await page.getByRole("button", { name: "Executar" }).click();
-  await expect(page.getByText(/1 de 3 testes passaram/)).toBeVisible({
-    timeout: 60_000,
+  await test.step("passes with a correct program", async () => {
+    await runCode(
+      "pago = int(input())\npreco = int(input())\ntroco = pago - preco\nprint(troco)",
+    );
+    await expect(page.getByText(/Tudo certo/)).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("✓ Resolvido")).toBeVisible();
   });
+
+  await test.step("interrupts an endless loop and keeps working", async () => {
+    await runCode("while True:\n    pass");
+    await expect(page.getByText(/foi interrompido/).first()).toBeVisible({
+      timeout: 30_000,
+    });
+    await runCode("print(0)");
+    await expect(page.getByText(/1 de 3 testes passaram/)).toBeVisible({
+      timeout: 60_000,
+    });
+  });
+
   await expectAccessible(page);
   expect(problems).toEqual([]);
+});
+
+test("the home page leads a newcomer to the first topic", async ({ page }) => {
+  await page.goto("/");
+
+  await page.getByRole("link", { name: /Comece por/ }).click();
+
+  await expect(page).toHaveURL(TOPIC);
+});
+
+test("the header fits one line on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+
+  const header = await page.getByRole("banner").boundingBox();
+
+  expect(header?.height).toBeLessThan(72);
 });

@@ -22,6 +22,10 @@
   --accent: light-dark(#cd191e, #ff6b6f);
   --warn: light-dark(#83470a, #f2b56b);
   --warn-soft: light-dark(#fbefdc, #32240f);
+
+  /* Institutional green for the header, the home opening and the semester titles. */
+  --band: light-dark(#14561f, #113c1b);
+  --on-band: #ffffff;
 }
 
 :root[data-theme="light"] {
@@ -49,6 +53,8 @@
   --color-accent: var(--accent);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
   --color-transparent: transparent;
   --font-sans: var(--font-open-sans), system-ui, sans-serif;
   --font-mono: var(--font-source-code), ui-monospace, monospace;
@@ -139,6 +145,31 @@
     background: var(--primary-hover);
   }
 
+  .on-band {
+    background: var(--band);
+    color: var(--on-band);
+  }
+
+  .on-band :focus-visible {
+    outline-color: var(--on-band);
+  }
+
+  /* Dialogs and menus opened from the band are ordinary surfaces again. */
+  .on-band .panel :focus-visible {
+    outline-color: var(--primary);
+  }
+
+  .button-band {
+    border-color: rgb(255 255 255 / 0.55);
+    background: transparent;
+    color: var(--on-band);
+  }
+
+  .button-band:hover:not(:disabled) {
+    border-color: var(--on-band);
+    background: rgb(255 255 255 / 0.14);
+  }
+
   .link {
     color: var(--primary);
     text-decoration: underline;
@@ -175,17 +206,17 @@
   }
 
   .meter {
-    height: 0.5rem;
-    width: 8rem;
+    height: 0.625rem;
+    width: 100%;
     appearance: none;
     overflow: hidden;
-    border: 1px solid var(--line-strong);
+    border: 0;
     border-radius: 1rem;
-    background: var(--sunken);
+    background: var(--primary-soft);
   }
 
   .meter::-webkit-progress-bar {
-    background: var(--sunken);
+    background: var(--primary-soft);
   }
 
   .meter::-webkit-progress-value {

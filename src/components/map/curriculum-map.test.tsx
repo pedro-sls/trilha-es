@@ -78,6 +78,6 @@ describe("CurriculumMap", () => {
     renderMap();
 
     expect(card("Lógica")).toHaveTextContent("1/2 estudados");
-    expect(card("Redes")).not.toHaveTextContent("Com conteúdo");
+    expect(card("Redes")).not.toHaveTextContent("Tem conteúdo");
   });
 });

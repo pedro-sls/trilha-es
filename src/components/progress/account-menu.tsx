@@ -18,10 +18,12 @@ export function AccountMenu() {
     return (
       <button
         type="button"
-        className="button"
+        className="button button-band max-sm:px-3"
         onClick={() => getProgressService().signIn()}
       >
-        Entrar com Google
+        <span>
+          Entrar <span className="max-sm:sr-only">com Google</span>
+        </span>
       </button>
     );
   }
@@ -47,7 +49,7 @@ export function AccountMenu() {
     >
       <button
         type="button"
-        className="button max-w-52"
+        className="button button-band max-w-24 sm:max-w-52"
         aria-expanded={open}
         aria-controls="account-panel"
         onClick={() => setOpen(!open)}

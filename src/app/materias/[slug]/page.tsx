@@ -7,6 +7,7 @@ import { TopicList } from "@/components/topic/topic-list";
 import { contentRepository } from "@/composition/content";
 import type { Discipline } from "@/domain/curriculum";
 import type { BookReference } from "@/domain/topic";
+import { keepNumeralsTogether } from "@/components/ui/discipline-name";
 import { BookList } from "@/components/ui/book-list";
 
 export const dynamicParams = false;
@@ -42,7 +43,7 @@ function Links({ items, empty }: { items: readonly Discipline[]; empty: string }
       {items.map((item) => (
         <li key={item.code}>
           <Link className="link" href={disciplinePath(item.slug)}>
-            {item.name}
+            {keepNumeralsTogether(item.name)}
           </Link>
         </li>
       ))}
@@ -68,7 +69,7 @@ export default async function DisciplinePage({
           Mapa do curso
         </Link>
       </nav>
-      <h1 className="mt-3">{discipline.name}</h1>
+      <h1 className="mt-3">{keepNumeralsTogether(discipline.name)}</h1>
       <p className="text-ink-muted mt-2">
         {discipline.semester}º semestre, {discipline.hours} horas
       </p>
