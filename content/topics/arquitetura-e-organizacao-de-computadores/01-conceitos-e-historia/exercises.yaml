@@ -1,0 +1,105 @@
+quiz:
+  - id: tempo-de-download
+    prompt: >-
+      Uma conexão entrega 80 Mb/s de forma constante. Quanto tempo, no mínimo, leva o download de um
+      arquivo de 400 MB?
+    options: ["5 segundos", "40 segundos", "50 segundos", "320 segundos"]
+    answerIndex: 1
+    explanation: >-
+      80 megabits por segundo são 80 / 8 = 10 megabytes por segundo, e 400 / 10 = 40 segundos. Quem
+      responde 5 segundos dividiu 400 por 80 sem perceber que uma medida está em bytes e a outra em
+      bits.
+  - id: arquitetura-ou-organizacao
+    prompt: >-
+      Um fabricante lança um processador que executa exatamente os mesmos programas do modelo
+      anterior, mas com o dobro de memória cache. O que mudou?
+    options:
+      - A arquitetura, pois todo chip novo define uma nova arquitetura
+      - A arquitetura e a organização, que sempre mudam juntas
+      - Nada, pois os programas continuam sendo os mesmos
+      - A organização, pois o conjunto de instruções foi mantido
+    answerIndex: 3
+    explanation: >-
+      A cache é um detalhe de como a máquina foi construída, ou seja, de organização. A arquitetura é
+      o que o programa enxerga, como as instruções disponíveis, e ela foi preservada. As duas podem
+      mudar em separado, por isso há modelos diferentes que executam os mesmos programas.
+  - id: dado-e-informacao
+    prompt: Qual alternativa mostra um dado que se tornou informação?
+    options:
+      - O estoque do produto está em 3 unidades, abaixo do mínimo de 10
+      - O número 3 gravado em uma coluna de uma tabela
+      - Uma sequência de 32 bits copiada de um disco para outro
+      - A lista de valores 7, 12, 3 e 9, sem título nem unidade
+    answerIndex: 0
+    explanation: >-
+      Saber que o 3 é uma quantidade em estoque e que está abaixo do mínimo permite decidir uma
+      compra. Nas outras alternativas falta o contexto. Mover ou guardar os valores não os
+      transforma em informação.
+  - id: papel-do-transistor
+    prompt: Por que a troca de válvulas por transistores foi tão importante?
+    options:
+      - O transistor permitiu usar números binários, o que a válvula não fazia
+      - O transistor guarda dados sem energia, o que dispensou a memória
+      - O transistor faz a mesma comutação com menos espaço, calor e falhas
+      - O transistor eliminou a necessidade de escrever programas
+    answerIndex: 2
+    explanation: >-
+      Os dois funcionam como interruptores controlados eletricamente. O transistor é menor, gasta
+      menos e dura mais, e isso abriu caminho para o circuito integrado. Já havia máquinas binárias a
+      válvula, portanto o uso do binário não dependeu dele.
+  - id: moore-em-doze-anos
+    prompt: >-
+      Se a quantidade de transistores por chip dobra a cada dois anos, por quanto ela é multiplicada
+      em 12 anos?
+    options: ["12", "24", "36", "64"]
+    answerIndex: 3
+    explanation: >-
+      Em 12 anos cabem 6 duplicações, e 2 multiplicado por si mesmo 6 vezes dá 64. O engano comum é
+      somar em vez de multiplicar: 6 duplicações não são 6 × 2 = 12, porque cada uma parte do valor já
+      dobrado.
+code: []
+practice:
+  - id: planejar-copia-de-backup
+    title: Planejar a cópia de um backup
+    prompt: |
+      Uma equipe vai copiar um backup de 750 GB (prefixo decimal) para outro servidor por uma rede de 1 Gb/s.
+
+      1. Qual é a taxa máxima da rede em MB/s?
+      2. Quanto tempo leva a cópia no melhor caso, em minutos?
+      3. Na prática, a equipe mede 80% da taxa máxima. Qual é o novo tempo?
+      4. O sistema de destino mostra tamanhos divididos por $$2^{30}$$. Que número ele exibirá para o backup, com uma casa decimal?
+
+      Exemplo do primeiro passo, com outro valor: 400 Mb/s correspondem a 400 / 8 = 50 MB/s.
+    hints:
+      - Um byte tem 8 bits, e o prefixo giga da rede é decimal, ou seja, 1 Gb são 1.000 Mb.
+      - Passe o tamanho do backup para MB antes de dividir pela taxa. Em prefixo decimal, 1 GB são 1.000 MB.
+      - No item 4, comece escrevendo o total de bytes, 750 × 10⁹, e só então divida.
+    solution: |
+      1. 1 Gb/s = 1.000 Mb/s, e 1.000 / 8 = **125 MB/s**.
+      2. 750 GB = 750.000 MB. O tempo é 750.000 / 125 = 6.000 segundos, ou 6.000 / 60 = **100 minutos**.
+      3. 80% de 125 MB/s são 100 MB/s. O tempo passa a 750.000 / 100 = 7.500 segundos, ou **125 minutos**. Repare que o tempo não subiu 20%, e sim 25%, pois a taxa está no divisor.
+      4. O cálculo é
+
+      $$
+      \frac{750 \times 10^9}{2^{30}} = \frac{750 \times 10^9}{1.073.741.824} \approx 698{,}5
+      $$
+
+      O sistema mostrará cerca de **698,5**, mesmo sem ter perdido nenhum byte.
+  - id: projecao-de-moore
+    title: Conferir a lei de Moore
+    prompt: |
+      O Intel 4004, de 1971, tinha cerca de 2.300 transistores.
+
+      1. Supondo uma duplicação a cada dois anos, quantas duplicações ocorrem de 1971 a 2001?
+      2. Que quantidade de transistores a regra prevê para 2001?
+      3. Um colega conclui: "então um programa de 2001 roda esse mesmo número de vezes mais rápido do que em 1971". Aponte o problema do argumento.
+
+      Exemplo: de 1971 a 1975 há 2 duplicações, e a previsão é 2.300 × 4 = 9.200.
+    hints:
+      - Conte os anos do intervalo e divida por 2.
+      - Depois de n duplicações, o valor inicial fica multiplicado por 2 elevado a n.
+      - No item 3, releia o que a lei de Moore mede.
+    solution: |
+      1. São 30 anos, portanto 30 / 2 = **15 duplicações**.
+      2. O fator é $$2^{15} = 32.768$$, e 2.300 × 32.768 = **75.366.400**, cerca de 75 milhões de transistores. Processadores para computadores pessoais daquela época tinham dezenas de milhões, ou seja, a regra acerta a ordem de grandeza, não o valor exato.
+      3. A regra trata da **quantidade de componentes**, não da velocidade. O tempo de um programa depende também da frequência, de quantos passos cada instrução consome, da memória e de o programa aproveitar ou não os recursos extras. Além disso, um programa de 1971 para aquele chip nem usaria as mesmas instruções.

@@ -1,0 +1,92 @@
+quiz:
+  - id: largura-de-endereco
+    prompt: >-
+      Um processador tem 24 linhas de endereço e 32 linhas de dados. Cada posição de memória guarda 1
+      byte. Qual é a maior memória que ele endereça diretamente?
+    options: ["16 MiB", "4 GiB", "64 MiB", "24 MiB"]
+    answerIndex: 0
+    explanation: >-
+      São 2²⁴ posições de 1 byte, ou 2⁴ × 2²⁰ = 16 MiB. Quem responde 4 GiB usou as 32 linhas de dados,
+      que definem o tamanho de cada transferência, não a quantidade de posições.
+  - id: calculo-de-banda
+    prompt: >-
+      Um barramento de 64 bits faz 200 milhões de transferências por segundo. Qual é a largura de banda
+      máxima?
+    options: ["200 MB/s", "12.800 MB/s", "1.600 MB/s", "3.200 MB/s"]
+    answerIndex: 2
+    explanation: >-
+      64 bits são 8 bytes, e 8 × 200 milhões = 1.600 MB/s. O valor 12.800 está em megabits por segundo,
+      porque faltou dividir por 8.
+  - id: elo-mais-lento
+    prompt: >-
+      Um SSD lê a 2.000 MB/s, a porta em que está ligado entrega 500 MB/s, e o disco de destino grava a
+      900 MB/s. Qual é a taxa máxima da cópia?
+    options: ["1.133 MB/s", "900 MB/s", "2.000 MB/s", "500 MB/s"]
+    answerIndex: 3
+    explanation: >-
+      Todos os dados passam pelos três pontos, e o mais lento limita o conjunto. A média, 1.133, não
+      tem significado aqui: a porta nunca entrega mais do que 500.
+  - id: escolha-do-dma
+    prompt: Por que a leitura de um arquivo grande usa DMA em vez de uma interrupção por byte?
+    options:
+      - Porque a interrupção não funciona com discos e SSDs
+      - Porque o custo de atender cada interrupção se repetiria milhões de vezes
+      - Porque o DMA dispensa o uso da memória principal
+      - Porque o DMA aumenta a velocidade máxima do dispositivo
+    answerIndex: 1
+    explanation: >-
+      Cada interrupção obriga a CPU a guardar o que fazia e depois retomar. Com DMA, há uma por bloco. O
+      destino continua sendo a memória principal, e o dispositivo não fica mais rápido: a CPU é que
+      fica livre.
+  - id: serial-ou-paralelo
+    prompt: Por que ligações rápidas atuais, como PCIe e USB, transmitem em série?
+    options:
+      - Porque fios paralelos só transportam endereços, e não dados
+      - Porque um bit por vez é sempre mais rápido do que vários
+      - Porque a transmissão em série dispensa regras de comunicação
+      - Porque, em altas frequências, é difícil manter muitos fios sincronizados
+    answerIndex: 3
+    explanation: >-
+      Bits em fios paralelos chegam em instantes um pouco diferentes, e isso limita a frequência. Com
+      poucos fios, o ritmo pode subir muito. Na mesma frequência, vários bits por vez renderiam mais,
+      portanto a série não é melhor em qualquer caso.
+code: []
+practice:
+  - id: dimensionar-barramento
+    title: Dimensionar um barramento
+    prompt: |
+      Você está especificando uma placa com um processador simples.
+
+      1. A memória terá 256 KiB, com 1 byte por posição. Quantas linhas de endereço são necessárias?
+      2. O barramento de dados tem 16 bits e faz 50 milhões de transferências por segundo. Qual é a banda máxima?
+      3. Uma tela de 320 × 240 pontos, com 2 bytes por ponto, é redesenhada 60 vezes por segundo a partir da memória. Que banda ela consome? Que porcentagem do total?
+      4. Outra equipe propõe uma tela de 800 × 600 pontos, nas mesmas condições. O barramento suporta, sobrando ao menos metade para o processador?
+
+      Exemplo do item 1 com outro valor: 1 KiB são $$2^{10}$$ posições, portanto 10 linhas.
+    hints:
+      - Escreva 256 KiB como potência de 2, lembrando que 256 é 2⁸ e que 1 KiB é 2¹⁰ bytes.
+      - Converta a largura do barramento para bytes antes de multiplicar.
+      - A banda da tela é a quantidade de pontos vezes os bytes por ponto vezes as repetições por segundo.
+    solution: |
+      1. 256 KiB = $$2^8 \times 2^{10} = 2^{18}$$ bytes, portanto **18 linhas**.
+      2. 16 bits são 2 bytes, e 2 × 50 milhões = **100 MB/s**.
+      3. 320 × 240 × 2 × 60 = 9.216.000 bytes por segundo, cerca de **9,2 MB/s**, ou **9,2%** da banda.
+      4. 800 × 600 × 2 × 60 = 57.600.000 bytes por segundo, ou 57,6 MB/s. Cabe no barramento, mas ocupa **57,6%** do máximo teórico e deixa 42,4%. **Não atende** à exigência de sobrar metade. E a imagem completa, com 960.000 bytes, nem caberia na memória de 256 KiB. As saídas possíveis são uma memória dedicada à tela, um barramento mais largo ou uma taxa de atualização menor.
+  - id: interrupcao-ou-dma
+    title: Interrupção ou DMA?
+    prompt: |
+      Um dispositivo entrega 8 milhões de bytes por segundo a um processador de 2 GHz.
+
+      1. Com uma interrupção a cada 4 bytes, e 500 ciclos para atender cada uma, quantos ciclos por segundo são gastos? Que porcentagem da CPU isso representa?
+      2. Com DMA, cada bloco tem 4.000 bytes. Preparar a transferência e atender a interrupção final custam, juntos, 2.000 ciclos. Qual é a nova porcentagem?
+      3. Vale a pena usar DMA para um teclado que gera 10 bytes por segundo? Justifique.
+
+      Exemplo: 1.000 interrupções por segundo, com 500 ciclos cada, gastam 500.000 ciclos por segundo, ou 0,025% de uma CPU de 2 GHz.
+    hints:
+      - Primeiro descubra quantas interrupções ocorrem por segundo.
+      - 2 GHz são 2 bilhões de ciclos por segundo. A porcentagem é o gasto dividido por esse total.
+      - No item 3, calcule o custo das interrupções do teclado antes de opinar.
+    solution: |
+      1. São 8.000.000 / 4 = 2.000.000 de interrupções por segundo. O gasto é 2.000.000 × 500 = 1 bilhão de ciclos por segundo, ou **50%** da CPU, só para mover dados.
+      2. São 8.000.000 / 4.000 = 2.000 blocos por segundo. O gasto é 2.000 × 2.000 = 4 milhões de ciclos, ou **0,2%** da CPU. A redução é de 250 vezes.
+      3. **Não.** Mesmo com uma interrupção por byte, são 10 × 500 = 5.000 ciclos por segundo, uma fração desprezível. Além disso, esperar juntar um bloco atrasaria a resposta a cada tecla. O DMA compensa quando há muito volume para dividir o custo fixo.

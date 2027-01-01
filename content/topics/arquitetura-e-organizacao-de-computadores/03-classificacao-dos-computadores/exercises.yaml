@@ -1,0 +1,106 @@
+quiz:
+  - id: mainframe-ou-supercomputador
+    prompt: >-
+      Uma instituição precisa processar milhões de pagamentos pequenos e independentes por dia, com o
+      mínimo de interrupções. Que categoria foi projetada para esse perfil?
+    options:
+      - Supercomputador, por fazer mais cálculos por segundo
+      - Estação de trabalho, por ter alto desempenho individual
+      - Mainframe, por priorizar volume de transações e disponibilidade
+      - Microcontrolador, por ser dedicado a uma única função
+    answerIndex: 2
+    explanation: >-
+      Muitas transações independentes e operação contínua descrevem o mainframe. O supercomputador
+      brilha em um único cálculo enorme, dividido entre processadores. Cada pagamento é um cálculo
+      minúsculo, então o desafio está no volume e na confiabilidade.
+  - id: tempo-real
+    prompt: Qual sistema tem requisito de tempo real?
+    options:
+      - O controle de um airbag, que deve disparar dentro de um prazo de milissegundos
+      - Um relatório mensal que hoje leva 3 horas e poderia levar 1
+      - Um editor de vídeo que exporta mais rápido em máquinas melhores
+      - Uma busca que costuma responder em 50 milissegundos, sem garantia
+    answerIndex: 0
+    explanation: >-
+      No airbag, responder fora do prazo equivale a falhar. A busca é rápida, mas não há um prazo que
+      invalide a resposta. Rapidez é desejável em todos os casos, e tempo real é a garantia de prazo.
+  - id: flynn-na-imagem
+    prompt: >-
+      Um programa soma 20 ao valor de cada pixel com uma instrução que trata 16 pixels de uma vez.
+      Como a taxonomia de Flynn classifica essa operação?
+    options: ["SISD", "MISD", "MIMD", "SIMD"]
+    answerIndex: 3
+    explanation: >-
+      Há um só fluxo de instruções, a soma, aplicado a vários dados, os pixels, o que define SIMD. MIMD
+      exigiria processadores executando instruções diferentes, cada um com seus dados.
+  - id: limite-de-amdahl
+    prompt: >-
+      Em um programa, 75% do tempo é paralelizável. Qual é o ganho máximo, por mais processadores que
+      se usem?
+    options: ["75 vezes", "4 vezes", "1,33 vez", "Não há limite"]
+    answerIndex: 1
+    explanation: >-
+      Os 25% sequenciais continuam lá, e 1 / 0,25 = 4. Mais processadores reduzem só a outra parte,
+      que tende a zero. Quem marca 1,33 inverteu as frações e calculou 1 / 0,75.
+  - id: servidor-como-papel
+    prompt: >-
+      Durante um teste, o notebook de uma pessoa da equipe fornece páginas a outros computadores da
+      rede. O que se pode dizer?
+    options:
+      - Ele não pode ser servidor, pois é um computador pessoal
+      - Ele se tornou um mainframe, pois atende várias máquinas
+      - Ele passou a ser um sistema embarcado, pois tem uma função
+      - Ele está no papel de servidor, embora não tenha sido projetado para isso
+    answerIndex: 3
+    explanation: >-
+      Servidor é o papel de quem atende pedidos pela rede. Máquinas vendidas como servidores têm
+      recursos para fazer isso sem parar, como fonte de energia reserva, mas um notebook pode
+      cumprir o papel em um teste.
+code: []
+practice:
+  - id: escolher-a-categoria
+    title: Escolher a categoria certa
+    prompt: |
+      Para cada situação, indique a categoria de computador mais adequada e justifique com **uma característica do problema**.
+
+      1. Medir a umidade do solo de uma plantação a cada hora, com bateria que dure meses.
+      2. Simular a formação de um furacão com bilhões de pontos em uma grade.
+      3. Manter no ar a loja virtual de uma empresa pequena.
+      4. Editar maquetes 3D detalhadas em um escritório de arquitetura.
+      5. Impedir que as rodas de um carro travem na frenagem.
+
+      Exemplo de resposta: "Ler e-mails em casa: computador pessoal, pois é uma pessoa em tarefas variadas e leves".
+    hints:
+      - Pergunte se o problema é um cálculo gigante, muitas tarefas pequenas ou uma função fixa.
+      - Observe as restrições de energia, de prazo e de custo por unidade.
+      - Em duas situações o computador fica dentro de outro equipamento ou isolado no campo.
+    solution: |
+      1. **Embarcado com microcontrolador**: a função é única, e o limite principal é a energia.
+      2. **Supercomputador**: é um só problema de cálculo, que pode ser dividido entre muitos processadores, cada um cuidando de uma região da grade.
+      3. **Servidor**, próprio ou uma máquina virtual na nuvem: são muitos pedidos pequenos chegando pela rede. Um mainframe atenderia, mas o custo não se justifica nesse porte.
+      4. **Estação de trabalho**: é uma pessoa com uma tarefa gráfica pesada, que precisa de resposta imediata.
+      5. **Embarcado de tempo real**: além da função fixa, há prazo. Uma decisão correta que chega tarde não evita o travamento.
+
+      Outras respostas são aceitáveis se a justificativa usar as características do problema. Dizer apenas "porque é mais potente" não justifica.
+  - id: calcular-ganho-de-amdahl
+    title: Vale comprar mais núcleos?
+    prompt: |
+      Uma rotina leva 100 minutos em um processador de 1 núcleo. Medindo, a equipe descobre que 80 minutos são paralelizáveis e 20 são sequenciais.
+
+      1. Quanto tempo a rotina leva com 4 núcleos? Qual é o ganho?
+      2. E com 16 núcleos?
+      3. Qual é o ganho máximo possível, com quantos núcleos se quiser?
+      4. A equipe pode comprar a máquina de 16 núcleos ou otimizar a parte sequencial de 20 para 5 minutos, mantendo 4 núcleos. O que rende mais?
+
+      Exemplo: com 2 núcleos, o tempo é 20 + 80 / 2 = 60 minutos, e o ganho é 100 / 60, cerca de 1,67.
+    hints:
+      - O tempo total é a parte sequencial, que não muda, mais a parte paralelizável dividida pelo número de núcleos.
+      - Para o item 3, imagine a parte paralelizável encolhendo até quase zero.
+      - No item 4, calcule os dois tempos totais e compare.
+    solution: |
+      1. Tempo: 20 + 80 / 4 = 40 minutos. Ganho: 100 / 40 = **2,5 vezes**.
+      2. Tempo: 20 + 80 / 16 = 25 minutos. Ganho: 100 / 25 = **4 vezes**. Quadruplicar os núcleos não quadruplicou o ganho.
+      3. Com a parte paralelizável perto de zero, restam 20 minutos. O limite é 100 / 20 = **5 vezes**.
+      4. Com 16 núcleos, são 25 minutos. Com a otimização e 4 núcleos, são 5 + 80 / 4 = **25 minutos**. Dá empate no tempo, e a otimização dispensa a compra e ainda eleva o teto: o limite passa de 5 para (5 + 80) / 5 = 17 vezes em relação à nova versão sequencial de 85 minutos.
+
+      O cálculo é otimista, porque ignora o custo de dividir o trabalho e reunir os resultados.

@@ -1,0 +1,99 @@
+quiz:
+  - id: bytes-em-utf8
+    prompt: Quantos bytes a palavra `ação` ocupa em UTF-8?
+    options: ["4", "8", "5", "6"]
+    answerIndex: 3
+    explanation: >-
+      As letras `a` e `o` usam 1 byte cada. O `ç` e o `ã` passam de U+007F e usam 2 bytes cada. O total
+      é 1 + 2 + 2 + 1 = 6. A resposta 4 conta caracteres, não bytes.
+  - id: extensao-de-sinal
+    prompt: >-
+      O número `1010`, em complemento de dois com 4 bits, será guardado em 8 bits. Qual padrão preserva
+      o valor?
+    options: ["`1111 1010`", "`0000 1010`", "`1000 1010`", "`1010 0000`"]
+    answerIndex: 0
+    explanation: >-
+      `1010` vale -8 + 2 = -6, e -6 em 8 bits é `1111 1010`: repete-se o bit de sinal. Completar com
+      zeros daria 10. Copiar o 1 só para a primeira posição daria -118.
+  - id: soma-exata
+    prompt: Qual comparação é verdadeira com números de precisão dupla?
+    options:
+      - "`0.1 + 0.2 == 0.3`"
+      - "`0.25 + 0.5 == 0.75`"
+      - "`0.1 * 3 == 0.3`"
+      - "`0.7 + 0.1 == 0.8`"
+    answerIndex: 1
+    explanation: >-
+      0,25, 0,5 e 0,75 são somas de potências de 2 e cabem exatamente. Os valores 0,1, 0,2, 0,3, 0,7 e
+      0,8 são aproximados, e nas três outras contas a aproximação do resultado não coincide com a do
+      valor à direita.
+  - id: expoente-armazenado
+    prompt: >-
+      Em IEEE 754 de precisão simples, o campo de expoente contém `10000011`. Por qual potência de 2 a
+      mantissa é multiplicada?
+    options: ["2¹³¹", "2³", "2⁴", "2⁻⁴"]
+    answerIndex: 2
+    explanation: >-
+      `10000011` é 131. Como o campo guarda o expoente somado a 127, o expoente real é 131 - 127 = 4.
+      Quem responde 2¹³¹ esqueceu de retirar esse deslocamento.
+  - id: valores-monetarios
+    prompt: Qual é a melhor forma de guardar o preço R$ 19,90 em um sistema de vendas?
+    options:
+      - Como `float`, mostrando só duas casas na tela
+      - Como inteiro em centavos, 1990, ou em um tipo decimal
+      - Como `float` de precisão dupla, que é exato até 15 casas
+      - Como texto, para não haver nenhum arredondamento nas somas
+    answerIndex: 1
+    explanation: >-
+      Inteiros e tipos decimais representam centavos exatamente. A precisão dupla diminui o erro, mas
+      19,90 continua aproximado, e esconder as casas na tela não corrige a soma. Texto preserva o valor,
+      mas não serve para calcular.
+code: []
+practice:
+  - id: texto-em-bytes
+    title: Do texto aos bytes e de volta
+    prompt: |
+      Use a tabela do ASCII (`0` é 48, `A` é 65, `a` é 97) e as regras do UTF-8.
+
+      1. Escreva os bytes de `Oi7` em hexadecimal.
+      2. Que texto está em `45 53 21`? O código de `!` é 33.
+      3. O `é` tem ponto de código U+00E9. Calcule seus dois bytes em UTF-8.
+      4. Um programa lê esses dois bytes na tabela Latin-1, com um caractere por byte. Quantos caracteres aparecem na tela?
+
+      Exemplo: `A` tem código 65, que é `41` em hexadecimal.
+    hints:
+      - Conte a partir da primeira letra. O `C` está duas posições depois do `A`, então vale 67.
+      - No item 3, escreva `E9` em binário, complete até 11 bits e separe em um grupo de 5 e outro de 6.
+      - O formato de dois bytes é `110xxxxx 10xxxxxx`.
+    solution: |
+      1. `O` é a 15ª letra: 65 + 14 = 79, ou `4F`. O `i` é a 9ª: 97 + 8 = 105, ou `69`. O caractere `7` é 48 + 7 = 55, ou `37`. Resultado: **`4F 69 37`**.
+      2. `45` é 69, a 5ª letra: `E`. `53` é 83, a 19ª letra: `S`. `21` é 33: `!`. O texto é **`ES!`**.
+      3. `E9` é `1110 1001`. Com 11 bits, `00011101001`, separado em `00011` e `101001`. Encaixando: `11000011 10101001`, ou **`C3 A9`**.
+      4. Aparecem **2 caracteres**, `Ã` e `©`. É por isso que "café" vira "cafÃ©" quando a codificação de leitura está errada.
+  - id: ieee-na-mao
+    title: Montar e ler um número IEEE 754
+    prompt: |
+      Use a precisão simples: 1 bit de sinal, 8 de expoente (somado a 127) e 23 de mantissa.
+
+      1. Represente 10,5. Dê os três campos e o valor em hexadecimal.
+      2. Que número está em `0 01111110 10000000000000000000000`?
+      3. Sem fazer a conta completa, explique por que 0,2 não pode ser representado exatamente.
+
+      Exemplo: 1,0 é $$1{,}0 \times 2^0$$, com sinal 0, expoente `01111111` (127) e mantissa zero.
+    hints:
+      - Converta para binário e desloque a vírgula até sobrar um único 1 à esquerda dela.
+      - Na leitura, subtraia 127 do expoente e lembre-se de colocar de volta o "1," que não é guardado.
+      - No item 3, faça as multiplicações sucessivas por 2 e observe se o resultado volta a um valor anterior.
+    solution: |
+      1. $$10{,}5 = 1010{,}1_2 = 1{,}0101_2 \times 2^3$$. Sinal `0`. Expoente 3 + 127 = 130, ou `10000010`. Mantissa `0101` seguida de 19 zeros.
+
+      ```text
+      0 10000010 01010000000000000000000
+      0100 0001 0010 1000 0000 0000 0000 0000
+         4    1    2    8    0    0    0    0
+      ```
+
+      Em hexadecimal, **`41280000`**.
+
+      2. O sinal é positivo. O expoente é `01111110` = 126, e 126 - 127 = -1. A mantissa com o 1 implícito é $$1{,}1_2 = 1{,}5$$. O número é $$1{,}5 \times 2^{-1} = 0{,}75$$.
+      3. Multiplicando 0,2 por 2 repetidas vezes, obtêm-se 0,4, 0,8, 1,6 (fica 0,6) e 1,2 (fica 0,2). A parte fracionária voltou a 0,2, então o ciclo `0011` se repete para sempre. Com 23 bits de mantissa, a sequência precisa ser cortada, e o valor guardado é só próximo de 0,2.

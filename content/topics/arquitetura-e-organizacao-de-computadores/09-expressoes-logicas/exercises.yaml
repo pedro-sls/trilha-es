@@ -1,0 +1,129 @@
+quiz:
+  - id: precedencia-das-operacoes
+    prompt: Qual é o valor de `1 OR 0 AND 0`, sem parênteses?
+    options:
+      - 0, pois o OR vem primeiro e depois `1 AND 0`
+      - 1, pois o AND vem primeiro e depois `1 OR 0`
+      - 0, pois basta um 0 para o resultado ser 0
+      - Depende da ordem escolhida por quem avalia
+    answerIndex: 1
+    explanation: >-
+      O AND tem precedência: `0 AND 0` é 0, e `1 OR 0` é 1. Ler da esquerda para a direita daria
+      `(1 OR 0) AND 0`, que é 0, uma expressão diferente. A precedência existe para não haver dúvida.
+  - id: numero-de-linhas
+    prompt: Quantas linhas tem a tabela-verdade de uma expressão com 5 variáveis?
+    options: ["10", "25", "31", "32"]
+    answerIndex: 3
+    explanation: >-
+      Cada variável dobra o número de combinações, então são 2⁵ = 32. O 25 inverte base e expoente, e o
+      31 é o maior número escrito com 5 bits, sem contar a linha 00000.
+  - id: de-morgan-no-acesso
+    prompt: >-
+      O acesso é negado com `not (logado and ativo)`. Qual condição equivale a essa?
+    options:
+      - "`not logado and not ativo`"
+      - "`logado or ativo`"
+      - "`not logado or not ativo`"
+      - "`not logado and ativo`"
+    answerIndex: 2
+    explanation: >-
+      Ao distribuir a negação, o `and` vira `or`. Basta faltar uma das condições para negar o acesso.
+      Manter o `and` deixaria entrar quem está logado com conta inativa.
+  - id: absorcao
+    prompt: A que se reduz `A OR (A AND B)`?
+    options: ["`A`", "`B`", "`A OR B`", "`A AND B`"]
+    answerIndex: 0
+    explanation: >-
+      É a lei da absorção. Se A é 1, o resultado é 1. Se A é 0, `A AND B` também é 0. B nunca muda a
+      resposta. Com A = 0 e B = 1 dá para descartar `A OR B`, que valeria 1.
+  - id: contraexemplo
+    prompt: >-
+      Que linha prova que `(A OR B) AND C` e `A OR (B AND C)` não são equivalentes?
+    options:
+      - A = 0, B = 1, C = 1
+      - A = 1, B = 1, C = 1
+      - A = 1, B = 0, C = 0
+      - A = 0, B = 0, C = 1
+    answerIndex: 2
+    explanation: >-
+      Com A = 1 e C = 0, a primeira dá 0 e a segunda dá 1. Nas outras linhas citadas as duas saídas
+      coincidem, o que não prova equivalência nem o contrário.
+code:
+  - id: tabela-verdade-em-python
+    title: Tabela-verdade em Python
+    prompt: >-
+      Mostre a tabela-verdade de `S = A AND NOT (B OR C)`. São 8 linhas, com A, B, C e S separados por
+      espaço, na ordem da contagem binária, de `0 0 0` a `1 1 1`. A primeira linha é `0 0 0 0` e a quinta é
+      `1 0 0 1`. Use só 0 e 1, sem cabeçalho.
+    starterCode: |
+      for a in (0, 1):
+          for b in (0, 1):
+              c = 0
+              s = a and not b or c
+              print(a, b, c, s)
+    hints:
+      - Falta um laço para C, dentro do laço de B.
+      - Os parênteses importam. A negação deve atingir o resultado inteiro de `b or c`.
+      - Em Python, `not` devolve `True` ou `False`. Use `int(...)` para mostrar 0 ou 1.
+    solution: |
+      for a in (0, 1):
+          for b in (0, 1):
+              for c in (0, 1):
+                  s = int(a and not (b or c))
+                  print(a, b, c, s)
+    solutionExplanation: >-
+      O laço mais interno muda mais rápido, como o último algarismo de uma contagem, e isso produz a
+      ordem de 000 a 111. A saída é 1 em uma única linha, a de A igual a 1 com B e C iguais a 0. Pela
+      lei de De Morgan, `a and not b and not c` daria a mesma tabela.
+    tests:
+      - kind: output
+        name: tabela completa
+        stdin: []
+        expectedOutput: |-
+          0 0 0 0
+          0 0 1 0
+          0 1 0 0
+          0 1 1 0
+          1 0 0 1
+          1 0 1 0
+          1 1 0 0
+          1 1 1 0
+practice:
+  - id: regra-de-reembolso
+    title: Uma regra, duas leituras
+    prompt: |
+      O regulamento diz: "o reembolso é concedido se o pedido foi cancelado e está dentro do prazo ou se o produto veio com defeito".
+
+      1. Use C (cancelado), P (dentro do prazo) e D (defeito) e escreva a expressão de R (reembolso) na leitura "cancelado e no prazo, ou então com defeito".
+      2. Monte a tabela-verdade com uma coluna para a parte intermediária.
+      3. Outra pessoa entendeu $$C \cdot (P + D)$$. Em quais linhas as leituras divergem? O que essas linhas significam para o cliente?
+      4. Escreva quando o reembolso é **negado** na primeira leitura, sem nenhuma barra sobre mais de uma variável.
+
+      Exemplo de linha: com C = 1, P = 1 e D = 0, `C · P` é 1 e R é 1.
+    hints:
+      - O AND é avaliado antes do OR, então a primeira leitura nem precisa de parênteses.
+      - Escreva as oito linhas contando de 000 a 111.
+      - No item 4, aplique De Morgan duas vezes, de fora para dentro.
+    solution: |
+      1. $$R = C \cdot P + D$$.
+      2. A última coluna traz a outra leitura, para comparar:
+
+      | C | P | D | C · P | R = C · P + D | C · (P + D) |
+      | - | - | - | ----- | ------------- | ----------- |
+      | 0 | 0 | 0 | 0     | 0             | 0           |
+      | 0 | 0 | 1 | 0     | 1             | 0           |
+      | 0 | 1 | 0 | 0     | 0             | 0           |
+      | 0 | 1 | 1 | 0     | 1             | 0           |
+      | 1 | 0 | 0 | 0     | 0             | 0           |
+      | 1 | 0 | 1 | 0     | 1             | 1           |
+      | 1 | 1 | 0 | 1     | 1             | 1           |
+      | 1 | 1 | 1 | 1     | 1             | 1           |
+
+      3. Divergem em **001** e **011**: produto com defeito e pedido **não cancelado**. Na segunda leitura, quem recebeu um produto com defeito só é reembolsado se cancelar o pedido.
+      4. A negação de R é
+
+      $$
+      \overline{C \cdot P + D} = \overline{C \cdot P} \cdot \overline{D} = (\overline{C} + \overline{P}) \cdot \overline{D}
+      $$
+
+      O reembolso é negado quando não há defeito e, além disso, o pedido não foi cancelado ou está fora do prazo.

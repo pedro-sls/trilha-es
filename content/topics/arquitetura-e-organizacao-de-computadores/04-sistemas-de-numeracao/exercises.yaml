@@ -1,0 +1,90 @@
+quiz:
+  - id: maior-valor-em-seis-bits
+    prompt: Um campo de 6 bits guarda inteiros a partir de 0. Qual é o maior valor possível?
+    options: ["6", "64", "32", "63"]
+    answerIndex: 3
+    explanation: >-
+      Com 6 bits há 2⁶ = 64 combinações. Como a primeira representa o 0, a última representa 63. O 64
+      é a quantidade de valores, não o maior deles.
+  - id: numero-valido
+    prompt: Qual destas escritas é válida na base indicada?
+    options:
+      - "`285` em octal"
+      - "`2C7` em hexadecimal"
+      - "`1012` em binário"
+      - "`1G4` em hexadecimal"
+    answerIndex: 1
+    explanation: >-
+      Em hexadecimal valem 0 a 9 e A a F, então `2C7` está correto. O octal não tem o 8, o binário não
+      tem o 2, e o hexadecimal termina no F, portanto não tem G.
+  - id: proximo-em-hexadecimal
+    prompt: Contando em hexadecimal, qual número vem logo depois de `2F`?
+    options: ["`30`", "`2G`", "`210`", "`3F`"]
+    answerIndex: 0
+    explanation: >-
+      O F é o último símbolo. A posição volta a 0 e a seguinte aumenta de 2 para 3, o que dá `30`, ou
+      48 em decimal. É o mesmo mecanismo que leva de 29 a 30 em decimal.
+  - id: por-que-hexadecimal
+    prompt: Por que o hexadecimal é preferido ao decimal para mostrar conteúdo de memória?
+    options:
+      - O processador faz contas em hexadecimal, por ser mais rápido
+      - O decimal não consegue representar números muito grandes
+      - Cada algarismo hexadecimal corresponde a exatamente 4 bits
+      - O hexadecimal ocupa menos bits na memória do que o decimal
+    answerIndex: 2
+    explanation: >-
+      A correspondência fixa permite passar dos algarismos aos bits sem dividir nada. O processador
+      continua em binário, e o que está guardado não muda de tamanho. A base é só uma forma de escrever
+      o mesmo valor para pessoas.
+  - id: paridade-em-binario
+    prompt: Sem converter para decimal, qual destes números é múltiplo de 4?
+    options: ["`110110`", "`101100`", "`100101`", "`111010`"]
+    answerIndex: 1
+    explanation: >-
+      As posições 0 e 1 valem 1 e 2, e todas as outras são múltiplas de 4. Logo, o número é múltiplo
+      de 4 quando os dois últimos bits são 0. Terminar com um só zero, como em `110110`, garante
+      apenas que ele é par.
+code: []
+practice:
+  - id: ler-em-outras-bases
+    title: Ler números em outras bases
+    prompt: |
+      Escreva o valor decimal de cada número, mostrando a soma dos valores das posições.
+
+      1. $$1101_2$$
+      2. $$1010011_2$$
+      3. $$75_8$$
+      4. $$3B_{16}$$
+      5. $$1A0_{16}$$
+
+      Exemplo: $$26_8 = 2 \times 8 + 6 \times 1 = 22$$.
+    hints:
+      - Numere as posições da direita para a esquerda, começando em 0. O valor de cada uma é a base elevada a esse número.
+      - Em binário, basta somar os valores das posições que têm 1.
+      - Em hexadecimal, troque as letras por seus valores (A é 10, B é 11) antes de multiplicar.
+    solution: |
+      1. $$1101_2 = 8 + 4 + 0 + 1 = 13$$
+      2. $$1010011_2 = 64 + 16 + 2 + 1 = 83$$
+      3. $$75_8 = 7 \times 8 + 5 \times 1 = 61$$
+      4. $$3B_{16} = 3 \times 16 + 11 \times 1 = 59$$
+      5. $$1A0_{16} = 1 \times 256 + 10 \times 16 + 0 \times 1 = 416$$
+
+      No item 5, o zero do fim não contribui para a soma, mas ocupa a posição de peso 1. Sem ele, o número seria $$1A_{16} = 26$$.
+  - id: decifrar-cor-e-permissao
+    title: Decifrar uma cor e uma permissão
+    prompt: |
+      1. A cor `#FF8C00` tem três pares, para vermelho, verde e azul. Escreva cada canal em decimal, de 0 a 255. A cor é mais próxima de laranja ou de azul?
+      2. Quantas cores diferentes esse formato de 6 algarismos hexadecimais permite?
+      3. No Linux, a permissão `750` está em octal, com 4 para ler, 2 para escrever e 1 para executar. Descreva o que podem fazer o dono, o grupo e os demais.
+      4. Que número dá ao dono leitura e escrita, ao grupo só leitura e aos demais só leitura?
+
+      Exemplo: o par `1E` vale 1 × 16 + 14 = 30.
+    hints:
+      - Trate cada par de algarismos separadamente. O primeiro tem peso 16, e o segundo, peso 1.
+      - Seis algarismos hexadecimais correspondem a 6 × 4 bits.
+      - Decomponha cada algarismo da permissão em uma soma de 4, 2 e 1 sem repetir parcelas.
+    solution: |
+      1. `FF` = 15 × 16 + 15 = 255. `8C` = 8 × 16 + 12 = 140. `00` = 0. Muito vermelho, verde médio e nenhum azul: é um **laranja**.
+      2. São 24 bits, portanto $$2^{24} = 16.777.216$$ cores. Outro caminho: 256 × 256 × 256.
+      3. O dono tem 7 = 4 + 2 + 1: **lê, escreve e executa**. O grupo tem 5 = 4 + 1: **lê e executa**. Os demais têm 0: **nada**.
+      4. Dono 4 + 2 = 6, grupo 4, demais 4: **644**.

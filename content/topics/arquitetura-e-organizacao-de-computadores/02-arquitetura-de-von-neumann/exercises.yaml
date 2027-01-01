@@ -1,0 +1,121 @@
+quiz:
+  - id: ideia-central
+    prompt: O que permite que um computador passe de editor de texto a jogo sem mudança no hardware?
+    options:
+      - O programa fica na memória e pode ser substituído por outro
+      - A CPU contém os circuitos específicos de cada programa instalado
+      - A memória guarda só dados, e o disco executa os programas
+      - A unidade de controle é refeita a cada programa aberto
+    answerIndex: 0
+    explanation: >-
+      Com o programa armazenado, trocar de tarefa é trocar o conteúdo da memória. A CPU só conhece
+      instruções genéricas, como somar e desviar. Não há circuito próprio para cada aplicativo.
+  - id: instrucao-ou-dado
+    prompt: >-
+      Em uma máquina de von Neumann, a posição 80 da memória contém o byte `00111100`. O que se pode
+      afirmar sobre ele?
+    options:
+      - É um dado, pois instruções ficam sempre nos primeiros endereços
+      - É uma instrução, pois começa com zeros
+      - É instrução ou dado, conforme a forma como o programa o usa
+      - É um dado, pois instruções ficam na unidade de controle
+    answerIndex: 2
+    explanation: >-
+      A memória não rotula o conteúdo. Se a CPU buscar a posição 80 como próxima instrução, ela será
+      tratada assim. Se uma instrução ler a posição 80, ela será um dado. O endereço e os bits, por
+      si, não decidem.
+  - id: conta-do-gargalo
+    prompt: >-
+      Cada instrução ocupa 4 bytes, e metade das instruções também acessa 8 bytes de dados. A memória
+      entrega 16 GB/s. Sem cache, qual é o máximo de instruções por segundo?
+    options: ["4 bilhões", "2 bilhões", "1,33 bilhão", "8 bilhões"]
+    answerIndex: 1
+    explanation: >-
+      A média por instrução é 4 + 0,5 × 8 = 8 bytes, e 16 / 8 = 2 bilhões por segundo. Quem responde
+      4 bilhões contou só a busca da instrução e esqueceu que os dados usam o mesmo caminho.
+  - id: vantagem-harvard
+    prompt: Qual vantagem a arquitetura Harvard tem sobre a de von Neumann?
+    options:
+      - Dispensa a unidade de controle, pois as memórias são separadas
+      - Permite que instruções ocupem o espaço livre da memória de dados
+      - Torna a memória principal não volátil
+      - Permite buscar uma instrução e acessar um dado ao mesmo tempo
+    answerIndex: 3
+    explanation: >-
+      Memórias e caminhos separados eliminam a disputa entre instruções e dados. O preço é justamente
+      perder a flexibilidade: o espaço que sobra em uma memória não serve à outra. A volatilidade
+      depende da tecnologia da memória, não desse modelo.
+  - id: papel-dos-componentes
+    prompt: >-
+      Em `if saldo >= valor`, qual componente compara os dois números e qual decide a próxima
+      instrução a buscar?
+    options:
+      - A memória compara, e a ULA decide
+      - A ULA compara, e a unidade de controle decide
+      - A unidade de controle compara, e a memória decide
+      - Os registradores comparam, e a ULA decide
+    answerIndex: 1
+    explanation: >-
+      Comparar é tarefa da unidade lógica e aritmética. A unidade de controle usa o resultado para
+      conduzir a execução. Registradores e memória apenas guardam valores, não fazem comparações.
+code: []
+practice:
+  - id: executar-na-memoria
+    title: Executar um programa armazenado
+    prompt: |
+      A máquina abaixo tem um registrador chamado `ACC`. Ela começa no endereço 0 e avança de um em um.
+
+      | Endereço | Conteúdo             |
+      | -------- | -------------------- |
+      | 0        | carregar posição 6   |
+      | 1        | somar posição 7      |
+      | 2        | somar posição 7      |
+      | 3        | guardar em 8         |
+      | 4        | parar                |
+      | 5        | 99                   |
+      | 6        | 10                   |
+      | 7        | 4                    |
+      | 8        | 0                    |
+
+      "Carregar" copia o valor da posição para `ACC`. "Somar" acrescenta o valor da posição a `ACC`. "Guardar" copia `ACC` para a posição.
+
+      1. Mostre o valor de `ACC` depois de cada instrução. Exemplo: depois do endereço 0, `ACC` vale 10.
+      2. Qual é o conteúdo final da posição 8?
+      3. O que aconteceria se a instrução do endereço 4 fosse apagada e a CPU seguisse em frente?
+    hints:
+      - Faça uma tabela com as colunas endereço, instrução e ACC.
+      - A posição 7 é usada duas vezes, e lê-la não apaga o conteúdo.
+      - No item 3, pense no que a CPU encontra no endereço 5 e em como ela saberia que não é instrução.
+    solution: |
+      1. Rastreio:
+
+      | Endereço | Instrução          | `ACC` depois |
+      | -------- | ------------------ | ------------ |
+      | 0        | carregar posição 6 | 10           |
+      | 1        | somar posição 7    | 14           |
+      | 2        | somar posição 7    | 18           |
+      | 3        | guardar em 8       | 18           |
+      | 4        | parar              | 18           |
+
+      2. A posição 8 termina com **18**, ou seja, 10 + 2 × 4.
+      3. A CPU buscaria o conteúdo do endereço 5, o 99, e tentaria interpretá-lo como instrução. Ela não tem como saber que ali havia um dado. O resultado dependeria do que aquele código significa na máquina: uma operação sem sentido para o programa ou um erro de instrução inválida.
+  - id: medir-o-gargalo
+    title: Medir o gargalo e o efeito da cache
+    prompt: |
+      Em um processador, cada instrução ocupa 4 bytes. De cada 100 instruções, 25 acessam também 8 bytes de dados. A memória principal entrega 12 GB/s, e a CPU seria capaz de executar 5 bilhões de instruções por segundo.
+
+      1. Quantos bytes, em média, cada instrução transfere?
+      2. Qual é o máximo de instruções por segundo que a memória permite?
+      3. Uma cache passa a atender 90% dos bytes, e só o restante vem da memória principal. O limite agora é a memória ou a CPU?
+
+      Exemplo do item 1 com outros números: se 50 de cada 100 instruções acessassem dados, a média seria 4 + 0,5 × 8 = 8 bytes.
+    hints:
+      - Toda instrução precisa ser buscada, então os 4 bytes entram sempre na conta.
+      - O limite da memória é a taxa de transferência dividida pelos bytes por instrução.
+      - Com a cache, só 10% dos bytes de cada instrução usam o caminho até a memória principal.
+    solution: |
+      1. A média é $$4 + 0{,}25 \times 8 = 6$$ bytes por instrução.
+      2. O limite é $$12 / 6 = 2$$, ou seja, **2 bilhões de instruções por segundo**. A CPU ficaria parada em boa parte do tempo, pois poderia executar 5 bilhões.
+      3. Cada instrução passa a exigir $$0{,}1 \times 6 = 0{,}6$$ byte da memória principal. O novo limite da memória é $$12 / 0{,}6 = 20$$ bilhões de instruções por segundo, acima da capacidade da CPU. O limite agora é a **CPU**, com 5 bilhões por segundo.
+
+      O modelo é simplificado, porque ignora o tempo de espera de cada acesso, mas mostra por que a cache é tão importante.

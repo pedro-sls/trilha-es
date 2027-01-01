@@ -1,0 +1,147 @@
+quiz:
+  - id: expressao-do-circuito
+    prompt: >-
+      Um circuito tem `P1 = A OR B`, `P2 = NOT C` e `S = P1 AND P2`. Qual é a expressão de S?
+    options:
+      - "`A OR B AND NOT C`"
+      - "`(A AND B) OR NOT C`"
+      - "`NOT ((A OR B) AND C)`"
+      - "`(A OR B) AND NOT C`"
+    answerIndex: 3
+    explanation: >-
+      A saída é um AND entre o OR e o NOT. Sem parênteses, `A OR B AND NOT C` faria o AND antes. Com
+      A = 1 e C = 1, por exemplo, o circuito dá 0 e a versão sem parênteses dá 1.
+  - id: soma-de-produtos
+    prompt: >-
+      Uma tabela com entradas A e B tem saída 1 somente nas linhas 00 e 10. Qual é a expressão mais
+      simples para a saída?
+    options: ["`NOT B`", "`NOT A`", "`A AND NOT B`", "`A OR NOT B`"]
+    answerIndex: 0
+    explanation: >-
+      A soma de produtos é `(NOT A AND NOT B) OR (A AND NOT B)`. Pondo `NOT B` em evidência, sobra só
+      ele. De fato, as duas linhas têm B = 0, e A não influi. `A AND NOT B` cobre só a linha 10.
+  - id: porta-equivalente
+    prompt: As entradas A e B são invertidas e depois passam por uma porta AND. A que porta única isso equivale?
+    options: ["NAND", "NOR", "XOR", "OR"]
+    answerIndex: 1
+    explanation: >-
+      Por De Morgan, `NOT A AND NOT B` é `NOT (A OR B)`, ou seja, NOR. A saída só é 1 quando as duas
+      entradas são 0. Responder NAND é distribuir a barra sem trocar o operador.
+  - id: saidas-do-somador
+    prompt: >-
+      Em um somador completo entram A = 1, B = 0 e vai um anterior igual a 1. Quais são as saídas?
+    options:
+      - soma 1 e vai um 0
+      - soma 1 e vai um 1
+      - soma 0 e vai um 1
+      - soma 0 e vai um 0
+    answerIndex: 2
+    explanation: >-
+      1 + 0 + 1 = 2, que é `10` em binário: algarismo 0 e vai um 1. Soma 1 com vai um 1 corresponderia
+      a três entradas em 1.
+  - id: prova-de-equivalencia
+    prompt: >-
+      Dois circuitos de três entradas deram a mesma saída em seis combinações testadas. O que se pode
+      concluir?
+    options:
+      - São equivalentes, pois a maioria das linhas coincide
+      - Nada definitivo, pois faltam duas combinações
+      - Não são equivalentes, pois faltam combinações
+      - São equivalentes se usarem a mesma quantidade de portas
+    answerIndex: 1
+    explanation: >-
+      Com três entradas há oito combinações, e uma diferença nas duas restantes derrubaria a
+      equivalência. A falta de teste também não prova que são diferentes. O número de portas não
+      entra na definição.
+code: []
+practice:
+  - id: circuito-para-expressao
+    title: Do circuito à expressão mais simples
+    prompt: |
+      Considere o circuito:
+
+      ```text
+      P1 = NOT A
+      P2 = P1 AND B
+      P3 = A AND B
+      P4 = P2 OR P3
+      S  = P4 OR C
+      ```
+
+      1. Escreva a expressão de S em função de A, B e C.
+      2. Simplifique, citando a lei usada em cada passo.
+      3. Quantas portas tem o circuito original e quantas tem o simplificado?
+      4. Confira a equivalência na linha A = 1, B = 1, C = 0 e em outra à sua escolha. Isso basta como prova?
+
+      Exemplo de escrita: se `P = NOT A` e `S = P OR B`, então $$S = \overline{A} + B$$.
+    hints:
+      - Substitua um fio por vez, começando por P1.
+      - Há um fator comum nos dois primeiros produtos.
+      - Lembre-se de que uma variável somada (OR) ao seu contrário dá sempre 1.
+    solution: |
+      1. $$S = \overline{A} \cdot B + A \cdot B + C$$
+      2. Passos:
+
+      $$
+      \overline{A} \cdot B + A \cdot B + C = (\overline{A} + A) \cdot B + C
+      $$
+
+      Foi a distributiva. Pela lei do complemento, $$\overline{A} + A = 1$$, e pela identidade, $$1 \cdot B = B$$. Resultado: $$S = B + C$$.
+
+      3. O original tem **5 portas**, e o simplificado, **1 porta** OR. A entrada A nem é necessária.
+      4. Em 110, o original dá P1 = 0, P2 = 0, P3 = 1, P4 = 1 e S = 1, e $$B + C = 1$$. Em 100, o original dá P2 = 0, P3 = 0 e S = 0, e $$B + C = 0$$. As linhas conferem, mas **não bastam como prova**: seria preciso testar as oito. A prova está no item 2, porque cada lei usada vale para qualquer valor.
+  - id: projetar-a-partir-da-regra
+    title: Projetar um circuito a partir de uma regra
+    prompt: |
+      Uma porta automática tem três sinais: P (há pessoa em frente), H (está no horário de funcionamento) e E (emergência). A porta abre (S = 1) se houver emergência, em qualquer situação, ou se houver pessoa em frente durante o horário.
+
+      1. Monte a tabela-verdade, na ordem P, H, E.
+      2. Escreva a soma de produtos.
+      3. Simplifique e descreva o circuito como uma lista de portas.
+      4. Descreva um circuito equivalente ao do item 3 usando só portas NAND.
+
+      Exemplo de linha: com P = 0, H = 0 e E = 1, S é 1.
+    hints:
+      - Toda linha com E = 1 tem saída 1. Falta descobrir a única linha com E = 0 que também abre.
+      - Para simplificar, agrupe primeiro os quatro produtos que contêm E sem barra.
+      - No item 4, negue a expressão duas vezes e aplique De Morgan em uma das negações.
+    solution: |
+      1. Tabela:
+
+      | P | H | E | S |
+      | - | - | - | - |
+      | 0 | 0 | 0 | 0 |
+      | 0 | 0 | 1 | 1 |
+      | 0 | 1 | 0 | 0 |
+      | 0 | 1 | 1 | 1 |
+      | 1 | 0 | 0 | 0 |
+      | 1 | 0 | 1 | 1 |
+      | 1 | 1 | 0 | 1 |
+      | 1 | 1 | 1 | 1 |
+
+      2. São cinco linhas com 1:
+
+      $$
+      S = \overline{P} \cdot \overline{H} \cdot E + \overline{P} \cdot H \cdot E + P \cdot \overline{H} \cdot E + P \cdot H \cdot \overline{E} + P \cdot H \cdot E
+      $$
+
+      3. Os quatro produtos com E cobrem todas as combinações de P e H, portanto se reduzem a E. O produto $$P \cdot H \cdot E$$ pode ser reaproveitado com $$P \cdot H \cdot \overline{E}$$ e dá $$P \cdot H$$. Resultado: $$S = P \cdot H + E$$.
+
+      ```text
+      P1 = P AND H
+      S  = P1 OR E
+      ```
+
+      4. Negando duas vezes e aplicando De Morgan:
+
+      $$
+      P \cdot H + E = \overline{\overline{P \cdot H} \cdot \overline{E}}
+      $$
+
+      ```text
+      P1 = P NAND H
+      P2 = E NAND E
+      S  = P1 NAND P2
+      ```
+
+      Conferindo a linha 110: P1 = 0, P2 = 1, e `0 NAND 1` = 1.

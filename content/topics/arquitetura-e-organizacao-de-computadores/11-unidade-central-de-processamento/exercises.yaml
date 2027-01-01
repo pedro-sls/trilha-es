@@ -1,0 +1,159 @@
+quiz:
+  - id: comparar-clock-e-cpi
+    prompt: >-
+      O mesmo programa roda em A, de 4 GHz com CPI 2, e em B, de 3 GHz com CPI 1. A quantidade de
+      instruções é igual. Qual termina antes?
+    options:
+      - A, pois tem frequência maior
+      - B, pois executa 3 bilhões de instruções por segundo, contra 2 bilhões
+      - Empatam, pois a quantidade de instruções é igual
+      - A, pois o CPI maior indica mais trabalho por ciclo
+    answerIndex: 1
+    explanation: >-
+      Instruções por segundo são a frequência dividida pelo CPI: 4 / 2 = 2 bilhões em A e 3 / 1 = 3
+      bilhões em B. CPI é o número de ciclos gastos por instrução, então quanto menor, melhor.
+  - id: papel-do-pc
+    prompt: O que uma instrução de desvio, como `JMP 6`, altera na CPU?
+    options:
+      - O registrador de instrução, que passa a conter 6
+      - O acumulador, que recebe o conteúdo da posição 6
+      - A memória, cuja posição 6 vira a primeira do programa
+      - O contador de programa, que passa a conter 6
+    answerIndex: 3
+    explanation: >-
+      Desviar é trocar o endereço da próxima instrução, guardado no PC. O IR receberá depois a
+      instrução que está na posição 6, e não o número 6. Quem copia a posição 6 para o acumulador é
+      `LDA 6`.
+  - id: igualdade-com-flags
+    prompt: Como uma CPU costuma descobrir se dois números são iguais?
+    options:
+      - Subtrai um do outro e consulta o bit Z
+      - Soma os dois e consulta o bit de vai um
+      - Compara os endereços em que eles estão guardados
+      - Consulta o contador de programa depois da leitura
+    answerIndex: 0
+    explanation: >-
+      Se a diferença é zero, os números são iguais, e a ULA registra isso em Z. Endereços diferentes
+      podem ter o mesmo valor, por isso compará-los não responde à pergunta.
+  - id: funcao-da-unidade-de-controle
+    prompt: Durante a execução de `ADD 9`, o que cabe à unidade de controle?
+    options:
+      - Somar os dois valores e guardar o resultado
+      - Guardar o valor lido da memória até o fim do programa
+      - Interpretar o código da instrução e acionar memória e ULA
+      - Escolher qual programa do disco será executado
+    answerIndex: 2
+    explanation: >-
+      A unidade de controle decodifica e coordena. A soma é feita pela ULA, e os valores ficam em
+      registradores. Escolher programas é tarefa do sistema operacional, que também é um programa.
+  - id: programa-de-uma-sequencia
+    prompt: >-
+      Um programa com uma única sequência de instruções leva 60 segundos em um núcleo. O que esperar em
+      um processador com oito núcleos iguais a esse?
+    options:
+      - Cerca de 7,5 segundos, pois o trabalho é dividido por oito
+      - Cerca de 30 segundos, pois metade dos núcleos fica reservada
+      - Cerca de 60 segundos, pois ele usa um núcleo por vez
+      - Mais de 60 segundos, pois os núcleos disputam a mesma instrução
+    answerIndex: 2
+    explanation: >-
+      Sem divisão do trabalho, os outros núcleos não ajudam esse programa. O tempo de 7,5 segundos
+      exigiria que tudo pudesse ser repartido e que o programa tivesse sido escrito para isso.
+code: []
+practice:
+  - id: tempo-de-execucao
+    title: Calcular o tempo de um programa
+    prompt: |
+      Um programa executa 6 bilhões de instruções em um processador de 3,4 GHz. As instruções se dividem assim:
+
+      | Tipo        | Proporção | Ciclos |
+      | ----------- | --------- | ------ |
+      | Aritméticas | 60%       | 1      |
+      | Memória     | 30%       | 3      |
+      | Desvios     | 10%       | 2      |
+
+      1. Qual é o CPI médio?
+      2. Quanto tempo o programa leva?
+      3. Uma cache melhor reduz as instruções de memória para 2 ciclos. Qual é o novo tempo?
+      4. O que rende mais: a melhoria do item 3 ou subir o clock para 3,7 GHz mantendo o CPI original?
+
+      Exemplo de CPI médio: com metade das instruções em 1 ciclo e metade em 3, o CPI é 0,5 × 1 + 0,5 × 3 = 2.
+    hints:
+      - O CPI médio é a soma de cada proporção multiplicada pelos seus ciclos.
+      - O tempo é a quantidade de instruções vezes o CPI, dividido pela frequência.
+      - No item 4, calcule os dois tempos em segundos e compare.
+    solution: |
+      1. $$0{,}6 \times 1 + 0{,}3 \times 3 + 0{,}1 \times 2 = 0{,}6 + 0{,}9 + 0{,}2 = 1{,}7$$.
+      2. O tempo é
+
+      $$
+      \frac{6 \times 10^9 \times 1{,}7}{3{,}4 \times 10^9} = 3 \text{ segundos}
+      $$
+
+      3. O novo CPI é $$0{,}6 + 0{,}6 + 0{,}2 = 1{,}4$$, e o tempo, $$6 \times 1{,}4 / 3{,}4 \approx 2{,}47$$ segundos.
+      4. Com 3,7 GHz e CPI 1,7, o tempo é $$6 \times 1{,}7 / 3{,}7 \approx 2{,}76$$ segundos. A **melhoria na cache rende mais** neste programa. Em outro, com poucas instruções de memória, a conclusão poderia se inverter.
+  - id: rastrear-a-minicpu
+    title: Rastrear um programa da MiniCPU
+    prompt: |
+      Use a tabela de instruções do texto. `SUB` e `ADD` atualizam Z, e as demais instruções não mexem nele. Z começa em 0. O programa começa no endereço 0.
+
+      ```text
+      0: LDA 9
+      1: SUB 10
+      2: JZ 6
+      3: LDA 9
+      4: ADD 10
+      5: JMP 7
+      6: LDA 11
+      7: STA 12
+      8: HLT
+      ```
+
+      1. Com 5 na posição 9, 2 na 10 e 100 na 11, liste as instruções executadas, com ACC e Z depois de cada uma. O que fica na posição 12?
+      2. Repita com 5 nas posições 9 e 10.
+      3. Escreva em Python um trecho equivalente, com as variáveis `a`, `b`, `c` e `r` nas posições 9, 10, 11 e 12.
+
+      Exemplo da primeira linha do rastreio: `0: LDA 9` deixa ACC = 5 e Z = 0.
+    hints:
+      - Siga o PC, não a ordem do texto. Depois de `JMP 7`, a próxima instrução é a do endereço 7.
+      - O `JZ` só desvia se a última conta deu zero.
+      - No item 3, a subtração seguida de `JZ` equivale a uma comparação de igualdade.
+    solution: |
+      1. A subtração dá 3, então o `JZ` não desvia:
+
+      | Endereço | Instrução | ACC | Z |
+      | -------- | --------- | --- | - |
+      | 0        | `LDA 9`   | 5   | 0 |
+      | 1        | `SUB 10`  | 3   | 0 |
+      | 2        | `JZ 6`    | 3   | 0 |
+      | 3        | `LDA 9`   | 5   | 0 |
+      | 4        | `ADD 10`  | 7   | 0 |
+      | 5        | `JMP 7`   | 7   | 0 |
+      | 7        | `STA 12`  | 7   | 0 |
+      | 8        | `HLT`     | 7   | 0 |
+
+      A posição 12 fica com **7**.
+
+      2. A subtração dá 0, e Z passa a 1:
+
+      | Endereço | Instrução | ACC | Z |
+      | -------- | --------- | --- | - |
+      | 0        | `LDA 9`   | 5   | 0 |
+      | 1        | `SUB 10`  | 0   | 1 |
+      | 2        | `JZ 6`    | 0   | 1 |
+      | 6        | `LDA 11`  | 100 | 1 |
+      | 7        | `STA 12`  | 100 | 1 |
+      | 8        | `HLT`     | 100 | 1 |
+
+      A posição 12 fica com **100**.
+
+      3. Equivalente em Python:
+
+      ```python
+      if a == b:
+          r = c
+      else:
+          r = a + b
+      ```
+
+      O `JMP 7` é o que impede o bloco do `else` de continuar para dentro do outro bloco.

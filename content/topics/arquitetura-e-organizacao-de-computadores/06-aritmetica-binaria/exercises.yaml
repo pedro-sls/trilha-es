@@ -1,0 +1,142 @@
+quiz:
+  - id: soma-com-vai-um
+    prompt: Quanto é `0111 + 0011` em binário?
+    options: ["`1010`", "`0122`", "`1000`", "`0100`"]
+    answerIndex: 0
+    explanation: >-
+      É 7 + 3 = 10, ou `1010`. O `0122` soma algarismo por algarismo sem o vai um, e o 2 não existe em
+      binário. O `0100` esquece todos os vai um e corresponde a outra operação, a de bits diferentes.
+  - id: valor-em-complemento
+    prompt: Em complemento de dois com 8 bits, que valor `1111 0000` representa?
+    options: ["240", "-112", "-16", "-15"]
+    answerIndex: 2
+    explanation: >-
+      Invertendo, `0000 1111`, e somando 1, `0001 0000`, que é 16. Logo o valor é -16. O 240 é a
+      leitura sem sinal, -112 trata o primeiro bit só como sinal de menos, e -15 esquece de somar 1.
+  - id: houve-estouro
+    prompt: >-
+      Em complemento de dois com 8 bits, `0101 0000 + 0100 0000` resulta em `1001 0000`. O que
+      aconteceu?
+    options:
+      - O resultado está correto, pois não sobrou um nono bit
+      - Houve estouro, pois dois positivos geraram um negativo
+      - Houve erro de conta, pois a soma deveria ter 9 bits
+      - O resultado está correto e vale 144 com sinal
+    answerIndex: 1
+    explanation: >-
+      80 + 64 = 144, que passa do máximo de 127. O sinal trocado revela o estouro. A ausência de vai um
+      final não garante acerto com sinal: ela só garante que a leitura sem sinal, 144, está certa.
+  - id: deslocamento
+    prompt: O que acontece com o valor de `0000 0101` ao deslocar os bits três posições à esquerda?
+    options:
+      - É somado a 3
+      - É multiplicado por 3
+      - É multiplicado por 6
+      - É multiplicado por 8
+    answerIndex: 3
+    explanation: >-
+      Cada deslocamento multiplica por 2, então três multiplicam por 2 × 2 × 2 = 8: `0010 1000` vale
+      40. Somar os fatores, em vez de multiplicar, leva ao engano do 6.
+  - id: motivo-do-complemento
+    prompt: Por que os processadores usam complemento de dois em vez de reservar um bit só para o sinal?
+    options:
+      - Porque ele permite guardar o dobro de valores com os mesmos bits
+      - Porque ele evita qualquer possibilidade de estouro
+      - Porque o mesmo circuito soma números de qualquer sinal
+      - Porque ele torna os números negativos mais fáceis de ler
+    answerIndex: 2
+    explanation: >-
+      Com complemento de dois, subtrair é somar o negativo, sem circuito à parte nem testes de sinal.
+      A quantidade de combinações é a mesma, 2ⁿ, e o estouro continua possível. Para pessoas, a leitura
+      até fica menos direta.
+code:
+  - id: complemento-de-dois
+    title: Bits em complemento de dois
+    prompt: >-
+      Leia um inteiro N de -128 a 127 e mostre seus 8 bits em complemento de dois. Exemplo: para 6, a
+      saída é `00000110`, e para -6, é `11111010`. Se N estiver fora da faixa, mostre `estouro`.
+    starterCode: |
+      n = int(input())
+      bits = ""
+      for posicao in range(8):
+          bits = str(n % 2) + bits
+          n = n // 2
+      print("0" + bits[1:])
+    hints:
+      - O laço do código inicial já monta 8 bits por divisões sucessivas. O problema está nos negativos e na faixa.
+      - Com 8 bits, um negativo N é guardado como o número sem sinal 256 + N.
+      - Teste a faixa antes de tudo e depois some 256 quando N for menor que 0.
+    solution: |
+      n = int(input())
+      if n < -128 or n > 127:
+          print("estouro")
+      else:
+          if n < 0:
+              n += 256
+          bits = ""
+          for posicao in range(8):
+              bits = str(n % 2) + bits
+              n = n // 2
+          print(bits)
+    solutionExplanation: >-
+      Somar 256 aplica a definição 2ⁿ - x: para -6, o valor guardado é 250, cujos bits são `11111010`. O
+      laço faz sempre 8 divisões, e assim os zeros à esquerda aparecem. O código inicial força o
+      primeiro bit para 0 e por isso erra todos os negativos.
+    tests:
+      - kind: output
+        name: positivo
+        stdin: ["6"]
+        expectedOutput: "00000110"
+      - kind: output
+        name: negativo
+        stdin: ["-6"]
+        expectedOutput: "11111010"
+      - kind: output
+        name: menos um
+        stdin: ["-1"]
+        expectedOutput: "11111111"
+      - kind: output
+        name: menor valor da faixa
+        stdin: ["-128"]
+        expectedOutput: "10000000"
+      - kind: output
+        name: acima da faixa
+        stdin: ["128"]
+        expectedOutput: estouro
+      - kind: output
+        name: abaixo da faixa
+        stdin: ["-129"]
+        expectedOutput: estouro
+practice:
+  - id: quatro-operacoes
+    title: As quatro operações à mão
+    prompt: |
+      Faça as contas em binário e confira em decimal.
+
+      1. $$10111_2 + 1101_2$$
+      2. $$11000_2 - 101_2$$, com empréstimo.
+      3. A mesma subtração do item 2 com complemento de dois em 8 bits.
+      4. $$1101_2 \times 110_2$$
+      5. $$101110_2 \div 110_2$$, com quociente e resto.
+      6. Em 8 bits com sinal, $$01011010_2 + 00110000_2$$ estoura?
+
+      Exemplo do formato de conferência: `101 + 11 = 1000`, pois 5 + 3 = 8.
+    hints:
+      - Alinhe os números pela direita e anote os vai um acima da conta.
+      - No item 3, complete `101` até 8 bits antes de inverter e somar 1.
+      - No item 6, veja o primeiro bit das parcelas e o do resultado.
+    solution: |
+      1. 23 + 13 = 36. Em binário, $$100100_2$$.
+      2. 24 - 5 = 19. A posição 0 precisa de empréstimo, mas as posições 1 e 2 também valem 0. Quem cede é a posição 3, que passa a 0. As posições 2 e 1 ficam com 1, e a posição 0 recebe 2. Da direita para a esquerda, 2 - 1 = 1, 1 - 0 = 1, 1 - 1 = 0, 0 - 0 = 0 e 1 - 0 = 1: $$10011_2$$.
+      3. 5 em 8 bits é `0000 0101`. Invertendo, `1111 1010`. Somando 1, `1111 1011`. Agora a soma:
+
+      ```text
+        0001 1000    (24)
+      + 1111 1011    (-5)
+      -----------
+      1 0001 0011    -> descarta o nono bit: 0001 0011 = 19
+      ```
+
+      4. 13 × 6 = 78. As parcelas são `11010` (13 × 2) e `110100` (13 × 4), e a soma é $$1001110_2$$.
+      5. 46 / 6 dá quociente 7 e resto 4: $$111_2$$ e $$100_2$$. Os passos: `1011` (11) menos `110` deixa `101`. Desce 1: `1011` (11) menos `110` deixa `101`. Desce 0: `1010` (10) menos `110` deixa `100`. Coube três vezes, por isso o quociente é `111`.
+      6. **Sim.** São 90 + 48 = 138, acima de 127. O resultado `1000 1010` começa com 1, embora as duas parcelas sejam positivas. Lido com sinal, ele vale -118.

@@ -1,0 +1,126 @@
+quiz:
+  - id: ordem-dos-restos
+    prompt: >-
+      Nas divisões sucessivas de um número por 2, os restos foram, na ordem em que apareceram, 1, 0, 1,
+      1. Qual é o número em decimal?
+    options: ["11", "13", "7", "1011"]
+    answerIndex: 1
+    explanation: >-
+      Lidos do último para o primeiro, os restos formam `1101`, que vale 8 + 4 + 1 = 13. Quem lê na
+      ordem em que apareceram obtém `1011`, ou 11.
+  - id: agrupamento-em-hexadecimal
+    prompt: Qual é o hexadecimal de `1101011` em binário?
+    options: ["`D3`", "`D6`", "`153`", "`6B`"]
+    answerIndex: 3
+    explanation: >-
+      Agrupando pela direita: `110` e `1011`, ou `0110 1011`, que dá `6B`. Quem começa pela esquerda
+      obtém `1101 011` e responde `D3`, um número maior que o original. O `153` é a conversão para
+      octal.
+  - id: melhor-caminho-octal-hexadecimal
+    prompt: Qual é o caminho mais simples, à mão, para passar `745` de octal para hexadecimal?
+    options:
+      - Expandir em grupos de 3 bits e reagrupar de 4 em 4
+      - Dividir 745 por 16 várias vezes, anotando os restos
+      - Multiplicar cada algarismo por 2, pois 16 é o dobro de 8
+      - Trocar os algarismos maiores que 7 por letras
+    answerIndex: 0
+    explanation: >-
+      O binário é a ponte: `111 100 101` vira `1 1110 0101`, ou `1E5`. Dividir 745 por 16 trata o
+      número como se já fosse decimal, e ele não é. Dobrar algarismos não respeita o valor das
+      posições.
+  - id: fracao-exata
+    prompt: Qual destes valores tem representação finita em binário?
+    options: ["0,1", "0,3", "0,375", "0,7"]
+    answerIndex: 2
+    explanation: >-
+      0,375 é 0,25 + 0,125, portanto `0,011` em binário. Só têm representação finita as frações que são
+      soma de potências de 2. Ter poucas casas em decimal não garante nada: 0,1 gera uma sequência
+      infinita.
+  - id: algarismos-necessarios
+    prompt: Quantos algarismos hexadecimais são necessários para escrever qualquer valor de 20 bits?
+    options: ["4", "10", "5", "20"]
+    answerIndex: 2
+    explanation: >-
+      Cada algarismo cobre 4 bits, e 20 / 4 = 5. Com 4 algarismos só se chega a 16 bits, ou seja, ao
+      valor `FFFF`.
+code:
+  - id: decimal-para-qualquer-base
+    title: Decimal para qualquer base
+    prompt: >-
+      Leia um inteiro N, maior ou igual a 0, e uma base B, de 2 a 16. Mostre N escrito na base B, com
+      letras maiúsculas para os algarismos acima de 9. Use divisões sucessivas, sem `bin`, `oct` nem
+      `hex`. Exemplo: para 200 e 16, a saída é `C8`. Para N igual a 0, a saída é `0`.
+    starterCode: |
+      n = int(input())
+      base = int(input())
+      algarismos = "0123456789ABCDEF"
+      resultado = ""
+      while n > 0:
+          resto = n % base
+          resultado = resultado + algarismos[resto]
+          n = n // base
+      print(resultado)
+    hints:
+      - Rode o código inicial com 6 e 2. Que ordem os restos deveriam ter?
+      - Para colocar um algarismo na frente do que já existe, escreva `algarismos[resto] + resultado`.
+      - Com N igual a 0, o laço não executa nenhuma vez. O que deve ser mostrado nesse caso?
+    solution: |
+      n = int(input())
+      base = int(input())
+      algarismos = "0123456789ABCDEF"
+      resultado = ""
+      while n > 0:
+          resto = n % base
+          resultado = algarismos[resto] + resultado
+          n = n // base
+      if resultado == "":
+          resultado = "0"
+      print(resultado)
+    solutionExplanation: >-
+      O primeiro resto é o algarismo das unidades, por isso cada novo algarismo entra à esquerda do que
+      já foi montado. O texto `algarismos` serve de tabela: a posição 12 guarda o `C`. O `if` final
+      trata o zero, que não entra no laço.
+    tests:
+      - kind: output
+        name: hexadecimal com letra
+        stdin: ["200", "16"]
+        expectedOutput: C8
+      - kind: output
+        name: binário
+        stdin: ["6", "2"]
+        expectedOutput: "110"
+      - kind: output
+        name: octal
+        stdin: ["727", "8"]
+        expectedOutput: "1327"
+      - kind: output
+        name: zero
+        stdin: ["0", "2"]
+        expectedOutput: "0"
+      - kind: output
+        name: base pouco comum
+        stdin: ["100", "7"]
+        expectedOutput: "202"
+practice:
+  - id: conversoes-em-cadeia
+    title: Conversões em cadeia
+    prompt: |
+      Resolva à mão, mostrando o caminho. Depois confira cada resultado voltando à base original.
+
+      1. 156 em binário.
+      2. O resultado do item 1 em hexadecimal e em octal, **sem passar pelo decimal**.
+      3. $$3E8_{16}$$ em decimal.
+      4. 13,75 em binário.
+      5. $$101{,}011_2$$ em decimal.
+
+      Exemplo: 10 em binário é `1010`, pois 10 = 8 + 2.
+    hints:
+      - No item 2, agrupe os bits pela direita, de 4 em 4 e depois de 3 em 3, completando com zeros à esquerda.
+      - No item 4, converta 13 por divisões e 0,75 por multiplicações sucessivas por 2.
+      - Depois da vírgula, as posições valem 0,5, 0,25 e 0,125.
+    solution: |
+      1. 156 = 128 + 16 + 8 + 4, portanto $$156 = 10011100_2$$.
+      2. Em hexadecimal: `1001 1100` dá $$9C_{16}$$. Em octal: `010 011 100` dá $$234_8$$. Conferindo: 9 × 16 + 12 = 156 e 2 × 64 + 3 × 8 + 4 = 156.
+      3. $$3 \times 256 + 14 \times 16 + 8 = 768 + 224 + 8 = 1000$$.
+      4. A parte inteira é $$13 = 1101_2$$. Na fração, 0,75 × 2 = 1,5, anota-se 1. Depois 0,5 × 2 = 1,0, anota-se 1 e termina. Resultado: $$1101{,}11_2$$.
+      5. $$4 + 1 + 0{,}25 + 0{,}125 = 5{,}375$$.

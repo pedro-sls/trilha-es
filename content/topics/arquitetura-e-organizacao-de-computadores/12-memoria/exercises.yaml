@@ -1,0 +1,158 @@
+quiz:
+  - id: tipo-de-localidade
+    prompt: >-
+      Um programa soma os elementos de um vetor grande, uma única vez, do primeiro ao último. Por que a
+      cache ajuda no acesso aos elementos?
+    options:
+      - Pela localidade temporal, pois cada elemento é lido várias vezes
+      - Porque o vetor inteiro cabe nos registradores
+      - Pela localidade espacial, pois cada bloco traz os vizinhos
+      - Porque a soma é guardada na memória principal a cada passo
+    answerIndex: 2
+    explanation: >-
+      Cada elemento é lido uma só vez, portanto não há reuso no tempo. Mas a falha no primeiro
+      elemento de um bloco traz os seguintes, que serão acertos. A localidade temporal aparece na
+      variável da soma e no contador.
+  - id: conflito-no-mapeamento
+    prompt: >-
+      Uma cache de mapeamento direto tem 8 linhas e blocos de 16 bytes. Que endereço disputa a mesma
+      linha que o endereço 0?
+    options: ["128", "16", "64", "8"]
+    answerIndex: 0
+    explanation: >-
+      O endereço 128 está no bloco 128 / 16 = 8, e 8 mod 8 = 0. O 16 está no bloco 1, linha 1, e o 64, no
+      bloco 4, linha 4. O 8 está no mesmo bloco do endereço 0, então convive com ele em vez de
+      disputar.
+  - id: tempo-medio
+    prompt: >-
+      A cache responde em 2 ns, 10% dos acessos falham e cada falha acrescenta 80 ns. Qual é o tempo
+      médio de acesso?
+    options: ["8 ns", "82 ns", "41 ns", "10 ns"]
+    answerIndex: 3
+    explanation: >-
+      Todo acesso gasta os 2 ns, e as falhas acrescentam em média 0,1 × 80 = 8 ns. O total é 10 ns. A
+      resposta 8 esquece o tempo do acerto, e 41 faz a média simples entre 2 e 80, como se metade
+      falhasse.
+  - id: sram-e-dram
+    prompt: Por que a memória principal usa DRAM e não SRAM, que é mais rápida?
+    options:
+      - Porque a SRAM perde os dados sem energia, e a DRAM não
+      - Porque a DRAM guarda muito mais bits por área, a um custo menor
+      - Porque a SRAM precisa de renovação constante das cargas
+      - Porque a DRAM pode ser lida por endereço, e a SRAM não
+    answerIndex: 1
+    explanation: >-
+      Cada bit de DRAM usa muito menos espaço, o que viabiliza gigabytes. As duas são voláteis e
+      endereçáveis. Quem precisa de renovação é a DRAM, por guardar o bit como carga em um capacitor.
+  - id: bits-de-endereco
+    prompt: Quantos bits de endereço são necessários para uma memória de 64 KiB, com 1 byte por posição?
+    options: ["64", "16", "13", "8"]
+    answerIndex: 1
+    explanation: >-
+      64 KiB são 2⁶ × 2¹⁰ = 2¹⁶ bytes, portanto 16 bits. O 13 aparece quando se divide por 8, como se
+      cada endereço apontasse para 8 bytes, mas aqui cada posição guarda 1 byte.
+code:
+  - id: simular-cache
+    title: Simular uma cache
+    prompt: >-
+      Simule uma cache de mapeamento direto com 4 linhas e blocos de 4 bytes, que começa vazia. Leia
+      uma linha com endereços separados por espaço. Para cada um, mostre o endereço e `acerto` ou
+      `falha`, como em `16 falha`. No fim, mostre o total, como em `Acertos: 2 de 5`. Exemplo: para `0 1
+      2 16 0`, os resultados são falha, acerto, acerto, falha e falha.
+    starterCode: |
+      LINHAS = 4
+      TAMANHO_DO_BLOCO = 4
+      enderecos = [int(x) for x in input().split()]
+      cache = [None] * LINHAS
+      acertos = 0
+      for endereco in enderecos:
+          bloco = endereco // TAMANHO_DO_BLOCO
+          linha = 0
+          print(endereco, "falha")
+      print(f"Acertos: {acertos} de {len(enderecos)}")
+    hints:
+      - A lista `cache` pode guardar, em cada posição, o número do bloco que está naquela linha.
+      - A linha de um bloco é o resto da divisão do número do bloco pela quantidade de linhas.
+      - Se `cache[linha]` já é o bloco procurado, é acerto. Se não, é falha, e o bloco passa a ocupar a linha.
+    solution: |
+      LINHAS = 4
+      TAMANHO_DO_BLOCO = 4
+      enderecos = [int(x) for x in input().split()]
+      cache = [None] * LINHAS
+      acertos = 0
+      for endereco in enderecos:
+          bloco = endereco // TAMANHO_DO_BLOCO
+          linha = bloco % LINHAS
+          if cache[linha] == bloco:
+              acertos += 1
+              print(endereco, "acerto")
+          else:
+              cache[linha] = bloco
+              print(endereco, "falha")
+      print(f"Acertos: {acertos} de {len(enderecos)}")
+    solutionExplanation: >-
+      A lista guarda o número do bloco inteiro, que faz o papel da etiqueta. O valor `None` representa
+      a linha vazia e nunca é igual a um bloco. Repare no teste dos blocos 0 e 4: eles dividem a linha
+      0 e se expulsam o tempo todo, embora as outras linhas estejam livres.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["0 1 2 16 0"]
+        expectedOutput: |-
+          0 falha
+          1 acerto
+          2 acerto
+          16 falha
+          0 falha
+          Acertos: 2 de 5
+      - kind: output
+        name: blocos em linhas diferentes
+        stdin: ["0 4 8 12 3 7"]
+        expectedOutput: |-
+          0 falha
+          4 falha
+          8 falha
+          12 falha
+          3 acerto
+          7 acerto
+          Acertos: 2 de 6
+      - kind: output
+        name: conflito repetido
+        stdin: ["0 16 0 16"]
+        expectedOutput: |-
+          0 falha
+          16 falha
+          0 falha
+          16 falha
+          Acertos: 0 de 4
+practice:
+  - id: campos-e-tempo-medio
+    title: Campos do endereço e tempo médio
+    prompt: |
+      Uma cache de mapeamento direto guarda 1 KiB de dados em blocos de 16 bytes. Os endereços têm 16 bits.
+
+      1. Quantas linhas ela tem?
+      2. Quantos bits vão para o deslocamento, para a linha e para a etiqueta?
+      3. Em que linha fica o endereço `2A7C`, em hexadecimal? Qual é a etiqueta?
+      4. O endereço `2E7C` pode estar na cache ao mesmo tempo que `2A7C`?
+      5. O acerto leva 1 ns, e a penalidade da falha é de 60 ns. Que taxa de falhas dá um tempo médio de 2,5 ns?
+
+      Exemplo de divisão: com blocos de 4 bytes, o deslocamento usa 2 bits, pois $$2^2 = 4$$.
+    hints:
+      - O número de linhas é a capacidade dividida pelo tamanho do bloco. Lembre que 1 KiB são 1.024 bytes.
+      - Escreva o endereço em binário e separe os campos a partir da direita.
+      - No item 5, monte a fórmula do tempo médio com a taxa de falhas como incógnita.
+    solution: |
+      1. 1.024 / 16 = **64 linhas**.
+      2. Deslocamento: $$2^4 = 16$$, **4 bits**. Linha: $$2^6 = 64$$, **6 bits**. Etiqueta: 16 - 4 - 6 = **6 bits**.
+      3. `2A7C` em binário é `0010 1010 0111 1100`. Separando em 6, 6 e 4 bits:
+
+      ```text
+      001010 | 100111 | 1100
+      etiq.    linha    desloc.
+      ```
+
+      A linha é `100111` = **39**, a etiqueta é `001010` = **10**, e o deslocamento é 12.
+
+      4. `2E7C` é `0010 1110 0111 1100`, ou `001011 | 100111 | 1100`. A linha também é 39, mas a etiqueta é 11. Como cada linha guarda um só bloco, **não podem estar ao mesmo tempo**: um expulsa o outro.
+      5. De $$1 + t \times 60 = 2{,}5$$ vem $$t = 1{,}5 / 60 = 0{,}025$$, ou **2,5%** de falhas.

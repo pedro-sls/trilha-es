@@ -1,0 +1,131 @@
+quiz:
+  - id: saida-xor
+    prompt: Qual porta dá saída 1 quando suas duas entradas têm valores diferentes, e só nesse caso?
+    options: ["OR", "XNOR", "XOR", "NAND"]
+    answerIndex: 2
+    explanation: >-
+      O XOR dá 1 para 0 e 1 e para 1 e 0. O OR também dá 1 nesses casos, mas dá 1 ainda quando as duas
+      entradas são 1. O NAND dá 1 também para 0 e 0.
+  - id: porta-do-cofre
+    prompt: >-
+      Um cofre abre só se o gerente (G) e o tesoureiro (T) usarem suas chaves e o alarme (L) não estiver
+      disparado. Qual expressão descreve a abertura?
+    options:
+      - "`G AND T AND (NOT L)`"
+      - "`(G OR T) AND (NOT L)`"
+      - "`G AND T AND L`"
+      - "`NOT (G AND T AND L)`"
+    answerIndex: 0
+    explanation: >-
+      As três exigências valem ao mesmo tempo, portanto AND, e o alarme entra invertido. Negar tudo,
+      como em `NOT (G AND T AND L)`, abriria o cofre até sem nenhuma chave.
+  - id: desligar-bit
+    prompt: >-
+      Em um byte, você quer colocar em 0 só o bit de peso 4, sem alterar os demais. Que operação usar?
+    options:
+      - "OR com `0000 0100`"
+      - "XOR com `0000 0100`"
+      - "AND com `0000 0100`"
+      - "AND com `1111 1011`"
+    answerIndex: 3
+    explanation: >-
+      No AND, o 0 da máscara desliga o bit, e os 1 preservam os outros. O XOR inverteria o bit, e assim
+      ligaria um bit que já estava desligado. O AND com `0000 0100` apagaria todos os outros.
+  - id: nand-com-entradas-ligadas
+    prompt: O sinal A é ligado às duas entradas de uma porta NAND. O que sai dela?
+    options:
+      - Sempre 1
+      - O contrário de A
+      - O próprio A
+      - Sempre 0
+    answerIndex: 1
+    explanation: >-
+      Com A = 0, NAND de 0 e 0 dá 1. Com A = 1, NAND de 1 e 1 dá 0. A porta vira um inversor, primeiro
+      passo para construir as outras com NAND. A saída só seria sempre 1 se uma entrada estivesse fixa
+      em 0.
+  - id: paridade-de-quatro-bits
+    prompt: >-
+      O transmissor envia os bits 1, 0, 1, 1 e o XOR de todos eles como paridade. Qual é o bit de
+      paridade, e o que ele não consegue detectar?
+    options:
+      - 0, e não detecta a troca de um só bit
+      - 1, e não detecta a troca de um só bit
+      - 0, e não detecta a troca de dois bits
+      - 1, e não detecta a troca de dois bits
+    answerIndex: 3
+    explanation: >-
+      Há três bits em 1, quantidade ímpar, então o XOR é 1. Trocar um bit muda a paridade e é
+      percebido. Trocar dois mantém a paridade, e o erro passa despercebido.
+code: []
+practice:
+  - id: xor-so-com-nand
+    title: XOR só com NAND
+    prompt: |
+      Este circuito usa quatro portas NAND:
+
+      ```text
+      P1 = A NAND B
+      P2 = A NAND P1
+      P3 = B NAND P1
+      S  = P2 NAND P3
+      ```
+
+      1. Preencha a tabela com P1, P2, P3 e S para as quatro combinações de A e B.
+      2. A que porta a saída S corresponde?
+      3. Que porta você obtém acrescentando um quinto NAND com S nas duas entradas?
+
+      Exemplo da primeira linha: com A = 0 e B = 0, P1 é 1, P2 é `0 NAND 1`, que é 1, P3 é 1, e S é `1 NAND 1`, que é 0.
+    hints:
+      - O NAND só dá 0 quando as duas entradas são 1. Procure esse caso e coloque 1 no resto.
+      - Preencha uma coluna por vez, pois P2 e P3 dependem de P1.
+      - Compare a coluna S com as tabelas das portas derivadas.
+    solution: |
+      1. Tabela completa:
+
+      | A | B | P1 | P2 | P3 | S |
+      | - | - | -- | -- | -- | - |
+      | 0 | 0 | 1  | 1  | 1  | 0 |
+      | 0 | 1 | 1  | 1  | 0  | 1 |
+      | 1 | 0 | 1  | 0  | 1  | 1 |
+      | 1 | 1 | 0  | 1  | 1  | 0 |
+
+      2. S é 1 somente quando as entradas são diferentes: é o **XOR**.
+      3. Um NAND com as entradas unidas inverte o sinal. A saída passa a ser 1 quando A e B são iguais: é o **XNOR**.
+  - id: mascaras-de-permissao
+    title: Permissões em um byte
+    prompt: |
+      Um sistema guarda permissões nos bits de um byte: ler vale 1 (`0000 0001`), escrever vale 2 (`0000 0010`), apagar vale 4 (`0000 0100`) e administrar vale 8 (`0000 1000`). O usuário tem o valor `0000 0101`.
+
+      1. Que permissões ele tem?
+      2. Que operação e que máscara concedem a escrita? Qual é o novo valor?
+      3. A partir do resultado do item 2, que operação retira a permissão de apagar?
+      4. Por que somar 2 não é um bom jeito de conceder a escrita?
+
+      Exemplo: para consultar a leitura, faça `0000 0101 AND 0000 0001`, que resulta em `0000 0001`, diferente de zero. Logo, ele pode ler.
+    hints:
+      - Ligar um bit se faz com OR, e desligar, com AND.
+      - Para desligar, a máscara tem 0 na posição escolhida e 1 em todas as outras.
+      - No item 4, imagine conceder a escrita a quem já a tem.
+    solution: |
+      1. Os bits de peso 1 e 4 estão ligados: ele pode **ler e apagar**.
+      2. OR com `0000 0010`:
+
+      ```text
+         0000 0101
+      OR 0000 0010
+      ------------
+         0000 0111
+      ```
+
+      3. AND com `1111 1011`, que preserva tudo menos o bit de peso 4:
+
+      ```text
+          0000 0111
+      AND 1111 1011
+      -------------
+          0000 0011
+      ```
+
+      Restam ler e escrever.
+
+      4. Se o usuário já tem a escrita, a soma provoca um vai um e altera outros bits. Por exemplo, `0000 0010 + 0000 0010 = 0000 0100`: ele perderia a escrita e ganharia o direito de apagar. O OR pode ser repetido sem mudar o resultado.

@@ -1,0 +1,204 @@
+quiz:
+  - id: pc-depois-da-busca
+    prompt: >-
+      Na MiniCPU, a instrução `JZ 9` está no endereço 4, e Z vale 0. Qual é o valor do PC ao fim desse
+      ciclo?
+    options: ["4", "9", "5", "10"]
+    answerIndex: 2
+    explanation: >-
+      Na busca, o PC já passou de 4 para 5. Como Z vale 0, o desvio não acontece, e o 5 permanece. Ele
+      só ficaria em 9 se Z valesse 1. Manter 4 repetiria a mesma instrução para sempre.
+  - id: decodificar-byte
+    prompt: >-
+      Na MiniCPU, o código 0010 é `STA` e o 0100 é `SUB`. O que faz o byte `42`, em hexadecimal?
+    options:
+      - Guarda o acumulador na posição 4
+      - Subtrai do acumulador o conteúdo da posição 2
+      - Subtrai 2 do acumulador
+      - Guarda o acumulador na posição 2
+    answerIndex: 1
+    explanation: >-
+      `42` é `0100 0010`: código 0100, `SUB`, e endereço 2. O endereço indica onde está o valor, não o
+      próprio valor, e por isso não se subtrai 2. Trocar as metades do byte daria `STA 4`.
+  - id: ciclos-no-pipeline
+    prompt: >-
+      Um pipeline ideal tem 5 estágios de um ciclo. Quantos ciclos são necessários para 20 instruções
+      sem dependências?
+    options: ["24", "100", "20", "25"]
+    answerIndex: 0
+    explanation: >-
+      A primeira instrução leva 5 ciclos, e cada uma das 19 seguintes termina um ciclo depois da
+      anterior: 5 + 19 = 24. O valor 100 é o caso sem sobreposição, e 25 conta a primeira instrução
+      duas vezes.
+  - id: acessos-a-memoria
+    prompt: Quantos acessos à memória a MiniCPU faz para executar por completo `STA 8`?
+    options:
+      - Nenhum, pois o valor já está no acumulador
+      - Um, só para escrever na posição 8
+      - Três, para buscar a instrução, ler a posição 8 e escrever nela
+      - Dois, para buscar a instrução e escrever na posição 8
+    answerIndex: 3
+    explanation: >-
+      Toda instrução precisa ser buscada, e esse é o acesso que se costuma esquecer. Depois vem a
+      escrita. Não é preciso ler a posição 8 antes, porque o conteúdo antigo é simplesmente
+      substituído.
+  - id: compilado-ou-interpretado
+    prompt: >-
+      Um executável gerado para Windows em x86-64 não roda diretamente em um servidor Linux com processador ARM, mas
+      um script Python simples roda nos dois. Por quê?
+    options:
+      - O script é executado diretamente pela CPU, sem tradução
+      - Cada máquina tem um interpretador próprio, que executa o mesmo script
+      - Python gera um executável que funciona em qualquer processador
+      - O processador ARM entende Python, mas não entende código compilado
+    answerIndex: 1
+    explanation: >-
+      O interpretador, este sim, foi compilado para cada máquina, e ele realiza os passos do script.
+      Nenhuma CPU comum executa Python diretamente. O executável contém instruções de uma arquitetura
+      e depende de um sistema.
+code:
+  - id: simulador-da-minicpu
+    title: Simulador da MiniCPU
+    prompt: >-
+      Complete o simulador da MiniCPU. A entrada é uma linha com 16 bytes em hexadecimal, o conteúdo da
+      memória. A execução começa no endereço 0 e termina no `HLT`. Mostre o acumulador e a quantidade de
+      instruções executadas, contando o `HLT`, como em `ACC = 8` e, na linha seguinte, `Instruções: 4`. Os
+      valores têm 8 bits, então use o resto da divisão por 256 em somas e subtrações. Faltam `STA` (2), `SUB` (4),
+      `JMP` (5) e `JZ` (6).
+    starterCode: |
+      memoria = [int(x, 16) for x in input().split()]
+      pc = 0
+      acc = 0
+      z = 0
+      instrucoes = 0
+      codigo = 0
+      while codigo != 15:
+          ir = memoria[pc]
+          pc += 1
+          codigo = ir // 16
+          endereco = ir % 16
+          instrucoes += 1
+          if codigo == 1:
+              acc = memoria[endereco]
+          elif codigo == 3:
+              acc = (acc + memoria[endereco]) % 256
+              z = int(acc == 0)
+      print("ACC =", acc)
+      print("Instruções:", instrucoes)
+    hints:
+      - A busca e a decodificação já estão prontas. Acrescente um `elif` para cada código que falta.
+      - O `SUB` é como o `ADD`, com subtração. Ele também atualiza `z`.
+      - Desviar é atribuir `endereco` a `pc`. No `JZ`, faça isso só quando `z` for 1.
+    solution: |
+      memoria = [int(x, 16) for x in input().split()]
+      pc = 0
+      acc = 0
+      z = 0
+      instrucoes = 0
+      codigo = 0
+      while codigo != 15:
+          ir = memoria[pc]
+          pc += 1
+          codigo = ir // 16
+          endereco = ir % 16
+          instrucoes += 1
+          if codigo == 1:
+              acc = memoria[endereco]
+          elif codigo == 2:
+              memoria[endereco] = acc
+          elif codigo == 3:
+              acc = (acc + memoria[endereco]) % 256
+              z = int(acc == 0)
+          elif codigo == 4:
+              acc = (acc - memoria[endereco]) % 256
+              z = int(acc == 0)
+          elif codigo == 5:
+              pc = endereco
+          elif codigo == 6 and z == 1:
+              pc = endereco
+      print("ACC =", acc)
+      print("Instruções:", instrucoes)
+    solutionExplanation: >-
+      O laço é o próprio ciclo de instrução: buscar, avançar o `pc`, separar código e endereço e
+      executar. Dividir por 16 pega os 4 bits da esquerda, e o resto pega os 4 da direita. Como o `pc`
+      avança antes da execução, um desvio só precisa substituí-lo. O teste da multiplicação soma 5 três
+      vezes, com um laço feito de `JZ` e `JMP`.
+    tests:
+      - kind: output
+        name: soma e guarda
+        stdin: ["16 37 28 18 F0 00 05 03 00 00 00 00 00 00 00 00"]
+        expectedOutput: |-
+          ACC = 8
+          Instruções: 5
+      - kind: output
+        name: subtração com resultado negativo em 8 bits
+        stdin: ["16 47 F0 00 00 00 03 05 00 00 00 00 00 00 00 00"]
+        expectedOutput: |-
+          ACC = 254
+          Instruções: 3
+      - kind: output
+        name: desvio condicional não tomado
+        stdin: ["16 37 64 F0 17 F0 05 03 00 00 00 00 00 00 00 00"]
+        expectedOutput: |-
+          ACC = 8
+          Instruções: 4
+      - kind: output
+        name: multiplicação de 5 por 3 com laço
+        stdin: ["1D 3C 2D 1E 4F 2E 68 50 1D F0 00 00 05 00 03 01"]
+        expectedOutput: |-
+          ACC = 15
+          Instruções: 25
+practice:
+  - id: laco-em-linguagem-de-maquina
+    title: Um laço em linguagem de máquina
+    prompt: |
+      A memória da MiniCPU contém o programa abaixo e, a partir da posição 12, os dados.
+
+      | Endereço | Instrução | Endereço | Conteúdo |
+      | -------- | --------- | -------- | -------- |
+      | 0        | `LDA 13`  | 12       | 5        |
+      | 1        | `ADD 12`  | 13       | 0        |
+      | 2        | `STA 13`  | 14       | 2        |
+      | 3        | `LDA 14`  | 15       | 1        |
+      | 4        | `SUB 15`  |          |          |
+      | 5        | `STA 14`  |          |          |
+      | 6        | `JZ 8`    |          |          |
+      | 7        | `JMP 0`   |          |          |
+      | 8        | `HLT`     |          |          |
+
+      1. Escreva em hexadecimal os bytes dos endereços 0, 4, 6 e 8. No `HLT`, use 0 como endereço.
+      2. Rastreie a execução anotando as posições 13 e 14 ao fim de cada volta do laço.
+      3. Quantas instruções são executadas, contando o `HLT`?
+      4. O que o programa calcula? Escreva um equivalente em Python.
+      5. O que acontece se a posição 14 começar com 0?
+
+      Exemplo de codificação: `ADD 12` é `0011 1100`, ou `3C`.
+    hints:
+      - O código da operação é o primeiro algarismo hexadecimal, e o endereço é o segundo. O 13 é `D`, e o 14 é `E`.
+      - O `STA` não altera Z. O `JZ` do endereço 6 usa o resultado do `SUB` do endereço 4.
+      - No item 5, os valores têm 8 bits. Quanto é 0 menos 1 nesse caso?
+    solution: |
+      1. `LDA 13` = `1D`, `SUB 15` = `4F`, `JZ 8` = `68`, `HLT` = `F0`.
+      2. Rastreio:
+
+      | Volta  | Posição 13 | Posição 14 | Z | O que vem depois         |
+      | ------ | ---------- | ---------- | - | ------------------------ |
+      | início | 0          | 2          | 0 |                          |
+      | 1ª     | 5          | 1          | 0 | `JZ` não desvia, `JMP 0` |
+      | 2ª     | 10         | 0          | 1 | `JZ` desvia para 8       |
+
+      3. A 1ª volta executa os endereços 0 a 7, **8 instruções**. A 2ª executa 0 a 6, **7 instruções**. Com o `HLT`, são **16**.
+      4. Ele multiplica 5 por 2, com somas repetidas. O resultado, 10, fica na posição 13. Em Python:
+
+      ```python
+      valor = 5
+      total = 0
+      vezes = 2
+      while True:
+          total += valor
+          vezes -= 1
+          if vezes == 0:
+              break
+      ```
+
+      5. O teste só ocorre no fim, então a primeira soma acontece de qualquer modo. Depois, 0 - 1 em 8 bits dá 255, que não é zero. O laço continua até a contagem voltar a 0, com 256 voltas no total. O resultado na posição 13 é 5 × 256 = 1.280, que em 8 bits também vale 0. Neste caso, o valor final coincide com o esperado, mas por acaso e com muito trabalho inútil. O correto é testar antes de somar.
