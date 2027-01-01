@@ -1,17 +1,55 @@
+import { readdirSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { parse } from "yaml";
 
 const TOPIC = "/materias/introducao-a-programacao/algoritmos/";
+const JAVASCRIPT_TOPIC = "programacao-para-web-2/01-linguagem-de-script-e-padroes";
+const HTML_TOPIC = "programacao-para-web-1/02-documento-html";
+const FORMULA_TOPIC =
+  "arquitetura-e-organizacao-de-computadores/01-conceitos-e-historia";
+
+interface ExerciseFile {
+  code: { language?: string; title: string; solution: string }[];
+  practice?: { title: string }[];
+}
+
+/** Titles and solutions come from the content, so editing it keeps the tests valid. */
+function exercisesOf(folder: string): ExerciseFile {
+  return parse(readFileSync(`content/topics/${folder}/exercises.yaml`, "utf8"));
+}
+
+/** The folder carries the order (`01-`), the address does not. */
+function pathOf(folder: string): string {
+  return `/materias/${folder.replace(/\/\d+-/, "/")}/`;
+}
+
 const PAGES = [
   "/",
   "/materias/introducao-a-programacao/",
   "/materias/sociologia/",
   TOPIC,
+  pathOf(FORMULA_TOPIC),
+  pathOf(HTML_TOPIC),
+  "/materias/algebra-linear/sistemas-lineares/",
+  // Quiz options made only of formulas, and one with code wider than a phone.
+  "/materias/calculo-diferencial-e-integral-1/funcoes-elementares-e-graficos/",
+  "/materias/programacao-para-web-2/api-dom/",
   "/sobre/",
   "/privacidade/",
   "/nao-existe/",
 ];
 const WIDTHS = [360, 768, 1440];
+
+/**
+ * Empties the editor through its own keymap before filling it: on a slow machine
+ * a bare `fill` can insert next to the old code instead of replacing it.
+ */
+async function replaceCode(editor: Locator, code: string) {
+  await editor.press("ControlOrMeta+a");
+  await editor.press("Delete");
+  await editor.fill(code);
+}
 
 /** Collects script errors and Content-Security-Policy violations. */
 function watchForProblems(page: Page): string[] {
@@ -105,7 +143,7 @@ test("a student solves a code exercise in the browser", async ({ page }) => {
   const run = page.getByRole("button", { name: "Executar" });
 
   async function runCode(code: string) {
-    await editor.fill(code);
+    await replaceCode(editor, code);
     await run.click();
   }
 
@@ -146,12 +184,24 @@ test("a student solves a code exercise in the browser", async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
+/** The first written topic in curriculum order, where a newcomer should start. */
+function firstTopic(): { disciplineName: string; path: string } {
+  const { disciplines } = JSON.parse(
+    readFileSync("content/curriculum.json", "utf8"),
+  ) as { disciplines: { slug: string; name: string }[] };
+  const written = new Set(readdirSync("content/topics"));
+  const { slug, name } = disciplines.find((item) => written.has(item.slug))!;
+  const [folder] = readdirSync(`content/topics/${slug}`).toSorted();
+  return { disciplineName: name, path: pathOf(`${slug}/${folder}`) };
+}
+
 test("the home page leads a newcomer to the first topic", async ({ page }) => {
+  const { disciplineName, path } = firstTopic();
   await page.goto("/");
 
-  await page.getByRole("link", { name: /Comece por/ }).click();
+  await page.getByRole("link", { name: `Comece por ${disciplineName}` }).click();
 
-  await expect(page).toHaveURL(TOPIC);
+  await expect(page).toHaveURL(path);
 });
 
 test("the header fits one line on a phone", async ({ page }) => {
@@ -161,4 +211,53 @@ test("the header fits one line on a phone", async ({ page }) => {
   const header = await page.getByRole("banner").boundingBox();
 
   expect(header?.height).toBeLessThan(72);
+});
+
+/** Opens the first exercise in `language` and returns it with its card. */
+async function openExercise(page: Page, folder: string, language: string) {
+  const exercise = exercisesOf(folder).code.find((item) => item.language === language)!;
+  await page.goto(pathOf(folder));
+  const card = page.locator("article article").filter({
+    has: page.getByRole("heading", { name: exercise.title, exact: true }),
+  });
+  await card.getByRole("button", { name: "Resolver no navegador" }).click();
+  return { exercise, card };
+}
+
+for (const [language, folder] of [
+  ["javascript", JAVASCRIPT_TOPIC],
+  ["html", HTML_TOPIC],
+]) {
+  test(`a student solves a ${language} exercise`, async ({ page }) => {
+    test.slow();
+    const problems = watchForProblems(page);
+    const { exercise, card } = await openExercise(page, folder, language);
+
+    await replaceCode(card.getByRole("textbox"), exercise.solution);
+    await card.getByRole("button", { name: "Executar" }).click();
+
+    await expect(card.getByText(/Tudo certo/)).toBeVisible({ timeout: 30_000 });
+    if (language === "html") {
+      await expect(card.getByTitle("Prévia da sua página")).toBeVisible();
+    }
+    await expectAccessible(page);
+    expect(problems).toEqual([]);
+  });
+}
+
+test("formulas render and a practice exercise can be marked as done", async ({
+  page,
+}) => {
+  const [practice] = exercisesOf(FORMULA_TOPIC).practice!;
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(pathOf(FORMULA_TOPIC));
+  await expect(page.locator("math").first()).toBeVisible();
+
+  const card = page.locator("article article").filter({
+    has: page.getByRole("heading", { name: practice.title, exact: true }),
+  });
+  await card.getByRole("button", { name: "Marcar como feito" }).click();
+  await page.reload();
+
+  await expect(card.getByRole("button", { name: "✓ Feito" })).toBeVisible();
 });

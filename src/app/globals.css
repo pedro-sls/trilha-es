@@ -227,6 +227,38 @@
     background: var(--brand);
   }
 
+  /* Formulas are MathML; long ones scroll instead of widening the page. */
+  .math-scroll {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+
+  /* MathML shrinks fractions inside a sentence; a larger base keeps them readable. */
+  math {
+    max-width: 100%;
+    /* Within a sentence, a formula wider than the screen scrolls by itself. */
+    overflow: auto hidden;
+    font-family: "Cambria Math", "STIX Two Math", math;
+    font-size: 1.15em;
+  }
+
+  /* Tailwind's reset removes the spacing MathML needs: matrix cells would run together. */
+  mtd {
+    padding: 0.5ex 0.4em;
+  }
+
+  mfrac {
+    padding-inline: 1px;
+  }
+
+  /* Chromium ignores the column alignment of systems and `cases`. */
+  mtable[columnalign^="left"] mtd {
+    text-align: left;
+  }
+
   /* Rendered topic HTML. */
   .prose {
     overflow-wrap: break-word;

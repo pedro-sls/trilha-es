@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { REPOSITORY_URL } from "@/components/site";
 import { CodeExercises } from "@/components/topic/code-exercises";
+import { LANGUAGE_NOTES } from "@/components/topic/languages";
+import { PracticeExercises } from "@/components/topic/practice-exercises";
 import { Quiz } from "@/components/topic/quiz";
 import { StudyButton } from "@/components/topic/study-button";
 import { TableOfContents } from "@/components/topic/table-of-contents";
@@ -57,6 +59,11 @@ function NeighbourLink({ topic, label }: { topic: TopicSummary; label: string })
   );
 }
 
+function languageNotes(topic: Topic): string {
+  const languages = new Set(topic.codeExercises.map((exercise) => exercise.language));
+  return [...languages].map((language) => LANGUAGE_NOTES[language]).join(" ");
+}
+
 function tableOfContents(topic: Topic) {
   const entries = [
     { id: "explicacao", label: "Explicação" },
@@ -68,6 +75,9 @@ function tableOfContents(topic: Topic) {
   }
   if (topic.codeExercises.length) {
     entries.push({ id: "codigo", label: "Exercícios de código" });
+  }
+  if (topic.practice.length) {
+    entries.push({ id: "praticos", label: "Exercícios práticos" });
   }
   if (topic.references.length) {
     entries.push({ id: "referencias", label: "Referências" });
@@ -93,11 +103,14 @@ export default async function TopicPage(props: Props) {
       <TableOfContents entries={tableOfContents(topic)} />
       <article className="min-w-0">
         <nav aria-label="Você está em" className="flex flex-wrap gap-x-2 text-sm">
-          <Link className="link" href="/">
+          <Link className="link inline-block py-0.5" href="/">
             Mapa do curso
           </Link>
           <span aria-hidden="true">/</span>
-          <Link className="link" href={disciplinePath(topic.disciplineSlug)}>
+          <Link
+            className="link inline-block py-0.5"
+            href={disciplinePath(topic.disciplineSlug)}
+          >
             {discipline && keepNumeralsTogether(discipline.name)}
           </Link>
         </nav>
@@ -152,13 +165,31 @@ export default async function TopicPage(props: Props) {
               Exercícios de código
             </h2>
             <p className="text-ink-muted mt-1 text-sm">
-              O Python roda no seu navegador. Nada do que você escreve é enviado.
+              {languageNotes(topic)} Nada do que você escreve é enviado.
             </p>
             <div className="mt-3">
               <CodeExercises
                 key={topic.id}
                 topicId={topic.id}
                 exercises={topic.codeExercises}
+              />
+            </div>
+          </section>
+        )}
+
+        {topic.practice.length > 0 && (
+          <section className="mt-10" aria-labelledby="praticos">
+            <h2 id="praticos" className="scroll-mt-16">
+              Exercícios práticos
+            </h2>
+            <p className="text-ink-muted mt-1 text-sm">
+              Resolva no papel ou no seu computador e compare com a solução comentada.
+            </p>
+            <div className="mt-3">
+              <PracticeExercises
+                key={topic.id}
+                topicId={topic.id}
+                exercises={topic.practice}
               />
             </div>
           </section>
