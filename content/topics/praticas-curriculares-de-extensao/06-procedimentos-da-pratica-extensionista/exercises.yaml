@@ -1,0 +1,105 @@
+quiz:
+  - id: pergunta-que-investiga
+    prompt: Qual pergunta tende a trazer informação mais confiável sobre o controle de doações?
+    options:
+      - Você gostaria de um sistema fácil para controlar as doações?
+      - Conte como vocês registraram a última doação que chegou
+      - As doações ficam desorganizadas porque falta tecnologia?
+      - De zero a dez, quanto um aplicativo ajudaria a associação?
+    answerIndex: 1
+    explanation: >-
+      Ela pede um fato recente e deixa a pessoa narrar. As demais sugerem a resposta ou pedem uma
+      previsão. A nota de zero a dez parece objetiva, mas mede uma opinião sobre algo que não existe.
+  - id: fato-ou-interpretacao
+    prompt: Qual anotação de diário de campo é um fato observado?
+    options:
+      - A equipe da recepção não gosta de computador
+      - O processo de cadastro é muito ruim
+      - Falta motivação para usar a planilha
+      - A atendente digitou o mesmo nome em duas planilhas
+    answerIndex: 3
+    explanation: >-
+      Outra pessoa presente poderia confirmar a ação. As outras frases são interpretações, que podem até
+      estar certas, mas precisam ser registradas como hipótese.
+  - id: triangulacao
+    prompt: >-
+      Na entrevista, a responsável diz que entrega tudo no prazo. A lista de entregas mostra atrasos. O que
+      fazer?
+    options:
+      - Voltar a conversar mostrando a diferença, sem acusar
+      - Ignorar a lista, porque a fala da pessoa vale mais
+      - Ignorar a entrevista, porque documentos nunca trazem erros
+      - Fazer a média entre as duas informações
+    answerIndex: 0
+    explanation: >-
+      A divergência é um achado. A lista pode ter datas erradas, ou prazo pode significar outra coisa para
+      ela. Escolher uma fonte sem investigar joga fora a informação.
+  - id: ordem-dos-instrumentos
+    prompt: Por que conversar com algumas pessoas antes de aplicar um questionário a cem?
+    options:
+      - Porque questionários só são considerados válidos com menos de cem respostas
+      - Porque a entrevista elimina a necessidade de qualquer medição
+      - Porque as conversas ajudam a descobrir o que vale a pena perguntar
+      - Porque a lei proíbe questionários na primeira visita
+    answerIndex: 2
+    explanation: >-
+      O questionário mede bem quando você já sabe o que medir. A conversa explora o contexto e os termos
+      que o público usa. Um instrumento completa o outro.
+  - id: conclusao-proporcional
+    prompt: >-
+      Quatro de cinco entrevistados de uma feira usam caderno para anotar fiado. Qual conclusão é
+      adequada?
+    options:
+      - Oitenta por cento dos feirantes da cidade usam caderno
+      - Entre os cinco entrevistados, quatro usam caderno
+      - Os feirantes preferem caderno a aplicativos
+      - O caderno é o melhor método para registrar fiado
+    answerIndex: 1
+    explanation: >-
+      A conta de 80% está certa para o grupo ouvido, mas não pode ser estendida à cidade. O dado também
+      não revela preferência nem qualidade do método.
+code: []
+practice:
+  - id: roteiro-de-entrevista
+    title: Roteiro de entrevista
+    prompt: |
+      Prepare um roteiro de 20 minutos para conversar com a responsável por um banco de alimentos sobre **como as doações são recebidas e distribuídas**. Inclua:
+
+      - a abertura (o que você explica antes de começar);
+      - cinco perguntas abertas, em ordem;
+      - o fechamento.
+    hints:
+      - Na abertura, trate de objetivo, uso das respostas, anotações e direito de não responder.
+      - Comece por algo fácil, como um dia comum, e depois peça um caso recente.
+      - Não cite aplicativo em nenhuma pergunta.
+    solution: |
+      **Abertura (2 min).** "Queremos entender o trabalho de vocês. Vou anotar, sem gravar. As anotações ficam só com o grupo e você pode pular qualquer pergunta ou parar. Tudo bem começarmos?"
+
+      **Perguntas (15 min)**
+
+      1. Como é um dia de recebimento, do começo ao fim?
+      2. Conte sobre a última doação que chegou. O que aconteceu passo a passo?
+      3. Como vocês decidem o que vai para cada família?
+      4. Lembre de uma vez em que algo deu errado. Como descobriram e o que fizeram?
+      5. Quem mais participa e que informação precisa receber?
+
+      **Fechamento (3 min).** "Entendi que a validade dos produtos é a maior preocupação. Está certo? Falta algo importante? Podemos observar um dia de recebimento?"
+
+      Outras perguntas servem. Verifique se pedem relato, se nenhuma sugere a resposta e se o fechamento devolve o entendimento para ser corrigido.
+  - id: corrigir-diario
+    title: Separar fato, interpretação e ação
+    prompt: |
+      Reescreva a anotação abaixo em quatro campos: **fatos**, **interpretações**, **dúvidas** e **próximo passo**.
+
+      > "Chegamos às 9h e estava uma bagunça. Seu Antônio não sabe usar a planilha, porque perguntou duas vezes à neta como salvar. Todos preferem papel. Precisamos fazer um sistema simples."
+    hints:
+      - Marque o que uma câmera teria registrado.
+      - A palavra "todos" se apoia em quantas pessoas observadas?
+      - O próximo passo deve reduzir uma dúvida, e não construir algo.
+    solution: |
+      - **Fatos:** a equipe chegou às 9h. Antônio perguntou duas vezes à neta como salvar a planilha.
+      - **Interpretações:** ele pode ter dificuldade em salvar o arquivo. Pode haver preferência por papel. O ambiente pareceu desorganizado à equipe.
+      - **Dúvidas:** quais outras tarefas ele faz sozinho na planilha? Quem prefere papel e por quê? O que "bagunça" quer dizer: papéis espalhados, falta de critério ou só um dia cheio?
+      - **Próximo passo:** acompanhar um registro completo, com autorização, e conversar com mais duas pessoas que usam a planilha.
+
+      "Precisamos fazer um sistema simples" foi retirado porque é uma solução. Um lembrete sobre como salvar talvez bastasse, e só a próxima visita dirá.

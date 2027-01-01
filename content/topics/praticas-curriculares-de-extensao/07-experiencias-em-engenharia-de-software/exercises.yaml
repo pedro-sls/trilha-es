@@ -1,0 +1,107 @@
+quiz:
+  - id: causa-do-abandono
+    prompt: No caso A, qual medida atacaria uma causa real do abandono do sistema?
+    options:
+      - Reescrever o sistema em uma linguagem mais moderna
+      - Melhorar os slides da apresentação final
+      - Acrescentar gráficos à tela inicial
+      - Capacitar mais de uma pessoa e hospedar em conta da associação
+    answerIndex: 3
+    explanation: >-
+      As causas eram conexão, dependência de uma só pessoa e conta pessoal. Linguagem e gráficos não
+      tocam em nenhuma delas, embora sejam as mudanças que mais atraem quem programa.
+  - id: leitura-prudente
+    prompt: >-
+      As caixas vencidas caíram de 12 para 5. Qual informação mais ajudaria a saber se a queda se deve ao
+      projeto?
+    options:
+      - A quantidade total de caixas recebidas em cada mês
+      - O número de abas da planilha
+      - O nome das voluntárias que usaram a etiqueta
+      - A quantidade de reuniões internas da turma
+    answerIndex: 0
+    explanation: >-
+      Se chegaram muito menos caixas, o número de vencidas cairia mesmo sem o projeto. Comparar com o
+      total recebido permite calcular a proporção.
+  - id: uso-e-entrega
+    prompt: Qual evidência mostra uso, e não apenas entrega?
+    options:
+      - O código está em um repositório público
+      - O manual entregue tem vinte páginas, com imagens de cada tela
+      - A biblioteca registrou 48 empréstimos no sistema em abril
+      - A equipe apresentou o sistema na mostra do campus
+    answerIndex: 2
+    explanation: >-
+      Os registros indicam que a biblioteca trabalhou com o sistema. Repositório, manual e apresentação
+      mostram que ele foi produzido, o que pode acontecer sem nenhum uso.
+  - id: solucao-existente
+    prompt: >-
+      Uma associação precisa dividir tarefas entre seis pessoas. Existe uma ferramenta gratuita que atende
+      ao caso. O que a turma deve considerar primeiro?
+    options:
+      - Criar um sistema próprio, pois a disciplina exige código
+      - Configurar a ferramenta com o grupo e testar se ela resolve
+      - Recusar o projeto por falta de desafio técnico
+      - Copiar as telas da ferramenta em um novo aplicativo da turma
+    answerIndex: 1
+    explanation: >-
+      O objetivo é resolver o problema com algo que se mantenha. Diagnóstico, configuração, dados e
+      capacitação também são trabalho de engenharia. Se houver exigência de código, converse com o
+      docente.
+  - id: relato-honesto
+    prompt: Qual trecho torna o relato de uma experiência mais útil para a próxima turma?
+    options:
+      - Tudo correu conforme o planejado, graças à dedicação e à união do grupo
+      - A comunidade adorou o resultado e agradeceu muito
+      - Utilizamos as tecnologias mais atuais do mercado
+      - Perdemos duas semanas porque testamos sem a internet real do local
+    answerIndex: 3
+    explanation: >-
+      O trecho traz um problema, o efeito e uma lição que outra turma pode aplicar. Os elogios são
+      agradáveis, mas não orientam nenhuma decisão.
+code: []
+practice:
+  - id: analisar-experiencia
+    title: Analisar uma experiência
+    prompt: |
+      Aplique as seis perguntas ao relato fictício e marque "não informado" onde faltar dado.
+
+      > "Alunos criaram um site para um grupo de artesãs vender pela internet. As artesãs escolheram as fotos e as cores. O site recebeu 300 visitas em um mês. Nenhuma venda ocorreu. As artesãs contaram depois que já vendiam por mensagem e que o difícil era calcular o frete."
+
+      Depois, indique **uma pergunta** que deveria ter sido feita na primeira visita.
+    hints:
+      - Escolher cores é participar da decisão sobre o problema?
+      - Visitas e vendas são evidências de coisas diferentes.
+      - O verdadeiro problema aparece no fim do relato.
+    solution: |
+      1. **Problema:** o grupo supôs que era falta de um canal de venda. As artesãs tinham dificuldade com o frete.
+      2. **Participação:** influíram na aparência, e não na escolha do problema.
+      3. **Solução:** site. Alternativas: não informado.
+      4. **Resultado:** 300 visitas e nenhuma venda. A visita mostra acesso, não benefício.
+      5. **Continuidade:** não informado.
+      6. **Aprendizado:** investigar como as vendas já ocorriam antes de escolher a ferramenta.
+
+      **Pergunta inicial:** "Conte como foi sua última venda para alguém de outra cidade, do primeiro contato até a entrega."
+
+      Um próximo passo possível é montar com elas uma tabela de peso, medida e custo de envio, e só então decidir o que fazer com o site.
+  - id: plano-de-continuidade
+    title: Plano de continuidade
+    prompt: |
+      Um projeto entregará um sistema web a uma biblioteca comunitária. Escreva um plano de continuidade de uma página com: contas e acessos, cópia de segurança, capacitação, suporte, saída dos dados e o que acontece se ninguém puder manter o sistema.
+    hints:
+      - Para cada item, diga quem faz, quando e onde fica registrado.
+      - Senhas não devem aparecer no documento. Indique apenas onde e com quem ficam guardadas.
+      - Pense em um formato que a biblioteca consiga abrir sem o sistema.
+    solution: |
+      | Item | Combinado | Responsável |
+      | --- | --- | --- |
+      | Contas | Hospedagem e domínio em nome da biblioteca; acessos de estudantes removidos na entrega | Coordenadora |
+      | Senhas | Guardadas em gerenciador da biblioteca, com duas pessoas autorizadas | Coordenadora e suplente |
+      | Cópia de segurança | Toda sexta, arquivo exportado para um disco da biblioteca; teste de restauração na entrega | Voluntária do turno |
+      | Capacitação | Três pessoas cadastram, emprestam e exportam sem ajuda | Equipe, até a penúltima semana |
+      | Suporte | Dúvidas por e-mail até o último dia do semestre | Equipe |
+      | Saída dos dados | Exportação em CSV, que abre em planilha | Voluntária do turno |
+
+      **Se não houver manutenção:** a biblioteca exporta o CSV e volta à planilha modelo entregue com o projeto.
+
+      O custo anual de hospedagem precisa ser informado antes da escolha. Se a biblioteca não puder pagar, a solução deve mudar. Outros arranjos são válidos, desde que não dependam de uma única pessoa.

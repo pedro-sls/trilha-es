@@ -1,0 +1,111 @@
+quiz:
+  - id: sentido-do-conhecimento
+    prompt: O que os cursos e conferências de 1911 e a extensão descrita no decreto de 1931 têm em comum?
+    options:
+      - A comunidade escolhe o problema a ser estudado
+      - O conhecimento parte da instituição e chega ao público
+      - A atividade conta como carga horária obrigatória do aluno
+      - O governo militar define as regiões atendidas
+    answerIndex: 1
+    explanation: >-
+      Nos dois casos a extensão é difusão, em um só sentido. A escolha conjunta do problema só ganha
+      força com a crítica dialógica, e a carga horária obrigatória é regra muito posterior.
+  - id: critica-de-freire
+    prompt: Qual atitude está mais próxima da crítica de Paulo Freire à ideia de "estender" conhecimento?
+    options:
+      - Substituir os técnicos por pessoas da comunidade
+      - Evitar conteúdos técnicos para não constranger o público
+      - Adaptar a linguagem da palestra ao público e manter o conteúdo já decidido pela turma
+      - Investigar o problema junto com a comunidade antes de propor algo
+    answerIndex: 3
+    explanation: >-
+      O ponto central é o diálogo entre saberes. Simplificar a linguagem ajuda, mas mantém a decisão só
+      de um lado, por isso a terceira opção engana. Freire também não pedia a exclusão do técnico.
+  - id: indissociabilidade
+    prompt: O que significa dizer que ensino, pesquisa e extensão são indissociáveis?
+    options:
+      - As três atividades devem se alimentar umas das outras
+      - As três devem ter a mesma carga horária no curso
+      - Todo professor deve dirigir um projeto de cada tipo por ano
+      - A extensão só pode ocorrer depois de concluída uma pesquisa
+    answerIndex: 0
+    explanation: >-
+      Indissociável quer dizer que não se separa. O artigo 207 da Constituição trata dessa ligação, sem
+      exigir horas iguais nem uma ordem fixa entre as atividades.
+  - id: origem-dos-dez-por-cento
+    prompt: >-
+      Um colega diz que a Constituição de 1988 obriga os cursos a reservar 10% da carga horária para
+      extensão. Qual é a correção adequada?
+    options:
+      - O percentual está na Constituição, mas vale só para universidades
+      - O percentual foi criado pela reforma universitária de 1968
+      - A Constituição trata da ligação entre as atividades, e o percentual atual vem da resolução de 2018
+      - Não existe percentual mínimo, apenas uma recomendação do FORPROEX
+    answerIndex: 2
+    explanation: >-
+      O artigo 207 fala em indissociabilidade e não traz número. A Resolução CNE/CES nº 7/2018 fixa o
+      mínimo de 10%, em linha com a estratégia 12.7 do plano de educação de 2014.
+  - id: objeto-ou-sujeito
+    prompt: Em qual situação a comunidade aparece como sujeito da ação?
+    options:
+      - Cem moradores assistem a uma aula sobre senhas seguras
+      - Moradores e turma escolhem juntos o que o aplicativo deve resolver
+      - A turma instala um sistema pronto e entrega um manual ilustrado
+      - A associação assina a lista de presença e avalia a palestra com uma nota
+    answerIndex: 1
+    explanation: >-
+      Ser sujeito é participar das decisões. Número de presentes, manual e nota final não garantem isso,
+      porque nesses casos o problema e a solução já vieram definidos.
+code: []
+practice:
+  - id: linha-do-tempo-comentada
+    title: Linha do tempo com perguntas
+    prompt: |
+      Monte uma linha do tempo com **cinco marcos** da extensão no Brasil. Para cada um, responda em uma frase:
+
+      1. O que aconteceu?
+      2. Quem ensinava e quem aprendia, segundo a ideia da época?
+
+      Exemplo de linha: "1931, decreto das universidades: extensão por cursos e conferências. A instituição ensinava, e o público recebia."
+    hints:
+      - Escolha marcos de tipos diferentes, como uma prática, uma lei e uma ideia.
+      - Para a segunda pergunta, observe se a comunidade recebe algo pronto ou participa da decisão.
+      - Nem toda lei responde à segunda pergunta de forma direta. Nesse caso, diga isso.
+    solution: |
+      Um exemplo possível:
+
+      | Marco | O que aconteceu | Quem ensina e quem aprende |
+      | --- | --- | --- |
+      | 1911 | Cursos e conferências abertos em São Paulo | A instituição ensina, o público ouve |
+      | Década de 1920 | Serviços ao produtor rural em Viçosa | O técnico orienta, o produtor aplica |
+      | Fim da década de 1960 | Crítica de Paulo Freire à extensão como entrega | Os dois lados ensinam e aprendem |
+      | 1988 | Constituição une ensino, pesquisa e extensão | A lei não detalha a relação, mas impede tratar a extensão como atividade isolada |
+      | 2018 | Diretrizes nacionais e mínimo de 10% da carga horária | A resolução fala em interação dialógica, portanto em troca |
+
+      **Critérios para conferir a sua:** marcos em ordem, datas corretas, pelo menos uma lei e uma ideia, e uma segunda coluna que interprete em vez de repetir a primeira. Outras escolhas, como o Projeto Rondon ou a criação do FORPROEX, também servem.
+  - id: reescrever-uma-proposta
+    title: Reescrever uma proposta de mão única
+    prompt: |
+      Leia a proposta fictícia:
+
+      > "Nossa turma levará informática aos feirantes, que não sabem usar tecnologia. Faremos uma palestra de duas horas sobre planilhas no auditório do campus."
+
+      a) Aponte três sinais de postura assistencialista.
+
+      b) Reescreva a proposta em até seis linhas com uma postura dialógica.
+    hints:
+      - Procure o que a proposta supõe sobre os feirantes sem ter perguntado.
+      - Quem escolheu o tema, o lugar e o formato?
+      - Na reescrita, inclua uma etapa de escuta antes de definir a solução.
+    solution: |
+      **a) Sinais:**
+
+      1. Afirma que os feirantes "não sabem", sem ter investigado. Muitos podem usar aplicativos de pagamento e mensagens todos os dias.
+      2. O tema (planilhas) foi decidido só pela turma.
+      3. O local e o formato atendem à turma. Sair da feira por duas horas pode custar vendas.
+
+      **b) Exemplo de reescrita:**
+
+      "A turma visitará a feira em dois dias para conversar com os feirantes que aceitarem participar e observar como registram vendas e fiado. Em uma roda de conversa no próprio local, o grupo e os feirantes escolherão um problema prioritário. A solução, que pode ser um caderno melhor organizado, uma planilha ou outra ferramenta, será testada por duas semanas e ajustada com eles. Ao final, turma e feirantes avaliarão o que aprenderam."
+
+      Há outras boas respostas. A sua deve ter escuta antes da solução, decisão compartilhada, formato viável para o público e retorno do que foi aprendido.

@@ -1,0 +1,111 @@
+quiz:
+  - id: capacitacao-longa
+    prompt: >-
+      Uma proposta prevê quatro meses de aulas semanais de planilha para comerciantes, sem outras
+      atividades. Como ela deve ser enquadrada na política do IFPB?
+    options:
+      - Projeto, porque dura mais de três meses
+      - Curso, porque é formada por capacitação
+      - Programa, porque tem muitos encontros
+      - Evento, porque atende a um público externo
+    answerIndex: 1
+    explanation: >-
+      Durar três meses é necessário para um projeto, mas não basta. Propostas majoritariamente de
+      capacitação não se caracterizam como projeto, segundo o artigo 25 da política.
+  - id: limite-da-oficina
+    prompt: Qual destas atividades respeita o limite de carga horária de uma oficina no IFPB?
+    options:
+      - Uma oficina de 12 horas em dois sábados
+      - Uma oficina de 40 horas ao longo de um mês
+      - Uma oficina de 6 horas em um único dia
+      - Uma oficina de 16 horas dividida em quatro tardes
+    answerIndex: 2
+    explanation: >-
+      O limite é de 8 horas por oficina, somando os encontros. Dividir as 12 ou 16 horas em vários dias
+      não muda o total. Acima disso, o caso é de curso.
+  - id: programa-de-extensao
+    prompt: O que transforma um conjunto de ações em programa de extensão?
+    options:
+      - A articulação de projetos e outras ações em torno de um objetivo comum, a médio e longo prazo
+      - O desenvolvimento de um software usado por mais de uma comunidade
+      - A participação de estudantes de cursos diferentes em um evento
+      - A existência de financiamento externo para pagar a equipe
+    answerIndex: 0
+    explanation: >-
+      A palavra programa aqui não tem relação com software. Equipe mista e financiamento podem existir
+      em qualquer modalidade.
+  - id: parceria-ausente
+    prompt: >-
+      Uma equipe planeja uma mostra aberta ao público da cidade, criada e conduzida só por ela, sem
+      parceiro social. Qual condição da política falta?
+    options:
+      - A aprovação prévia do Ministério da Educação
+      - A cobrança de ingresso para custear o evento
+      - A presença de um curso dentro da mostra
+      - A colaboração efetiva de um parceiro social
+    answerIndex: 3
+    explanation: >-
+      Além de público externo e protagonismo estudantil, a política pede ao menos um parceiro social com
+      colaboração efetiva. As demais opções não são condições gerais.
+  - id: oficina-dentro-do-projeto
+    prompt: >-
+      Um projeto de cinco meses constrói um sistema com uma cooperativa e termina com uma oficina de 4
+      horas. A oficina muda a classificação da proposta inteira?
+    options:
+      - Sim, qualquer atividade de ensino transforma a proposta em curso
+      - Sim, duas modalidades juntas formam sempre um programa
+      - Não, porque ela é uma parte pequena de um processo contínuo
+      - Não, porque oficinas não são ações de extensão
+    answerIndex: 2
+    explanation: >-
+      O que conta é o que predomina. Um programa exige articulação ampla de ações, e não apenas uma
+      oficina dentro de um projeto.
+code: []
+practice:
+  - id: escolher-a-modalidade
+    title: Escolher a modalidade
+    prompt: |
+      Classifique cada ação e justifique com um dado do enunciado.
+
+      1. Encontro de 3 horas em que participantes praticam a criação de senhas e a verificação em duas etapas.
+      2. Tarde aberta em que cinco grupos apresentam seus trabalhos à comunidade.
+      3. Análise do site de uma ONG, entregue em um relatório com recomendações de acessibilidade.
+      4. Oito meses de trabalho com uma escola para criar, testar e ajustar um diário de leitura digital.
+      5. Trinta horas de aulas de introdução à programação, com avaliação final.
+    hints:
+      - Verifique primeiro a finalidade e depois a duração.
+      - Compare a carga horária da ação 5 com as faixas de cursos.
+      - Na ação 3, observe se há um processo longo ou uma resposta técnica específica.
+    solution: |
+      1. **Oficina.** Técnica específica, prática, 3 horas (limite de 8).
+      2. **Evento.** Apresentação pública em data marcada, do tipo mostra.
+      3. **Prestação de serviços.** Resposta técnica a uma necessidade da ONG, na forma de assessoria.
+      4. **Projeto.** Processo contínuo com objetivo específico, acima do mínimo de três meses.
+      5. **Curso livre.** Ação pedagógica com avaliação, entre 8 e 39 horas.
+
+      Todas ainda dependem de comunidade externa, protagonismo estudantil e parceiro social. Na ação 5, por exemplo, falta saber quem é o público.
+  - id: ficha-minima
+    title: Ficha mínima de proposta
+    prompt: |
+      Escolha uma ação simples que sua turma poderia realizar e preencha uma ficha com: título, modalidade, área, linha, parceiro social, público, justificativa (duas frases), objetivo, metodologia (três passos), resultado esperado e cronograma.
+
+      Use uma situação possível, mas marque com "a confirmar" tudo que dependa de conversa com o parceiro.
+    hints:
+      - Defina o público e o parceiro antes do título.
+      - O objetivo deve começar com um verbo e dizer o que muda para alguém.
+      - Confira se a soma das horas combina com a modalidade.
+    solution: |
+      Exemplo de resposta:
+
+      - **Título:** Golpes no celular: prevenção com feirantes
+      - **Modalidade:** oficina, 4 horas em dois encontros
+      - **Área e linha:** Educação; Tecnologia da Informação
+      - **Parceiro social:** associação da feira (a confirmar)
+      - **Público:** até 20 feirantes que recebem pagamento pelo celular
+      - **Justificativa:** feirantes usam o celular para vender e podem ser alvo de comprovantes falsos. Os casos relatados por eles definirão o conteúdo (a confirmar na visita).
+      - **Objetivo:** praticar a conferência de pagamentos e a proteção da conta.
+      - **Metodologia:** visita para ouvir casos; oficina com simulações; retorno após duas semanas.
+      - **Resultado esperado:** ao menos 15 participantes conferem o crédito no aplicativo do banco antes de entregar o produto, em uma simulação.
+      - **Cronograma:** semana 1, visita; semana 2, preparação; semana 3, encontros; semana 5, retorno.
+
+      **Critérios:** coerência entre modalidade e horas (2 + 2 = 4), público externo, papel real do parceiro, resultado verificável e honestidade sobre o que falta confirmar. Se as horas forem contar no currículo, a ficha também indica o programa ou projeto a que a oficina está vinculada.

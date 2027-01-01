@@ -1,0 +1,98 @@
+quiz:
+  - id: sistema-interno
+    prompt: >-
+      Um grupo desenvolve um aplicativo de cardápio usado somente por alunos e servidores do campus. Por
+      que a ação não se enquadra como extensão na política do IFPB?
+    options:
+      - Porque aplicativos não são considerados tecnologia social
+      - Porque o grupo não cobrou pelo desenvolvimento
+      - Porque o público beneficiado é apenas a comunidade interna
+      - Porque faltou publicar um artigo científico sobre o resultado
+    answerIndex: 2
+    explanation: >-
+      A política exige comunidade externa como público. A natureza do produto não é o problema, e a
+      publicação é desejável, mas não define o que é extensão.
+  - id: parceiro-ou-publico
+    prompt: >-
+      Uma associação cede a sede e mobiliza artesãs para um projeto de catálogo digital. As artesãs usarão
+      o catálogo. Quem é quem?
+    options:
+      - A associação é parceira social e as artesãs são o público
+      - A associação é o público e as artesãs são a comunidade interna
+      - As duas são comunidade interna do projeto
+      - As artesãs são parceiras e o público é a turma
+    answerIndex: 0
+    explanation: >-
+      A associação apoia a execução, e as artesãs são beneficiadas. Comunidade interna significa
+      estudantes e servidores da instituição, não participantes do projeto.
+  - id: protagonismo-estudantil
+    prompt: Qual cena mostra protagonismo estudantil?
+    options:
+      - Estudantes distribuem panfletos preparados pelo setor de comunicação
+      - Estudantes assistem à reunião e assinam a ata
+      - Estudantes recebem do professor o código pronto e digitam no sistema os dados da comunidade
+      - Estudantes planejam a oficina com o parceiro e a conduzem com orientação docente
+    answerIndex: 3
+    explanation: >-
+      Protagonismo envolve conceber, decidir e executar. A orientação docente não o elimina. Estar
+      presente ou cumprir uma tarefa isolada não basta.
+  - id: tecnologia-social
+    prompt: O que melhor caracteriza uma tecnologia social?
+    options:
+      - Uma rede social criada para um bairro
+      - Uma solução construída com a comunidade e que pode ser reaplicada
+      - Um software gratuito distribuído pela internet
+      - Um equipamento moderno, doado por uma empresa a uma escola pública
+    answerIndex: 1
+    explanation: >-
+      O nome confunde com rede social, mas o critério é a construção na interação com a comunidade e a
+      possibilidade de reaplicação. Ser gratuito ou moderno não garante nenhum dos dois.
+  - id: transformacao-observavel
+    prompt: Qual frase descreve uma mudança de modo mais útil para avaliar o projeto?
+    options:
+      - O projeto promoverá ampla transformação social no território
+      - A comunidade será beneficiada pela tecnologia
+      - Duas pessoas da cooperativa passarão a gerar o relatório mensal sem ajuda
+      - A turma entregará um sistema moderno e completo, com manual e identidade visual
+    answerIndex: 2
+    explanation: >-
+      A frase diz quem, o quê e como verificar. As duas primeiras são vagas, e a última descreve uma
+      entrega da turma, que pode existir sem mudar nada para a cooperativa.
+code: []
+practice:
+  - id: aplicar-os-quatro-testes
+    title: Aplicar os quatro testes
+    prompt: |
+      Avalie cada proposta com os quatro testes (comunidade externa, formação do estudante, troca e mudança). Diga se ela se enquadra e o que você ajustaria.
+
+      - **A.** Criar o site de uma lanchonete, sem reunião com a dona, usando um modelo pronto.
+      - **B.** Mapear com agentes de saúde de um bairro os pontos sem sinal de celular, para planejar um formulário que funcione sem internet.
+      - **C.** Organizar um campeonato de programação só para alunos do curso.
+    hints:
+      - Faça uma tabela com uma linha por proposta e uma coluna por teste.
+      - Uma proposta pode passar em um teste de forma parcial. Explique o que falta.
+      - Para ajustar, mude o mínimo necessário para o teste ser atendido.
+    solution: |
+      | Proposta | Externa | Formação | Troca | Mudança | Conclusão |
+      | --- | --- | --- | --- | --- | --- |
+      | A | Sim | Parcial | Não | Incerta | Precisa ser refeita |
+      | B | Sim | Sim | Sim | Provável | Enquadra-se |
+      | C | Não | Sim | Não | Interna | Não se enquadra |
+
+      **Ajustes:** em A, começar entendendo como a dona recebe pedidos e decidir com ela se um site resolve; incluir orientação docente. Em B, combinar como os agentes manterão o mapa depois. Em C, abrir a atividade a estudantes de escolas públicas da região e planejá-la com professores dessas escolas; assim a comunidade externa vira maioria.
+
+      Avaliações diferentes são aceitáveis se a justificativa citar evidências do enunciado. O erro a evitar é responder só "sim" ou "não".
+  - id: carta-ao-parceiro
+    title: Primeira mensagem ao parceiro
+    prompt: |
+      Escreva uma mensagem de até 120 palavras para a coordenadora de uma cooperativa de reciclagem, propondo uma **primeira conversa**. A mensagem deve dizer quem são vocês, por que procuram a cooperativa, o que pedem agora e o que ainda não podem prometer.
+    hints:
+      - Não ofereça uma solução. Você ainda não conhece o problema.
+      - Peça algo pequeno e concreto, com duração definida.
+      - Diga com franqueza que o resultado depende do prazo da disciplina.
+    solution: |
+      Exemplo:
+
+      > "Olá, Marta. Somos quatro estudantes de Engenharia de Software do IFPB e estamos começando um projeto de extensão, em que a turma e a comunidade trabalham juntas, com orientação de um professor. Queremos conhecer o trabalho da cooperativa e entender quais dificuldades vocês enfrentam no dia a dia. Podemos fazer uma visita de 40 minutos, no horário que atrapalhar menos? Nesse primeiro encontro só vamos ouvir. Ainda não sabemos se um programa de computador ajudaria, e o projeto precisa caber em um semestre. Se fizer sentido para vocês, decidimos juntos os próximos passos. Obrigado, Davi."
+
+      **Confira na sua:** apresentação, pedido pequeno, respeito ao tempo da pessoa, limite de prazo e ausência de promessa. Termos como "extensão" e "requisitos" devem ser explicados ou evitados.

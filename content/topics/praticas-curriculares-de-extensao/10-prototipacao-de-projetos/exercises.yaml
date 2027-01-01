@@ -1,0 +1,103 @@
+quiz:
+  - id: resultado-e-atividade
+    prompt: Qual item é um resultado para a comunidade, e não uma atividade da equipe?
+    options:
+      - Realizar seis encontros quinzenais com registro em ata
+      - Produzir um manual ilustrado e um vídeo sobre o sistema
+      - Duas cooperadas fecham o caixa mensal sem ajuda
+      - Desenvolver e publicar três versões do aplicativo
+    answerIndex: 2
+    explanation: >-
+      A frase descreve o que a comunidade passou a conseguir. Encontros, manual e versões são trabalho da
+      equipe, necessários talvez, mas podem existir sem nenhum efeito.
+  - id: linha-de-base
+    prompt: >-
+      Ao terminar, o grupo mede 2 minutos por conferência, mas não mediu nada no início. Qual é a
+      consequência?
+    options:
+      - Não há como mostrar com segurança quanto o tempo mudou
+      - O resultado é inválido, e o sistema precisa ser descartado
+      - Basta perguntar à equipe quanto tempo ela imagina que levava antes
+      - A medida final prova sozinha que o projeto causou a melhoria
+    answerIndex: 0
+    explanation: >-
+      Falta o ponto de comparação. O sistema pode continuar útil, mas uma lembrança da equipe não
+      substitui a medição, e um valor final isolado não mostra mudança.
+  - id: papel-primeiro
+    prompt: Qual é a principal vantagem de testar a ideia em papel antes de programar?
+    options:
+      - Dispensar os testes com a versão digital que será entregue depois
+      - Impressionar o parceiro com um desenho detalhado e bem acabado
+      - Provar que o sistema terá bom desempenho com muitos usuários
+      - Achar problemas de entendimento quando mudar ainda é barato
+    answerIndex: 3
+    explanation: >-
+      O papel revela hesitações e informações que faltam. Ele não mede desempenho nem substitui o teste
+      digital, e acabamento demais costuma inibir críticas.
+  - id: semana-perdida
+    prompt: Uma semana foi perdida por causa de chuva forte. Qual ajuste preserva melhor o projeto?
+    options:
+      - Cancelar a medição final, já que ela não acrescenta funções ao sistema
+      - Retirar uma função menos importante, em acordo com o parceiro
+      - Manter todas as funções e entregar sem capacitar as voluntárias
+      - Pular a devolutiva e enviar o arquivo por mensagem no último dia
+    answerIndex: 1
+    explanation: >-
+      Cortar escopo protege uso, medição e devolutiva. As outras opções mantêm a quantidade de funções e
+      sacrificam aquilo que permite saber se elas servem.
+  - id: risco-com-resposta
+    prompt: Qual registro de risco é mais útil para a equipe?
+    options:
+      - Podem ocorrer imprevistos ao longo do semestre, e a equipe estará atenta a todos eles
+      - O projeto não tem riscos relevantes, porque o parceiro é muito colaborativo
+      - Queda de internet, chance alta, então a busca funcionará sem conexão
+      - Problemas técnicos em geral, com chance média e efeito ainda desconhecido
+    answerIndex: 2
+    explanation: >-
+      Ele nomeia o risco, estima a chance e define uma resposta. Os demais são genéricos e não mudam
+      nenhuma decisão do projeto.
+code: []
+practice:
+  - id: projeto-em-uma-pagina
+    title: Projeto em uma página
+    prompt: |
+      Retome o tema que você definiu na ideação, ou use este: "uma escola pública quer que os avisos cheguem às famílias a tempo". Preencha os oito blocos: problema e evidência, público e parceiro, objetivo geral, três objetivos específicos, metodologia, resultados com indicador, dois riscos com resposta e continuidade.
+    hints:
+      - Se ainda não há evidência, escreva como e quando vai obtê-la.
+      - Cada objetivo específico deve contribuir para o geral.
+      - Para o indicador, informe valor inicial, meta e fonte.
+    solution: |
+      Exemplo:
+
+      - **Problema e evidência:** no último bimestre, 18 de 30 avisos chegaram às famílias de uma turma com menos de dois dias de antecedência, segundo a secretaria (dado fictício a conferir na agenda).
+      - **Público e parceiro:** famílias da turma do 6º ano; escola, representada pela coordenadora.
+      - **Objetivo geral:** aumentar a proporção de avisos recebidos ao menos dois dias antes da data.
+      - **Específicos:** mapear o caminho do aviso; testar com a escola um fluxo novo por três semanas; capacitar duas pessoas da secretaria.
+      - **Metodologia:** observação, conversa com oito famílias, protótipo do modelo de aviso, dois ciclos de teste.
+      - **Resultado:** de 12 em 30 no prazo (40%) para pelo menos 24 em 30 (80%), medido pela data de envio e por confirmação de amostra de famílias.
+      - **Riscos:** famílias sem internet, com aviso impresso mantido; contatos desatualizados, com atualização na reunião.
+      - **Continuidade:** modelo de aviso e calendário na conta da escola.
+
+      **Confira:** 30 - 18 = 12, e 12/30 = 40%. A solução ainda não cita aplicativo, pois o mapeamento pode apontar outra saída.
+  - id: teste-em-papel
+    title: Teste com protótipo de papel
+    prompt: |
+      Desenhe em papel as telas para **registrar o empréstimo de um livro** em uma biblioteca comunitária. Depois, teste com uma pessoa que não seja do grupo. Entregue: a tarefa dada, três observações (fatos), ao menos uma mudança feita e o motivo.
+    hints:
+      - A tarefa deve trazer um objetivo, sem dizer em qual botão tocar.
+      - Durante o teste, evite explicar. Se a pessoa travar, pergunte o que ela esperava encontrar.
+      - Observe uma ação, e não uma opinião.
+    solution: |
+      **Tarefa:** "Marina quer levar o livro _Dom Casmurro_ e devolver em 15 dias. Registre isso."
+
+      **Observações de exemplo**
+
+      1. A pessoa procurou primeiro o nome da leitora, mas a tela pedia o livro.
+      2. Parou 10 segundos no campo "código do exemplar" e perguntou onde achava isso.
+      3. Tocou em "Voltar" depois de salvar, porque não viu confirmação.
+
+      **Mudança:** a tela passou a aceitar a busca pelo título, com o código como opção, e ganhou a mensagem "Empréstimo registrado. Devolver até" com a data.
+
+      **Motivo:** duas das três hesitações vieram de informação que a pessoa não tinha ou não recebeu.
+
+      Uma pessoa já revela problemas, mas não representa todos os leitores. Repita com alguém da biblioteca. Uma boa resposta relaciona a mudança a uma observação, e não ao gosto do grupo.

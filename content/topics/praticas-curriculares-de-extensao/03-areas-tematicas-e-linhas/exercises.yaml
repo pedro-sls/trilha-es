@@ -1,0 +1,111 @@
+quiz:
+  - id: area-do-jogo
+    prompt: >-
+      Um jogo digital é criado com uma escola pública para apoiar a alfabetização de crianças. Qual área
+      temática principal é mais coerente?
+    options: [Tecnologia e Produção, Comunicação, Cultura, Educação]
+    answerIndex: 3
+    explanation: >-
+      A mudança esperada é na aprendizagem da leitura. Marcar Tecnologia e Produção classifica a
+      ferramenta usada pela equipe, e não o campo em que o resultado aparece.
+  - id: area-versus-linha
+    prompt: Qual afirmação distingue corretamente área temática e linha de extensão?
+    options:
+      - A área é o campo amplo, e a linha detalha o tema da ação
+      - A área indica o público, e a linha indica o orçamento
+      - A linha é a categoria mais ampla e reúne várias áreas dentro dela
+      - São nomes diferentes para a mesma classificação
+    answerIndex: 0
+    explanation: >-
+      São oito áreas amplas e dezenas de linhas específicas. A linha não informa orçamento nem substitui
+      a área, e os dois campos se completam.
+  - id: mesma-populacao
+    prompt: >-
+      Dois projetos atendem pessoas idosas. Um lembra a hora dos remédios, o outro ensina a usar serviços
+      digitais. Por que podem ter áreas principais diferentes?
+    options:
+      - Porque um mesmo público só pode aparecer uma vez em cada área
+      - Porque o primeiro exige mais linhas de código do que o segundo
+      - Porque a área depende da mudança buscada, e não só do público
+      - Porque a área é sorteada entre os projetos inscritos
+    answerIndex: 2
+    explanation: >-
+      O primeiro busca um resultado de saúde, o segundo de aprendizagem. O público é parecido, mas não
+      determina sozinho a área.
+  - id: ler-a-descricao
+    prompt: >-
+      Por que a linha "Tecnologia da Informação" não serve automaticamente para qualquer projeto com
+      software?
+    options:
+      - Porque ela é reservada a professores de computação
+      - Porque sua descrição trata de competência informacional e inclusão digital
+      - Porque projetos com software não podem ter linha de extensão
+      - Porque ela só pode ser usada na área Comunicação
+    answerIndex: 1
+    explanation: >-
+      O título parece amplo, mas a descrição oficial tem foco. As linhas podem se ligar a qualquer área,
+      desde que a escolha seja coerente.
+  - id: utilidade-da-classificacao
+    prompt: Qual é a principal utilidade de classificar as ações de forma coerente?
+    options:
+      - Garantir a aprovação da proposta em qualquer edital da instituição
+      - Dispensar a descrição dos objetivos do projeto
+      - Impedir que um projeto dialogue com outras áreas
+      - Permitir localizar, comparar e avaliar ações semelhantes
+    answerIndex: 3
+    explanation: >-
+      A classificação organiza informação para a instituição e aproxima equipes. Ela não garante
+      aprovação e não proíbe o trabalho interdisciplinar.
+code: []
+practice:
+  - id: classificar-quatro-projetos
+    title: Classificar quatro projetos
+    prompt: |
+      Para cada projeto, escreva a mudança buscada sem citar a ferramenta, escolha a área principal e sugira uma linha entre as apresentadas no texto.
+
+      1. Aplicativo para uma associação de catadores registrar o material recolhido e negociar melhor o preço.
+      2. Oficina para surdos e ouvintes testarem a acessibilidade de sites de serviços da cidade.
+      3. Curso de lógica de programação preparado com professores de uma escola pública.
+      4. Site com depoimentos e fotos sobre a história de uma comunidade de pescadores.
+    hints:
+      - Comece cada frase por quem passará a fazer algo de outro modo.
+      - Se ficar em dúvida entre duas áreas, imagine o indicador de sucesso. A que área ele pertence?
+      - A lista do texto é só uma parte das mais de 50 linhas da política. Se nenhuma servir, diga que consultaria o anexo.
+    solution: |
+      | Projeto | Mudança | Área | Linha |
+      | --- | --- | --- | --- |
+      | 1 | Catadores conhecem o próprio volume e negociam com dados | Trabalho | Empreendedorismo |
+      | 2 | Pessoas surdas apontam barreiras e serviços passam a conhecê-las | Direitos Humanos e Justiça | Pessoa com Deficiências, Incapacidades e Necessidades Especiais |
+      | 3 | Professores e alunos trabalham lógica em sala | Educação | Metodologias e Estratégias de Ensino/Aprendizagem |
+      | 4 | A comunidade preserva e divulga a própria memória | Cultura | Consultar o anexo: há a linha Patrimônio Cultural, Histórico e Natural |
+
+      No projeto 1, Meio Ambiente seria coerente se o objetivo central fosse ampliar a reciclagem. O que torna a resposta boa é a ligação entre a frase da mudança e a área escolhida.
+  - id: revisar-incoerencia
+    title: Encontrar a incoerência
+    prompt: |
+      Um formulário fictício traz:
+
+      - **Título:** Aplicativo da horta comunitária
+      - **Área:** Tecnologia e Produção
+      - **Linha:** Tecnologia da Informação
+      - **Objetivo geral:** aumentar a participação dos moradores nos cuidados com a horta e o consumo de alimentos frescos
+      - **Indicador:** número de telas entregues
+
+      Aponte as incoerências e proponha uma versão melhor da área, da linha e do indicador.
+    hints:
+      - Compare o objetivo com o indicador. Eles falam da mesma coisa?
+      - A política tem uma linha chamada Segurança Alimentar e Nutricional, que menciona hortas comunitárias.
+      - Um indicador bom mostra mudança na comunidade, não o tamanho da entrega.
+    solution: |
+      **Incoerências**
+
+      1. A área e a linha descrevem a ferramenta, enquanto o objetivo trata de participação e alimentação.
+      2. O indicador mede trabalho da equipe. É possível entregar dez telas sem nenhum morador a mais na horta.
+
+      **Versão possível**
+
+      - Área: Saúde, porque o objetivo cita consumo de alimentos frescos. Meio Ambiente é defensável se o foco for o cuidado com o espaço.
+      - Linha: Segurança Alimentar e Nutricional.
+      - Indicadores: número de moradores que participaram de ao menos dois mutirões por mês, comparado ao mês anterior ao projeto; quantidade de famílias que retiraram alimentos.
+
+      Antes de medir, combine com a associação quem registra os dados e evite coletar informação pessoal desnecessária.

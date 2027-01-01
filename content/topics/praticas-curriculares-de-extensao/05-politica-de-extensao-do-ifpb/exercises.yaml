@@ -1,0 +1,97 @@
+quiz:
+  - id: evidencia-de-dialogo
+    prompt: Qual trecho de proposta demonstra melhor a interação dialógica?
+    options:
+      - A equipe respeitará os saberes da comunidade em todas as etapas
+      - A equipe enviará um relatório final à associação
+      - A equipe e a associação definirão juntas, a cada mês, as próximas prioridades
+      - A equipe divulgará cada nova versão do aplicativo nas redes sociais usadas pelo bairro
+    answerIndex: 2
+    explanation: >-
+      A frase mostra quem decide, o quê e quando. A primeira opção é uma intenção sem evidência, e as
+      outras duas descrevem comunicação em um só sentido.
+  - id: diretriz-ou-dimensao
+    prompt: Na política do IFPB, "Empreendedorismo" e "Desenvolvimento cultural" são exemplos de quê?
+    options:
+      [
+        Dimensões da extensão,
+        Princípios da extensão,
+        Diretrizes da extensão,
+        Áreas temáticas da extensão,
+      ]
+    answerIndex: 0
+    explanation: >-
+      O artigo 16 lista sete dimensões, entre elas essas duas. A confusão mais comum é com área temática,
+      em que existe Cultura, mas não Desenvolvimento cultural.
+  - id: contagem-das-diretrizes
+    prompt: >-
+      Um texto cita cinco diretrizes, incluindo interdisciplinaridade e interprofissionalidade como uma
+      delas. Qual documento ele provavelmente descreve?
+    options:
+      - A Resolução nº 96/2021 do IFPB
+      - A Lei de Diretrizes e Bases de 1996
+      - A Constituição Federal de 1988
+      - A Política Nacional de Extensão Universitária de 2012
+    answerIndex: 3
+    explanation: >-
+      A política nacional do FORPROEX usa cinco diretrizes. A resolução do IFPB trabalha com quatro,
+      alinhadas às diretrizes nacionais de 2018. As ideias se aproximam, mas a citação precisa ser exata.
+  - id: carta-de-anuencia
+    prompt: Qual é a função da carta de anuência do parceiro social?
+    options:
+      - Transferir ao parceiro a autoria do software
+      - Registrar que o parceiro conhece a ação e concorda em participar
+      - Substituir o registro da ação no sistema da instituição
+      - Garantir que o projeto receberá recursos financeiros
+    answerIndex: 1
+    explanation: >-
+      A carta formaliza a concordância. Ela não trata, por si só, de direitos autorais ou de verba, e o
+      registro institucional continua necessário.
+  - id: usar-objetivos
+    prompt: Como usar os objetivos da política em uma proposta de turma?
+    options:
+      - Copiar todos, para mostrar alinhamento completo
+      - Omitir, pois eles só interessam à reitoria
+      - Escolher um ou dois e explicar como a ação contribui com eles
+      - Trocar o objetivo do projeto pelo objetivo geral que está na política
+    answerIndex: 2
+    explanation: >-
+      Uma ação pequena contribui com parte dos objetivos institucionais. Copiar a lista promete o que não
+      será feito, e trocar o objetivo deixa o projeto sem alvo próprio.
+code: []
+practice:
+  - id: matriz-de-diretrizes
+    title: Matriz de diretrizes e evidências
+    prompt: |
+      Um grupo ajudará uma biblioteca comunitária a controlar empréstimos. Crie uma tabela com as quatro diretrizes. Para cada uma, escreva **uma atividade** e **uma evidência** que possa ser guardada.
+    hints:
+      - Atividade é o que o grupo faz. Evidência é o que prova que aconteceu.
+      - Para a produção de mudanças, pense em uma medida antes e outra depois.
+      - Para a articulação com ensino e pesquisa, cite um conteúdo do curso e uma pergunta a investigar.
+    solution: |
+      | Diretriz | Atividade | Evidência |
+      | --- | --- | --- |
+      | Interação dialógica | Voluntárias da biblioteca escolhem com o grupo as três primeiras funções | Ata com decisões e responsáveis |
+      | Formação cidadã | Roda de conversa do grupo sobre acesso à leitura no bairro | Diário de campo de cada estudante |
+      | Produção de mudanças | Medir o tempo para localizar um livro emprestado antes e depois | Planilha com dez medições em cada momento |
+      | Ensino, pesquisa e extensão | Aplicar modelagem de dados e investigar por que livros não voltam | Modelo de dados e síntese das entrevistas |
+
+      **Confira:** a evidência pode ser mostrada a outra pessoa? Se a resposta for "o grupo se dedicou", ainda é intenção. Remova dados pessoais de leitores antes de compartilhar as evidências.
+  - id: parecer-de-proposta
+    title: Escrever um parecer
+    prompt: |
+      Você avalia esta proposta fictícia:
+
+      > "Três estudantes farão um aplicativo para a padaria de um parente. O professor escolheu as funções. A comunidade ganhará tecnologia. O registro será feito após a entrega."
+
+      Escreva um parecer de até 150 palavras com **dois problemas ligados à política** e **uma recomendação para cada um**. Seja respeitoso e específico.
+    hints:
+      - Verifique quem decide, quem se beneficia e quando o registro ocorre.
+      - Um parecer útil diz o que fazer, e não apenas o que está errado.
+      - Não conclua que atender a um parente é proibido. Pergunte sobre relevância social e conflito de interesse.
+    solution: |
+      Exemplo:
+
+      "A proposta parte de uma necessidade possível, mas precisa de ajustes. **Primeiro**, as funções foram definidas pelo professor, sem participação da padaria e sem protagonismo dos estudantes. Recomendamos uma visita para observar o trabalho e uma reunião em que estudantes e padaria escolham as prioridades. **Segundo**, o registro posterior impede o acompanhamento da ação. Recomendamos registrar a proposta antes do início, com o acordo do parceiro. Pedimos ainda que o grupo explique a relevância social do caso e informe o parentesco, para que a coordenação avalie se há conflito de interesse. A frase 'ganhará tecnologia' deve ser trocada por um resultado verificável."
+
+      Também é válido apontar a caracterização insuficiente do público. O parecer é bom quando cita o trecho, relaciona-o a uma exigência e propõe um passo viável.

@@ -1,0 +1,113 @@
+quiz:
+  - id: presenca-ou-participacao
+    prompt: Qual fato mostra que houve participação, e não só presença?
+    options:
+      - Trinta pessoas assistiram à demonstração completa do sistema e assinaram a lista
+      - A ordem das entregas mudou depois da conversa com as voluntárias
+      - A equipe explicou cada tela e respondeu com paciência a todas as dúvidas
+      - Os moradores receberam por mensagem o cronograma detalhado do projeto
+    answerIndex: 1
+    explanation: >-
+      A comunidade influiu em uma decisão. Assistir, tirar dúvidas e receber avisos são formas de ser
+      informado, mesmo com muita gente presente.
+  - id: agil-e-participativo
+    prompt: Uma equipe usa sprints curtos, mas só conversa entre si. O que se pode afirmar?
+    options:
+      - O processo é participativo, porque todo método ágil inclui a comunidade
+      - O processo está errado, porque sprints são proibidos em extensão
+      - O processo tem ciclos, mas falta trazer quem usa para as decisões
+      - O processo será participativo se a equipe diminuir o tamanho dos ciclos
+    answerIndex: 2
+    explanation: >-
+      Ciclos curtos criam oportunidades de correção, e alguém precisa aproveitá-las. Reduzir o ciclo sem
+      ouvir usuários só faz a equipe conversar consigo mesma mais vezes.
+  - id: soma-de-votos
+    prompt: >-
+      Doze pessoas recebem três adesivos cada para votar. No final, a equipe conta 41 adesivos no painel. O
+      que isso indica?
+    options:
+      - Há mais votos do que o possível, e a contagem deve ser verificada
+      - A votação foi um sucesso, porque houve participação acima do esperado
+      - Cinco pessoas deixaram de usar todos os seus adesivos na votação
+      - O resultado vale, desde que a opção vencedora tenha mais da metade
+    answerIndex: 0
+    explanation: >-
+      O máximo é 12 vezes 3, ou 36. Com 41, sobram 5 adesivos sem explicação. Se faltassem votos, aí sim
+      poderia ser gente que não usou todos.
+  - id: necessidade-essencial
+    prompt: >-
+      Só uma pessoa vota em "funcionar com leitor de tela", porque só ela é cega. Como a equipe deve agir?
+    options:
+      - Descartar o item, pois a maioria decidiu democraticamente por outras funções
+      - Repetir a votação até que o item receba uma quantidade maior de votos
+      - Pedir que outra pessoa opere o sistema no lugar dela sempre que precisar
+      - Tratar o item como condição de uso, fora da disputa por votos
+    answerIndex: 3
+    explanation: >-
+      Sem acessibilidade, ela não consegue usar o sistema. Votação serve para ordenar preferências, e não
+      para decidir quem fica excluído.
+  - id: tecnica-para-menu
+    prompt: A equipe quer saber como as pessoas agrupariam os assuntos do menu. Qual técnica é mais direta?
+    options:
+      - Votação por pontos, para eleger o assunto mais popular entre todos
+      - Mapa do problema, para separar as causas e os efeitos do uso
+      - Ordenação de cartões, para ver os grupos que cada pessoa forma
+      - Linha do dia, para registrar os horários de abertura do sistema
+    answerIndex: 2
+    explanation: >-
+      Agrupar e nomear cartões revela a organização que faz sentido para quem usa. A votação diria qual
+      assunto é mais querido, mas não onde ele deve ficar.
+code: []
+practice:
+  - id: planejar-oficina
+    title: Planejar uma oficina de 60 minutos
+    prompt: |
+      Um grupo de seis agricultoras quer organizar as entregas de cestas. Duas leem com dificuldade. Planeje uma oficina de **60 minutos** para escolher **um** problema a atacar primeiro. Informe objetivo, atividades com tempo, materiais, cuidados e o que será registrado.
+    hints:
+      - Escreva o objetivo como uma decisão que existirá ao final.
+      - Use desenhos, objetos e fala, para que ninguém dependa da leitura.
+      - Some os tempos e deixe um momento para confirmar a decisão.
+    solution: |
+      **Objetivo:** sair com um problema prioritário e uma data de retorno.
+
+      | Tempo | Atividade |
+      | --- | --- |
+      | 8 min | Apresentação, objetivo e combinados |
+      | 17 min | Linha da entrega, com cartões ilustrados: colheita, separação, transporte, pagamento |
+      | 13 min | Cada pessoa coloca uma pedrinha vermelha onde há mais dificuldade e conta um caso |
+      | 7 min | Votação com dois feijões por pessoa, nos pratos de cada problema |
+      | 10 min | Conversa sobre consequências e viabilidade; decisão |
+      | 5 min | Resumo em voz alta, responsável e próxima data |
+
+      Total: 8 + 17 + 13 + 7 + 10 + 5 = 60.
+
+      **Cuidados:** horário escolhido por elas, todos os cartões lidos em voz alta para o grupo inteiro, sem expor quem tem dificuldade.
+
+      **Registro:** foto dos cartões, sem rostos ou com autorização; votos (máximo de 12); decisão e motivo.
+
+      Outros formatos servem se levarem a uma decisão, couberem no tempo e forem acessíveis.
+  - id: decidir-apos-votacao
+    title: Da votação à decisão
+    prompt: |
+      Dez participantes tinham três votos cada e podiam dar mais de um ao mesmo item:
+
+      | Item | Votos |
+      | --- | --- |
+      | Agenda de atendimentos | 12 |
+      | Lembrete por mensagem | 10 |
+      | Controle de quem vê dados de saúde | 3 |
+      | Mudar as cores | 5 |
+
+      A equipe consegue fazer dois itens neste ciclo. O lembrete depende da agenda. Confira a contagem, diga o que propor ao grupo e como explicar a decisão.
+    hints:
+      - Calcule o máximo de votos possível e compare com a soma.
+      - Qual item não deveria depender de popularidade?
+      - Se a agenda guardar dados de saúde, o que precisa existir junto com ela?
+    solution: |
+      **Contagem:** 12 + 10 + 3 + 5 = 30, igual a 10 × 3. Está correta.
+
+      **Proposta:** agenda e controle de acesso neste ciclo; lembrete no próximo. A agenda tem mais votos e é condição para o lembrete. O controle de acesso protege dados de saúde, que a lei considera sensíveis, e deve existir antes que esses dados entrem no sistema.
+
+      **Explicação ao grupo:** "A agenda foi a mais votada e começa agora. O lembrete ficou em segundo, mas só funciona com a agenda pronta, então é o próximo. Vamos incluir já o controle de quem vê as informações de saúde, porque sem ele não seria seguro usar a agenda. As cores ficam na lista. Isso faz sentido para vocês?"
+
+      Também seria válido fazer agenda e lembrete com uma agenda que não guarde nenhum dado de saúde, só nome e horário. O essencial é não ignorar o risco e contar o motivo da escolha.

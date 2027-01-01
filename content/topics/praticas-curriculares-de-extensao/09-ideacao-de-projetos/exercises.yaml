@@ -1,0 +1,119 @@
+quiz:
+  - id: descricao-do-problema
+    prompt: Qual frase descreve melhor um problema, sem antecipar a solução?
+    options:
+      - Falta um aplicativo moderno para a escola se comunicar com as famílias
+      - Metade dos avisos de reunião chega às famílias depois da data, segundo a secretaria
+      - A escola precisa urgentemente se modernizar para acompanhar o mundo digital
+      - As famílias deveriam acessar um portal com todos os avisos organizados
+    answerIndex: 1
+    explanation: >-
+      A frase diz o que acontece, com quem e qual é a fonte. As opções com aplicativo e portal já
+      escolheram a solução, e a que fala em modernizar não permite verificar nada.
+  - id: horas-disponiveis
+    prompt: >-
+      Cinco estudantes têm 4 horas semanais por 9 semanas. O grupo reserva 30% para encontros, testes e
+      registro. Quantas horas restam para construir?
+    options: ["54 horas", "180 horas", "150 horas", "126 horas"]
+    answerIndex: 3
+    explanation: >-
+      O total é 5 vezes 4 vezes 9, ou 180 horas. Reservar 30% tira 54, e restam 126. Responder 180 é o
+      engano de planejar como se todo o tempo fosse de construção.
+  - id: criterios-antes
+    prompt: Por que definir critérios e pesos antes de dar as notas?
+    options:
+      - Para reduzir a tentação de ajustar a conta até a ideia favorita vencer
+      - Para que a matriz substitua a conversa com o parceiro sobre a decisão
+      - Para garantir que todas as ideias terminem com a mesma pontuação final
+      - Para que a ideia com mais tecnologia tenha vantagem desde o início
+    answerIndex: 0
+    explanation: >-
+      Critérios criados depois podem ser moldados ao resultado desejado. A matriz organiza a discussão,
+      mas não dispensa ouvir quem conhece as restrições do local.
+  - id: causa-e-solucao
+    prompt: >-
+      A equipe descobre que a demora na busca vem de uma lista impressa fora de ordem. Qual é o melhor
+      próximo passo?
+    options:
+      - Manter o plano do sistema web, porque ele já foi anunciado ao parceiro
+      - Encerrar o projeto, porque o problema não exige programação complexa
+      - Testar a lista ordenada e medir se o tempo de busca diminui
+      - Esconder a descoberta para não reduzir a nota do trabalho final
+    answerIndex: 2
+    explanation: >-
+      Um teste barato confirma ou derruba a causa. Se resolver, o grupo pode atacar outro problema do
+      parceiro. Insistir no sistema por já ter anunciado gasta o semestre com orgulho.
+  - id: publico-definido
+    prompt: Qual definição de público permite começar a trabalhar esta semana?
+    options:
+      - Todas as pessoas que se preocupam com alimentação saudável no estado
+      - Usuários de celular em geral, de qualquer idade, renda ou região
+      - A população de baixa renda dos municípios da região metropolitana
+      - As doze famílias que cuidam da horta na praça do bairro
+    answerIndex: 3
+    explanation: >-
+      É um grupo identificável, com quem se pode marcar uma visita. As demais parecem ter mais impacto,
+      mas são tão amplas que não indicam com quem conversar.
+code: []
+practice:
+  - id: do-problema-a-pergunta
+    title: Do problema à pergunta
+    prompt: |
+      Observação fictícia: "No posto comunitário de empréstimo de ferramentas, 4 de 20 ferramentas não foram devolvidas no mês passado. O caderno tem nome, mas nem sempre telefone."
+
+      1. Escreva o problema no molde do texto.
+      2. Formule uma pergunta "Como poderíamos...".
+      3. Liste seis ideias, das quais pelo menos três sem software.
+    hints:
+      - Que proporção de ferramentas não voltou? Use o número no problema.
+      - A falta de telefone é uma causa possível, ainda não confirmada.
+      - Pense em antes, durante e depois do empréstimo.
+    solution: |
+      **1. Problema.** "As pessoas que cuidam do posto têm dificuldade em recuperar ferramentas emprestadas, o que reduz o acervo disponível. No mês passado, 4 de 20 (20%) não voltaram, segundo o caderno."
+
+      A falta de telefone entra como **causa a investigar**: das quatro, quantas estavam sem contato?
+
+      **2. Pergunta.** "Como poderíamos aumentar as devoluções no prazo sem dificultar o empréstimo?"
+
+      **3. Ideias.**
+
+      1. Campo de telefone obrigatório no caderno.
+      2. Etiqueta na ferramenta com a data de devolução.
+      3. Quadro visível com o que está emprestado.
+      4. Lembrete por mensagem na véspera.
+      5. Planilha que destaca atrasos.
+      6. Devolução em um segundo ponto do bairro.
+
+      As ideias 1, 2, 3 e 6 não exigem software. Sua lista pode ser outra, desde que responda à pergunta e tenha variedade.
+  - id: matriz-de-decisao
+    title: Matriz de decisão
+    prompt: |
+      Calcule o total ponderado e recomende uma opção.
+
+      | Critério (peso) | Quadro visível | Planilha | Aplicativo |
+      | --- | --- | --- | --- |
+      | Resolve o problema (3) | 3 | 4 | 5 |
+      | Cabe no prazo (2) | 5 | 4 | 1 |
+      | Comunidade mantém (3) | 5 | 3 | 1 |
+
+      Depois, responda: o que mudaria se o peso de "Resolve o problema" passasse de 3 para 6?
+    hints:
+      - Multiplique cada nota pelo peso e some por coluna.
+      - Ao dobrar o peso, some mais três vezes a nota do primeiro critério.
+      - Uma recomendação pode combinar opções, desde que você explique.
+    solution: |
+      **Totais iniciais**
+
+      - Quadro: 3×3 + 5×2 + 5×3 = 9 + 10 + 15 = **34**
+      - Planilha: 4×3 + 4×2 + 3×3 = 12 + 8 + 9 = **29**
+      - Aplicativo: 5×3 + 1×2 + 1×3 = 15 + 2 + 3 = **20**
+
+      **Com peso 6 no primeiro critério**
+
+      - Quadro: 34 + 9 = **43**
+      - Planilha: 29 + 12 = **41**
+      - Aplicativo: 20 + 15 = **35**
+
+      O quadro continua na frente, mas a diferença para a planilha cai de 5 para 2 pontos.
+
+      **Recomendação de exemplo:** começar pelo quadro por um mês e contar devoluções. Se os atrasos persistirem, testar a planilha. Com diferença pequena, vale rever as notas com quem cuida do posto em vez de tratar 43 contra 41 como prova.
