@@ -1,0 +1,193 @@
+quiz:
+  - id: quem-chama-a-funcao
+    prompt: >-
+      Em um programa Flask, a função `contato` tem o decorador `@app.route("/contato")`. Quando o
+      código dela é executado?
+    options:
+      - Uma vez, quando o servidor lê o arquivo
+      - Quando alguém abre o arquivo no navegador
+      - A cada pedido que chega para `/contato`
+      - Só quando outra função do programa a chama
+    answerIndex: 2
+    explanation: >-
+      Na partida, o decorador apenas registra a função. O Flask a executa a cada requisição que
+      combina com a rota. Você não precisa chamá-la, e o arquivo não é entregue ao navegador.
+  - id: identificar-ou-filtrar
+    prompt: Qual conjunto de endereços segue a ideia de identificar no caminho e filtrar na consulta?
+    options:
+      - "`/alunos/15` e `/alunos?turma=noite`"
+      - "`/alunos?id=15` e `/alunos/turma/noite/lista`"
+      - "`/15/alunos` e `/noite?alunos=turma`"
+      - "`/alunos#15` e `/alunos#turma=noite`"
+    answerIndex: 0
+    explanation: >-
+      `/alunos/15` identifica uma pessoa, e `turma=noite` restringe a lista. A última opção nem
+      funcionaria, porque o fragmento depois de `#` não é enviado ao servidor.
+  - id: status-de-metodo
+    prompt: >-
+      A rota `/reservas` foi criada sem o argumento `methods`. Um formulário envia um `POST` para ela.
+      Qual é o status da resposta?
+    options:
+      - "404, porque a rota não existe para o Flask"
+      - "500, porque a função não trata o envio"
+      - "200, porque o caminho está correto"
+      - "405, porque o método não foi previsto"
+    answerIndex: 3
+    explanation: >-
+      O caminho existe, mas por padrão aceita `GET`, e não `POST`. O 404 indicaria um caminho
+      desconhecido. A função nem chega a ser executada, então não há falha dela que gere um 500.
+  - id: parametro-ausente
+    prompt: >-
+      A rota usa `request.args.get("pagina", "1")`. Alguém abre `/livros`, sem consulta. Qual valor o
+      programa recebe?
+    options:
+      - O número inteiro 1
+      - O texto `"1"`
+      - O valor `None`
+      - Um texto vazio
+    answerIndex: 1
+    explanation: >-
+      O segundo argumento do `get` é devolvido quando o parâmetro não veio, e aqui ele é um texto. O
+      engano comum é tratá-lo como número: para fazer contas, é preciso converter com `int`, como na
+      leitura com `input`.
+  - id: get-que-apaga
+    prompt: Por que é perigoso apagar um registro em uma rota acessada por `GET`?
+    options:
+      - Porque o `GET` não permite informar qual registro apagar
+      - Porque o `GET` sempre devolve uma página guardada no cache
+      - Porque navegadores e robôs fazem pedidos `GET` sozinhos
+      - Porque o Flask bloqueia mudanças feitas durante um `GET`
+    answerIndex: 2
+    explanation: >-
+      Espera-se que o `GET` só consulte, e por isso programas seguem links sem perguntar. O Flask não
+      impede a mudança: a responsabilidade é de quem escreve a rota. O registro poderia ser informado
+      no caminho, então a primeira opção não procede.
+code:
+  - id: escolher-a-rota
+    title: Escolher a resposta pela rota
+    prompt: >-
+      Sem usar o Flask, escreva a decisão que ele toma. A função `responder(metodo, caminho)` devolve
+      o status e o corpo. Um `GET` para `/` devolve `200, "Início"`, e um `GET` para `/sobre` devolve
+      `200, "Sobre"`. Se o caminho for um desses dois e o método for outro, devolva
+      `405, "Método não permitido"`. Para qualquer outro caminho, devolva
+      `404, "Página não encontrada"`, com qualquer método. Exemplo: `responder("GET", "/sobre")`
+      devolve `(200, "Sobre")`.
+    starterCode: |
+      def responder(metodo, caminho):
+          if caminho == "/":
+              return 200, "Início"
+          return 200, "Página não encontrada"
+
+
+      print(responder("GET", "/sobre"))
+    hints:
+      - Decida primeiro se o caminho existe. Só faz sentido falar do método depois disso.
+      - Guarde os caminhos e os textos em um dicionário e use `not in` para descobrir os desconhecidos.
+      - "São três saídas nesta ordem: 404 para caminho desconhecido, 405 para método diferente de `GET` e, por fim, 200."
+    solution: |
+      paginas = {
+          "/": "Início",
+          "/sobre": "Sobre",
+      }
+
+
+      def responder(metodo, caminho):
+          if caminho not in paginas:
+              return 404, "Página não encontrada"
+          if metodo != "GET":
+              return 405, "Método não permitido"
+          return 200, paginas[caminho]
+
+
+      print(responder("GET", "/sobre"))
+    solutionExplanation: >-
+      Verificar o caminho antes do método garante que um `POST` para um endereço inexistente receba
+      404, e não 405. Com o dicionário, criar uma página nova exige só mais uma linha. Uma sequência
+      de `if` também resolve.
+    tests:
+      - kind: assertion
+        name: páginas existentes
+        code: |
+          assert tuple(responder("GET", "/")) == (200, "Início"), "GET / deve devolver 200 e Início"
+          assert tuple(responder("GET", "/sobre")) == (200, "Sobre"), "GET /sobre deve devolver 200 e Sobre"
+      - kind: assertion
+        name: página inexistente
+        code: |
+          assert tuple(responder("GET", "/contato")) == (404, "Página não encontrada"), "um caminho desconhecido deve devolver 404"
+      - kind: assertion
+        name: método não previsto
+        code: |
+          assert tuple(responder("POST", "/")) == (405, "Método não permitido"), "POST / deve devolver 405"
+          assert tuple(responder("DELETE", "/sobre")) == (405, "Método não permitido"), "DELETE /sobre deve devolver 405"
+      - kind: assertion
+        name: caminho e método errados
+        code: |
+          assert tuple(responder("POST", "/contato")) == (404, "Página não encontrada"), "sem o caminho, a resposta é 404 com qualquer método"
+  - id: rota-com-codigo
+    title: Rota com parte variável
+    prompt: >-
+      Escreva `mostrar_livro(caminho)`, que atende a caminhos no formato `/livros/CODIGO`. Se o código
+      for formado só por algarismos e existir no dicionário `livros`, devolva o status 200 e o título.
+      Em todos os outros casos, devolva `404, "Livro não encontrado"`, sem interromper o programa.
+      Exemplo: `mostrar_livro("/livros/27")` devolve `(200, "Vidas secas")`.
+    starterCode: |
+      livros = {
+          27: "Vidas secas",
+          31: "A hora da estrela",
+      }
+
+
+      def mostrar_livro(caminho):
+          codigo = int(caminho[8:])
+          return 200, livros[codigo]
+
+
+      print(mostrar_livro("/livros/27"))
+    hints:
+      - O que o código inicial faz com `/livros/99` e com `/livros/abc`? Os dois casos precisam virar 404.
+      - "Confira o começo do caminho com `startswith` e só depois separe o que vem após `/livros/`."
+      - O método `isdecimal` diz se um texto tem só algarismos. Converta com `int` depois dessa verificação e use `in` para procurar no dicionário.
+    solution: |
+      livros = {
+          27: "Vidas secas",
+          31: "A hora da estrela",
+      }
+
+
+      def mostrar_livro(caminho):
+          inicio = "/livros/"
+          if not caminho.startswith(inicio):
+              return 404, "Livro não encontrado"
+
+          texto = caminho[len(inicio):]
+          if not texto.isdecimal() or int(texto) not in livros:
+              return 404, "Livro não encontrado"
+
+          return 200, livros[int(texto)]
+
+
+      print(mostrar_livro("/livros/27"))
+    solutionExplanation: >-
+      O código vem no texto do endereço, que qualquer pessoa pode digitar, então cada suposição é
+      verificada antes do uso. Como o `or` para no primeiro valor verdadeiro, `int(texto)` só é
+      calculado quando o texto tem apenas algarismos. No Flask, `<int:codigo>` faz a parte da
+      conversão, e a busca continua sendo sua.
+    tests:
+      - kind: assertion
+        name: livros existentes
+        code: |
+          assert tuple(mostrar_livro("/livros/27")) == (200, "Vidas secas"), "/livros/27 deve devolver 200 e Vidas secas"
+          assert tuple(mostrar_livro("/livros/31")) == (200, "A hora da estrela"), "/livros/31 deve devolver 200 e A hora da estrela"
+      - kind: assertion
+        name: código que não existe
+        code: |
+          assert tuple(mostrar_livro("/livros/99")) == (404, "Livro não encontrado"), "/livros/99 deve devolver 404"
+      - kind: assertion
+        name: código que não é número
+        code: |
+          assert tuple(mostrar_livro("/livros/abc")) == (404, "Livro não encontrado"), "/livros/abc deve devolver 404"
+          assert tuple(mostrar_livro("/livros/")) == (404, "Livro não encontrado"), "/livros/ deve devolver 404"
+      - kind: assertion
+        name: outro caminho
+        code: |
+          assert tuple(mostrar_livro("/alunos/27")) == (404, "Livro não encontrado"), "/alunos/27 deve devolver 404"

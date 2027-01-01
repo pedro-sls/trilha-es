@@ -1,0 +1,246 @@
+quiz:
+  - id: nome-da-variacao
+    prompt: Qual nome de classe tende a envelhecer melhor para a mensagem de falha de um formulário?
+    options:
+      - "`caixa-vermelha`"
+      - "`alerta-erro`"
+      - "`texto-pagina-3`"
+      - "`borda-esquerda-4`"
+    answerIndex: 1
+    explanation: >-
+      O nome descreve a função, que continua a mesma se a cor ou a borda mudar. Nomes ligados à
+      aparência ou à página passam a mentir na primeira alteração do visual.
+  - id: base-e-variacao
+    prompt: >-
+      A classe `.etiqueta` define espaçamento e fonte, e `.etiqueta-nova` só muda o fundo. Um elemento
+      recebe apenas `class="etiqueta-nova"`. O que acontece?
+    options:
+      - Ele herda o espaçamento, porque o nome começa igual
+      - Ele fica sem estilo algum, porque falta a base
+      - Ele recebe as duas, porque estão no mesmo arquivo
+      - Ele recebe só o fundo, porque são classes separadas
+    answerIndex: 3
+    explanation: >-
+      Para o CSS, os dois nomes não têm relação alguma. O elemento recebe só as regras da classe que
+      possui. O fundo continua valendo, então ele não fica totalmente sem estilo. O certo é usar as
+      duas classes juntas.
+  - id: elemento-do-botao
+    prompt: >-
+      Um componente apaga um rascunho sem sair da página. Qual marcação oferece foco e teclado sem
+      esforço extra?
+    options:
+      - '`<button type="button" class="botao">Apagar</button>`'
+      - '`<div class="botao">Apagar</div>`'
+      - '`<a class="botao">Apagar</a>`'
+      - '`<span class="botao" title="Apagar">Apagar</span>`'
+    answerIndex: 0
+    explanation: >-
+      O `button` recebe foco, responde ao teclado e é anunciado como botão. Um `a` sem `href` não
+      recebe foco, e, com `href`, serviria para navegar, e não para agir. `div` e `span` não têm
+      comportamento próprio.
+  - id: personalizar-biblioteca
+    prompt: >-
+      Você usa uma biblioteca de componentes e quer mudar a cor dos botões. Qual caminho resiste
+      melhor às atualizações?
+    options:
+      - Editar a cor dentro do arquivo da biblioteca
+      - Copiar o CSS dos botões para cada página
+      - Sobrescrever a cor em um arquivo seu, carregado depois
+      - Acrescentar uma segunda biblioteca só para os botões
+    answerIndex: 2
+    explanation: >-
+      Seu arquivo permanece quando a biblioteca é trocada por uma versão nova. Editar o arquivo dela
+      funciona até a próxima atualização, que apaga a mudança sem aviso.
+  - id: uso-da-galeria
+    prompt: >-
+      A equipe vai aumentar o `padding` da classe `.botao`. Como a galeria de componentes ajuda?
+    options:
+      - Ela impede que a mudança afete as páginas prontas
+      - Ela mostra o efeito em todas as variações e estados
+      - Ela publica a nova versão para os visitantes do site
+      - Ela corrige sozinha os textos que não couberem
+    answerIndex: 1
+    explanation: >-
+      A galeria reúne variações e estados em uma página, o que torna a conferência rápida. Ela não
+      protege nem corrige nada: a mudança no CSS vale em todos os lugares que usam a classe.
+code:
+  - id: componente-alerta
+    language: html
+    title: Alerta com variações
+    prompt: >-
+      As duas mensagens repetem quase todo o CSS. Crie o componente `.alerta` com `padding` de 16px e
+      borda esquerda sólida de 4px. As variações `.alerta-sucesso` e `.alerta-erro` só mudam a cor da
+      borda, para `#14532d` e `#991b1b`. Cada mensagem deve receber a classe de base e a de variação.
+      Os testes também criam alertas novos, então o estilo não pode depender dos dois que já existem.
+      Exemplo: `<p class="cartao cartao-largo">`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Mensagens</title>
+          <style>
+            #ok { padding: 16px; border-left: 4px solid #14532d; }
+            #falha { padding: 14px; border-left: 3px solid #991b1b; }
+          </style>
+        </head>
+        <body>
+          <main>
+            <h1>Inscrição</h1>
+            <p id="ok">Dados salvos.</p>
+            <p id="falha">Erro: informe o e-mail.</p>
+          </main>
+        </body>
+      </html>
+    hints:
+      - Separe o que é igual nas duas mensagens do que é diferente. Só a cor muda.
+      - A base pode ter a borda completa, com uma cor qualquer, e cada variação altera apenas `border-left-color`.
+      - Se a variação vier depois da base no CSS, ela vence o empate de especificidade. Outra saída é usar uma variável.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Mensagens</title>
+          <style>
+            .alerta { padding: 16px; border-left: 4px solid #334155; }
+            .alerta-sucesso { border-left-color: #14532d; }
+            .alerta-erro { border-left-color: #991b1b; }
+          </style>
+        </head>
+        <body>
+          <main>
+            <h1>Inscrição</h1>
+            <p id="ok" class="alerta alerta-sucesso">Dados salvos.</p>
+            <p id="falha" class="alerta alerta-erro">Erro: informe o e-mail.</p>
+          </main>
+        </body>
+      </html>
+    solutionExplanation: >-
+      A base concentra o que é comum, inclusive a borda, e cada variação tem uma única declaração. A
+      diferença de 14px e 3px que havia na segunda mensagem era um desvio da cópia, e ela some quando
+      existe uma só definição.
+    tests:
+      - kind: assertion
+        name: classes nas mensagens
+        code: |
+          check(document.querySelector("#ok")?.matches(".alerta.alerta-sucesso"), "A mensagem ok precisa das classes alerta e alerta-sucesso.");
+          check(document.querySelector("#falha")?.matches(".alerta.alerta-erro"), "A mensagem falha precisa das classes alerta e alerta-erro.");
+      - kind: assertion
+        name: estilo reutilizável
+        code: |
+          const medir = (classes) => {
+            const novo = document.createElement("p");
+            novo.className = classes;
+            novo.textContent = "Teste";
+            document.querySelector("main").append(novo);
+            const estilo = getComputedStyle(novo);
+            const medidas = { espaco: estilo.paddingTop + " " + estilo.paddingLeft, borda: Math.round(parseFloat(estilo.borderLeftWidth)), tipo: estilo.borderLeftStyle, cor: estilo.borderLeftColor };
+            novo.remove();
+            return medidas;
+          };
+          const sucesso = medir("alerta alerta-sucesso");
+          const erro = medir("alerta alerta-erro");
+          for (const medidas of [sucesso, erro]) {
+            check(medidas.espaco === "16px 16px", "Um alerta novo deve ter padding de 16px.");
+            check(medidas.borda === 4 && medidas.tipo === "solid", "Um alerta novo deve ter borda esquerda sólida de 4px.");
+          }
+          check(sucesso.cor === "rgb(20, 83, 45)", "O alerta de sucesso deve ter a borda #14532d.");
+          check(erro.cor === "rgb(153, 27, 27)", "O alerta de erro deve ter a borda #991b1b.");
+      - kind: assertion
+        name: o comum fica na base
+        code: |
+          const novo = document.createElement("p");
+          novo.className = "alerta";
+          document.querySelector("main").append(novo);
+          const espaco = getComputedStyle(novo).paddingLeft;
+          novo.className = "alerta-erro";
+          const espacoSemBase = getComputedStyle(novo).paddingLeft;
+          novo.remove();
+          check(espaco === "16px", "O padding de 16px deve estar na classe alerta.");
+          check(espacoSemBase !== "16px", "A variação alerta-erro não deve repetir o padding da base.");
+  - id: perguntas-que-abrem
+    language: html
+    title: Perguntas que abrem e fecham
+    prompt: >-
+      Transforme as duas perguntas em componentes `details`, cada um com a pergunta em `summary` e a
+      resposta em um parágrafo. Os dois devem ter a classe `pergunta` e começar fechados. No CSS, a
+      classe `pergunta` recebe borda sólida de 1px, e o `summary` dela fica em negrito (peso 700).
+      Exemplo: `<details><summary>Horário?</summary><p>Das 8h às 20h.</p></details>`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Dúvidas</title>
+          <style>
+            .pergunta { padding: 12px; }
+          </style>
+        </head>
+        <body>
+          <main>
+            <h1>Dúvidas</h1>
+            <p>Como renovo um livro?</p>
+            <p>Use a opção Renovar na sua conta.</p>
+            <p>Posso reservar uma sala?</p>
+            <p>Sim, com um dia de antecedência.</p>
+          </main>
+        </body>
+      </html>
+    hints:
+      - Cada `details` contém um par, a pergunta e a resposta. São dois elementos `details` no total.
+      - O `summary` é o primeiro filho e continua visível quando o trecho está fechado.
+      - Para alcançar a pergunta no CSS, combine a classe do componente com o elemento interno.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Dúvidas</title>
+          <style>
+            .pergunta { padding: 12px; border: 1px solid #64748b; }
+            .pergunta summary { font-weight: 700; }
+          </style>
+        </head>
+        <body>
+          <main>
+            <h1>Dúvidas</h1>
+            <details class="pergunta">
+              <summary>Como renovo um livro?</summary>
+              <p>Use a opção Renovar na sua conta.</p>
+            </details>
+            <details class="pergunta">
+              <summary>Posso reservar uma sala?</summary>
+              <p>Sim, com um dia de antecedência.</p>
+            </details>
+          </main>
+        </body>
+      </html>
+    solutionExplanation: >-
+      O navegador cuida de abrir, fechar, receber o foco e avisar o leitor de tela sobre o estado. O
+      CSS só cuida da aparência, e uma terceira pergunta com a mesma classe já nasce com o visual
+      correto.
+    tests:
+      - kind: assertion
+        name: estrutura
+        code: |
+          const itens = [...document.querySelectorAll("details.pergunta")];
+          check(itens.length === 2, "Devem existir dois details com a classe pergunta.");
+          check(itens.every((item) => item.firstElementChild?.tagName === "SUMMARY"), "Em cada details, o primeiro elemento deve ser o summary.");
+          const perguntas = itens.map((item) => item.querySelector("summary").textContent.trim());
+          check(perguntas.join("|") === "Como renovo um livro?|Posso reservar uma sala?", "Cada summary deve ter o texto da pergunta, na ordem original.");
+          const respostas = itens.map((item) => item.querySelector("p")?.textContent ?? "");
+          check(respostas[0].includes("opção Renovar") && respostas[1].includes("um dia de antecedência"), "Cada resposta deve ficar em um parágrafo do details da sua pergunta.");
+      - kind: assertion
+        name: começam fechados
+        code: |
+          const itens = [...document.querySelectorAll("details")];
+          check(itens.length > 0 && itens.every((item) => !item.open), "Os dois details devem começar fechados, sem o atributo open.");
+      - kind: assertion
+        name: aparência
+        code: |
+          const item = document.querySelector("details.pergunta");
+          check(item !== null, "Crie um details com a classe pergunta.");
+          const estilo = getComputedStyle(item);
+          check(estilo.borderTopStyle === "solid" && Math.round(parseFloat(estilo.borderTopWidth)) === 1, "A classe pergunta deve ter borda sólida de 1px.");
+          check(Number(getComputedStyle(item.querySelector("summary")).fontWeight) === 700, "O summary deve ficar em negrito.");

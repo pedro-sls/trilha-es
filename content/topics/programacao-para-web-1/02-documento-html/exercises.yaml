@@ -1,0 +1,194 @@
+quiz:
+  - id: encaixe-correto
+    prompt: Qual trecho encaixa os elementos corretamente?
+    options:
+      - "`<p>Leia o <em>edital</p></em>`"
+      - "`<em><p>Leia o edital</em></p>`"
+      - "`<p>Leia o <em>edital</em></p>`"
+      - "`<p>Leia o <em>edital<em></p>`"
+    answerIndex: 2
+    explanation: >-
+      O último elemento aberto deve ser o primeiro a fechar. Na opção que termina com `<em></p>`,
+      falta a barra: há duas aberturas de `em` e nenhum fechamento.
+  - id: texto-com-entidades
+    prompt: >-
+      O que a pessoa lê na tela quando a página contém `<p>Use &lt;br&gt; com cuidado</p>`?
+    options:
+      - "Use `<br>` com cuidado"
+      - "Use `&lt;br&gt;` com cuidado"
+      - Use, uma quebra de linha e depois com cuidado
+      - Use com cuidado, sem nada no meio
+    answerIndex: 0
+    explanation: >-
+      `&lt;` e `&gt;` são mostrados como `<` e `>`. Como os caracteres vieram de entidades, o
+      navegador os trata como texto e não cria um elemento `br`, então não há quebra de linha.
+  - id: titulo-da-aba
+    prompt: >-
+      A aba do navegador mostra o nome do arquivo em vez de "Cardápio da semana", embora a página
+      tenha um `<h1>` com esse texto. O que falta?
+    options:
+      - Um `id` com o texto do título no elemento `body`
+      - Um segundo `h1` dentro do elemento `header`
+      - Um atributo `lang` com o idioma da página
+      - Um elemento `title` dentro do `head`
+    answerIndex: 3
+    explanation: >-
+      O texto da aba vem do elemento `title`. O `h1` é o título visível no corpo da página, e um não
+      substitui o outro, mesmo quando os textos são iguais.
+  - id: id-ou-class
+    prompt: >-
+      Uma página tem oito cartões de produto que terão a mesma aparência. Um deles também será o
+      destino de um link interno. Qual marcação é adequada?
+    options:
+      - O mesmo `id` nos oito e uma `class` diferente em cada um
+      - A mesma `class` nos oito e um `id` no que recebe o link
+      - O mesmo `id` nos oito, já que a aparência é a mesma
+      - A mesma `class` nos oito e o mesmo `id` nos oito
+    answerIndex: 1
+    explanation: >-
+      `class` descreve um grupo e pode se repetir. `id` identifica um único elemento, e por isso
+      serve de destino para o link. Repetir o `id` deixaria o destino ambíguo.
+  - id: espacos-no-codigo
+    prompt: >-
+      Dentro de um `<p>`, você separa duas frases com três linhas em branco no código. Como elas
+      aparecem na tela?
+    options:
+      - Em parágrafos separados por três linhas vazias
+      - Em linhas diferentes, mas sem linhas vazias
+      - Na sequência, separadas por um único espaço
+      - Coladas uma na outra, sem nenhum espaço
+    answerIndex: 2
+    explanation: >-
+      O navegador reduz qualquer sequência de espaços e quebras de linha a um espaço. Para separar os
+      assuntos, use dois elementos `p`. O recuo do código serve a quem o lê, e não à aparência.
+code:
+  - id: esqueleto-da-agenda
+    language: html
+    title: Esqueleto da agenda
+    prompt: >-
+      Complete a página. O idioma deve ser português do Brasil, a codificação deve ser UTF-8 e a aba
+      do navegador deve mostrar `Agenda da turma`. No corpo, coloque o `h1` dentro de um `header`, o
+      aviso da prova dentro de `main` e a frase de contato dentro de `footer`, sem mudar os textos.
+      Exemplo de região: `<main>` abre antes do aviso e `</main>` fecha depois dele.
+    starterCode: |
+      <!doctype html>
+      <html>
+        <head>
+        </head>
+        <body>
+          <h1>Agenda da turma</h1>
+          <p>Prova de HTML na quinta-feira.</p>
+          <p>Dúvidas? Fale com a representação.</p>
+        </body>
+      </html>
+    hints:
+      - O idioma é um atributo da tag `html`. A codificação e o título ficam dentro do `head`.
+      - A codificação usa um elemento vazio com o atributo `charset`. O texto da aba é o conteúdo de `title`.
+      - No corpo, cada linha que já existe fica dentro de uma região. Nenhum texto precisa mudar.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Agenda da turma</title>
+        </head>
+        <body>
+          <header>
+            <h1>Agenda da turma</h1>
+          </header>
+          <main>
+            <p>Prova de HTML na quinta-feira.</p>
+          </main>
+          <footer>
+            <p>Dúvidas? Fale com a representação.</p>
+          </footer>
+        </body>
+      </html>
+    solutionExplanation: >-
+      `lang`, `charset` e `title` informam o navegador e os leitores de tela sobre a página, sem
+      ocupar espaço no corpo. As três regiões dizem o papel de cada trecho. O `meta` de viewport não
+      era exigido, mas faz parte de qualquer página que será aberta no celular.
+    tests:
+      - kind: assertion
+        name: idioma da página
+        code: |
+          check(document.documentElement.lang.toLowerCase() === "pt-br", "A tag html deve ter lang=\"pt-BR\".");
+      - kind: assertion
+        name: codificação
+        code: |
+          const metas = [...document.querySelectorAll("meta[charset]")];
+          check(metas.some((meta) => meta.getAttribute("charset").trim().toLowerCase() === "utf-8"), "Falta um meta com charset utf-8 no head.");
+      - kind: assertion
+        name: título da aba
+        code: |
+          check(document.title.trim() === "Agenda da turma", "O elemento title deve conter Agenda da turma.");
+      - kind: assertion
+        name: regiões do corpo
+        code: |
+          const texto = (seletor) => document.querySelector(seletor)?.textContent ?? "";
+          check(document.querySelectorAll("main").length === 1, "A página deve ter um único main.");
+          check(texto("header h1").trim() === "Agenda da turma", "O h1 deve ficar dentro de header, com o mesmo texto.");
+          check(texto("main").includes("Prova de HTML na quinta-feira."), "O aviso da prova deve ficar dentro de main.");
+          check(texto("footer").includes("Fale com a representação."), "A frase de contato deve ficar dentro de footer.");
+          check(!texto("main").includes("representação"), "A frase de contato não deve ficar dentro de main.");
+  - id: caracteres-reservados
+    language: html
+    title: Mostrar as próprias tags
+    prompt: >-
+      A página deveria mostrar o texto `Use <strong> para importância & <em> para ênfase.`, com as
+      tags visíveis, mas o navegador as interpretou. Corrija o parágrafo `dica` com entidades. No
+      parágrafo `preco`, faça com que `R$` e `25,00` nunca fiquem em linhas diferentes. Exemplo: para
+      mostrar `<p>`, escreva `&lt;p&gt;`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Dicas de HTML</title>
+        </head>
+        <body>
+          <h1>Dicas de HTML</h1>
+          <p id="dica">Use <strong> para importância & <em> para ênfase.</p>
+          <p id="preco">R$ 25,00</p>
+        </body>
+      </html>
+    hints:
+      - Três caracteres do parágrafo `dica` têm significado especial no HTML. Quais são eles?
+      - "Troque cada `<`, cada `>` e o `&` do texto pela entidade correspondente. As tags do próprio `p` continuam iguais."
+      - O espaço que impede a quebra também tem uma entidade, e ela substitui o espaço comum.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Dicas de HTML</title>
+        </head>
+        <body>
+          <h1>Dicas de HTML</h1>
+          <p id="dica">Use &lt;strong&gt; para importância &amp; &lt;em&gt; para ênfase.</p>
+          <p id="preco">R$&nbsp;25,00</p>
+        </body>
+      </html>
+    solutionExplanation: >-
+      Escritos como entidades, os sinais viram texto e nenhum elemento é criado. O `&` solto até
+      costuma ser exibido, mas `&amp;` evita que ele seja confundido com o início de uma entidade.
+      `&nbsp;` substitui o espaço comum, sem outro espaço ao lado.
+    tests:
+      - kind: assertion
+        name: tags visíveis como texto
+        code: |
+          const dica = document.querySelector("#dica");
+          check(dica !== null, "Mantenha o parágrafo com id dica.");
+          const texto = dica.textContent.replace(/\s+/g, " ").trim();
+          check(texto === "Use <strong> para importância & <em> para ênfase.", "O parágrafo dica está mostrando: " + texto);
+      - kind: assertion
+        name: nenhum elemento criado por engano
+        code: |
+          check(!document.querySelector("strong, em"), "As tags do texto ainda estão criando elementos na página.");
+      - kind: assertion
+        name: preço sem quebra
+        code: |
+          const preco = document.querySelector("#preco");
+          check(preco !== null, "Mantenha o parágrafo com id preco.");
+          check(preco.textContent.trim() === "R$\u00a025,00", "Entre R$ e 25,00 deve haver só um espaço que não quebra a linha.");

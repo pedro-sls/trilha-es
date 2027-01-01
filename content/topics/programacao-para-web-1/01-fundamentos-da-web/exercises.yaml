@@ -1,0 +1,127 @@
+quiz:
+  - id: status-e-responsavel
+    prompt: >-
+      Uma página abre com o texto correto, mas sem cores nem espaçamentos. Na aba Rede, o HTML
+      aparece com 200 e o arquivo `estilo.css` com 404. O que aconteceu?
+    options:
+      - O servidor está fora do ar e o navegador mostrou uma cópia antiga
+      - O servidor respondeu, mas não encontrou o CSS no endereço pedido
+      - O navegador não entende CSS e por isso ignorou o arquivo
+      - O servidor falhou ao executar o código contido no CSS
+    answerIndex: 1
+    explanation: >-
+      Cada arquivo é pedido em uma requisição separada. O 404 é uma resposta do servidor dizendo que
+      não encontrou aquele recurso, portanto ele está no ar. Uma falha interna do servidor seria um
+      código da faixa 5xx.
+  - id: partes-da-url
+    prompt: >-
+      Em `https://loja.example/produtos?cor=azul#avaliacoes`, o que o navegador informa ao servidor
+      `loja.example` como recurso desejado?
+    options:
+      - Apenas `/produtos`
+      - "`/produtos#avaliacoes`"
+      - "`/produtos?cor=azul#avaliacoes`"
+      - "`/produtos?cor=azul`"
+    answerIndex: 3
+    explanation: >-
+      O caminho e a consulta fazem parte da requisição. O fragmento, depois de `#`, é usado só pelo
+      navegador, para ir a um trecho da página. Por isso a opção que inclui `#avaliacoes` está errada.
+  - id: quem-comeca
+    prompt: Em uma troca HTTP comum, qual sequência está correta?
+    options:
+      - O cliente envia uma requisição e o servidor devolve uma resposta
+      - O servidor envia a página e o cliente confirma com um código 200
+      - O DNS recebe a requisição e a entrega ao servidor correto
+      - O servidor avisa o cliente de que há uma página nova para baixar
+    answerIndex: 0
+    explanation: >-
+      O cliente toma a iniciativa e o servidor responde. O código de status faz parte da resposta do
+      servidor, e não de uma confirmação do cliente. O DNS só traduz o nome em endereço IP, sem
+      transportar a requisição HTTP.
+  - id: alcance-do-https
+    prompt: O que o cadeado do HTTPS permite concluir sobre um site?
+    options:
+      - A empresa dona do site foi avaliada e é confiável
+      - O site não guarda os dados que você digitar nele
+      - A conversa com aquele endereço está cifrada no caminho
+      - O computador do servidor está livre de programas maliciosos
+    answerIndex: 2
+    explanation: >-
+      O HTTPS protege os dados entre o navegador e o servidor daquele endereço. Ele não avalia as
+      intenções de quem mantém o site, e por isso uma página de golpe também pode exibir o cadeado.
+  - id: papel-de-cada-linguagem
+    prompt: >-
+      Um título importante foi feito com um parágrafo comum e letras grandes. Na tela parece um
+      título, mas o leitor de tela o anuncia como texto comum. Onde está o problema?
+    options:
+      - No CSS, que deveria informar que o texto é um título
+      - No HTML, que não marcou aquele trecho como título
+      - No HTTP, que não enviou o tipo do trecho no cabeçalho
+      - No servidor, que deveria converter letras grandes em título
+    answerIndex: 1
+    explanation: >-
+      Dizer o que cada trecho é cabe ao HTML. O CSS só muda a aparência, então aumentar a letra não
+      transforma um parágrafo em título para programas que leem a estrutura da página.
+code: []
+practice:
+  - id: dissecar-uma-requisicao
+    title: Ler uma requisição e a resposta
+    prompt: |
+      Uma pessoa digitou um endereço que começa com `http`, sem informar a porta, e o navegador trocou estas mensagens com o servidor:
+
+      ```text
+      GET /cursos/web?turma=noite HTTP/1.1
+      Host: escola.example
+      Accept: text/html
+      ```
+
+      ```text
+      HTTP/1.1 301 Moved Permanently
+      Location: https://escola.example/disciplinas/web?turma=noite
+      ```
+
+      1. Qual endereço a pessoa digitou? Que parte dele não dá para descobrir por essas mensagens?
+      2. Em que porta o servidor atendeu a esse pedido?
+      3. O recurso foi entregue? O que o navegador deve fazer em seguida?
+      4. Escreva a primeira linha e o cabeçalho `Host` da próxima requisição e diga em que porta ela será feita.
+
+      Exemplo do nível de detalhe esperado: "o método é `GET`, portanto o cliente quer obter um recurso".
+    hints:
+      - "O endereço se monta com o esquema, o valor de `Host` e o que vem depois de `GET`."
+      - Lembre qual parte da URL nunca é enviada ao servidor.
+      - "O cabeçalho `Location` traz o novo endereço. Separe nele o esquema, o host, o caminho e a consulta."
+    solution: |
+      1. O endereço é `http://escola.example/cursos/web?turma=noite`. Não dá para saber se havia um fragmento, como `#horarios`, porque ele fica no navegador.
+      2. Na porta 80, a padrão do esquema `http`, já que nenhuma outra foi informada.
+      3. Não. O código 301 pertence à faixa 3xx e indica que o recurso mudou de endereço em definitivo. O navegador faz sozinho uma nova requisição para o endereço de `Location`.
+      4. A próxima requisição começa assim:
+
+      ```text
+      GET /disciplinas/web?turma=noite HTTP/1.1
+      Host: escola.example
+      ```
+
+      O esquema agora é `https`, então a porta padrão é a 443 e a conversa será cifrada. O host é o mesmo; mudaram o esquema e o caminho.
+  - id: diagnosticar-falhas
+    title: Onde procurar o problema
+    prompt: |
+      Para cada relato, diga até que etapa o acesso chegou (DNS, conexão, resposta do servidor ou carregamento dos arquivos da página) e qual seria sua primeira verificação.
+
+      | Relato | O que a pessoa vê                                                                  |
+      | ------ | ---------------------------------------------------------------------------------- |
+      | A      | O navegador diz que não encontrou o endereço IP do servidor                        |
+      | B      | A página de busca responde com 500, mas a página inicial funciona                  |
+      | C      | O texto aparece, mas a foto do topo tem status 404                                 |
+      | D      | O navegador espera muito e informa que o tempo da conexão se esgotou, sem código HTTP |
+
+      Exemplo de resposta: "o servidor respondeu com 404 à página, então o DNS e a conexão funcionaram; eu conferiria o caminho digitado".
+    hints:
+      - Se existe um código de status, um servidor respondeu. O que isso garante sobre as etapas anteriores?
+      - A tradução do nome acontece antes da conexão, e os arquivos da página são pedidos depois do HTML.
+    solution: |
+      - **A: parou no DNS.** O nome não foi traduzido em IP. Primeiro eu conferiria se o host foi digitado corretamente. Se outros sites também falharem, a causa provável é a rede da própria pessoa.
+      - **B: o servidor respondeu.** O DNS e a conexão funcionaram, e a faixa 5xx indica falha ao processar aquela página. Eu procuraria o erro nos registros do servidor, no horário do acesso à busca.
+      - **C: o HTML chegou e um arquivo falhou.** Eu compararia o endereço da imagem escrito no HTML com o nome e a pasta do arquivo publicado, inclusive as letras maiúsculas e minúsculas.
+      - **D: parou na conexão.** O nome foi traduzido, senão o aviso seria o do relato A, mas nenhum servidor respondeu. Eu verificaria se o servidor está ligado e acessível e se o mesmo ocorre em outra rede.
+
+      A presença de um código HTTP divide o problema ao meio: com código, houve conversa com um servidor; sem código, a falha ocorreu antes disso.

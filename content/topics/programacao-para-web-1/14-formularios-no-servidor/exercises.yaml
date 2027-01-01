@@ -1,0 +1,206 @@
+quiz:
+  - id: tipo-do-valor
+    prompt: >-
+      Um campo `<input type="number" name="idade">` é enviado com 20. No Flask, o que
+      `request.form.get("idade")` devolve?
+    options:
+      - O número inteiro `20`
+      - O número decimal `20.0`
+      - O texto `"idade=20"`
+      - O texto `"20"`
+    answerIndex: 3
+    explanation: >-
+      O corpo da requisição é texto, e o tipo do campo não viaja com ele. O `type="number"` só muda o
+      controle e a verificação no navegador. A conversão para inteiro cabe ao servidor.
+  - id: recarregar-a-confirmacao
+    prompt: >-
+      Depois de se inscrever, a pessoa recarrega a página de confirmação, e surge uma segunda
+      inscrição igual. Qual mudança resolve a causa?
+    options:
+      - Trocar o método do formulário para `get`
+      - Responder ao `POST` com um redirecionamento
+      - Colocar `required` em todos os campos
+      - Mostrar um aviso para não recarregar a página
+    answerIndex: 1
+    explanation: >-
+      Com o redirecionamento, a última requisição passa a ser um `GET`, que pode ser repetido sem
+      gravar nada. Usar `get` no formulário pioraria: até abrir o link outra vez criaria uma
+      inscrição.
+  - id: caixa-desmarcada
+    prompt: >-
+      O formulário tem `<input type="checkbox" name="novidades" value="sim">`. A pessoa não marca a
+      caixa. O que chega ao servidor?
+    options:
+      - Nada, pois o campo `novidades` não é enviado
+      - O campo `novidades` com o valor `nao`
+      - O campo `novidades` com o valor vazio
+      - O campo `novidades` com o valor `False`
+    answerIndex: 0
+    explanation: >-
+      Uma caixa desmarcada fica fora do envio. Por isso o código deve usar `get` com um valor padrão,
+      em vez de supor que o campo sempre existe. O navegador não inventa um valor negativo.
+  - id: campo-oculto
+    prompt: >-
+      O formulário de compra envia o preço em um campo oculto. Qual é o risco?
+    options:
+      - O navegador não envia campos que a pessoa não vê
+      - O preço chega como texto e não pode ser convertido
+      - Alguém pode mudar o valor antes de enviar
+      - O leitor de tela lê o preço em voz alta
+    answerIndex: 2
+    explanation: >-
+      Oculto não significa protegido: o campo está no HTML e pode ser editado no inspetor. O servidor
+      deve buscar o preço nos próprios dados. Campos ocultos são enviados normalmente, e o texto
+      poderia ser convertido.
+  - id: todos-os-erros
+    prompt: >-
+      Por que uma função de validação costuma devolver uma lista com todos os erros, e não só o
+      primeiro?
+    options:
+      - Porque o HTTP exige uma mensagem para cada campo
+      - Porque a pessoa corrige tudo em uma só tentativa
+      - Porque o status 400 só aceita listas no corpo
+      - Porque a lista impede o envio de dados inválidos
+    answerIndex: 1
+    explanation: >-
+      Com um erro por vez, cada correção exige novo envio. É uma decisão de usabilidade, e o HTTP não
+      faz essa exigência. Também não é a lista que barra os dados: quem os recusa é o código que
+      verifica se ela está vazia.
+code:
+  - id: validar-inscricao
+    title: Validar uma inscrição
+    prompt: >-
+      Escreva `validar(dados)`. O parâmetro é um dicionário com textos, como o que vem de um
+      formulário, e algum campo pode faltar. Devolva uma lista de mensagens, nesta ordem. Se `nome`
+      faltar ou tiver só espaços, `Informe o nome.`. Se `idade` faltar, não for formada só por
+      algarismos ou for menor que 16, `A idade mínima é 16 anos.`. Sem erros, devolva a lista vazia.
+      Exemplo: `validar({"nome": "Ana", "idade": "15"})` devolve `["A idade mínima é 16 anos."]`.
+    starterCode: |
+      def validar(dados):
+          erros = []
+          if dados["nome"] == "":
+              erros.append("Informe o nome.")
+          if int(dados["idade"]) < 16:
+              erros.append("A idade mínima é 16 anos.")
+          return erros
+
+
+      print(validar({"nome": "Ana", "idade": "15"}))
+    hints:
+      - Experimente chamar a função com um dicionário vazio. Que linha falha e por quê?
+      - '`dados.get("nome", "")` devolve um texto vazio quando a chave não existe. Depois, `strip` cuida dos espaços.'
+      - Verifique se a idade tem só algarismos antes de usar `int`. Com `or`, a segunda parte só é avaliada se a primeira for falsa.
+    solution: |
+      def validar(dados):
+          nome = dados.get("nome", "").strip()
+          idade = dados.get("idade", "").strip()
+
+          erros = []
+          if nome == "":
+              erros.append("Informe o nome.")
+          if not idade.isdecimal() or int(idade) < 16:
+              erros.append("A idade mínima é 16 anos.")
+          return erros
+
+
+      print(validar({"nome": "Ana", "idade": "15"}))
+    solutionExplanation: >-
+      O `get` trata o campo ausente e o vazio da mesma forma. O texto só é convertido depois da
+      verificação dos algarismos, então `abc` e `-20` viram mensagens, e não falhas do programa. As
+      duas verificações são independentes, e por isso são dois `if`, sem `elif`.
+    tests:
+      - kind: assertion
+        name: dados válidos
+        code: |
+          assert validar({"nome": "Ana Lima", "idade": "20"}) == [], "dados corretos não devem gerar erros"
+          assert validar({"nome": "Rui", "idade": "16"}) == [], "16 anos já é permitido"
+      - kind: assertion
+        name: nome vazio ou só com espaços
+        code: |
+          assert validar({"nome": "", "idade": "20"}) == ["Informe o nome."], "nome vazio deve gerar um erro"
+          assert validar({"nome": "   ", "idade": "20"}) == ["Informe o nome."], "nome só com espaços deve gerar um erro"
+      - kind: assertion
+        name: idade inválida
+        code: |
+          assert validar({"nome": "Ana", "idade": "15"}) == ["A idade mínima é 16 anos."], "15 anos deve gerar um erro"
+          assert validar({"nome": "Ana", "idade": "abc"}) == ["A idade mínima é 16 anos."], "abc deve gerar um erro, sem interromper o programa"
+          assert validar({"nome": "Ana", "idade": ""}) == ["A idade mínima é 16 anos."], "idade vazia deve gerar um erro"
+      - kind: assertion
+        name: campos ausentes
+        code: |
+          assert validar({}) == ["Informe o nome.", "A idade mínima é 16 anos."], "sem campos, os dois erros devem aparecer na ordem pedida"
+  - id: ciclo-do-envio
+    title: Receber, guardar e redirecionar
+    prompt: >-
+      Escreva `receber(corpo)`, que trata o corpo de um `POST`, como `nome=Ana+Lima&curso=web`. Se o
+      nome estiver preenchido, acrescente-o à lista `inscritos`, sem espaços nas pontas, e devolva
+      `303, "/confirmada"`. Se faltar ou tiver só espaços, devolva `400, "Informe o nome."` e não
+      altere a lista. A função `parse_qsl`, já importada, decodifica o corpo em pares, e `dict` os
+      transforma em dicionário. Exemplo: `dict(parse_qsl("nome=Ana+Lima"))` é `{"nome": "Ana Lima"}`.
+    starterCode: |
+      from urllib.parse import parse_qsl
+
+      inscritos = []
+
+
+      def receber(corpo):
+          nome = corpo[5:]
+          inscritos.append(nome)
+          return 200, "Inscrição recebida"
+
+
+      print(receber("nome=Ana+Lima&curso=web"))
+      print(inscritos)
+    hints:
+      - Recortar o texto pela posição falha quando a ordem dos campos muda. Use o dicionário do exemplo.
+      - "`parse_qsl` descarta os campos vazios. Leia o nome com `get` e um valor padrão."
+      - A lista só pode mudar depois da validação. Trate o erro primeiro, com um `return`.
+    solution: |
+      from urllib.parse import parse_qsl
+
+      inscritos = []
+
+
+      def receber(corpo):
+          dados = dict(parse_qsl(corpo))
+          nome = dados.get("nome", "").strip()
+          if nome == "":
+              return 400, "Informe o nome."
+
+          inscritos.append(nome)
+          return 303, "/confirmada"
+
+
+      print(receber("nome=Ana+Lima&curso=web"))
+      print(inscritos)
+    solutionExplanation: >-
+      A função segue a sequência receber, validar, guardar e redirecionar. `parse_qsl` troca `+` por
+      espaço e decodifica os acentos, trabalho que o Flask faz por você em `request.form`. O retorno
+      antecipado no erro garante que nada inválido chegue à lista.
+    tests:
+      - kind: assertion
+        name: inscrição válida
+        code: |
+          inscritos.clear()
+          assert tuple(receber("nome=Ana+Lima&curso=web")) == (303, "/confirmada"), "um envio válido deve devolver 303 e /confirmada"
+          assert inscritos == ["Ana Lima"], "a lista deveria conter Ana Lima"
+      - kind: assertion
+        name: campos em outra ordem e acentos
+        code: |
+          inscritos.clear()
+          assert tuple(receber("curso=web&nome=Jo%C3%A3o")) == (303, "/confirmada"), "a ordem dos campos não deve importar"
+          assert inscritos == ["João"], "o nome deveria ser decodificado como João"
+      - kind: assertion
+        name: nome ausente ou vazio
+        code: |
+          inscritos.clear()
+          assert tuple(receber("curso=web")) == (400, "Informe o nome."), "sem o nome, a resposta deve ser 400"
+          assert tuple(receber("nome=&curso=web")) == (400, "Informe o nome."), "com o nome vazio, a resposta deve ser 400"
+          assert tuple(receber("nome=++&curso=web")) == (400, "Informe o nome."), "um nome só com espaços deve ser recusado"
+          assert inscritos == [], "um envio inválido não deve alterar a lista"
+      - kind: assertion
+        name: espaços nas pontas
+        code: |
+          inscritos.clear()
+          receber("nome=+Rui+")
+          assert inscritos == ["Rui"], "o nome deve ser guardado sem espaços nas pontas"

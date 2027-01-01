@@ -1,0 +1,188 @@
+quiz:
+  - id: o-que-o-navegador-recebe
+    prompt: >-
+      Um modelo contém `{% for livro in livros %}<li>{{ livro }}</li>{% endfor %}`, e a lista tem
+      três livros. O que aparece no código-fonte visto pelo navegador?
+    options:
+      - O laço do modelo e a lista de livros separadamente
+      - Um único `li` com os três livros separados por vírgula
+      - Três elementos `li`, sem nenhuma marcação do modelo
+      - Três elementos `li`, cada um cercado por `for` e `endfor`
+    answerIndex: 2
+    explanation: >-
+      O servidor executa o laço e envia só o resultado. As marcações do Jinja não chegam ao
+      navegador, que não saberia interpretá-las. Por isso ver o código-fonte é um bom modo de conferir
+      o que foi gerado.
+  - id: momento-do-escape
+    prompt: >-
+      Um nome pode conter `<` e `>`. Qual é a prática mais segura e que preserva o dado?
+    options:
+      - Guardar o nome original e escapá-lo ao inserir no HTML
+      - Apagar os sinais do nome antes de guardá-lo
+      - Escapar o nome ao guardar e usar `|safe` ao mostrar
+      - Bloquear os sinais com `pattern` no formulário
+    answerIndex: 0
+    explanation: >-
+      O escape depende do lugar em que o dado será usado, então é feito na saída. Escapar ao guardar
+      deixa entidades espalhadas pelos outros usos, e o `pattern` do navegador pode ser contornado.
+  - id: heranca-de-modelos
+    prompt: >-
+      Um site com 20 páginas usa `base.html`, e cada página começa com `{% extends "base.html" %}`. O
+      menu precisa de um novo link. O que fazer?
+    options:
+      - Incluir o link no bloco `conteudo` das 20 páginas
+      - Criar uma rota nova que devolva só o menu
+      - Copiar o menu da base para a página inicial
+      - Incluir o link no menu que está em `base.html`
+    answerIndex: 3
+    explanation: >-
+      O que está fora dos blocos da base aparece em todas as páginas que a estendem. Repetir o link em
+      cada bloco funcionaria na aparência, mas recriaria a duplicação que a herança elimina.
+  - id: pagina-sem-dados
+    prompt: >-
+      A rota executa `render_template("notas.html", notas=lista)`. O modelo usa
+      `{% for nota in resultados %}`. A lista tem dados, mas a página sai sem nenhuma nota. Por quê?
+    options:
+      - O `for` do modelo precisa de `range`, como em Python
+      - O modelo procura um nome que a rota não enviou
+      - O escape automático retirou as notas da página
+      - A rota precisa enviar a lista já em formato HTML
+    answerIndex: 1
+    explanation: >-
+      O modelo recebe `notas`, e `resultados` não existe. O Jinja trata o nome desconhecido como vazio
+      e não reclama. O escape troca caracteres especiais, mas nunca remove itens.
+  - id: responsabilidade-do-modelo
+    prompt: Qual tarefa combina mais com o modelo do que com o código Python da rota?
+    options:
+      - Conferir se a pessoa tem permissão para ver a lista
+      - Calcular o desconto conforme as regras da loja
+      - Mostrar um aviso quando a lista estiver vazia
+      - Buscar no arquivo os registros do mês atual
+    answerIndex: 2
+    explanation: >-
+      Escolher o que exibir diante de uma lista vazia é apresentação. Permissões, cálculos e acesso a
+      dados são regras do sistema: no Python, elas podem ser testadas e reutilizadas por outras
+      páginas.
+code:
+  - id: lista-segura
+    title: Lista gerada com segurança
+    prompt: >-
+      Escreva `montar_lista(tarefas)`, que recebe uma lista de textos e devolve uma `ul` com um `li`
+      para cada um, tudo em uma linha, sem espaços extras. Os textos vêm de usuários e devem passar
+      por `escape`. Se a lista estiver vazia, devolva `<p>Nenhuma tarefa.</p>`. Exemplo:
+      `montar_lista(["Ler", "Rever"])` devolve `<ul><li>Ler</li><li>Rever</li></ul>`.
+    starterCode: |
+      from html import escape
+
+
+      def montar_lista(tarefas):
+          itens = ""
+          for tarefa in tarefas:
+              itens += f"<li>{tarefa}</li>"
+          return f"<ul>{itens}</ul>"
+
+
+      print(montar_lista(["Ler", "Rever <b>tudo</b>"]))
+    hints:
+      - O laço já repete os itens. Observe a saída do exemplo com `<b>` e pense no que o navegador faria com ela.
+      - Aplique `escape` em cada texto, e não na lista pronta, senão as tags que você criou também seriam trocadas.
+      - O caso da lista vazia pode ser resolvido antes do laço, com um `return`.
+    solution: |
+      from html import escape
+
+
+      def montar_lista(tarefas):
+          if not tarefas:
+              return "<p>Nenhuma tarefa.</p>"
+
+          itens = ""
+          for tarefa in tarefas:
+              itens += f"<li>{escape(tarefa)}</li>"
+          return f"<ul>{itens}</ul>"
+
+
+      print(montar_lista(["Ler", "Rever <b>tudo</b>"]))
+    solutionExplanation: >-
+      Só o dado é escapado, e as tags escritas por você continuam sendo tags. É o mesmo que o Jinja
+      faz: o HTML do modelo passa direto, e o valor em chaves duplas tem os caracteres trocados.
+    tests:
+      - kind: assertion
+        name: textos comuns
+        code: |
+          obtido = montar_lista(["Ler", "Rever"])
+          assert obtido == "<ul><li>Ler</li><li>Rever</li></ul>", f"resultado obtido: {obtido}"
+      - kind: assertion
+        name: texto com tags
+        code: |
+          obtido = montar_lista(["<script>alert(1)</script>"])
+          assert "<script>" not in obtido, "o texto do usuário não pode virar uma tag"
+          assert obtido == "<ul><li>&lt;script&gt;alert(1)&lt;/script&gt;</li></ul>", f"resultado obtido: {obtido}"
+      - kind: assertion
+        name: e comercial
+        code: |
+          obtido = montar_lista(["Pão & café"])
+          assert obtido == "<ul><li>Pão &amp; café</li></ul>", f"o escape deve ser aplicado uma única vez, e o resultado foi: {obtido}"
+      - kind: assertion
+        name: lista vazia
+        code: |
+          assert montar_lista([]) == "<p>Nenhuma tarefa.</p>", "a lista vazia deve gerar o aviso"
+  - id: preencher-modelo
+    title: Um pequeno sistema de modelos
+    prompt: >-
+      Escreva `preencher(modelo, dados)`. O modelo é um texto com lacunas no formato `{{ nome }}`,
+      sempre com um espaço de cada lado do nome. Troque cada lacuna pelo valor de mesma chave no
+      dicionário `dados`, convertido em texto e escapado. A mesma lacuna pode aparecer mais de uma
+      vez. Exemplo: `preencher("<h1>{{ titulo }}</h1>", {"titulo": "Web"})` devolve `<h1>Web</h1>`.
+    starterCode: |
+      from html import escape
+
+
+      def preencher(modelo, dados):
+          return modelo.replace("{{ titulo }}", dados["titulo"])
+
+
+      print(preencher("<h1>{{ titulo }}</h1>", {"titulo": "Web"}))
+      print(preencher("<p>{{ nome }}: {{ vagas }}</p>", {"nome": "Ana", "vagas": 2}))
+    hints:
+      - O código inicial só conhece uma lacuna. Percorra o dicionário para tratar todas.
+      - "`for chave in dados` entrega cada chave, e `dados[chave]` é o valor dela. O método `replace` troca todas as ocorrências."
+      - 'Monte o texto da lacuna por concatenação, como `"{{ " + chave + " }}"`, porque as chaves têm significado especial em uma f-string. Use `str` antes de `escape`.'
+    solution: |
+      from html import escape
+
+
+      def preencher(modelo, dados):
+          pagina = modelo
+          for chave in dados:
+              lacuna = "{{ " + chave + " }}"
+              pagina = pagina.replace(lacuna, escape(str(dados[chave])))
+          return pagina
+
+
+      print(preencher("<h1>{{ titulo }}</h1>", {"titulo": "Web"}))
+      print(preencher("<p>{{ nome }}: {{ vagas }}</p>", {"nome": "Ana", "vagas": 2}))
+    solutionExplanation: >-
+      Cada volta do laço troca uma lacuna, sobre o resultado da volta anterior. Se você sempre
+      partisse de `modelo`, só a última troca sobraria. O Jinja faz bem mais que isso, com laços,
+      condições e herança, mas a ideia de combinar um modelo com dados é a mesma.
+    tests:
+      - kind: assertion
+        name: uma lacuna
+        code: |
+          obtido = preencher("<h1>{{ titulo }}</h1>", {"titulo": "Web"})
+          assert obtido == "<h1>Web</h1>", f"resultado obtido: {obtido}"
+      - kind: assertion
+        name: várias lacunas e um número
+        code: |
+          obtido = preencher("<p>{{ nome }}: {{ vagas }}</p>", {"nome": "Ana", "vagas": 2})
+          assert obtido == "<p>Ana: 2</p>", f"resultado obtido: {obtido}"
+      - kind: assertion
+        name: lacuna repetida
+        code: |
+          obtido = preencher("<title>{{ t }}</title><h1>{{ t }}</h1>", {"t": "Início"})
+          assert obtido == "<title>Início</title><h1>Início</h1>", f"resultado obtido: {obtido}"
+      - kind: assertion
+        name: valor escapado
+        code: |
+          obtido = preencher("<p>{{ nome }}</p>", {"nome": "<b>Ana</b>"})
+          assert obtido == "<p>&lt;b&gt;Ana&lt;/b&gt;</p>", f"resultado obtido: {obtido}"

@@ -1,0 +1,232 @@
+quiz:
+  - id: endereco-relativo
+    prompt: >-
+      A página `/turma/provas/index.html` precisa mostrar o arquivo `/turma/imagens/sala.jpg`. Qual
+      `src` funciona?
+    options:
+      - "`imagens/sala.jpg`"
+      - "`../imagens/sala.jpg`"
+      - "`../../imagens/sala.jpg`"
+      - "`/imagens/sala.jpg`"
+    answerIndex: 1
+    explanation: >-
+      A página está em `/turma/provas/`. Com `..` você sobe para `/turma/` e então entra em
+      `imagens`. Sem o `..`, o navegador procuraria em `/turma/provas/imagens/`. Com a barra inicial,
+      procuraria na raiz do site.
+  - id: alt-de-enfeite
+    prompt: >-
+      Uma linha ondulada, em arquivo de imagem, separa duas seções só por estética. Qual é o melhor
+      texto alternativo?
+    options:
+      - "Nenhum: retirar o atributo `alt`"
+      - '`alt="linha ondulada decorativa"`'
+      - '`alt="separador.png"`'
+      - '`alt=""`, vazio'
+    answerIndex: 3
+    explanation: >-
+      O `alt` vazio diz ao leitor de tela que a imagem pode ser ignorada. Retirar o atributo é outra
+      coisa: alguns leitores passam a anunciar o nome do arquivo. Descrever um enfeite só acrescenta
+      ruído.
+  - id: ordem-dos-titulos
+    prompt: >-
+      Uma página tem o `h1` "Biblioteca" e, abaixo dele, a parte "Horários", que se divide em "Manhã"
+      e "Noite". Quais níveis usar para "Horários" e "Manhã"?
+    options:
+      - "`h2` e `h3`"
+      - "`h1` e `h2`"
+      - "`h2` e `h2`"
+      - "`h2` e `h4`"
+    answerIndex: 0
+    explanation: >-
+      "Horários" é uma parte da página, logo `h2`, e "Manhã" é uma divisão dessa parte, logo `h3`. Ir
+      de `h2` a `h4` sugere um nível que não existe. Se a letra do `h3` parecer grande, ajuste no CSS.
+  - id: strong-ou-em
+    prompt: >-
+      Em uma página de segurança, a frase "Desligue a energia antes de abrir a tampa" é um aviso
+      essencial. Qual marcação expressa isso?
+    options:
+      - "`<em>`, porque o texto ficará inclinado"
+      - "`<h3>`, porque o texto ficará maior"
+      - "`<strong>`, porque o trecho é importante"
+      - "`<br>` antes e depois, para isolar a frase"
+    answerIndex: 2
+    explanation: >-
+      `strong` marca importância. `em` marca a ênfase de uma palavra na fala. Um título criaria uma
+      seção no sumário só para conseguir letras maiores, e `br` não acrescenta nenhum significado.
+  - id: sublista
+    prompt: Onde deve ficar a `ul` com os subitens do item "Frutas"?
+    options:
+      - Logo depois do `</li>` de "Frutas", ainda na lista externa
+      - Dentro do `li` de "Frutas", depois do texto do item
+      - Fora da lista externa, após o fechamento `</ul>`
+      - Dentro de um `p`, colocado entre dois itens `li`
+    answerIndex: 1
+    explanation: >-
+      A sublista pertence ao item, então fica dentro do `li` dele. Colocá-la depois do `</li>` é o
+      engano mais comum: a aparência é parecida, mas os filhos diretos de `ul` devem ser `li`.
+code:
+  - id: receita-marcada
+    language: html
+    title: Receita bem marcada
+    prompt: >-
+      A receita foi escrita só com parágrafos e quebras. Marque o nome como `h1` e as palavras
+      Ingredientes e Preparo como `h2`. Transforme os três ingredientes em uma lista sem ordem e os
+      três passos em uma lista ordenada, sem os traços e sem os números digitados. Marque o aviso
+      final como importante. Exemplo de item: `<li>2 ovos</li>`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Tapioca doce</title>
+        </head>
+        <body>
+          <main>
+            <p>Tapioca doce</p>
+            <p>Ingredientes</p>
+            <p>- goma de tapioca<br>- coco ralado<br>- leite condensado</p>
+            <p>Preparo</p>
+            <p>1. Aqueça a frigideira.<br>2. Espalhe a goma.<br>3. Recheie e dobre.</p>
+            <p>Cuidado com o vapor.</p>
+          </main>
+        </body>
+      </html>
+    hints:
+      - Pergunte-se o que cada trecho é. A ordem dos ingredientes importa? E a dos passos?
+      - Cada ingrediente e cada passo vira um `li`. O navegador cuida dos marcadores e da numeração.
+      - O aviso continua sendo um parágrafo, e o texto dele fica dentro de `strong`.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Tapioca doce</title>
+        </head>
+        <body>
+          <main>
+            <h1>Tapioca doce</h1>
+            <h2>Ingredientes</h2>
+            <ul>
+              <li>goma de tapioca</li>
+              <li>coco ralado</li>
+              <li>leite condensado</li>
+            </ul>
+            <h2>Preparo</h2>
+            <ol>
+              <li>Aqueça a frigideira.</li>
+              <li>Espalhe a goma.</li>
+              <li>Recheie e dobre.</li>
+            </ol>
+            <p><strong>Cuidado com o vapor.</strong></p>
+          </main>
+        </body>
+      </html>
+    solutionExplanation: >-
+      Os títulos criam o sumário da página, e as listas informam quantos itens existem e se a ordem
+      conta. Os traços e números digitados saem porque o navegador já desenha os marcadores.
+    tests:
+      - kind: assertion
+        name: títulos
+        code: |
+          const textos = (seletor) => [...document.querySelectorAll(seletor)].map((item) => item.textContent.trim());
+          check(textos("h1").join("|") === "Tapioca doce", "Deve haver um único h1, com Tapioca doce.");
+          check(textos("h2").join("|") === "Ingredientes|Preparo", "Os h2 devem ser Ingredientes e Preparo, nessa ordem.");
+      - kind: assertion
+        name: ingredientes sem ordem
+        code: |
+          const itens = [...document.querySelectorAll("ul > li")].map((item) => item.textContent.trim().toLowerCase().replace(/[.;,]$/, ""));
+          check(itens.length === 3, "A ul deve ter três itens li.");
+          check(itens.every((item) => !item.startsWith("-")), "Retire os traços: a lista já mostra os marcadores.");
+          check(["goma de tapioca", "coco ralado", "leite condensado"].every((item) => itens.includes(item)), "Mantenha os três ingredientes na ul.");
+      - kind: assertion
+        name: passos em ordem
+        code: |
+          const passos = [...document.querySelectorAll("ol > li")].map((item) => item.textContent.trim());
+          check(passos.length === 3, "A ol deve ter três itens li.");
+          check(passos.every((passo) => !/^\d/.test(passo)), "Retire os números digitados: a ol já numera.");
+          check(passos[0].startsWith("Aqueça") && passos[1].startsWith("Espalhe") && passos[2].startsWith("Recheie"), "Mantenha os passos na ordem original.");
+      - kind: assertion
+        name: aviso importante
+        code: |
+          const avisos = [...document.querySelectorAll("strong")].map((item) => item.textContent);
+          check(avisos.some((aviso) => aviso.includes("Cuidado com o vapor")), "O aviso sobre o vapor deve ficar dentro de strong.");
+  - id: links-e-imagem-acessiveis
+    language: html
+    title: Links e imagem que informam
+    prompt: >-
+      A imagem é um gráfico que mostra 12 presentes e 3 ausentes. Dê a ela um texto alternativo com
+      esses dois números. Troque o texto do link do PDF, hoje `clique aqui`, por um que diga o que será
+      aberto, sem mudar o endereço. Por fim, faça o link `Contato` levar à seção de contato da mesma
+      página. Exemplo: `<a href="#regras">Regras</a>` leva ao elemento com `id="regras"`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Relatório da aula</title>
+        </head>
+        <body>
+          <nav><a id="link-contato" href="#">Contato</a></nav>
+          <main>
+            <h1>Relatório da aula</h1>
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='60'%3E%3Crect width='120' height='25' fill='green'/%3E%3Crect y='30' width='30' height='25' fill='brown'/%3E%3C/svg%3E" width="150" height="60">
+            <p>Para ver o plano da disciplina, <a id="link-plano" href="materiais/plano.pdf">clique aqui</a>.</p>
+            <section>
+              <h2>Contato</h2>
+              <p>Procure a coordenação no turno da tarde.</p>
+            </section>
+          </main>
+        </body>
+      </html>
+    hints:
+      - O texto alternativo é um atributo da `img` e deve transmitir o que o gráfico informa, e não dizer que é um gráfico qualquer.
+      - Leia só o texto do link, sem o resto da frase. Ainda dá para saber o que será aberto?
+      - Um link interno precisa de duas partes que combinam, o `id` no destino e o `href` com `#` no link.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Relatório da aula</title>
+        </head>
+        <body>
+          <nav><a id="link-contato" href="#contato">Contato</a></nav>
+          <main>
+            <h1>Relatório da aula</h1>
+            <img alt="Gráfico de presença: 12 presentes e 3 ausentes" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='60'%3E%3Crect width='120' height='25' fill='green'/%3E%3Crect y='30' width='30' height='25' fill='brown'/%3E%3C/svg%3E" width="150" height="60">
+            <p>Consulte o <a id="link-plano" href="materiais/plano.pdf">plano da disciplina (PDF)</a>.</p>
+            <section id="contato">
+              <h2>Contato</h2>
+              <p>Procure a coordenação no turno da tarde.</p>
+            </section>
+          </main>
+        </body>
+      </html>
+    solutionExplanation: >-
+      O `alt` entrega os números a quem não vê o gráfico. O texto do link funciona fora da frase e
+      avisa que se trata de um PDF. O fragmento `#contato` corresponde ao `id` da seção; colocar o
+      `id` no próprio `h2` também funcionaria.
+    tests:
+      - kind: assertion
+        name: texto alternativo
+        code: |
+          const alt = document.querySelector("img")?.getAttribute("alt") ?? "";
+          check(alt.trim() !== "", "A imagem precisa do atributo alt preenchido.");
+          check(/\b(12|doze)\b/i.test(alt) && /\b(3|três)(?!\d)/i.test(alt), "O alt deve informar os 12 presentes e os 3 ausentes.");
+      - kind: assertion
+        name: link do plano
+        code: |
+          const link = document.querySelector("#link-plano");
+          check(link !== null, "Mantenha o id link-plano no link do PDF.");
+          check(link.getAttribute("href") === "materiais/plano.pdf", "O endereço do PDF não deve mudar.");
+          const texto = link.textContent.trim().toLowerCase();
+          check(!/clique|aqui/.test(texto) && /plano|disciplina/.test(texto), "O texto do link deve dizer o que será aberto, como o plano da disciplina.");
+      - kind: assertion
+        name: link para a seção
+        code: |
+          const href = document.querySelector("#link-contato")?.getAttribute("href") ?? "";
+          check(/^#.+/.test(href), "O link Contato deve começar com # seguido do id da seção.");
+          const destino = document.getElementById(decodeURIComponent(href.slice(1)));
+          check(destino !== null, "Nenhum elemento da página tem o id usado no link Contato.");
+          const secao = [...document.querySelectorAll("section")].find((item) => item.textContent.includes("coordenação"));
+          check(secao !== undefined && secao.contains(destino), "O link Contato deve levar à seção de contato.");

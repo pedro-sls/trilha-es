@@ -1,0 +1,242 @@
+quiz:
+  - id: espaco-no-seletor
+    prompt: Qual elemento é escolhido pelo seletor `p .destaque`?
+    options:
+      - '`<p class="destaque">Prazo</p>`'
+      - '`<p>Prazo: <span class="destaque">hoje</span></p>`'
+      - '`<div class="destaque"><p>Prazo</p></div>`'
+      - '`<p id="destaque">Prazo</p>`'
+    answerIndex: 1
+    explanation: >-
+      O espaço significa "dentro de": o seletor procura um elemento com a classe `destaque` contido em
+      um `p`. Para escolher o próprio parágrafo com a classe, seria `p.destaque`, sem espaço.
+  - id: declaracao-perdida
+    prompt: >-
+      Em uma regra, há `color: blue` sem ponto e vírgula e, na linha seguinte, `margin: 10px;`. O que
+      o navegador faz?
+    options:
+      - Mostra um erro na página e não aplica nenhum estilo
+      - Aplica as duas, porque estão em linhas diferentes
+      - Aplica a cor e ignora somente a margem
+      - Ignora as duas e segue com as demais regras
+    answerIndex: 3
+    explanation: >-
+      Sem o ponto e vírgula, `blue margin: 10px` é lido como o valor de `color`, que é inválido. As
+      duas declarações se perdem. A quebra de linha não separa declarações, e o CSS não exibe erros na
+      página.
+  - id: tamanho-em-rem
+    prompt: >-
+      A raiz da página usa o tamanho padrão de 16px. Um `h2` tem `font-size: 1.75rem`. Qual é o
+      tamanho em pixels?
+    options: ["28px", "24px", "17.75px", "175px"]
+    answerIndex: 0
+    explanation: >-
+      `rem` multiplica o tamanho de letra da raiz: 1,75 × 16 é 28. Somar os dois números, o que daria
+      17,75, é confundir uma proporção com um acréscimo.
+  - id: filho-direto
+    prompt: >-
+      Uma `ul` com a classe `menu` tem três `li`, e um deles contém outra `ul` com dois `li`. Quantos
+      elementos `.menu > li` escolhe?
+    options: ["5", "2", "3", "1"]
+    answerIndex: 2
+    explanation: >-
+      O sinal `>` alcança só os filhos diretos, que são três. Os dois itens internos são filhos da
+      outra lista. Com um espaço no lugar do sinal, seriam os cinco.
+  - id: regra-de-impressao
+    prompt: Qual código esconde o elemento `nav` apenas no papel?
+    options:
+      - "`nav { @print: display none; }`"
+      - "`print nav { display: none; }`"
+      - "`@media print { nav { display: none; } }`"
+      - "`@media print { display: none; }`"
+    answerIndex: 2
+    explanation: >-
+      A at-rule envolve uma regra completa, com seletor e bloco próprios. Na opção sem `nav` dentro da
+      at-rule, falta dizer a quem a declaração se aplica, e por isso ela é ignorada.
+code:
+  - id: seletores-certos
+    language: html
+    title: Um seletor para cada caso
+    prompt: >-
+      Sem mudar o HTML do `body`, escreva o CSS que falta. Os links dentro de `nav` ficam sem
+      sublinhado, mas o link do texto continua sublinhado. O primeiro item da lista fica em negrito
+      (peso 700). Os parágrafos com a classe `aviso` têm fundo `#fff3cd`, e a nota do rodapé, que tem a
+      mesma classe sem ser um parágrafo, não muda. Exemplo: `main p { color: navy; }` pinta os
+      parágrafos que estão dentro de `main`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Laboratório</title>
+          <style>
+            a { text-decoration: none; }
+            li { font-weight: normal; }
+            .aviso { background-color: #fff3cd; }
+          </style>
+        </head>
+        <body>
+          <nav><a href="#regras">Regras</a> <a href="#contato">Contato</a></nav>
+          <main>
+            <h1>Laboratório</h1>
+            <p>Leia o <a href="#regras">regulamento</a> antes de entrar.</p>
+            <ul id="regras">
+              <li>Identifique-se</li>
+              <li>Guarde a mochila</li>
+              <li>Desligue a máquina</li>
+            </ul>
+            <p class="aviso">Fechado na segunda-feira.</p>
+          </main>
+          <footer id="contato"><small class="aviso">Sala 12</small></footer>
+        </body>
+      </html>
+    hints:
+      - As três regras iniciais alcançam elementos demais ou não fazem o pedido. Quem mais usa a tag `a` e a classe `aviso`?
+      - Um espaço entre dois seletores significa dentro de. Uma tag colada a uma classe exige as duas coisas.
+      - Para o primeiro item, existe uma pseudoclasse que escolhe o primeiro filho.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Laboratório</title>
+          <style>
+            nav a { text-decoration: none; }
+            li:first-child { font-weight: 700; }
+            p.aviso { background-color: #fff3cd; }
+          </style>
+        </head>
+        <body>
+          <nav><a href="#regras">Regras</a> <a href="#contato">Contato</a></nav>
+          <main>
+            <h1>Laboratório</h1>
+            <p>Leia o <a href="#regras">regulamento</a> antes de entrar.</p>
+            <ul id="regras">
+              <li>Identifique-se</li>
+              <li>Guarde a mochila</li>
+              <li>Desligue a máquina</li>
+            </ul>
+            <p class="aviso">Fechado na segunda-feira.</p>
+          </main>
+          <footer id="contato"><small class="aviso">Sala 12</small></footer>
+        </body>
+      </html>
+    solutionExplanation: >-
+      `nav a` limita a regra ao menu, e `p.aviso` exige a tag e a classe no mesmo elemento. Links do
+      texto devem continuar sublinhados porque é assim que as pessoas os distinguem das palavras em
+      volta.
+    tests:
+      - kind: assertion
+        name: links do menu
+        code: |
+          const linha = (elemento) => getComputedStyle(elemento).textDecorationLine;
+          const doMenu = [...document.querySelectorAll("nav a")];
+          check(doMenu.length === 2 && doMenu.every((link) => linha(link) === "none"), "Os dois links do menu devem ficar sem sublinhado.");
+          check(linha(document.querySelector("main p a")) === "underline", "O link dentro do texto deve continuar sublinhado.");
+      - kind: assertion
+        name: primeiro item
+        code: |
+          const pesos = [...document.querySelectorAll("li")].map((item) => Number(getComputedStyle(item).fontWeight));
+          check(pesos.length === 3, "Mantenha os três itens da lista.");
+          check(pesos[0] === 700, "O primeiro item deve ficar em negrito.");
+          check(pesos[1] === 400 && pesos[2] === 400, "Só o primeiro item deve ficar em negrito.");
+      - kind: assertion
+        name: avisos
+        code: |
+          const fundo = (seletor) => getComputedStyle(document.querySelector(seletor)).backgroundColor;
+          check(fundo("p.aviso") === "rgb(255, 243, 205)", "O parágrafo de aviso deve ter fundo #fff3cd.");
+          check(fundo("small.aviso") === "rgba(0, 0, 0, 0)", "A nota do rodapé não deve ter fundo.");
+  - id: variavel-e-impressao
+    language: html
+    title: Cor da marca e versão impressa
+    prompt: >-
+      A mesma cor está escrita em dois lugares. Crie em `:root` a variável `--cor-marca` com o valor
+      `#14532d` e use-a na cor do `h1` e no fundo de `.botao`. Depois, esconda o elemento `nav` somente
+      na impressão, com uma media query. Exemplo de uso de variável: `color: var(--cor-texto);`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Recibo</title>
+          <style>
+            h1 { color: #14532d; }
+            .botao {
+              background-color: #14532d;
+              color: white;
+              padding: 8px 16px;
+            }
+          </style>
+        </head>
+        <body>
+          <nav><a href="#recibo">Recibo</a></nav>
+          <main id="recibo">
+            <h1>Recibo 1042</h1>
+            <p>Valor: R$ 80,00</p>
+            <a class="botao" href="#recibo">Baixar</a>
+          </main>
+        </body>
+      </html>
+    hints:
+      - O nome da variável começa com dois hifens, na definição e também dentro de `var()`.
+      - A definição fica em uma regra com o seletor `:root`. As outras duas regras só leem o valor.
+      - A regra de impressão tem dois níveis de chaves, o da `@media print` e o do `nav`.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Recibo</title>
+          <style>
+            :root { --cor-marca: #14532d; }
+            h1 { color: var(--cor-marca); }
+            .botao {
+              background-color: var(--cor-marca);
+              color: white;
+              padding: 8px 16px;
+            }
+            @media print {
+              nav { display: none; }
+            }
+          </style>
+        </head>
+        <body>
+          <nav><a href="#recibo">Recibo</a></nav>
+          <main id="recibo">
+            <h1>Recibo 1042</h1>
+            <p>Valor: R$ 80,00</p>
+            <a class="botao" href="#recibo">Baixar</a>
+          </main>
+        </body>
+      </html>
+    solutionExplanation: >-
+      O título e o botão agora leem o mesmo valor, então a próxima troca de cor será feita em uma
+      linha. O menu continua na tela porque a regra que o esconde só vale quando a página é impressa.
+    tests:
+      - kind: assertion
+        name: cor da marca aplicada
+        code: |
+          const verde = "rgb(20, 83, 45)";
+          check(getComputedStyle(document.querySelector("h1")).color === verde, "O h1 deve ter a cor #14532d.");
+          check(getComputedStyle(document.querySelector(".botao")).backgroundColor === verde, "O botão deve ter fundo #14532d.");
+      - kind: assertion
+        name: os dois usam a variável
+        code: |
+          const raiz = document.documentElement;
+          check(getComputedStyle(raiz).getPropertyValue("--cor-marca").trim() !== "", "Defina --cor-marca em :root.");
+          raiz.style.setProperty("--cor-marca", "rgb(1, 2, 3)");
+          const titulo = getComputedStyle(document.querySelector("h1")).color;
+          const botao = getComputedStyle(document.querySelector(".botao")).backgroundColor;
+          raiz.style.removeProperty("--cor-marca");
+          check(titulo === "rgb(1, 2, 3)", "A cor do h1 deve vir de var(--cor-marca).");
+          check(botao === "rgb(1, 2, 3)", "O fundo do botão deve vir de var(--cor-marca).");
+      - kind: assertion
+        name: menu escondido só na impressão
+        code: |
+          const menu = document.querySelector("nav");
+          check(menu !== null && getComputedStyle(menu).display !== "none", "Na tela, o menu deve continuar visível.");
+          const deImpressao = [...document.styleSheets]
+            .flatMap((folha) => [...folha.cssRules])
+            .filter((regra) => regra instanceof CSSMediaRule && /\bprint\b/.test(regra.conditionText))
+            .flatMap((regra) => [...regra.cssRules]);
+          check(deImpressao.some((regra) => regra.selectorText && menu.matches(regra.selectorText) && regra.style.display === "none"), "Falta uma regra em @media print que use display: none no nav.");

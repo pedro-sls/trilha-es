@@ -1,0 +1,169 @@
+quiz:
+  - id: o-que-entra-no-commit
+    prompt: >-
+      Você altera `index.html` e `estilo.css`, executa `git add index.html` e depois
+      `git commit -m "Corrige o menu"`. O que acontece com `estilo.css`?
+    options:
+      - A mudança entra no commit, pois o arquivo já era acompanhado
+      - A mudança é descartada, pois não foi preparada a tempo
+      - O commit falha, pois há uma mudança que não foi preparada
+      - A mudança continua no arquivo, mas fica fora do commit
+    answerIndex: 3
+    explanation: >-
+      O commit registra apenas o que está na área de preparação. A mudança do CSS permanece no
+      diretório de trabalho e pode ir em outro commit. Nada é apagado, e o commit não exige que tudo
+      esteja preparado.
+  - id: commit-e-push
+    prompt: >-
+      Bia fez três commits na `main` do próprio computador. Caio executa `git pull` e não recebe nada.
+      Qual é a explicação mais provável?
+    options:
+      - Caio precisa criar uma branch antes do `git pull`
+      - Bia ainda não enviou os commits com `git push`
+      - Os três commits precisam ser unidos em um só
+      - O `git pull` só traz arquivos novos, e não mudanças
+    answerIndex: 1
+    explanation: >-
+      `commit` registra só no repositório local. Os commits chegam ao remoto com `push`, e é do
+      remoto que o `pull` de Caio os busca. A quantidade de commits não faz diferença.
+  - id: direcao-do-merge
+    prompt: >-
+      Você está na branch `cores` e quer levar o trabalho dela para a `main`. Qual sequência faz isso?
+    options:
+      - "`git switch main` e depois `git merge cores`"
+      - "`git merge main` e depois `git switch cores`"
+      - "`git switch cores` e depois `git merge main`"
+      - "`git merge cores` e depois `git switch main`"
+    answerIndex: 0
+    explanation: >-
+      O `merge` traz a branch citada para a branch atual. Primeiro você vai para a que receberá as
+      mudanças. Executar `git merge main` a partir de `cores` faz o contrário: atualiza `cores` com o
+      que há na `main`.
+  - id: senha-no-historico
+    prompt: >-
+      Uma senha foi enviada a um repositório público. Você apagou o arquivo, fez outro commit e
+      enviou. A senha está segura?
+    options:
+      - Sim, pois a versão atual não tem mais o arquivo
+      - Sim, desde que o arquivo entre no `.gitignore`
+      - Não, pois ela continua nos commits anteriores
+      - Não, pois falta apagar o repositório local
+    answerIndex: 2
+    explanation: >-
+      Cada commit guarda um retrato do projeto, e o antigo ainda contém a senha. O `.gitignore` só
+      evita novos arquivos e não limpa a história. A providência principal é trocar a senha, já que
+      alguém pode tê-la copiado.
+  - id: anular-com-seguranca
+    prompt: >-
+      Um commit já enviado e usado pela equipe causou um defeito. Como desfazer o efeito dele sem
+      reescrever a história?
+    options:
+      - Usar `git restore` no arquivo afetado
+      - Usar `git revert` com o código do commit
+      - Apagar a pasta `.git` e recomeçar
+      - Usar `git merge --abort` na `main`
+    answerIndex: 1
+    explanation: >-
+      `git revert` cria um novo commit com a mudança contrária, e quem já tem o anterior recebe a
+      correção normalmente. `git restore`, sem opções, só descarta mudanças ainda não preparadas, e
+      `git merge --abort` serve para um merge em andamento.
+code: []
+practice:
+  - id: dois-commits-separados
+    title: Separar mudanças em dois commits
+    prompt: |
+      Você está na `main` de um repositório que já tem commits. Hoje você fez duas coisas independentes: corrigiu um telefone errado em `contato.html` e criou a página `provas.html`. O `git status` mostra:
+
+      ```text
+      On branch main
+      Changes not staged for commit:
+      	modified:   contato.html
+
+      Untracked files:
+      	anotacoes-pessoais.txt
+      	provas.html
+      ```
+
+      Escreva os comandos para:
+
+      1. conferir o que mudou em `contato.html`;
+      2. registrar a correção do telefone em um commit;
+      3. registrar a nova página em outro commit;
+      4. fazer com que o Git pare de listar `anotacoes-pessoais.txt`, sem apagar o arquivo, e registrar essa configuração;
+      5. ver os commits criados, um por linha.
+
+      Exemplo de mensagem adequada: "Corrige o horário da biblioteca".
+    hints:
+      - Só o que foi preparado entra no commit. Em cada etapa, prepare um arquivo pelo nome.
+      - "`git diff` mostra mudanças de arquivos já acompanhados. Por isso ele não mostra a página nova."
+      - O arquivo que lista o que deve ser ignorado também faz parte do projeto e precisa de um commit.
+    solution: |
+      ```bash
+      git diff contato.html
+
+      git add contato.html
+      git commit -m "Corrige o telefone da página de contato"
+
+      git add provas.html
+      git commit -m "Cria a página de provas"
+
+      echo "anotacoes-pessoais.txt" >> .gitignore
+      git add .gitignore
+      git commit -m "Ignora anotações pessoais"
+
+      git log --oneline
+      ```
+
+      Usar `git add .` logo no começo juntaria a correção, a página nova e as anotações pessoais no mesmo commit. Com commits separados, a equipe pode anular um deles sem perder o outro.
+
+      `>>` acrescenta uma linha ao fim do arquivo e o cria se ele não existir. Com um único `>`, um `.gitignore` já existente seria substituído. No Windows, execute esse comando no Git Bash: o PowerShell que vem no sistema grava o arquivo em um formato que o Git não reconhece. Você também pode editar o arquivo no editor de código. As mensagens podem ser diferentes, desde que digam o que cada commit faz.
+  - id: resolver-conflito
+    title: Resolver um conflito
+    prompt: |
+      Na `main`, alguém mudou o título para incluir o ano. Na branch `titulo-novo`, outra pessoa trocou "Agenda" por "Calendário". Ao executar `git merge titulo-novo` na `main`, o arquivo `index.html` ficou assim:
+
+      ```text
+      <main>
+      <<<<<<< HEAD
+        <h1>Agenda da turma 2026</h1>
+      =======
+        <h1>Calendário da turma</h1>
+      >>>>>>> titulo-novo
+        <p>Veja as próximas entregas.</p>
+      </main>
+      ```
+
+      A equipe decidiu manter as duas ideias: a palavra "Calendário" e o ano.
+
+      1. De qual branch veio cada versão do título?
+      2. Como deve ficar o trecho?
+      3. Quais comandos concluem o merge?
+      4. Que comando você usaria se quisesse desistir do merge antes de concluí-lo?
+
+      Exemplo de marcação que não pode sobrar no arquivo: `=======`.
+    hints:
+      - "`HEAD` indica onde você está. Em qual branch o `merge` foi executado?"
+      - A solução não precisa ser uma das duas versões. Você escreve o resultado que a equipe quer.
+      - Depois de editar, o Git precisa saber que o arquivo foi resolvido. O mesmo comando que prepara mudanças serve para isso.
+    solution: |
+      1. A versão entre `<<<<<<< HEAD` e `=======` é da `main`, a branch em que o `merge` foi executado. A versão entre `=======` e `>>>>>>> titulo-novo` é da branch `titulo-novo`.
+
+      2. O trecho resolvido, sem nenhuma marcação:
+
+      ```html
+      <main>
+        <h1>Calendário da turma 2026</h1>
+        <p>Veja as próximas entregas.</p>
+      </main>
+      ```
+
+      3. Depois de abrir a página e conferir o resultado:
+
+      ```bash
+      git add index.html
+      git commit
+      ```
+
+      Sem `-m`, o Git abre o editor com uma mensagem pronta para o merge, que você pode manter. Se o editor for o Vim, digite `:wq` e tecle Enter para salvar e sair.
+
+      4. `git merge --abort`, que devolve o projeto ao estado anterior ao merge. Ele só serve enquanto o merge não foi concluído.

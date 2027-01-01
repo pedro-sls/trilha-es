@@ -1,0 +1,155 @@
+quiz:
+  - id: barra-inicial
+    prompt: >-
+      O site está em `https://bia-exemplo.github.io/receitas/`. A página inicial usa
+      `<img src="/fotos/bolo.jpg" alt="Bolo">`, e o arquivo está em `fotos/bolo.jpg` no repositório. O
+      que o navegador pede?
+    options:
+      - "`/fotos/bolo.jpg`, e recebe 404"
+      - "`/receitas/fotos/bolo.jpg`, e recebe 200"
+      - "`/receitas/bolo.jpg`, e recebe 404"
+      - "`/fotos/bolo.jpg`, e recebe 200"
+    answerIndex: 0
+    explanation: >-
+      A barra inicial parte da raiz do host, que não é a pasta do projeto. Sem ela, em
+      `fotos/bolo.jpg`, o endereço seria calculado a partir de `/receitas/` e a imagem apareceria.
+  - id: maiusculas-no-nome
+    prompt: >-
+      No Windows, a foto aparece. No GitHub Pages, ela dá 404. O arquivo é `Turma.JPG` e o HTML usa
+      `imagens/turma.jpg`. Qual é a causa?
+    options:
+      - O GitHub Pages não aceita imagens em JPEG
+      - A imagem precisa de um endereço absoluto
+      - O servidor diferencia maiúsculas de minúsculas
+      - O navegador guardou no cache a página antiga
+    answerIndex: 2
+    explanation: >-
+      Para o servidor, `Turma.JPG` e `turma.jpg` são nomes diferentes, enquanto o Windows costuma
+      tratá-los como iguais. Endereço relativo não é o problema. A correção é usar exatamente o mesmo
+      nome, de preferência em minúsculas.
+  - id: o-que-o-pages-atende
+    prompt: Qual projeto pode funcionar por completo no GitHub Pages?
+    options:
+      - Um cadastro que grava os dados com um programa em Python
+      - Um portfólio com páginas HTML, CSS e fotos
+      - Um sistema de notas com acesso por senha no servidor
+      - Uma página em PHP que lê um banco de dados
+    answerIndex: 1
+    explanation: >-
+      O serviço entrega arquivos prontos, e o portfólio só precisa disso. Os outros três exigem um
+      programa executado no servidor, para gravar dados, conferir senhas ou consultar o banco.
+  - id: endereco-local
+    prompt: >-
+      Com `python -m http.server 8000` em execução, você envia `http://localhost:8000/` a uma colega
+      que está em outra cidade. O que acontece quando ela abre o link?
+    options:
+      - Ela vê o site, desde que o seu computador esteja ligado
+      - Ela vê o site, mas sem os estilos e as imagens
+      - Ela recebe um 404 enviado pelo seu computador
+      - O navegador dela procura um servidor na máquina dela
+    answerIndex: 3
+    explanation: >-
+      `localhost` sempre significa o próprio computador de quem acessa. A requisição nem sai da
+      máquina da colega, então o seu servidor não recebe nada e não responde com 404.
+  - id: mudanca-que-nao-aparece
+    prompt: >-
+      Você corrigiu um texto, fez o commit e recarregou o site com Ctrl+F5 depois de dez minutos. A
+      versão antiga continua no ar. O que verificar primeiro?
+    options:
+      - Se o commit foi enviado à branch publicada
+      - Se o repositório tem uma pasta chamada `docs`
+      - Se o domínio do site expirou nesse intervalo
+      - Se o HTML tem um `meta` com o novo texto
+    answerIndex: 0
+    explanation: >-
+      O commit fica só no seu computador até o `git push`, e o site só é atualizado por envios à
+      branch configurada. O cache já foi descartado pelo Ctrl+F5. Depois do envio, a aba Actions
+      mostra o andamento.
+code: []
+practice:
+  - id: caminhos-no-site-publicado
+    title: Encontrar os caminhos quebrados
+    prompt: |
+      Um repositório chamado `clube` pertence à conta `ana-exemplo` e tem estes arquivos:
+
+      ```text
+      index.html
+      css/estilo.css
+      imagens/Logo.png
+      eventos/index.html
+      ```
+
+      O site foi publicado a partir da raiz, como site de projeto. A tabela mostra referências usadas em cada página:
+
+      | Página               | Referência              |
+      | -------------------- | ----------------------- |
+      | `index.html`         | `css/estilo.css`        |
+      | `index.html`         | `imagens/logo.png`      |
+      | `index.html`         | `/eventos/`             |
+      | `eventos/index.html` | `css/estilo.css`        |
+      | `eventos/index.html` | `../index.html`         |
+
+      Escreva o endereço da página inicial. Depois, para cada referência, diga o caminho pedido ao servidor, se ele funciona e, quando não funcionar, a correção.
+
+      Exemplo: em `index.html`, a referência `eventos/index.html` pede `/clube/eventos/index.html` e funciona.
+    hints:
+      - Tudo o que você publicou fica dentro de uma pasta com o nome do repositório.
+      - Uma referência sem barra inicial parte da pasta da página. A segunda página está em `/clube/eventos/`.
+      - Compare os nomes letra por letra, inclusive maiúsculas.
+    solution: |
+      A página inicial está em `https://ana-exemplo.github.io/clube/`.
+
+      | Página               | Referência         | Caminho pedido                  | Resultado                                  |
+      | -------------------- | ------------------ | ------------------------------- | ------------------------------------------ |
+      | `index.html`         | `css/estilo.css`   | `/clube/css/estilo.css`         | funciona                                   |
+      | `index.html`         | `imagens/logo.png` | `/clube/imagens/logo.png`       | 404: o arquivo é `Logo.png`                |
+      | `index.html`         | `/eventos/`        | `/eventos/`                     | 404: saiu da pasta do projeto              |
+      | `eventos/index.html` | `css/estilo.css`   | `/clube/eventos/css/estilo.css` | 404: a pasta `css` está um nível acima     |
+      | `eventos/index.html` | `../index.html`    | `/clube/index.html`             | funciona                                   |
+
+      Correções:
+
+      - Renomear o arquivo para `logo.png`, a opção que segue o padrão de minúsculas, ou escrever `imagens/Logo.png`. No Windows, use `git mv imagens/Logo.png imagens/logo.png`, para que o Git registre a troca de maiúscula.
+      - Trocar `/eventos/` por `eventos/`.
+      - Na página de eventos, usar `../css/estilo.css`.
+  - id: plano-de-publicacao
+    title: Do computador ao site no ar
+    prompt: |
+      A pasta `portfolio` do seu computador já é um repositório Git com commits na `main`. Ela contém:
+
+      ```text
+      site/index.html
+      site/css/estilo.css
+      rascunhos/ideias.txt
+      ```
+
+      Você criou no GitHub um repositório público e vazio em `https://github.com/ana-exemplo/portfolio.git` e quer publicar só o site.
+
+      1. Que mudança na organização permite publicar a partir de uma branch, sem expor os rascunhos **no site**?
+      2. Escreva os comandos para registrar a mudança e enviar o projeto.
+      3. Que opções você escolhe na tela **Pages**?
+      4. Os rascunhos ficam mesmo privados? Explique.
+      5. Cite três verificações a fazer depois da publicação.
+
+      Exemplo de verificação: "abrir o site em uma janela anônima".
+    hints:
+      - Ao publicar a partir de uma branch, o GitHub Pages oferece duas pastas possíveis, a raiz e mais uma.
+      - "`git mv` renomeia uma pasta e já prepara a mudança para o commit."
+      - Pense na diferença entre o que aparece no site e o que qualquer pessoa vê no repositório público.
+    solution: |
+      1. Renomear `site` para `docs`. O GitHub Pages aceita a raiz ou a pasta `/docs`. Com a segunda, só o conteúdo dela vai para o site.
+
+      2. Na pasta do projeto:
+
+      ```bash
+      git mv site docs
+      git commit -m "Move o site para a pasta docs"
+      git remote add origin https://github.com/ana-exemplo/portfolio.git
+      git push -u origin main
+      ```
+
+      3. Em **Settings** e **Pages**: **Deploy from a branch**, branch `main`, pasta `/docs`, e salvar. O endereço será `https://ana-exemplo.github.io/portfolio/`, sem `docs` no caminho.
+
+      4. Não. Eles não aparecem no site, mas o repositório é público, e qualquer pessoa pode ler `rascunhos/ideias.txt` no GitHub. Para mantê-los privados, eles não deveriam estar em nenhum commit enviado. Como já estão no histórico, retirá-los agora só em um novo commit não os esconderia. Uma saída simples, já que o remoto está vazio, é criar um repositório novo só com o site.
+
+      5. Exemplos: abrir o endereço em uma janela anônima; procurar respostas 404 na aba Rede; seguir todos os links; testar no celular; conferir se o endereço usa `https`.

@@ -1,0 +1,246 @@
+quiz:
+  - id: quem-vence
+    prompt: >-
+      Para o mesmo link, o CSS tem `nav ul li a { color: gray; }` e, antes dela no arquivo,
+      `.atual { color: green; }`. O link tem a classe `atual`. Qual é a cor?
+    options:
+      - Cinza, porque o seletor tem quatro elementos
+      - Verde, porque uma classe vence só elementos
+      - Cinza, porque a regra está depois no arquivo
+      - Verde, porque o seletor é o mais curto
+    answerIndex: 1
+    explanation: >-
+      As especificidades são (0, 0, 4) e (0, 1, 0). A comparação das classes vem antes da dos
+      elementos, então `.atual` vence. A ordem no arquivo só desempata, e aqui não há empate.
+  - id: o-que-herda
+    prompt: >-
+      Um `section` recebe `color: navy` e `border: 1px solid navy`. Dentro dele há um `p` sem nenhuma
+      regra própria. O que acontece com o parágrafo?
+    options:
+      - Fica com o texto azul e com a borda
+      - Fica sem o texto azul e com a borda
+      - Fica sem o texto azul e sem a borda
+      - Fica com o texto azul e sem a borda
+    answerIndex: 3
+    explanation: >-
+      `color` é herdada e `border` não. Se as bordas fossem herdadas, cada elemento interno
+      desenharia a sua. As propriedades de texto são herdadas para que você as defina uma só vez.
+  - id: herdado-contra-regra
+    prompt: >-
+      O CSS tem `#painel { color: black; }` e `p { color: teal; }`. Um `p` está dentro de `#painel`.
+      Qual é a cor do texto?
+    options:
+      - Verde-azulado, porque a regra atinge o próprio `p`
+      - Preto, porque um `id` vence um elemento
+      - Preto, porque o pai sempre vence o filho
+      - Verde-azulado, porque a regra veio por último
+    answerIndex: 0
+    explanation: >-
+      A regra do `id` se aplica a `#painel`, e o parágrafo só receberia o preto por herança. Qualquer
+      regra que atinja diretamente o elemento vence um valor herdado. Comparar as especificidades
+      aqui é o engano comum: as regras escolhem elementos diferentes.
+  - id: endereco-do-fundo
+    prompt: >-
+      O arquivo `css/estilo.css` usa como fundo a imagem `imagens/topo.jpg`. As pastas `css` e
+      `imagens` estão lado a lado, junto do `index.html`. Qual valor funciona?
+    options:
+      - '`url("imagens/topo.jpg")`'
+      - '`url("css/imagens/topo.jpg")`'
+      - '`url("../imagens/topo.jpg")`'
+      - '`url("../css/topo.jpg")`'
+    answerIndex: 2
+    explanation: >-
+      O endereço é relativo ao arquivo CSS. A partir da pasta `css`, é preciso subir um nível e entrar
+      em `imagens`. O caminho `imagens/topo.jpg` serviria no HTML, mas no CSS levaria a
+      `css/imagens/topo.jpg`.
+  - id: altura-da-linha
+    prompt: >-
+      O `body` tem `font-size: 16px` e `line-height: 1.5`. Um `h1` dentro dele tem `font-size: 40px`
+      e nenhuma altura de linha própria. Qual é a altura da linha do `h1`?
+    options: ["24px", "40px", "56px", "60px"]
+    answerIndex: 3
+    explanation: >-
+      Sem unidade, o que se herda é o fator 1,5, aplicado ao tamanho do próprio `h1`: 40 × 1,5 é 60.
+      O valor 24px seria herdado se a altura tivesse sido definida com unidade no `body`, e as linhas
+      do título ficariam sobrepostas.
+code:
+  - id: conflito-no-menu
+    language: html
+    title: A regra que perde
+    prompt: >-
+      O link da página atual deveria ter a cor `#0b57d0`, mas aparece cinza como os outros. Corrija só
+      o CSS: o link com a classe `atual` fica com `#0b57d0`, os demais links do menu continuam com
+      `#4b5563`, e não vale usar `!important`. Exemplo: entre `#aviso p` e `.novo`, vence a primeira,
+      porque tem um `id`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Biblioteca</title>
+          <style>
+            #menu a { color: #4b5563; }
+            .atual { color: #0b57d0; }
+          </style>
+        </head>
+        <body>
+          <nav id="menu">
+            <a href="#inicio">Início</a>
+            <a href="#acervo" class="atual">Acervo</a>
+            <a href="#contato">Contato</a>
+          </nav>
+        </body>
+      </html>
+    hints:
+      - Calcule a especificidade das duas regras. Em qual das três contagens está a primeira diferença?
+      - Você pode baixar a especificidade da primeira regra ou aumentar a da segunda.
+      - A primeira regra pode escolher os links pelo elemento `nav`, sem citar o `id`.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Biblioteca</title>
+          <style>
+            nav a { color: #4b5563; }
+            .atual { color: #0b57d0; }
+          </style>
+        </head>
+        <body>
+          <nav id="menu">
+            <a href="#inicio">Início</a>
+            <a href="#acervo" class="atual">Acervo</a>
+            <a href="#contato">Contato</a>
+          </nav>
+        </body>
+      </html>
+    solutionExplanation: >-
+      `nav a` tem especificidade (0, 0, 2) e perde para `.atual`, com (0, 1, 0). Escrever
+      `#menu .atual` também resolve, mas mantém o `id` no estilo e dificulta a próxima mudança.
+    tests:
+      - kind: assertion
+        name: link atual
+        code: |
+          const atual = document.querySelector("nav a.atual");
+          check(atual !== null, "Mantenha a classe atual no link Acervo.");
+          check(getComputedStyle(atual).color === "rgb(11, 87, 208)", "O link atual deve ter a cor #0b57d0.");
+      - kind: assertion
+        name: demais links
+        code: |
+          const outros = [...document.querySelectorAll("nav a:not(.atual)")];
+          check(outros.length === 2 && outros.every((link) => getComputedStyle(link).color === "rgb(75, 85, 99)"), "Os outros dois links devem continuar com a cor #4b5563.");
+      - kind: assertion
+        name: sem atalhos
+        code: |
+          const css = [...document.querySelectorAll("style")].map((item) => item.textContent.replace(/\/\*[\s\S]*?\*\//g, "")).join("\n");
+          check(!/!\s*important/i.test(css), "Resolva sem usar !important.");
+          check(!document.querySelector("nav [style]"), "Resolva no elemento style, sem o atributo style nos links.");
+  - id: capa-legivel
+    language: html
+    title: Capa e texto legíveis
+    prompt: >-
+      Ajuste o CSS. No `body`, a altura da linha deve ser `1.6`. O botão deve herdar a fonte da página.
+      A `.capa` deve ter a cor de fundo `#1b2a41`, um degradê linear como imagem de fundo e texto
+      branco. O parágrafo dentro de `article` deve ter largura máxima de `60ch`. Exemplo de degradê:
+      `background-image: linear-gradient(#1b2a41, #324a5f);`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Mostra de projetos</title>
+          <style>
+            body {
+              font-family: Georgia, serif;
+              font-size: 18px;
+              line-height: 18px;
+            }
+            .capa {
+              background: #cbd5e1;
+              color: #f8fafc;
+              padding: 32px;
+            }
+          </style>
+        </head>
+        <body>
+          <header class="capa">
+            <h1>Mostra de projetos</h1>
+            <button type="button">Quero participar</button>
+          </header>
+          <article>
+            <p>As equipes apresentam os trabalhos do semestre, respondem a perguntas e recebem sugestões de quem visita a mostra.</p>
+          </article>
+        </body>
+      </html>
+    hints:
+      - A altura da linha não leva unidade. Assim, cada elemento calcula a sua.
+      - O botão tem uma fonte dada pelo navegador. Escreva uma regra para `button` que peça a herança.
+      - Defina a cor e a imagem do fundo em propriedades separadas. Se usar a forma curta `background`, ela apaga o que veio antes.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Mostra de projetos</title>
+          <style>
+            body {
+              font-family: Georgia, serif;
+              font-size: 18px;
+              line-height: 1.6;
+            }
+            button { font: inherit; }
+            .capa {
+              background-color: #1b2a41;
+              background-image: linear-gradient(#1b2a41, #324a5f);
+              color: white;
+              padding: 32px;
+            }
+            article p { max-width: 60ch; }
+          </style>
+        </head>
+        <body>
+          <header class="capa">
+            <h1>Mostra de projetos</h1>
+            <button type="button">Quero participar</button>
+          </header>
+          <article>
+            <p>As equipes apresentam os trabalhos do semestre, respondem a perguntas e recebem sugestões de quem visita a mostra.</p>
+          </article>
+        </body>
+      </html>
+    solutionExplanation: >-
+      Com o fator 1.6, o título grande ganha uma linha proporcional. `font: inherit` faz o botão
+      seguir a fonte do `body`. A cor de fundo permanece como garantia se a imagem não puder ser
+      desenhada, e o texto branco tem bom contraste com os dois tons do degradê.
+    tests:
+      - kind: assertion
+        name: altura da linha
+        code: |
+          const fator = (seletor) => {
+            const estilo = getComputedStyle(document.querySelector(seletor));
+            return parseFloat(estilo.lineHeight) / parseFloat(estilo.fontSize);
+          };
+          check(Math.abs(fator("body") - 1.6) < 0.02, "A altura da linha do body deve ser 1.6.");
+          check(Math.abs(fator("h1") - 1.6) < 0.02, "O h1 deve herdar o fator 1.6. Use o valor sem unidade.");
+      - kind: assertion
+        name: fonte do botão
+        code: |
+          const fonte = (seletor) => getComputedStyle(document.querySelector(seletor)).fontFamily;
+          check(fonte("button") === fonte("body"), "O botão deve herdar a fonte da página.");
+      - kind: assertion
+        name: capa
+        code: |
+          const capa = getComputedStyle(document.querySelector(".capa"));
+          check(capa.backgroundColor === "rgb(27, 42, 65)", "A cor de fundo da capa deve ser #1b2a41.");
+          check(capa.backgroundImage.includes("linear-gradient"), "A capa precisa de um degradê linear como imagem de fundo.");
+          check(capa.color === "rgb(255, 255, 255)", "O texto da capa deve ser branco.");
+      - kind: assertion
+        name: largura do parágrafo
+        code: |
+          const paragrafo = document.querySelector("article p");
+          const obtida = parseFloat(getComputedStyle(paragrafo).maxWidth);
+          const anterior = paragrafo.style.maxWidth;
+          paragrafo.style.maxWidth = "60ch";
+          const esperada = parseFloat(getComputedStyle(paragrafo).maxWidth);
+          paragrafo.style.maxWidth = anterior;
+          check(Math.abs(obtida - esperada) < 1, "O parágrafo do artigo deve ter max-width de 60ch.");

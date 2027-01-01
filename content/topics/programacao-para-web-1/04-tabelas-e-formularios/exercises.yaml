@@ -1,0 +1,253 @@
+quiz:
+  - id: campo-que-nao-chega
+    prompt: >-
+      Um formulário tem o campo `<input id="cidade" type="text" required>`. A pessoa preenche e
+      envia, mas o servidor não recebe a cidade. Qual é a causa?
+    options:
+      - O tipo `text` não aceita nomes de cidades
+      - Falta o atributo `value` com o texto padrão
+      - Falta o atributo `name` no campo
+      - O `required` só funciona com o método `get`
+    answerIndex: 2
+    explanation: >-
+      Só campos com `name` entram no envio. O `id` serve para o rótulo e para a página, e não
+      substitui o `name`. O `value` inicial é opcional, porque o valor enviado é o que foi digitado.
+  - id: tabela-ou-nao
+    prompt: Em qual destes casos uma tabela é a marcação adequada?
+    options:
+      - Notas de cada estudante em quatro avaliações
+      - Menu e conteúdo da página, lado a lado
+      - Três fotos alinhadas na mesma linha
+      - Rótulos e campos de um formulário de contato
+    answerIndex: 0
+    explanation: >-
+      Cada nota depende da linha, que é o estudante, e da coluna, que é a avaliação. Os outros casos
+      são de posição na tela, resolvida com CSS. Alinhar campos de formulário com tabela é um hábito
+      antigo que atrapalha a adaptação ao celular.
+  - id: validacao-no-navegador
+    prompt: >-
+      O campo de quantidade tem `min="1"` e `max="5"`. O servidor pode considerar garantido que
+      receberá um número de 1 a 5?
+    options:
+      - Sim, pois o navegador bloqueia valores fora da faixa
+      - Sim, desde que o formulário use o método `post`
+      - Não, porque `min` e `max` só mudam a aparência
+      - Não, porque a requisição pode ser feita sem essa verificação
+    answerIndex: 3
+    explanation: >-
+      A verificação do navegador ajuda quem preenche, mas pode ser retirada ou contornada por outro
+      programa. O servidor precisa conferir de novo. `min` e `max` não são só aparência: eles barram o
+      envio comum.
+  - id: grupo-de-radio
+    prompt: >-
+      Em uma pergunta com três botões de rádio, a pessoa consegue marcar os três ao mesmo tempo. O que
+      corrigir?
+    options:
+      - Usar o mesmo `id` nos três
+      - Usar o mesmo `name` nos três
+      - Usar o mesmo `value` nos três
+      - Usar o mesmo `label` para os três
+    answerIndex: 1
+    explanation: >-
+      O navegador agrupa os botões de rádio pelo `name`. O `value` deve ser diferente, pois informa
+      qual opção foi escolhida, e o `id` nunca pode se repetir na página.
+  - id: metodo-da-busca
+    prompt: >-
+      Uma busca de livros deve permitir que a pessoa copie o endereço do resultado e o envie a um
+      colega. Qual método usar no formulário e por quê?
+    options:
+      - "`post`, porque o corpo da requisição aceita textos maiores"
+      - "`post`, porque uma busca envia dados ao servidor"
+      - "`get`, porque os valores ficam no endereço da página"
+      - "`get`, porque esse método cifra o termo pesquisado"
+    answerIndex: 2
+    explanation: >-
+      Com `get`, o termo aparece na consulta da URL, como `/busca?termo=web`, e o endereço reproduz o
+      resultado. Enviar dados não obriga a usar `post`: ele é indicado quando algo será criado ou
+      alterado. Nenhum método cifra os dados; quem faz isso é o HTTPS.
+code:
+  - id: tabela-de-monitorias
+    language: html
+    title: Tabela de monitorias
+    prompt: >-
+      Transforme a lista em uma tabela com a legenda `Monitorias` e três colunas, com os cabeçalhos
+      Matéria, Dia e Vagas. Haverá duas linhas de dados: Web, Terça, 12 e Banco de Dados, Sexta, 8. O
+      nome da matéria é o cabeçalho da linha. Use `thead`, `tbody` e `scope`. Exemplo de cabeçalho de
+      coluna: `<th scope="col">Dia</th>`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Monitorias</title>
+          <style>
+            table { border-collapse: collapse; }
+            th, td { border: 1px solid #667; padding: 8px; text-align: left; }
+          </style>
+        </head>
+        <body>
+          <h1>Atendimento</h1>
+          <ul>
+            <li>Web, Terça, 12 vagas</li>
+            <li>Banco de Dados, Sexta, 8 vagas</li>
+          </ul>
+        </body>
+      </html>
+    hints:
+      - Comece pela estrutura, com `table`, `caption`, `thead` e `tbody`, e só depois preencha as linhas.
+      - A linha do `thead` tem três `th`. Cada linha do `tbody` tem um `th` seguido de dois `td`.
+      - Nos cabeçalhos de coluna, `scope` vale `col`. No nome de cada matéria, vale `row`.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Monitorias</title>
+          <style>
+            table { border-collapse: collapse; }
+            th, td { border: 1px solid #667; padding: 8px; text-align: left; }
+          </style>
+        </head>
+        <body>
+          <h1>Atendimento</h1>
+          <table>
+            <caption>Monitorias</caption>
+            <thead>
+              <tr>
+                <th scope="col">Matéria</th>
+                <th scope="col">Dia</th>
+                <th scope="col">Vagas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Web</th>
+                <td>Terça</td>
+                <td>12</td>
+              </tr>
+              <tr>
+                <th scope="row">Banco de Dados</th>
+                <td>Sexta</td>
+                <td>8</td>
+              </tr>
+            </tbody>
+          </table>
+        </body>
+      </html>
+    solutionExplanation: >-
+      Cada valor passa a ter dois cabeçalhos, o da coluna e o da linha, e por isso um leitor de tela
+      consegue dizer a que se refere o 12. A palavra vagas saiu das células porque já está no
+      cabeçalho.
+    tests:
+      - kind: assertion
+        name: legenda
+        code: |
+          check(document.querySelector("table > caption")?.textContent.trim() === "Monitorias", "A tabela precisa de um caption com o texto Monitorias.");
+      - kind: assertion
+        name: cabeçalhos das colunas
+        code: |
+          const titulos = [...document.querySelectorAll("thead th")];
+          check(titulos.map((item) => item.textContent.trim()).join("|") === "Matéria|Dia|Vagas", "O thead deve ter os cabeçalhos Matéria, Dia e Vagas.");
+          check(titulos.every((item) => item.getAttribute("scope") === "col"), "Cada cabeçalho de coluna precisa de scope igual a col.");
+      - kind: assertion
+        name: dados
+        code: |
+          const linhas = [...document.querySelectorAll("tbody tr")].map((linha) => [...linha.children].map((celula) => celula.textContent.trim()).join("|"));
+          check(linhas.length === 2, "O tbody deve ter duas linhas.");
+          check(linhas.includes("Web|Terça|12"), "Falta a linha com Web, Terça e 12.");
+          check(linhas.includes("Banco de Dados|Sexta|8"), "Falta a linha com Banco de Dados, Sexta e 8.");
+      - kind: assertion
+        name: cabeçalhos das linhas
+        code: |
+          const linhas = [...document.querySelectorAll("tbody tr")];
+          check(linhas.length > 0 && linhas.every((linha) => linha.firstElementChild?.matches("th[scope='row']")), "Em cada linha, a matéria deve ser um th com scope igual a row.");
+  - id: formulario-de-inscricao
+    language: html
+    title: Formulário de inscrição
+    prompt: >-
+      Conserte o formulário. Ele deve usar o método `post`. Os campos de nome e e-mail precisam de
+      rótulo ligado ao campo, de `name` com os valores `nome` e `email` e de preenchimento
+      obrigatório, e o e-mail deve usar o tipo próprio. Os dois botões de rádio devem formar um só
+      grupo, chamado `turno`, com os valores `manha` e `noite`, dentro de um `fieldset` com legenda.
+      Exemplo de ligação: `<label for="nome">Nome</label>` com `<input id="nome">`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Inscrição</title>
+        </head>
+        <body>
+          <h1>Inscrição na monitoria</h1>
+          <form action="/inscricoes">
+            <p>Nome <input type="text"></p>
+            <p>E-mail <input type="text"></p>
+            <p>Turno</p>
+            <label><input type="radio" name="manha"> Manhã</label>
+            <label><input type="radio" name="noite"> Noite</label>
+            <button type="submit">Enviar inscrição</button>
+          </form>
+        </body>
+      </html>
+    hints:
+      - O texto ao lado do campo ainda não é um rótulo. Qual elemento cria a ligação entre os dois?
+      - O servidor identifica os valores pelo `name`. Para os dois botões de rádio, ele é o mesmo, e o que muda é o `value`.
+      - A palavra Turno vira o conteúdo de `legend`, o primeiro elemento dentro do `fieldset`.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Inscrição</title>
+        </head>
+        <body>
+          <h1>Inscrição na monitoria</h1>
+          <form action="/inscricoes" method="post">
+            <p>
+              <label for="nome">Nome</label>
+              <input id="nome" name="nome" type="text" autocomplete="name" required>
+            </p>
+            <p>
+              <label for="email">E-mail</label>
+              <input id="email" name="email" type="email" autocomplete="email" required>
+            </p>
+            <fieldset>
+              <legend>Turno</legend>
+              <label><input type="radio" name="turno" value="manha"> Manhã</label>
+              <label><input type="radio" name="turno" value="noite"> Noite</label>
+            </fieldset>
+            <button type="submit">Enviar inscrição</button>
+          </form>
+        </body>
+      </html>
+    solutionExplanation: >-
+      `for` e `id` ligam o rótulo ao campo, e `name` dá nome ao valor enviado. O mesmo `name` nos
+      botões de rádio garante uma única escolha. `autocomplete` não era exigido, mas permite que o
+      navegador preencha dados já conhecidos.
+    tests:
+      - kind: assertion
+        name: método de envio
+        code: |
+          check(document.querySelector("form")?.method === "post", "O formulário deve usar o método post.");
+      - kind: assertion
+        name: campos de nome e e-mail
+        code: |
+          for (const nome of ["nome", "email"]) {
+            const campo = document.querySelector(`form input[name="${nome}"]`);
+            check(campo !== null, "Falta um campo com name igual a " + nome + ".");
+            check(campo.labels.length > 0 && campo.labels[0].textContent.trim() !== "", "O campo " + nome + " precisa de um label ligado a ele.");
+            check(campo.required, "O campo " + nome + " deve ser obrigatório.");
+          }
+      - kind: assertion
+        name: tipo do e-mail
+        code: |
+          check(document.querySelector("input[name='email']")?.type === "email", "O campo de e-mail deve ter o tipo email.");
+      - kind: assertion
+        name: grupo de turno
+        code: |
+          const opcoes = [...document.querySelectorAll("input[type='radio']")];
+          check(opcoes.length === 2 && opcoes.every((opcao) => opcao.name === "turno"), "Os dois botões de rádio devem ter name igual a turno.");
+          check(opcoes.map((opcao) => opcao.value).sort().join("|") === "manha|noite", "Os valores devem ser manha e noite.");
+          const grupo = opcoes[0].closest("fieldset");
+          check(grupo !== null && grupo.contains(opcoes[1]), "Coloque os dois botões de rádio no mesmo fieldset.");
+          check((grupo.querySelector("legend")?.textContent ?? "").trim() !== "", "O fieldset precisa de uma legend com texto.");

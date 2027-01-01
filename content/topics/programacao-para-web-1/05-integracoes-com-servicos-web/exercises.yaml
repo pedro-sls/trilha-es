@@ -1,0 +1,220 @@
+quiz:
+  - id: iframe-ou-script
+    prompt: >-
+      Um serviço oferece o mesmo mapa em um `iframe` ou por meio de um `script` dele na sua página.
+      Quanto à segurança, qual é a diferença?
+    options:
+      - O script roda na sua página e pode ler o que há nela; o `iframe` de outro site fica isolado
+      - O `iframe` pode alterar todo o seu HTML; o script só desenha a área do mapa
+      - Não há diferença, pois os dois baixam arquivos do mesmo serviço
+      - O script é mais seguro, porque o navegador revisa o código antes de executar
+    answerIndex: 0
+    explanation: >-
+      Um script de terceiros tem os mesmos poderes que o seu código na página. O `iframe` de outra
+      origem mostra o conteúdo sem dar a ele acesso ao HTML em volta. O navegador não avalia se um
+      script é bem-intencionado.
+  - id: parametro-cortado
+    prompt: >-
+      O link `https://wa.me/?text=Compre 1&leve 2` prepara uma mensagem só com "Compre 1". Por quê?
+    options:
+      - O WhatsApp limita a mensagem a uma oferta
+      - O espaço encerrou a URL logo depois do número
+      - O `&` deu início a outro parâmetro da consulta
+      - O número 2 precisava estar escrito por extenso
+    answerIndex: 2
+    explanation: >-
+      Na consulta, `&` separa parâmetros, e o texto termina ali. Codificado como `%26`, ele passa a
+      fazer parte da mensagem. O espaço também deve ser codificado, mas não foi ele que cortou o
+      texto: a palavra depois do primeiro espaço apareceu.
+  - id: titulo-do-iframe
+    prompt: Para que serve o atributo `title` em um `iframe` com um vídeo?
+    options:
+      - Mostrar o título em letras grandes acima do vídeo
+      - Dizer ao leitor de tela o que há dentro do quadro
+      - Escolher qual vídeo será carregado do serviço
+      - Definir o título da aba enquanto o vídeo toca
+    answerIndex: 1
+    explanation: >-
+      Quem não vê a tela decide se entra no quadro pelo nome dele. O `title` não aparece como texto
+      acima do vídeo, e a escolha do vídeo é feita no `src`.
+  - id: imagem-da-previa
+    prompt: >-
+      A prévia nas redes sociais mostra o título certo, mas nenhuma imagem. A marcação é
+      `<meta property="og:image" content="imagens/capa.jpg">`. Qual é a correção mais indicada?
+    options:
+      - Trocar `property` por `alt` na marcação
+      - Mover a marcação para dentro do `body`
+      - Exibir a mesma imagem no topo da página
+      - Usar o endereço absoluto da imagem, com `https`
+    answerIndex: 3
+    explanation: >-
+      O serviço lê a marcação fora da sua página e pode não saber completar um endereço relativo. As
+      marcações Open Graph ficam no `head`, e a imagem não precisa estar visível na página.
+  - id: escolha-mais-leve
+    prompt: >-
+      O rodapé precisa dar acesso ao perfil da empresa em uma rede social. Qual opção atende com menor
+      custo para o visitante?
+    options:
+      - Um script que mostra as últimas postagens
+      - Um `iframe` com o perfil completo da empresa
+      - Um link com o nome da rede e da empresa
+      - Um script que conta os seguidores do perfil
+    answerIndex: 2
+    explanation: >-
+      O link dá o acesso pedido, não baixa nada de terceiros e não envia dados do visitante antes do
+      clique. As demais opções só se justificam se o conteúdo extra for necessário na página.
+code:
+  - id: video-incorporado
+    language: html
+    title: Vídeo com nome e proporção
+    prompt: >-
+      A página usa o endereço comum do vídeo, que não pode ser incorporado. Troque o `src` pelo
+      endereço de incorporação do mesmo vídeo, cujo código é `abc123XYZ_0`, em
+      `www.youtube-nocookie.com` ou `www.youtube.com`. Dê ao quadro o `title` `Palestra de abertura`,
+      adie o carregamento com `loading` e faça o quadro ocupar toda a largura de `main`, na proporção
+      16 por 9. O código é fictício e a página roda sem internet, então o quadro ficará vazio.
+      Exemplo de proporção quadrada em CSS: `aspect-ratio: 1 / 1;`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Semana de Tecnologia</title>
+          <style>
+            main { width: 480px; }
+            iframe { border: 0; background: #dde; }
+          </style>
+        </head>
+        <body>
+          <main>
+            <h1>Semana de Tecnologia</h1>
+            <iframe src="https://www.youtube.com/watch?v=abc123XYZ_0"></iframe>
+          </main>
+        </body>
+      </html>
+    hints:
+      - "No endereço de incorporação, `/watch?v=` dá lugar a `/embed/`, seguido do código do vídeo."
+      - O nome e o carregamento adiado são atributos do `iframe`. A largura e a proporção ficam na regra CSS que já existe.
+      - "Com `width: 100%` e `aspect-ratio: 16 / 9`, deixe a altura automática para o navegador calculá-la."
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Semana de Tecnologia</title>
+          <style>
+            main { width: 480px; }
+            iframe {
+              border: 0;
+              background: #dde;
+              width: 100%;
+              height: auto;
+              aspect-ratio: 16 / 9;
+            }
+          </style>
+        </head>
+        <body>
+          <main>
+            <h1>Semana de Tecnologia</h1>
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/abc123XYZ_0"
+              title="Palestra de abertura"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </main>
+        </body>
+      </html>
+    solutionExplanation: >-
+      O endereço com `/embed/` devolve só o reprodutor, feito para ficar dentro de outras páginas.
+      Como a largura é 480 pixels e a proporção é 16 por 9, a altura calculada é 270 pixels. Sem a
+      proporção, o quadro teria a altura padrão de 150 pixels.
+    tests:
+      - kind: assertion
+        name: endereço de incorporação
+        code: |
+          const quadro = document.querySelector("iframe");
+          check(quadro !== null, "Mantenha o iframe na página.");
+          const endereco = quadro.getAttribute("src") ?? "";
+          check(/^https:\/\/www\.youtube(-nocookie)?\.com\/embed\/abc123XYZ_0(\?.*)?$/.test(endereco.trim()), "O src deve ser o endereço de incorporação do vídeo abc123XYZ_0.");
+      - kind: assertion
+        name: nome do quadro
+        code: |
+          check(document.querySelector("iframe")?.title.trim() === "Palestra de abertura", "O iframe precisa do title Palestra de abertura.");
+      - kind: assertion
+        name: carregamento adiado
+        code: |
+          check(document.querySelector("iframe")?.getAttribute("loading") === "lazy", "Use loading igual a lazy.");
+      - kind: assertion
+        name: largura e proporção
+        code: |
+          const caixa = document.querySelector("iframe").getBoundingClientRect();
+          const largura = document.querySelector("main").clientWidth;
+          check(Math.abs(caixa.width - largura) <= 1, "O iframe deve ocupar toda a largura de main.");
+          check(Math.abs(caixa.width / caixa.height - 16 / 9) < 0.03, "A proporção do iframe deve ser 16 por 9.");
+  - id: link-de-compartilhamento
+    language: html
+    title: Link de compartilhamento
+    prompt: >-
+      O link do WhatsApp corta a mensagem, porque ela não foi codificada. Corrija o `href` para que a
+      conversa receba o texto exato `Inscreva-se: https://evento.example/?turma=1&dia=2`. O link deve
+      abrir em outra aba, com `rel="noopener"`, e o texto visível deve dizer onde será feito o
+      compartilhamento. Exemplo: o valor `a&b=c` codificado é `a%26b%3Dc`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Inscrições</title>
+        </head>
+        <body>
+          <h1>Inscrições abertas</h1>
+          <a id="compartilhar" href="https://wa.me/?text=Inscreva-se: https://evento.example/?turma=1&dia=2">Enviar</a>
+        </body>
+      </html>
+    hints:
+      - Só o que vem depois de `text=` precisa ser codificado. O começo do endereço fica como está.
+      - "O `&` da mensagem vira `%26`. Troque também o espaço, os dois-pontos, as barras, a interrogação e os sinais de igual."
+      - A nova aba depende de `target`. O texto visível pode mencionar WhatsApp.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Inscrições</title>
+        </head>
+        <body>
+          <h1>Inscrições abertas</h1>
+          <a
+            id="compartilhar"
+            href="https://wa.me/?text=Inscreva-se%3A%20https%3A%2F%2Fevento.example%2F%3Fturma%3D1%26dia%3D2"
+            target="_blank"
+            rel="noopener"
+          >Compartilhar no WhatsApp (abre em outra aba)</a>
+        </body>
+      </html>
+    solutionExplanation: >-
+      Codificado, o `&` deixa de separar parâmetros e volta a ser um caractere da mensagem. O serviço
+      decodifica o valor e recebe o texto completo. O `:` e a `/` até funcionariam sem codificação
+      neste ponto da URL, mas codificar o valor inteiro evita ter de lembrar as exceções.
+    tests:
+      - kind: assertion
+        name: mensagem completa
+        code: |
+          const link = document.querySelector("#compartilhar");
+          check(link !== null, "Mantenha o link com id compartilhar.");
+          const endereco = new URL(link.href);
+          check(["wa.me", "api.whatsapp.com"].includes(endereco.hostname), "O link deve continuar levando ao WhatsApp.");
+          const mensagem = endereco.searchParams.get("text");
+          check(mensagem === "Inscreva-se: https://evento.example/?turma=1&dia=2", "A mensagem recebida seria: " + mensagem);
+      - kind: assertion
+        name: nova aba
+        code: |
+          const link = document.querySelector("#compartilhar");
+          check(link.target === "_blank", "O link deve abrir em outra aba.");
+          check(link.relList.contains("noopener") || link.relList.contains("noreferrer"), "Acrescente rel com o valor noopener.");
+      - kind: assertion
+        name: texto do link
+        code: |
+          check(/whatsapp|zap/i.test(document.querySelector("#compartilhar").textContent), "O texto visível deve dizer que o compartilhamento é pelo WhatsApp.");

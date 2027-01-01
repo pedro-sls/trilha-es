@@ -1,0 +1,274 @@
+quiz:
+  - id: ordem-das-media-queries
+    prompt: >-
+      Um arquivo tem, nesta ordem, a base com 1 coluna, `@media (min-width: 900px)` com 3 colunas e
+      `@media (min-width: 600px)` com 2 colunas. Os seletores são iguais. Quantas colunas aparecem em
+      uma página de 1200px?
+    options:
+      - 3, porque 900px está mais perto de 1200px
+      - 1, porque duas condições ao mesmo tempo se anulam
+      - 2, porque a última regra verdadeira vence
+      - 3, porque o maior valor de `min-width` vence
+    answerIndex: 2
+    explanation: >-
+      As duas condições são verdadeiras, e a media query não aumenta a especificidade. No empate, vale
+      a que vem por último, a de 2 colunas. O navegador não compara os valores de `min-width`, e por
+      isso as regras devem ir da menor para a maior.
+  - id: celular-com-pagina-encolhida
+    prompt: >-
+      Estreitando a janela no computador, a página se adapta. No celular, ela aparece inteira, com
+      letras minúsculas. Qual é a causa mais provável?
+    options:
+      - Falta o `meta` de viewport no `head`
+      - Celulares não aplicam media queries
+      - O CSS usa `min-width` em vez de `max-width`
+      - A página tem imagens em alta resolução
+    answerIndex: 0
+    explanation: >-
+      Sem o `meta`, o celular desenha a página como se a tela tivesse cerca de 980px e depois a
+      encolhe. As media queries funcionam no celular, mas recebem essa largura simulada.
+  - id: base-mobile-first
+    prompt: Em um CSS mobile-first, o que fica fora das media queries?
+    options:
+      - Só as cores e as fontes, sem nenhum layout
+      - O layout do monitor, desfeito depois com `max-width`
+      - Uma cópia de cada regra que está nas media queries
+      - Os estilos que já atendem à tela estreita
+    answerIndex: 3
+    explanation: >-
+      A base funciona sozinha na tela estreita, e cada `min-width` acrescenta o que o espaço extra
+      permite. Partir do monitor e desfazer com `max-width` é o caminho inverso. A base não se limita
+      a cores: ela também define o layout de uma coluna.
+  - id: limite-ou-exigencia
+    prompt: >-
+      Uma área tem `width: 100%` e `max-width: 800px`. Qual é a largura dela em um espaço de 500px e
+      em um de 1200px?
+    options:
+      - 800px e 800px
+      - 500px e 800px
+      - 500px e 1200px
+      - 800px e 1200px
+    answerIndex: 1
+    explanation: >-
+      A área ocupa todo o espaço até o limite. Em 500px, o limite não interfere. Em 1200px, ela para
+      em 800px. A resposta com 800px nos dois casos descreve `width: 800px`, que criaria rolagem no
+      espaço menor.
+  - id: colunas-automaticas
+    prompt: >-
+      Uma grade usa `repeat(auto-fit, minmax(200px, 1fr))` com `gap: 20px`. Quantas colunas cabem em
+      um espaço de 640px?
+    options: ["4", "2", "3", "1"]
+    answerIndex: 2
+    explanation: >-
+      Três colunas de 200px com dois intervalos de 20px somam 640, o espaço exato. Quatro exigiriam
+      860px. Quem esquece os intervalos também chega a 3 aqui, mas erraria com 639px, em que só
+      cabem duas.
+code:
+  - id: grade-mobile-first
+    language: html
+    title: Grade mobile-first
+    prompt: >-
+      Reescreva a grade no modo mobile-first, com `display: grid`. Ela deve ter 1 coluna por padrão, 2
+      colunas de mesma largura a partir de 600px e 3 a partir de 900px, com media queries de largura
+      mínima. Inclua também o `meta` de viewport com `width=device-width`. Os testes simulam várias
+      larguras, então o tamanho da sua janela não importa. Exemplo de condição:
+      `@media (min-width: 700px)`.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <title>Acervo</title>
+          <style>
+            .livros {
+              display: grid;
+              grid-template-columns: repeat(3, 1fr);
+              gap: 16px;
+            }
+            .livro { background-color: #e2e8f0; padding: 12px; }
+          </style>
+        </head>
+        <body>
+          <h1>Acervo</h1>
+          <main class="livros">
+            <article class="livro">Algoritmos</article>
+            <article class="livro">Redes</article>
+            <article class="livro">Bancos de dados</article>
+            <article class="livro">Testes</article>
+          </main>
+        </body>
+      </html>
+    hints:
+      - A regra de base atende à tela estreita. Quantas colunas ela deve ter?
+      - As três colunas passam para dentro de uma media query. Falta criar a do tamanho intermediário.
+      - A media query de 600px vem antes da de 900px. Na ordem inversa, a tela larga ficaria com 2 colunas.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Acervo</title>
+          <style>
+            .livros {
+              display: grid;
+              gap: 16px;
+            }
+            .livro { background-color: #e2e8f0; padding: 12px; }
+
+            @media (min-width: 600px) {
+              .livros { grid-template-columns: repeat(2, 1fr); }
+            }
+
+            @media (min-width: 900px) {
+              .livros { grid-template-columns: repeat(3, 1fr); }
+            }
+          </style>
+        </head>
+        <body>
+          <h1>Acervo</h1>
+          <main class="livros">
+            <article class="livro">Algoritmos</article>
+            <article class="livro">Redes</article>
+            <article class="livro">Bancos de dados</article>
+            <article class="livro">Testes</article>
+          </main>
+        </body>
+      </html>
+    solutionExplanation: >-
+      Sem colunas definidas, o grid empilha os itens em uma só, que é o que a tela estreita pede. Cada
+      media query acrescenta colunas, e a ordem crescente garante que a de 900px vença quando as duas
+      valem.
+    tests:
+      - kind: assertion
+        name: viewport
+        code: |
+          const metas = [...document.querySelectorAll("meta[name='viewport']")];
+          check(metas.some((meta) => /width\s*=\s*device-width/.test(meta.content)), "Falta o meta de viewport com width=device-width.");
+      - kind: assertion
+        name: colunas em cada largura
+        code: |
+          // Liga e desliga cada media query de largura para simular janelas diferentes.
+          const encontrar = (regras) => [...regras].flatMap((regra) => [
+            ...(regra instanceof CSSMediaRule ? [regra] : []),
+            ...(regra.cssRules ? encontrar(regra.cssRules) : []),
+          ]);
+          const consultas = [...document.styleSheets]
+            .flatMap((folha) => encontrar(folha.cssRules))
+            .map((regra) => ({ regra, original: regra.media.mediaText }));
+          const emPixels = (valor, unidade) => Number(valor) * (unidade === "px" ? 1 : 16);
+          const vale = (texto, largura) => {
+            const minimo = /min-width:\s*([\d.]+)(px|em|rem)/.exec(texto) ?? /width\s*>=\s*([\d.]+)(px|em|rem)/.exec(texto) ?? /([\d.]+)(px|em|rem)\s*<=\s*width/.exec(texto);
+            const maximo = /max-width:\s*([\d.]+)(px|em|rem)/.exec(texto) ?? /width\s*<=\s*([\d.]+)(px|em|rem)/.exec(texto);
+            const abaixo = /width\s*<\s*([\d.]+)(px|em|rem)/.exec(texto);
+            return (!minimo || largura >= emPixels(minimo[1], minimo[2]))
+              && (!maximo || largura <= emPixels(maximo[1], maximo[2]))
+              && (!abaixo || largura < emPixels(abaixo[1], abaixo[2]));
+          };
+          const lista = document.querySelector(".livros");
+          const colunasEm = (largura) => {
+            for (const { regra, original } of consultas) regra.media.mediaText = vale(original, largura) ? "all" : "not all";
+            const estilo = getComputedStyle(lista);
+            return estilo.display === "grid" ? estilo.gridTemplateColumns.split(" ").length : 1;
+          };
+          const obtidas = [360, 599, 600, 899, 900, 1400].map((largura) => [largura, colunasEm(largura)]);
+          for (const { regra, original } of consultas) regra.media.mediaText = original;
+          const esperadas = { 360: 1, 599: 1, 600: 2, 899: 2, 900: 3, 1400: 3 };
+          for (const [largura, colunas] of obtidas) {
+            check(colunas === esperadas[largura], `Com ${largura}px, a grade deve ter ${esperadas[largura]} coluna(s), mas tem ${colunas}.`);
+          }
+      - kind: assertion
+        name: largura mínima
+        code: |
+          const encontrar = (regras) => [...regras].flatMap((regra) => [
+            ...(regra instanceof CSSMediaRule ? [regra.media.mediaText] : []),
+            ...(regra.cssRules ? encontrar(regra.cssRules) : []),
+          ]);
+          const textos = [...document.styleSheets].flatMap((folha) => encontrar(folha.cssRules)).filter((texto) => texto.includes("width"));
+          check(textos.length >= 2 && textos.every((texto) => /min-width|>=|<=\s*width/.test(texto)), "No mobile-first, as media queries usam largura mínima, como min-width.");
+  - id: pagina-fluida
+    language: html
+    title: Página sem rolagem horizontal
+    prompt: >-
+      A área `.conteudo` tem largura fixa e a imagem vaza em telas pequenas. Faça a área ocupar todo o
+      espaço disponível no elemento que a contém, com limite de 800px, e ficar centralizada quando
+      sobrar espaço. A imagem nunca deve ser mais larga que a área e deve manter a proporção. Exemplo:
+      com `max-width: 300px`, uma caixa ocupa 200px em um espaço de 200px e 300px em um de 500px.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Campus</title>
+          <style>
+            * { box-sizing: border-box; }
+            body { margin: 0; }
+            .conteudo { width: 960px; }
+          </style>
+        </head>
+        <body>
+          <main class="conteudo">
+            <h1>Mapa do campus</h1>
+            <img alt="Mapa com os blocos A e B, separados pelo pátio" width="600" height="300" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Crect width='600' height='300' fill='%23dbe4ee'/%3E%3Crect x='40' y='60' width='200' height='180' fill='%2314532d'/%3E%3Crect x='360' y='60' width='200' height='180' fill='%231b2a41'/%3E%3C/svg%3E">
+            <p>O pátio fica entre os dois blocos.</p>
+          </main>
+        </body>
+      </html>
+    hints:
+      - "`width` exige uma medida e `max-width` só impõe um limite. De qual dos dois você precisa para os 800px?"
+      - Um bloco com margens laterais automáticas fica no centro do espaço que sobra.
+      - Para a imagem, limite a largura a 100% e deixe a altura automática. Sem a altura, ela fica achatada.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <title>Campus</title>
+          <style>
+            * { box-sizing: border-box; }
+            body { margin: 0; }
+            .conteudo {
+              max-width: 800px;
+              margin: 0 auto;
+            }
+            img {
+              max-width: 100%;
+              height: auto;
+            }
+          </style>
+        </head>
+        <body>
+          <main class="conteudo">
+            <h1>Mapa do campus</h1>
+            <img alt="Mapa com os blocos A e B, separados pelo pátio" width="600" height="300" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Crect width='600' height='300' fill='%23dbe4ee'/%3E%3Crect x='40' y='60' width='200' height='180' fill='%2314532d'/%3E%3Crect x='360' y='60' width='200' height='180' fill='%231b2a41'/%3E%3C/svg%3E">
+            <p>O pátio fica entre os dois blocos.</p>
+          </main>
+        </body>
+      </html>
+    solutionExplanation: >-
+      Um bloco já ocupa toda a largura do pai, então basta o limite. Os atributos `width` e `height`
+      da imagem continuam úteis, porque informam a proporção antes de o arquivo chegar, e o CSS
+      decide o tamanho final.
+    tests:
+      - kind: assertion
+        name: espaço pequeno
+        code: |
+          document.body.style.width = "320px";
+          const area = document.querySelector(".conteudo").getBoundingClientRect();
+          const imagem = document.querySelector("img").getBoundingClientRect();
+          document.body.style.width = "";
+          check(Math.abs(area.width - 320) < 1, "Em um espaço de 320px, a área deve ter 320px de largura.");
+          check(imagem.right <= area.right + 0.5, "Em um espaço de 320px, a imagem não pode passar da área.");
+          check(imagem.width > 100, "A imagem deve continuar visível em um espaço pequeno.");
+          check(Math.abs(imagem.width / imagem.height - 2) < 0.05, "A imagem deve manter a proporção de 2 por 1.");
+      - kind: assertion
+        name: espaço grande
+        code: |
+          document.body.style.width = "1200px";
+          const corpo = document.body.getBoundingClientRect();
+          const area = document.querySelector(".conteudo").getBoundingClientRect();
+          document.body.style.width = "";
+          check(Math.abs(area.width - 800) < 1, "Em um espaço de 1200px, a área deve parar em 800px.");
+          check(Math.abs((area.left - corpo.left) - (corpo.right - area.right)) < 1, "A área deve ficar centralizada quando sobra espaço.");
