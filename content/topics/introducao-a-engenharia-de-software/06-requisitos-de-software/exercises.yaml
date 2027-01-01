@@ -1,0 +1,143 @@
+quiz:
+  - id: tipo-do-requisito
+    prompt: >-
+      "O extrato deve ser exibido em até 3 segundos para contas com até 5 mil lançamentos." Que tipo de
+      requisito é esse?
+    options:
+      - Funcional, porque menciona a exibição do extrato
+      - Não funcional, porque define o desempenho esperado
+      - Regra de negócio, porque foi definido pelo banco
+      - Decisão de projeto, porque traz um valor numérico
+    answerIndex: 1
+    explanation: >-
+      Exibir o extrato é a função, mas a frase trata de quão rápido isso deve ocorrer, uma qualidade do
+      serviço. Mencionar uma função não torna o requisito funcional, e ter número não o transforma em
+      projeto.
+  - id: regra-de-negocio
+    prompt: Qual frase é uma regra de negócio que existiria mesmo sem nenhum sistema?
+    options:
+      - O sistema deve enviar um e-mail quando o empréstimo vencer
+      - A tela de empréstimos deve funcionar em celulares
+      - O atendente deve poder pesquisar um livro pelo autor
+      - Leitores com multa não podem pegar livros
+    answerIndex: 3
+    explanation: >-
+      A proibição é uma política da biblioteca e valeria com fichas de papel. As outras frases só têm
+      sentido quando existe um sistema que envia, exibe ou pesquisa.
+  - id: requisito-verificavel
+    prompt: Qual versão de "a busca deve ser boa" é verificável?
+    options:
+      - A busca deve ser intuitiva para todos os perfis de usuário
+      - A busca deve usar a tecnologia mais moderna disponível
+      - A busca por título ignora acentos e maiúsculas
+      - A busca deve trazer resultados relevantes o mais rápido possível
+    answerIndex: 2
+    explanation: >-
+      Basta pesquisar "memorias" e "Memórias" e comparar os resultados. "O mais rápido possível" dá a
+      impressão de exigência, mas não diz qual tempo seria aceito, então ninguém consegue reprovar o
+      sistema.
+  - id: parte-esquecida-da-historia
+    prompt: >-
+      "Como gerente, quero exportar as vendas para uma planilha." O que falta nessa história e por que
+      importa?
+    options:
+      - O nome da tela, porque a equipe precisa saber onde programar
+      - O objetivo, porque ele pode revelar uma solução melhor
+      - O prazo, porque toda história precisa ter data de entrega
+      - O formato do banco, porque a planilha depende das tabelas
+    answerIndex: 1
+    explanation: >-
+      Se o gerente exporta para somar vendas por loja, talvez um relatório pronto resolva melhor. Tela
+      e banco são decisões de projeto, e o prazo é tratado no planejamento, fora do texto da história.
+  - id: grupo-grande
+    prompt: >-
+      Critério de aceite: "reservas com mais de 8 pessoas ficam pendentes". Um cliente reserva para
+      exatamente 8. O que o sistema deve fazer?
+    options:
+      - Aceitar normalmente, pois 8 não é mais que 8
+      - Deixar pendente, pois 8 é o limite da regra
+      - Recusar, pois o critério não cita esse caso
+      - Pedir ao cliente que reduza o grupo para 7
+    answerIndex: 0
+    explanation: >-
+      "Mais de 8" começa em 9, então 8 segue o fluxo normal. Ler o limite como se ele estivesse
+      incluído é um engano frequente. Por isso, vale confirmar com o interessado o que ocorre
+      exatamente no valor da fronteira.
+code: []
+practice:
+  - id: classificar-e-reescrever
+    title: Classifique e melhore os requisitos
+    prompt: |
+      Estas frases foram anotadas na conversa com uma empresa de ônibus:
+
+      1. O passageiro deve poder comprar a passagem pelo celular.
+      2. O sistema deve ser muito seguro.
+      3. Crianças de até 5 anos viajam de graça no colo do responsável.
+      4. O sistema deve ter um menu suspenso com as cidades.
+      5. O sistema mostra os horários, emite a passagem e envia o comprovante.
+
+      a) Classifique 1, 2 e 3 como requisito funcional, não funcional ou regra de negócio.
+
+      b) Reescreva 2, 4 e 5 para corrigir o problema de cada uma. Onde faltar informação, proponha um valor e marque-o com "(a confirmar)".
+    hints:
+      - Na frase 3, imagine a empresa vendendo passagens no papel. A frase ainda valeria?
+      - A frase 4 descreve uma aparência. O que o passageiro precisa conseguir fazer?
+      - Uma das frases contém três requisitos.
+    solution: |
+      **a)**
+
+      - 1: funcional. Descreve um serviço oferecido ao passageiro.
+      - 2: não funcional, ligado a segurança, mas escrito de forma vaga.
+      - 3: regra de negócio. Valeria também no guichê, sem sistema.
+
+      **b)**
+
+      Frase 2, trocando o adjetivo por condições observáveis:
+
+      - O passageiro só vê passagens compradas com a própria conta.
+      - Após 5 tentativas seguidas de senha incorreta, a conta fica bloqueada por 15 minutos (a confirmar).
+
+      Frase 4, trocando a solução pela necessidade:
+
+      - O passageiro deve escolher a origem e o destino entre as cidades atendidas pela empresa.
+
+      Frase 5, separando os requisitos:
+
+      - O sistema deve mostrar os horários disponíveis para a origem, o destino e a data escolhidos.
+      - O sistema deve emitir a passagem depois da confirmação do pagamento.
+      - O sistema deve enviar o comprovante para o e-mail do passageiro em até 5 minutos após a emissão (a confirmar).
+
+      A marca "(a confirmar)" é importante. Os valores são propostas para a conversa com a empresa. Sem a marca, uma suposição da equipe passaria a parecer um acordo.
+  - id: escrever-historia
+    title: Escreva uma história com critérios de aceite
+    prompt: |
+      Uma moradora de um condomínio conta: "Chegam encomendas o dia todo. O porteiro anota em um caderno, e eu só descubro que chegou quando pergunto. Semana passada, um pacote ficou três dias lá, e outra pessoa quase o levou por engano."
+
+      1. Escreva **uma** história para a moradora e **uma** para o porteiro.
+      2. Para a história da moradora, escreva de 4 a 6 critérios de aceite, incluindo pelo menos um caso de exceção.
+      3. Liste duas perguntas que você ainda precisa fazer.
+    hints:
+      - Há dois problemas no relato, saber que chegou e entregar à pessoa certa.
+      - O objetivo da história deve sair da fala da moradora, e não da solução que você imaginou.
+      - E se o apartamento tiver dois moradores? E se o aviso não puder ser entregue?
+    solution: |
+      **1. Histórias**
+
+      > Como **moradora**, quero **ser avisada quando uma encomenda minha chegar à portaria** para **retirá-la no mesmo dia, sem precisar perguntar**.
+
+      > Como **porteiro**, quero **registrar quem retirou cada encomenda** para **não entregar um pacote à pessoa errada**.
+
+      **2. Critérios da história da moradora**
+
+      - Quando o porteiro registra uma encomenda para o apartamento, os moradores cadastrados nele recebem um aviso em até 5 minutos.
+      - O aviso informa a data, a hora e o nome do destinatário escrito no pacote.
+      - Moradores de outros apartamentos não recebem o aviso.
+      - Uma encomenda não retirada em 24 horas gera um novo aviso.
+      - Se o apartamento não tiver contato cadastrado, o porteiro vê um alerta na hora do registro.
+
+      **3. Perguntas**
+
+      - Qualquer morador do apartamento pode retirar ou só o destinatário?
+      - Por qual meio os moradores preferem ser avisados?
+
+      Confira a sua resposta: cada critério pode ser respondido com sim ou não? O último critério acima é o de exceção. Se todos os seus tratam do caminho em que tudo dá certo, volte e procure o que pode falhar.

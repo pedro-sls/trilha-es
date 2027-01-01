@@ -1,0 +1,153 @@
+quiz:
+  - id: o-que-e-refatoracao
+    prompt: Qual destas alterações é uma refatoração?
+    options:
+      - Corrigir o cálculo que cobrava frete em dobro
+      - Aumentar o limite de tentativas de senha de 3 para 5
+      - Incluir uma coluna nova no relatório de vendas
+      - Extrair para uma função um trecho repetido
+    answerIndex: 3
+    explanation: >-
+      Refatorar preserva o comportamento visto de fora e melhora a estrutura. Corrigir um defeito
+      também melhora o sistema, mas muda o resultado, por isso não é refatoração.
+  - id: comentario-util
+    prompt: Qual comentário acrescenta informação ao código `prazo = prazo + 2`?
+    options:
+      - "`# soma 2 ao prazo`"
+      - "`# a transportadora não coleta no fim de semana`"
+      - "`# atualiza a variável prazo`"
+      - "`# prazo recebe prazo mais dois`"
+    answerIndex: 1
+    explanation: >-
+      Ele explica o motivo do 2, algo que o código não conta. As demais opções traduzem a linha para o
+      português, e quem lê o código já sabia disso.
+  - id: senha-no-historico
+    prompt: >-
+      Uma senha do banco foi enviada ao repositório por engano. Um colega apagou a linha em um novo
+      commit. O que ainda precisa ser feito com mais urgência?
+    options:
+      - Trocar a senha, porque ela continua no histórico
+      - Nada, porque o arquivo atual não contém mais a senha
+      - Escrever um comentário pedindo que ninguém a use
+      - Renomear o arquivo para que não seja encontrado
+    answerIndex: 0
+    explanation: >-
+      O controle de versão guarda as versões anteriores, e quem tem acesso a elas pode ler a senha.
+      Considerar o caso resolvido porque a linha sumiu do arquivo atual é o engano mais perigoso.
+  - id: juros-da-divida
+    prompt: >-
+      Um atalho economiza 3 dias agora e acrescenta 1 dia a cada mudança futura naquele módulo. Estão
+      previstas 8 mudanças neste ano. Qual é o efeito no ano?
+    options:
+      - Economia de 3 dias
+      - Prejuízo de 8 dias
+      - Prejuízo de 5 dias
+      - Economia de 5 dias
+    answerIndex: 2
+    explanation: >-
+      O custo extra é 8 × 1 = 8 dias. Descontados os 3 economizados, o prejuízo é de 5 dias. Responder
+      8 esquece o ganho inicial, e responder 3 esquece os juros.
+  - id: integracao-continua-real
+    prompt: Qual equipe pratica integração contínua?
+    options:
+      - Integra uma vez por mês, com um servidor de testes muito moderno
+      - Integra pequenas partes todos os dias, com testes automáticos
+      - Mantém uma branch por pessoa até o fim do projeto
+      - Integra todos os dias, e o cliente encontra as falhas depois
+    answerIndex: 1
+    explanation: >-
+      A prática reúne frequência e verificação automática. Um bom servidor não compensa integrar uma vez
+      por mês, pois as diferenças se acumulam. E integrar todo dia sem verificar só espalha defeitos
+      mais depressa.
+code: []
+practice:
+  - id: revisar-uma-funcao
+    title: Revise o código de um colega
+    prompt: |
+      Um colega pediu a revisão deste código. A mensagem do commit é `ajustes`.
+
+      ```python
+      def f(l):
+          t = 0
+          for x in l:
+              t = t + x
+          m = t / len(l)
+          if m >= 7:
+              return "ok"
+          else:
+              if m >= 4:
+                  return "final"
+              else:
+                  return "reprovado"
+      ```
+
+      A função recebe as notas de um aluno e devolve a situação dele.
+
+      1. Escreva três comentários de revisão, respeitosos e específicos. Pelo menos um deve tratar de um defeito que faz o programa parar.
+      2. Reescreva a função com as melhorias.
+      3. Proponha uma mensagem de commit.
+    hints:
+      - Que lista faria a divisão falhar?
+      - Leia só a primeira linha. Você saberia o que a função recebe e devolve?
+      - Os números 7 e 4 são regras da escola e podem mudar.
+    solution: |
+      **1. Comentários**
+
+      - "Se o aluno ainda não tiver notas, `len(l)` será 0, e a divisão interrompe o programa. O que devemos mostrar nesse caso?"
+      - "Os nomes `f`, `l`, `t` e `m` me obrigaram a ler tudo para entender. Que tal `calcular_situacao` e `notas`?"
+      - "O 7 e o 4 são regras da escola. Com nomes, fica mais fácil achá-los se a regra mudar."
+
+      **2. Nova versão**
+
+      ```python
+      MEDIA_APROVACAO = 7
+      MEDIA_FINAL = 4
+
+
+      def calcular_situacao(notas):
+          if len(notas) == 0:
+              return "sem notas"
+          media = sum(notas) / len(notas)
+          if media >= MEDIA_APROVACAO:
+              return "aprovado"
+          if media >= MEDIA_FINAL:
+              return "final"
+          return "reprovado"
+      ```
+
+      Duas mudanças alteram o resultado: a lista vazia agora devolve `sem notas`, e `ok` virou `aprovado`. Se outra parte do sistema compara com `"ok"`, ela vai quebrar. Isso precisa ser verificado antes, e o ideal é separar as mudanças de comportamento da reorganização, em commits diferentes.
+
+      **3. Mensagens**
+
+      - `Renomeia a função de situação do aluno e nomeia as médias de corte`
+      - `Trata aluno sem notas no cálculo da situação`
+  - id: fluxo-de-trabalho
+    title: Organize o fluxo de uma equipe
+    prompt: |
+      Quatro pessoas mantêm um sistema de clínica. Hoje elas enviam os arquivos por mensagem, e uma delas junta tudo na sexta-feira. Na última semana, uma correção sumiu, um defeito foi publicado e ninguém soube dizer quem alterou a tela de agenda.
+
+      Descreva um fluxo de trabalho com 5 a 7 passos, desde o começo de uma tarefa até a chegada à branch principal. Depois, explique qual passo teria evitado cada um dos três problemas.
+    hints:
+      - Comece por onde fica a versão oficial do código.
+      - Decida o que um servidor pode conferir sozinho e o que precisa de uma pessoa.
+      - Um mesmo passo pode ajudar em mais de um problema.
+    solution: |
+      **Fluxo**
+
+      1. O código fica em um repositório com controle de versão, e a branch principal contém sempre uma versão que funciona.
+      2. Cada tarefa começa em uma branch criada a partir da principal atualizada.
+      3. A pessoa faz commits pequenos, com mensagens que explicam o motivo.
+      4. Em até dois dias, ela abre um pedido de integração, mesmo que a tarefa esteja dividida em partes.
+      5. O servidor executa o formatador, o linter e os testes. Se algo falhar, a integração fica bloqueada.
+      6. Outra pessoa revisa. Os comentários são resolvidos.
+      7. A alteração entra na branch principal.
+
+      **Problemas evitados**
+
+      | Problema | Passo que ajuda |
+      | --- | --- |
+      | A correção sumiu | 1 e 2: o Git aponta conflito quando duas pessoas mudam as mesmas linhas, e a versão anterior pode ser recuperada |
+      | O defeito foi publicado | 5 e 6: testes e revisão antes da integração |
+      | Ninguém sabe quem alterou a agenda | 3: cada commit registra autor, data e motivo |
+
+      Nenhum passo garante ausência de defeitos. Um teste só detecta o que alguém pensou em testar. O ganho é encontrar mais problemas cedo e conseguir voltar atrás quando algum escapar.

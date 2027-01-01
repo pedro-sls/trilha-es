@@ -1,0 +1,127 @@
+quiz:
+  - id: canais-de-comunicacao
+    prompt: >-
+      Uma equipe em que todos conversam com todos passa de 5 para 10 pessoas. O que acontece com o
+      número de pares de comunicação?
+    options:
+      - Passa de 10 para 20
+      - Passa de 5 para 10
+      - Passa de 10 para 45
+      - Passa de 25 para 100
+    answerIndex: 2
+    explanation: >-
+      Com 5 pessoas são 5 × 4 / 2 = 10 pares; com 10, são 10 × 9 / 2 = 45. Imaginar que os pares
+      dobram junto com a equipe ignora que cada pessoa nova conversa com todas as que já estavam lá.
+  - id: licao-do-ariane
+    prompt: >-
+      O trecho de código que falhou no Ariane 5 havia funcionado no Ariane 4. Qual conclusão esse
+      caso sustenta melhor?
+    options:
+      - Código reaproveitado precisa ser verificado no novo uso
+      - Código antigo deve ser sempre reescrito antes de cada novo projeto
+      - Testar no projeto anterior garante o funcionamento no seguinte
+      - Números em ponto flutuante não devem ser usados em software crítico
+    answerIndex: 0
+    explanation: >-
+      O trecho era adequado aos valores do foguete anterior, e a trajetória nova produziu um valor
+      fora do limite. Reescrever tudo não é a lição: reutilizar é útil, desde que se confira se as
+      suposições originais continuam válidas.
+  - id: envelhecimento-do-software
+    prompt: >-
+      Software não sofre desgaste físico. Por que, mesmo assim, um sistema de dez anos costuma dar
+      mais trabalho do que quando era novo?
+    options:
+      - As instruções do programa perdem precisão com o uso contínuo
+      - O ambiente mudou e as alterações acumuladas complicaram o código
+      - As cópias feitas ao longo dos anos ficam diferentes do original
+      - O programa executa mais devagar a cada vez que é iniciado
+    answerIndex: 1
+    explanation: >-
+      Leis, sistemas operacionais e necessidades mudam, e cada adaptação feita às pressas deixa o
+      código mais difícil de entender. As instruções em si continuam idênticas: copiar ou executar
+      um programa não o desgasta.
+  - id: area-responsavel
+    prompt: >-
+      Após uma atualização, o sistema da biblioteca parou. A equipe precisa saber o que mudou e
+      restaurar a versão anterior. Qual área trata diretamente disso?
+    options:
+      - Requisitos
+      - Arquitetura
+      - Testes
+      - Gerência de configuração
+    answerIndex: 3
+    explanation: >-
+      A gerência de configuração controla versões e mudanças, o que permite identificar a diferença
+      e voltar atrás. Os testes poderiam ter detectado o problema antes, mas não guardam o histórico
+      nem recuperam versões.
+  - id: projeto-atrasado
+    prompt: >-
+      Faltam três semanas para a entrega, e o projeto está um mês atrasado. A direção propõe dobrar a
+      equipe hoje. Qual é a melhor avaliação?
+    options:
+      - Resolve, pois o dobro de pessoas faz o trabalho na metade do tempo
+      - Resolve, desde que as pessoas novas sejam mais experientes que as atuais
+      - Não muda nada, porque o número de pessoas não influencia o prazo
+      - Pode piorar o atraso, pois integrar pessoas consome tempo da equipe atual
+    answerIndex: 3
+    explanation: >-
+      Quem chega precisa aprender o sistema, e quem ensina deixa de produzir. Em três semanas o ganho
+      pode nem aparecer. A conta da metade do tempo só valeria se o trabalho fosse divisível sem
+      nenhuma comunicação, e experiência não elimina o aprendizado sobre aquele sistema.
+code: []
+practice:
+  - id: areas-em-um-caso
+    title: Identifique as áreas envolvidas
+    prompt: |
+      Uma clínica encomendou um sistema de agendamento. Veja o que aconteceu:
+
+      1. O sistema permite marcar duas consultas no mesmo horário, com a mesma médica. Ninguém tinha conferido essa situação antes da entrega.
+      2. A clínica queria lembretes por mensagem, mas a equipe só soube disso no dia da entrega.
+      3. Dois desenvolvedores alteraram o mesmo arquivo, e o trabalho de um apagou o do outro.
+      4. Seis meses depois, a clínica passou a atender por vídeo, e será preciso adaptar o sistema.
+
+      Para cada item, diga qual área da Engenharia de Software está mais diretamente envolvida e proponha uma ação concreta. Exemplo de resposta para outro caso: "O prazo foi definido sem consultar a equipe: gerência de projeto; estimar as tarefas com quem vai executá-las."
+    hints:
+      - Pergunte, em cada item, que tipo de trabalho teria evitado ou resolveria a situação.
+      - No item 4 não houve erro de ninguém. O que se faz com um sistema em uso quando a necessidade muda?
+      - Um item pode envolver mais de uma área. Escolha a principal e justifique.
+    solution: |
+      | Item | Área principal | Ação concreta |
+      | --- | --- | --- |
+      | 1 | Testes | Criar um teste que tenta marcar duas consultas no mesmo horário e verificar que a segunda é recusada |
+      | 2 | Requisitos | Conversar com a recepção e a direção no começo e validar com elas a lista do que será entregue |
+      | 3 | Gerência de configuração | Usar um sistema de controle de versão, que aponta alterações em conflito em vez de apagar uma delas |
+      | 4 | Manutenção | Levantar o que muda no atendimento por vídeo, avaliar o impacto e planejar uma nova versão |
+
+      O item 1 também pode ter origem em requisitos, se a regra "um horário, uma consulta" nunca foi escrita. A pista do enunciado é que ninguém conferiu a situação, por isso testes é a resposta mais direta.
+
+      O item 4 mostra que manutenção não é só corrigir defeito. Adaptar o sistema a uma necessidade nova é parte normal da vida dele.
+  - id: explicar-para-o-cliente
+    title: Por que não é igual a construir uma casa?
+    prompt: |
+      Um cliente diz: "Quando reformei minha casa, o pedreiro me deu preço e prazo antes de começar. Além disso, trocar uma coisinha no sistema é só digitar. Por que vocês complicam tanto?"
+
+      Escreva uma resposta de 6 a 10 linhas, sem jargão, que:
+
+      - reconheça no que o cliente tem razão;
+      - explique duas diferenças entre software e uma obra;
+      - proponha uma forma de trabalho que dê segurança a ele.
+    hints:
+      - O cliente tem razão em querer previsibilidade. Comece por aí.
+      - Pense no que é visível em uma obra e invisível em um sistema.
+      - Como mostrar resultado cedo, sem esperar o sistema inteiro ficar pronto?
+    solution: |
+      Uma resposta possível:
+
+      > O senhor tem razão em pedir preço e prazo, e nós também trabalhamos com estimativas. A diferença é que, na reforma, dá para ver a parede e medir o piso antes de começar. No sistema, muitos detalhes só aparecem quando as pessoas começam a usar, como regras que variam de um setor para outro.
+      >
+      > Sobre a coisinha: digitar a mudança pode ser rápido, mas ela pode afetar outras partes. Se mudarmos o cálculo do desconto, precisamos conferir a nota, o relatório e a comissão. Na obra, seria como mudar um cano de lugar: o trabalho maior está no que passa por trás da parede.
+      >
+      > Nossa proposta é entregar uma parte funcionando a cada duas semanas. O senhor experimenta, diz o que mudou de prioridade e acompanha quanto já foi gasto. Assim, não precisa esperar meses para descobrir se estamos no caminho certo.
+
+      Confira a sua versão:
+
+      - Ela valida a preocupação do cliente em vez de só rebatê-la?
+      - As diferenças são verdadeiras? Dizer que "software não tem prazo" seria falso.
+      - A proposta é concreta, com frequência de entrega ou outro compromisso verificável?
+      - Alguém de fora da área entenderia todas as palavras?

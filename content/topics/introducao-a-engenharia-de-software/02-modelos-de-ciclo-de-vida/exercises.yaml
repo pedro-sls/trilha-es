@@ -1,0 +1,111 @@
+quiz:
+  - id: incremento-de-verdade
+    prompt: Qual plano para uma loja virtual é incremental?
+    options:
+      - Mês 1, banco de dados; mês 2, servidor; mês 3, telas
+      - Mês 1, catálogo com contato; mês 2, carrinho; mês 3, avaliações
+      - Mês 1, requisitos; mês 2, projeto e código; mês 3, testes e entrega
+      - Mês 1, todas as telas, ainda sem dados; meses 2 e 3, todas as regras
+    answerIndex: 1
+    explanation: >-
+      No catálogo com contato, os clientes já conseguem comprar no primeiro mês, e cada mês soma algo
+      utilizável. Dividir por camadas, como banco, servidor e telas, parece incremental, mas só
+      entrega algo útil no fim.
+  - id: iterativo-ou-incremental
+    prompt: >-
+      A busca de um site já está em uso. A equipe volta a ela para melhorar a ordem dos resultados,
+      sem criar outra função. Como se descreve esse trabalho?
+    options:
+      - Uma fase de cascata, pois a busca já tinha sido entregue
+      - Um incremento, pois toda mudança acrescenta uma parte nova
+      - Uma prototipação descartável, pois a primeira versão foi trocada
+      - Uma iteração, pois a mesma parte está sendo refinada
+    answerIndex: 3
+    explanation: >-
+      Voltar a algo existente para melhorá-lo é iterar. Incremento seria acrescentar uma parte, como
+      um carrinho de compras. A primeira versão também não era um protótipo descartável, porque
+      estava em uso e continuou sendo a base.
+  - id: maior-risco-primeiro
+    prompt: >-
+      Um aplicativo só faz sentido se identificar plantas por foto com boa precisão, e ninguém sabe
+      se isso é viável. Seguindo a ideia do modelo espiral, o que fazer primeiro?
+    options:
+      - Um experimento pequeno de identificação com fotos reais
+      - O cadastro de usuários, que é simples e já conhecido
+      - O documento completo de requisitos de todas as telas
+      - O desenho final da interface, para mostrar aos investidores
+    answerIndex: 0
+    explanation: >-
+      O espiral ataca cedo o risco que pode inviabilizar o projeto. Começar pelo cadastro dá sensação
+      de avanço, mas o dinheiro gasto nele se perde se a identificação não funcionar.
+  - id: caso-para-cascata
+    prompt: Em qual projeto o modelo cascata é mais defensável?
+    options:
+      - Uma rede social para um público que ainda será pesquisado
+      - Um site cujo dono quer experimentar ideias toda semana
+      - O controle de um equipamento com normas e hardware fixos
+      - Um aplicativo novo, sem concorrentes, para testar uma hipótese
+    answerIndex: 2
+    explanation: >-
+      Normas fixas e hardware definido tornam os requisitos estáveis, e uma mudança tardia seria
+      cara. Nos outros casos há muita incerteza, e esperar até o fim para ouvir os usuários aumenta o
+      risco de construir algo que ninguém quer.
+  - id: conta-das-entregas
+    prompt: >-
+      Dois módulos levam 3 meses cada e economizam R$ 5 mil por mês depois de entregues. Até o fim do
+      mês 12, quanto se economiza a mais entregando nos meses 3 e 6, em vez de tudo no mês 6?
+    options: ["R$ 5 mil", "R$ 15 mil", "R$ 60 mil", "R$ 75 mil"]
+    answerIndex: 1
+    explanation: >-
+      Entregando tudo no mês 6: 2 × 5 × 6 = 60 mil. Em partes: 5 × 9 + 5 × 6 = 75 mil. A diferença é
+      15 mil. Os valores 60 e 75 são os totais de cada plano, e não a diferença pedida.
+code: []
+practice:
+  - id: escolher-o-modelo
+    title: Escolha o modelo para três projetos
+    prompt: |
+      Para cada projeto, recomende um modelo de ciclo de vida ou uma combinação, justifique com fatos do texto e cite um risco da sua escolha.
+
+      - **A.** Uma prefeitura quer um portal com 12 serviços. Dois deles, emissão de guia e agendamento, concentram as reclamações. Os serviços funcionam de forma independente.
+      - **B.** Duas pessoas querem criar um aplicativo que ajude estudantes a dividir despesas da casa. Elas não sabem ao certo quais funções interessam.
+      - **C.** Um fabricante precisa do software de uma bomba que administra medicamento em hospitais. As regras de dosagem estão definidas, e o equipamento passará por avaliação formal antes de ser vendido.
+    hints:
+      - Marque no texto as pistas sobre estabilidade dos requisitos, divisão em partes e consequência de falhas.
+      - No projeto A, o que acontece se os dois serviços mais reclamados forem entregues primeiro?
+      - No projeto B, o que é mais barato, perguntar com um protótipo ou construir tudo e descobrir depois?
+    solution: |
+      **A: incremental.** Os serviços são independentes, então cada um é um incremento utilizável, e a guia e o agendamento devem vir primeiro. Risco: os serviços ficarem com cadastros e telas diferentes entre si. Para reduzi-lo, definam no início o que será comum, como o login e o padrão visual.
+
+      **B: iterativo, com prototipação.** Os requisitos são desconhecidos, e a dupla precisa aprender com estudantes reais antes de investir. Um protótipo simples já mostra se a divisão de despesas é entendida. Risco: colocar no ar um protótipo descartável, sem segurança nem testes.
+
+      **C: etapas formais, próximas da cascata, com análise de riscos.** As regras são estáveis, a falha pode machucar alguém, e a avaliação formal exige documentação. Risco: descobrir tarde um problema de uso, como um botão confuso. Vale testar um protótipo da interface com profissionais de enfermagem ainda na fase de projeto.
+
+      Outras respostas são aceitáveis se a justificativa usar os fatos. No C, trabalhar em ciclos curtos também é possível, desde que cada ciclo produza a documentação e a verificação exigidas. O que não se sustenta é escolher o modelo só porque ele é mais moderno.
+  - id: fatiar-em-incrementos
+    title: Divida um sistema em incrementos
+    prompt: |
+      Uma lanchonete quer um sistema com: cardápio digital, pedidos pelo celular, pagamento on-line, painel da cozinha, relatório de vendas e programa de fidelidade.
+
+      Alguém propôs: "Etapa 1, modelar todo o banco de dados. Etapa 2, programar todas as regras. Etapa 3, criar todas as telas."
+
+      1. Explique por que essa proposta não é incremental.
+      2. Monte um plano com três ou quatro incrementos. Para cada um, diga o que entra e o que a lanchonete já consegue fazer com ele.
+    hints:
+      - Pergunte o que a lanchonete conseguiria usar ao fim da etapa 1 da proposta original.
+      - No primeiro incremento, algumas coisas podem continuar manuais, como o pagamento no caixa.
+      - Observe as dependências. Faz sentido ter relatório de vendas antes de registrar pedidos?
+    solution: |
+      **1.** Ao fim da etapa 1 existe um banco de dados que ninguém da lanchonete consegue usar. O mesmo vale para a etapa 2. O valor só aparece no fim da etapa 3, como em uma entrega única. A divisão é por camada técnica, e não por funcionalidade utilizável.
+
+      **2.** Um plano possível:
+
+      | Incremento | O que entra | O que já dá para fazer |
+      | --- | --- | --- |
+      | 1 | Cardápio digital | Atualizar preços sem reimprimir o cardápio |
+      | 2 | Pedidos pelo celular e painel da cozinha | Receber o pedido da mesa direto na cozinha, com pagamento no caixa |
+      | 3 | Pagamento on-line | Reduzir a fila do caixa |
+      | 4 | Relatório de vendas e fidelidade | Ver o que vende mais e premiar clientes frequentes |
+
+      Pedidos e painel da cozinha entram juntos porque um depende do outro: sem o painel, alguém teria de copiar os pedidos à mão. O relatório vem depois porque precisa de vendas registradas.
+
+      A ordem pode variar. Se a dor maior for a fila do caixa, o pagamento pode subir na lista, desde que já exista pedido registrado para pagar. Para conferir o seu plano, leia a última coluna: se alguma linha disser só "a equipe terminou uma parte técnica", refaça a divisão.

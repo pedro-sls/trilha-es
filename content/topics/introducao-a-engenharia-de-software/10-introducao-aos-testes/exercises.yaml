@@ -1,0 +1,157 @@
+quiz:
+  - id: defeito-ou-falha
+    prompt: >-
+      Um programa contém `total = preco - frete`, quando deveria somar. Todas as compras até hoje
+      tiveram frete zero. Qual é a situação?
+    options:
+      - Há uma falha, mas ainda não há defeito
+      - Há um defeito que ainda não provocou falha
+      - Não há defeito, pois todos os totais saíram certos
+      - Não há defeito nem falha até um cliente reclamar
+    answerIndex: 1
+    explanation: >-
+      O problema já está no código, portanto o defeito existe. Com frete zero, somar e subtrair dão o
+      mesmo resultado, e nenhum comportamento errado foi observado. O defeito não depende de reclamação
+      para existir.
+  - id: valores-limite
+    prompt: >-
+      Um cupom vale para compras de 50 a 300 reais, incluindo os extremos, em valores inteiros. Qual
+      conjunto testa melhor as fronteiras?
+    options:
+      [
+        "49, 50, 300 e 301",
+        "50, 100, 200 e 300",
+        "0, 150, 299 e 1000",
+        "51, 52, 298 e 299",
+      ]
+    answerIndex: 0
+    explanation: >-
+      O conjunto traz os dois lados de cada fronteira. Em 50, 100, 200 e 300, os extremos aparecem, mas
+      só do lado aceito: um código que aceitasse 301 passaria sem ser notado.
+  - id: teste-que-nao-ajuda
+    prompt: >-
+      Para criar um teste, um colega executa a função, copia o resultado e o usa como valor esperado.
+      Qual é o risco?
+    options:
+      - O teste ficará lento demais para rodar a cada alteração
+      - O teste falhará sempre, pois a saída muda a cada execução
+      - O teste deixará de detectar mudanças futuras no resultado
+      - O teste pode confirmar um defeito que já existe no código
+    answerIndex: 3
+    explanation: >-
+      O esperado deve vir do requisito. Copiado do código, ele transforma um defeito atual em resposta
+      certa. Esse teste ainda detectaria mudanças futuras, mas não diria se o comportamento de hoje está
+      correto.
+  - id: nivel-do-teste
+    prompt: >-
+      As funções de calcular preço e de gravar a venda passam em seus testes isolados. Juntas, gravam o
+      preço em centavos onde se esperavam reais. Que nível de teste revela isso mais diretamente?
+    options: [Unidade, Aceitação, Integração, Exploratório]
+    answerIndex: 2
+    explanation: >-
+      O problema está no encontro entre as partes, alvo do teste de integração. Mais testes de unidade
+      não ajudariam, porque cada função está correta segundo o que ela mesma supõe. Exploratório é uma
+      forma de testar, e não um nível.
+  - id: todos-passaram
+    prompt: Os 200 testes automáticos do sistema passaram. O que se pode afirmar?
+    options:
+      - O sistema está livre de defeitos
+      - O sistema atende às necessidades dos usuários
+      - O sistema funciona nos casos testados
+      - O sistema não precisa mais de testes manuais
+    answerIndex: 2
+    explanation: >-
+      Testes dão evidência sobre os casos que executam. Eles podem revelar defeitos, mas não provar a
+      ausência deles, e a adequação às necessidades depende de conferir com os usuários.
+code: []
+practice:
+  - id: casos-para-frete
+    title: Projete os casos de teste de um frete
+    prompt: |
+      Regra combinada com uma loja, para pesos em quilogramas inteiros:
+
+      - de 1 a 5 kg, o frete custa R$ 15;
+      - de 6 a 20 kg, custa R$ 30;
+      - acima de 20 kg, a loja não entrega;
+      - peso menor que 1 é inválido.
+
+      1. Liste as classes de equivalência.
+      2. Liste os valores-limite, com o resultado esperado de cada um.
+      3. O código abaixo tem um defeito. Que valores da sua lista o revelam?
+
+      ```python
+      def frete(peso):
+          if peso < 1:
+              return "inválido"
+          if peso < 5:
+              return 15
+          if peso <= 20:
+              return 30
+          return "não entrega"
+      ```
+    hints:
+      - Há quatro comportamentos diferentes na regra.
+      - Para cada fronteira, use o último valor de uma classe e o primeiro da seguinte.
+      - Execute o código no papel para cada valor da lista e compare com o esperado.
+    solution: |
+      **1. Classes**
+
+      | Classe | Exemplo | Esperado |
+      | --- | --- | --- |
+      | Menor que 1 | -3 | inválido |
+      | De 1 a 5 | 3 | 15 |
+      | De 6 a 20 | 12 | 30 |
+      | Acima de 20 | 40 | não entrega |
+
+      **2. Valores-limite**
+
+      | Peso | Esperado | O código devolve |
+      | --- | --- | --- |
+      | 0 | inválido | inválido |
+      | 1 | 15 | 15 |
+      | 5 | 15 | **30** |
+      | 6 | 30 | 30 |
+      | 20 | 30 | 30 |
+      | 21 | não entrega | não entrega |
+
+      **3.** Só o valor **5** revela o defeito. A condição `peso < 5` deveria ser `peso <= 5`.
+
+      Observe que os quatro exemplos do item 1 passariam no código defeituoso. As classes garantem que cada comportamento seja exercitado, e os limites procuram enganos na fronteira. As duas técnicas se completam.
+  - id: relato-de-defeito
+    title: Do relato vago ao teste
+    prompt: |
+      Uma pessoa do suporte repassa: "O cliente disse que o desconto do aplicativo está errado. Arrumem!"
+
+      Você investiga e descobre: o requisito diz que compras **a partir de** R$ 100 têm 10% de desconto. No aplicativo, uma compra de R$ 100 foi cobrada por R$ 100. Uma de R$ 150 foi cobrada por R$ 135.
+
+      1. Reescreva o relato com título, passos, resultado esperado, resultado obtido e ambiente. Marque o que ainda precisa ser perguntado.
+      2. Formule uma hipótese para o defeito.
+      3. Escreva três casos de teste, com entrada e valor esperado, para guardar junto do código.
+      4. A que nível pertencem esses testes, se forem feitos diretamente sobre a função que calcula o desconto?
+    hints:
+      - A compra de 150 reais está certa? Faça a conta.
+      - Compare "a partir de 100" com "acima de 100".
+      - Escolha valores que mostrem os dois lados da fronteira.
+    solution: |
+      **1. Relato**
+
+      - **Título:** Compra de exatamente R$ 100 não recebe o desconto de 10%
+      - **Passos:** abrir o aplicativo, colocar R$ 100 em produtos no carrinho e ir ao pagamento
+      - **Esperado:** total de R$ 90
+      - **Obtido:** total de R$ 100
+      - **Ambiente:** aplicativo; versão e aparelho a perguntar ao cliente
+      - **Observação:** com R$ 150, o total de R$ 135 está correto
+
+      **2. Hipótese.** O desconto funciona para 150, pois 10% de 150 são 15. O problema está na fronteira. O código provavelmente usa `valor > 100`, quando o requisito pede `valor >= 100`.
+
+      **3. Casos de teste**
+
+      | Compra | Total esperado | Por que incluir |
+      | --- | --- | --- |
+      | R$ 99 | R$ 99,00 | Último valor inteiro sem desconto |
+      | R$ 100 | R$ 90,00 | Fronteira em que o defeito apareceu |
+      | R$ 150 | R$ 135,00 | Caso comum com desconto |
+
+      Como há centavos, R$ 99,99 é um limite ainda mais preciso do que R$ 99.
+
+      **4.** São testes de **unidade**, porque exercitam uma função isolada. Vale executar o caso de R$ 100 **antes** da correção: ele precisa falhar. Se passar, a hipótese está errada, ou o teste não reproduz o problema do cliente.

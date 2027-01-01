@@ -1,0 +1,134 @@
+quiz:
+  - id: verificacao-sem-validacao
+    prompt: >-
+      Um aplicativo de ponto cumpre todos os itens da especificação, mas os funcionários não
+      conseguem usá-lo em campo, onde não há internet. O que falhou?
+    options:
+      - A verificação, porque o aplicativo não segue a especificação
+      - A implementação, porque o código contém um defeito de programação
+      - A validação, porque o produto não atende à necessidade real
+      - A manutenção, porque o problema só apareceu depois da entrega
+    answerIndex: 2
+    explanation: >-
+      O aplicativo segue o que foi escrito, então a verificação teve sucesso. O que ninguém confirmou
+      foi se aquilo servia ao trabalho em campo, e isso é validação. Notar o problema depois da
+      entrega não o transforma em falha de manutenção.
+  - id: tipo-de-manutencao
+    prompt: >-
+      O sistema operacional dos celulares mudou, e o aplicativo precisa ser ajustado para continuar
+      funcionando igual. Que tipo de manutenção é essa?
+    options: [Adaptativa, Corretiva, Evolutiva, Preventiva]
+    answerIndex: 0
+    explanation: >-
+      A causa é uma mudança no ambiente, e o comportamento desejado continua o mesmo. Corretiva seria
+      reparar um defeito que já existia no aplicativo, e evolutiva seria acrescentar ou melhorar uma
+      função.
+  - id: decisao-de-projeto
+    prompt: Qual destas frases é uma decisão de projeto, e não de especificação?
+    options:
+      - O cliente pode cancelar o pedido até o despacho
+      - A devolução deve ocorrer no mesmo meio de pagamento
+      - O gerente precisa saber quantos pedidos foram cancelados
+      - O pedido terá um campo de situação no banco
+    answerIndex: 3
+    explanation: >-
+      O campo no banco descreve como o sistema será construído. As outras frases dizem o que o
+      sistema deve permitir ou garantir, sem impor uma solução interna.
+  - id: ciclos-curtos
+    prompt: >-
+      Uma equipe trabalha em ciclos de duas semanas. O que acontece com as atividades de
+      especificação e de validação?
+    options:
+      - Somem, pois a conversa com o cliente substitui as duas
+      - Aparecem em todos os ciclos, em porções menores
+      - Ficam concentradas no primeiro e no último ciclo
+      - Passam a ser feitas só quando o cliente reclama
+    answerIndex: 1
+    explanation: >-
+      Em cada ciclo a equipe define, projeta, programa e verifica uma parte. Concentrar tudo no
+      primeiro e no último ciclo seria uma cascata com reuniões mais frequentes. A conversa ajuda a
+      especificar, mas não elimina a atividade.
+  - id: revisar-sem-executar
+    prompt: >-
+      O código ainda não existe, mas a equipe quer reduzir o risco de defeitos. Qual ação é possível
+      já nesta fase?
+    options:
+      - Executar os testes de unidade
+      - Medir o tempo de resposta do sistema
+      - Revisar os requisitos em busca de contradições
+      - Esperar, pois a qualidade depende do código pronto
+    answerIndex: 2
+    explanation: >-
+      Revisão é uma técnica de verificação que não exige executar nada, e uma contradição corrigida
+      no texto evita retrabalho. Testes de unidade e medições de tempo só fazem sentido com código, e
+      esperar deixa o engano se espalhar.
+code: []
+practice:
+  - id: classificar-demandas
+    title: Classifique as demandas de um sistema em uso
+    prompt: |
+      Um sistema de academia está em uso há um ano. Chegaram cinco pedidos:
+
+      1. Alunos com plano anual aparecem como inadimplentes, embora tenham pago.
+      2. A gerência quer que o aluno possa trancar a matrícula pelo aplicativo.
+      3. O serviço de envio de mensagens vai desativar a versão que o sistema usa.
+      4. Um desenvolvedor pede dois dias para dividir uma função de 600 linhas que todos têm medo de alterar.
+      5. O relatório mensal funciona, mas demora 4 minutos, e a gerência quer que leve menos de 20 segundos.
+
+      Classifique cada um como manutenção corretiva, adaptativa, evolutiva ou preventiva e justifique em uma frase. Depois, diga qual você faria primeiro e por quê.
+    hints:
+      - "Pergunte pelo motivo da mudança: defeito, ambiente, necessidade nova ou prevenção?"
+      - No item 5, o relatório faz o que foi combinado? Houve alguma promessa de tempo antes?
+      - Para a prioridade, pense em quem é prejudicado agora e em prazos que não dependem de você.
+    solution: |
+      | Item | Tipo | Justificativa |
+      | --- | --- | --- |
+      | 1 | Corretiva | O comportamento está errado: quem pagou aparece como devedor |
+      | 2 | Evolutiva | É uma função que não existia |
+      | 3 | Adaptativa | Um serviço externo mudou, e o sistema precisa acompanhar |
+      | 4 | Preventiva | O comportamento não muda; o objetivo é evitar problemas futuros |
+      | 5 | Evolutiva | O relatório está certo, e pede-se uma melhoria de desempenho |
+
+      O item 5 admite discussão. Se a especificação original dissesse "em até 20 segundos", o tempo atual seria um defeito e a manutenção seria corretiva. A classificação depende do que foi combinado.
+
+      **Prioridade:** o item 1 vem primeiro, porque já prejudica alunos que pagaram e pode causar bloqueios indevidos. O item 3 vem em seguida, ou até antes, se a data de desativação estiver próxima. Vale descobrir essa data hoje mesmo. Os itens 2 e 5 dependem do valor que a gerência atribui a eles. O item 4 pode ser encaixado antes de uma mudança que precise mexer naquela função.
+  - id: percorrer-as-atividades
+    title: Leve um pedido por todas as atividades
+    prompt: |
+      Uma escola pede: "Queremos avisar os responsáveis quando o aluno faltar."
+
+      Para cada atividade, escreva o que se pede:
+
+      1. **Especificação**: quatro perguntas que você faria à escola.
+      2. **Projeto**: duas decisões, sendo uma sobre o que fazer quando algo falhar.
+      3. **Verificação e validação**: uma ação de cada.
+      4. **Evolução**: uma mudança provável no futuro.
+
+      Exemplo de pergunta, que não vale repetir: "Quem registra a falta?"
+    hints:
+      - Pense em horários, meios de contato, faltas registradas por engano e alunos com mais de um responsável.
+      - "O que pode falhar no envio de um aviso? Número errado, serviço fora do ar..."
+      - Para a validação, procure as pessoas que recebem ou enviam o aviso, e não o documento.
+    solution: |
+      **1. Especificação**
+
+      - O aviso sai a cada aula perdida ou uma vez por dia?
+      - Por qual meio: mensagem, e-mail ou aplicativo?
+      - Quem recebe quando há dois responsáveis cadastrados?
+      - Se a falta foi lançada por engano, um novo aviso corrige o anterior?
+
+      **2. Projeto**
+
+      - Os avisos serão enviados por uma tarefa automática às 11h, e não no instante do registro. Assim o professor tem tempo de corrigir enganos.
+      - Se o serviço de mensagens falhar, o sistema tenta mais duas vezes e, se não conseguir, coloca o aviso em uma lista para a secretaria.
+
+      **3. Verificação e validação**
+
+      - Verificação: registrar uma falta em ambiente de teste e conferir se sai exatamente um aviso para o contato cadastrado, como manda a especificação.
+      - Validação: usar o sistema com uma turma por duas semanas e perguntar aos responsáveis se o aviso chegou a tempo e foi compreendido.
+
+      **4. Evolução**
+
+      - Permitir que o responsável responda com a justificativa da falta.
+
+      Compare os dois itens da parte 3. O primeiro pode ser respondido olhando a especificação. O segundo depende de pessoas reais. Se as suas duas ações puderem ser feitas sem falar com ninguém de fora da equipe, falta a validação.

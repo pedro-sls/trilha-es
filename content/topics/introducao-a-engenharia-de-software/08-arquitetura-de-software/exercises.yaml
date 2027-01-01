@@ -1,0 +1,147 @@
+quiz:
+  - id: decisao-arquitetural
+    prompt: Qual destas é uma decisão de arquitetura?
+    options:
+      - Trocar o nome de uma variável para deixá-lo mais claro
+      - Definir que os sistemas trocarão dados por uma fila de mensagens
+      - Usar uma lista em vez de um dicionário dentro de uma função
+      - Ajustar o espaço entre os botões da tela de pagamento
+    answerIndex: 1
+    explanation: >-
+      A forma de comunicação entre sistemas afeta várias partes e é cara de mudar depois. A escolha da
+      estrutura de dados dentro de uma função pode ser importante, mas fica restrita a ela e pode ser
+      trocada sem afetar o restante.
+  - id: preco-no-cliente
+    prompt: >-
+      O aplicativo calcula o total com desconto e o envia ao servidor, que grava o valor recebido sem
+      conferir. Qual é o maior problema?
+    options:
+      - O aplicativo ficará lento por fazer uma multiplicação
+      - O servidor ficará ocioso e desperdiçará recursos
+      - Um usuário pode adulterar o valor antes do envio
+      - O desconto não poderá aparecer na tela do carrinho
+    answerIndex: 2
+    explanation: >-
+      O usuário controla o aparelho dele e pode mandar qualquer valor. O servidor deve recalcular o
+      total. A tela ainda pode mostrar o desconto, pois o erro está em confiar no valor recebido, e
+      não em exibi-lo.
+  - id: modulo-pouco-coeso
+    prompt: >-
+      O módulo `Geral` reúne cálculo de frete, envio de e-mail e validação de senha. Que problema ele
+      ilustra?
+    options:
+      - Baixa coesão, pois reúne assuntos sem relação
+      - Baixo acoplamento, pois concentra tudo em um lugar
+      - Alta coesão, pois tudo está no mesmo módulo
+      - Falta de camadas, pois não há uma tela associada
+    answerIndex: 0
+    explanation: >-
+      Coesão mede se os elementos tratam do mesmo assunto, e não se estão juntos no mesmo arquivo. Esse
+      módulo também tende a aumentar o acoplamento, porque quase todo o sistema passa a depender dele.
+  - id: escolha-para-equipe-pequena
+    prompt: >-
+      Duas pessoas vão lançar um produto novo, com poucos usuários previstos e requisitos incertos.
+      Qual ponto de partida é mais adequado?
+    options:
+      - Dez microsserviços, para que o sistema já nasça preparado
+      - Um monólito sem divisão interna, para ganhar velocidade
+      - Um serviço por tela, para que cada pessoa cuide de metade
+      - Um monólito dividido em módulos com interfaces claras
+    answerIndex: 3
+    explanation: >-
+      O monólito modular é simples de operar e deixa aberta a possibilidade de separar partes no
+      futuro. Começar com muitos serviços cobra um custo de infraestrutura imediato por um benefício
+      incerto, e dispensar os módulos torna cada mudança mais difícil.
+  - id: uso-de-fila
+    prompt: >-
+      Em qual situação uma fila de mensagens é uma boa escolha?
+    options:
+      - Mostrar ao cliente o saldo atual antes de ele confirmar o saque
+      - Conferir a senha digitada para liberar a entrada no sistema
+      - Gerar certificados em PDF depois do encerramento de um curso
+      - Verificar se o assento ainda está livre no momento da compra
+    answerIndex: 2
+    explanation: >-
+      O certificado pode ser gerado alguns minutos depois, sem prejudicar o aluno. Nos outros casos, a
+      pessoa precisa da resposta naquele instante para continuar, e adiar o processamento não ajuda.
+code: []
+practice:
+  - id: separar-em-camadas
+    title: Distribua as responsabilidades
+    prompt: |
+      Um sistema de estacionamento tem estas responsabilidades:
+
+      1. Mostrar as vagas livres em verde.
+      2. Calcular o valor da estadia.
+      3. Gravar a hora de entrada do veículo.
+      4. Recusar a saída de um veículo com pagamento pendente.
+      5. Avisar que a placa foi digitada com menos de 7 caracteres.
+      6. Buscar os veículos que entraram hoje.
+
+      a) Associe cada uma à camada de apresentação, de negócio ou de dados. Se alguma couber em mais de uma, explique.
+
+      b) A empresa quer um totem de pagamento, além do site. O que será reaproveitado e o que será novo?
+
+      c) O que aconteceria no item b se o cálculo do valor estivesse dentro da página do site?
+    hints:
+      - Pergunte se a responsabilidade continuaria existindo com outra tela ou com outro banco.
+      - Uma das verificações é útil em dois lugares, por motivos diferentes.
+      - O totem tem aparência própria, mas cobra pelas mesmas regras.
+    solution: |
+      **a)**
+
+      | Responsabilidade | Camada |
+      | --- | --- |
+      | 1. Vagas em verde | Apresentação |
+      | 2. Calcular o valor | Negócio |
+      | 3. Gravar a entrada | Dados |
+      | 4. Recusar a saída | Negócio |
+      | 5. Placa incompleta | Apresentação e negócio |
+      | 6. Buscar veículos de hoje | Dados |
+
+      O item 5 aparece duas vezes. Na apresentação, o aviso imediato ajuda quem digita. No negócio, a verificação garante a regra mesmo que o pedido venha de outra tela ou de um programa.
+
+      Sobre o item 1, saber **quais** vagas estão livres envolve negócio e dados. Só a cor é da apresentação.
+
+      **b)** As camadas de negócio e de dados são reaproveitadas inteiras. É novo apenas o que o totem mostra e a forma de receber os toques e o pagamento.
+
+      **c)** O totem não teria como usar o cálculo. Seria preciso copiá-lo, e uma mudança de tarifa teria de ser feita nos dois lugares. Se alguém esquecesse um deles, o mesmo carro pagaria valores diferentes no site e no totem.
+  - id: registrar-decisao
+    title: Escreva um registro de decisão
+    prompt: |
+      Uma cooperativa de entregadores tem um sistema único, mantido por 4 pessoas. O módulo de mapas consome muito processamento no horário do almoço e deixa os pedidos lentos. Os outros módulos funcionam bem. Surgiram três propostas:
+
+      - **A.** Reescrever tudo em microsserviços.
+      - **B.** Separar só o módulo de mapas em outro serviço.
+      - **C.** Contratar um servidor maior e não mudar nada.
+
+      1. Dê uma vantagem e uma desvantagem de cada proposta.
+      2. Escolha uma e escreva um registro com: decisão, contexto, alternativas descartadas, consequências e quando rever.
+    hints:
+      - Relacione cada proposta ao tamanho da equipe e ao problema que realmente existe.
+      - Toda decisão tem uma consequência ruim. Se a sua não tiver, procure mais.
+      - Em "quando rever", use um fato observável, e não uma data qualquer.
+    solution: |
+      **1.**
+
+      | Proposta | Vantagem | Desvantagem |
+      | --- | --- | --- |
+      | A | Cada módulo cresce de forma independente | Reescrever módulos que funcionam, com 4 pessoas, por muito tempo |
+      | B | Resolve o ponto que causa a lentidão | A comunicação passa pela rede, e haverá dois serviços para cuidar |
+      | C | É rápida e não altera o código | O custo é permanente, e o pico pode voltar a crescer |
+
+      **2.** Um registro possível:
+
+      ```text
+      Decisão: separar o módulo de mapas em um serviço próprio.
+      Contexto: 4 pessoas; lentidão nos pedidos no horário do almoço, causada
+      pelo processamento de mapas; demais módulos sem problemas.
+      Alternativas descartadas: reescrever tudo, por ser desproporcional ao
+      problema; servidor maior, por manter os pedidos expostos ao mesmo pico.
+      Consequências: os pedidos deixam de disputar recursos com os mapas; será
+      preciso tratar a falha do novo serviço, mostrando o endereço em texto
+      quando o mapa não responder.
+      Rever se: outro módulo passar a causar lentidão no sistema.
+      ```
+
+      A proposta C também pode ser defendida como medida temporária: se a lentidão causa perda de pedidos hoje, um servidor maior dá fôlego enquanto a separação é feita. O importante é que a escolha se apoie no contexto e assuma o custo. Um bom complemento seria medir antes, para confirmar que os mapas são mesmo a causa.

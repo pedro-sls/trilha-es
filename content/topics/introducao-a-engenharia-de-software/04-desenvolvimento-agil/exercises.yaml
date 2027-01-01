@@ -1,0 +1,122 @@
+quiz:
+  - id: leitura-do-manifesto
+    prompt: >-
+      Uma equipe apaga toda a documentação do sistema e afirma estar seguindo o Manifesto Ágil. Qual é
+      a melhor resposta?
+    options:
+      - Está certa, pois o manifesto considera documentos um desperdício
+      - Está errada, pois o manifesto reconhece valor também na documentação
+      - Está certa, desde que o cliente nunca tenha pedido os documentos
+      - Está errada, pois o manifesto exige um conjunto mínimo de documentos
+    answerIndex: 1
+    explanation: >-
+      O manifesto valoriza mais o software em funcionamento, mas afirma que os itens do outro lado
+      também têm valor. Ele não proíbe documentos nem define uma lista obrigatória deles.
+  - id: fatia-vertical
+    prompt: Qual é a melhor primeira fatia vertical para um sistema de reserva de salas?
+    options:
+      - Criar no banco todas as tabelas de salas e reservas
+      - Desenhar todas as telas, com dados de exemplo
+      - Programar as regras de conflito, sem tela nenhuma
+      - Reservar uma sala em uma tela simples
+    answerIndex: 3
+    explanation: >-
+      A reserva simples passa por tela, regra e dados e já pode ser usada e avaliada. As outras
+      opções completam uma única camada, e ninguém consegue reservar uma sala com nenhuma delas.
+  - id: lei-de-little
+    prompt: >-
+      Uma equipe conclui 5 itens por semana e tem 20 em andamento. Mantida a vazão, quantos itens em
+      andamento levam a um tempo médio de 2 semanas?
+    options: ["10", "8", "4", "2"]
+    answerIndex: 0
+    explanation: >-
+      Tempo médio é andamento dividido por vazão, logo o andamento deve ser 2 × 5 = 10. Hoje a média é
+      20 / 5 = 4 semanas, e 4 é esse tempo atual, não a quantidade de itens procurada.
+  - id: revisao-no-limite
+    prompt: >-
+      No quadro, a coluna de revisão atingiu o limite. Você acabou de programar um item. O que fazer?
+    options:
+      - Aumentar o limite da coluna para o seu item caber
+      - Começar outro item da lista para não ficar sem trabalho
+      - Ajudar a revisar os itens que estão parados
+      - Marcar o seu item como pronto, sem passar pela revisão
+    answerIndex: 2
+    explanation: >-
+      O limite existe para mostrar o gargalo e levar a equipe a terminar o que começou. Pegar outro
+      item parece produtivo, mas aumenta a fila que já está travada e atrasa tudo.
+  - id: pedido-no-meio
+    prompt: >-
+      No meio do trabalho, um diretor pede uma função nova e urgente. Qual atitude combina melhor com
+      a ideia de responder a mudanças?
+    options:
+      - Recusar, porque o plano do ciclo já foi aprovado por todos
+      - Aceitar e pedir à equipe que trabalhe à noite até terminar
+      - Aceitar tudo e deixar a equipe decidir o que não será testado
+      - Comparar com a lista e decidir o que sai dela
+    answerIndex: 3
+    explanation: >-
+      Responder a mudanças envolve priorizar com a capacidade real. Aceitar e trabalhar à noite fere a
+      ideia de ritmo sustentável, e cortar testes troca a urgência de hoje pelos defeitos de amanhã.
+code: []
+practice:
+  - id: diagnosticar-agil-no-nome
+    title: Ágil de verdade?
+    prompt: |
+      Leia o relato de uma equipe:
+
+      > Fazemos reunião todo dia, em pé, e ela dura 50 minutos porque cada pessoa explica tudo para o gerente. O escopo do ano inteiro foi aprovado em janeiro e não pode mudar. Trabalhamos em ciclos de duas semanas. No fim de cada ciclo, o gerente confere a porcentagem de tarefas. Os clientes verão o sistema em novembro. Cada pessoa cuida de quatro ou cinco tarefas ao mesmo tempo.
+
+      1. Aponte três problemas e relacione cada um a um valor ou princípio ágil.
+      2. Para cada problema, proponha uma mudança que a equipe possa testar já no próximo ciclo.
+    hints:
+      - Procure onde está, ou onde deveria estar, o retorno de quem usa o sistema.
+      - O que a porcentagem de tarefas diz sobre software funcionando?
+      - Use a lei de Little para pensar no efeito de cinco tarefas simultâneas por pessoa.
+    solution: |
+      | Problema | Valor ou princípio ferido | Mudança para testar |
+      | --- | --- | --- |
+      | Os clientes só veem o sistema em novembro | Colaboração com o cliente e entrega frequente | Convidar dois clientes para usar o que ficou pronto no próximo ciclo |
+      | O escopo do ano não pode mudar | Responder a mudanças | Manter o objetivo do ano, mas reordenar a lista de funções a cada ciclo com base no que os clientes disserem |
+      | O progresso é medido em porcentagem de tarefas | Software funcionando como medida de progresso | Contar funções concluídas, testadas e demonstradas |
+
+      Também são respostas válidas:
+
+      - **Reunião de 50 minutos.** Virou prestação de contas ao gerente. Ela deveria servir para a equipe se coordenar. Teste: 15 minutos, com os integrantes falando entre si sobre o objetivo do ciclo.
+      - **Cinco tarefas por pessoa.** Muito trabalho começado aumenta o tempo médio de conclusão. Teste: limitar a duas por pessoa e ajudar colegas antes de começar outra.
+
+      Repare que os ciclos de duas semanas existem, mas não produzem aprendizado, porque nenhum usuário participa. Se fosse possível mudar só uma coisa, começar a mostrar o sistema aos clientes teria o maior efeito, pois é o que dá sentido às demais.
+  - id: fatiar-verticalmente
+    title: Fatias verticais para um clube de leitura
+    prompt: |
+      Um clube de leitura quer um sistema para "organizar encontros". A conversa inicial levantou: criar encontros, confirmar presença, votar no próximo livro, receber lembrete e ver o histórico de livros lidos.
+
+      1. Escreva quatro fatias verticais, em ordem de entrega. Cada uma deve caber em poucos dias e ser utilizável.
+      2. Para a primeira, diga o que ficou **de fora** de propósito.
+      3. Que pergunta você faria aos participantes depois da primeira entrega?
+    hints:
+      - A primeira fatia deve resolver, da forma mais simples, o maior incômodo do clube.
+      - Uma fatia pode ter partes manuais. O link do encontro, por exemplo, pode ser enviado à mão no grupo.
+      - Uma pergunta boa pode mudar a ordem das próximas fatias.
+    solution: |
+      **1. Fatias**
+
+      1. A organizadora cria um encontro com data, local e livro, e qualquer pessoa com o link vê os dados.
+      2. A pessoa confirma presença informando o nome, e a organizadora vê a lista.
+      3. Os participantes votam em um entre três livros sugeridos.
+      4. Quem confirmou recebe um lembrete na véspera.
+
+      O histórico quase não exige trabalho: basta listar os encontros passados. Ele pode entrar quando alguém sentir falta.
+
+      **2. Fora da primeira fatia, de propósito**
+
+      - cadastro com senha;
+      - edição do encontro pelo sistema, que por enquanto é feita pela equipe a pedido;
+      - envio automático do link.
+
+      Deixar isso explícito evita que alguém pense que foi esquecido.
+
+      **3. Pergunta**
+
+      "Na semana passada, o que você ainda precisou perguntar no grupo, mesmo com a página do encontro?" Ela pede um fato recente. "Você gostou?" renderia um "sim" educado e pouca informação.
+
+      Para avaliar suas fatias, faça o teste: se o projeto acabasse depois da fatia 1, o clube teria ganhado alguma coisa? Se a resposta for não, a fatia provavelmente é uma camada técnica.

@@ -1,0 +1,153 @@
+quiz:
+  - id: escolher-diagrama
+    prompt: >-
+      Um chamado pode ser aberto, atribuído, resolvido e reaberto, mas nem toda mudança é permitida.
+      Qual diagrama mostra melhor essas regras?
+    options: [Casos de uso, Classes, Sequência, Máquina de estados]
+    answerIndex: 3
+    explanation: >-
+      A máquina de estados mostra as situações de um objeto e as transições permitidas. O diagrama de
+      sequência também envolve tempo, mas representa mensagens entre partes em um cenário, e não todas
+      as mudanças possíveis.
+  - id: ler-multiplicidade
+    prompt: >-
+      Em um diagrama, a linha entre Turma e Aluno tem `0..1` ao lado de Turma e `*` ao lado de Aluno. O
+      que isso significa?
+    options:
+      - Um aluno está em no máximo uma turma, e a turma tem vários alunos ou nenhum
+      - Uma turma tem no máximo um aluno, e o aluno está em várias turmas
+      - Todo aluno está em exatamente uma turma, que tem ao menos um aluno
+      - Um aluno pode estar em várias turmas, e a turma tem vários alunos
+    answerIndex: 0
+    explanation: >-
+      O número fica junto da classe contada: para um aluno, há de zero a uma turma; para uma turma,
+      zero ou mais alunos. A segunda opção é a leitura invertida, o engano mais comum.
+  - id: para-que-abstrair
+    prompt: >-
+      Um colega critica o seu diagrama porque ele não mostra todos os atributos das classes. Quando essa
+      crítica não procede?
+    options:
+      - Nunca, pois um modelo incompleto está sempre errado
+      - Quando faltou tempo para desenhar todos os atributos
+      - Quando os omitidos não importam para a discussão
+      - Quando o sistema ainda não foi programado
+    answerIndex: 2
+    explanation: >-
+      Omitir o que não interessa à pergunta é abstração, e é o que torna o modelo legível. Falta de
+      tempo não justifica a ausência de algo relevante, e modelos podem ser úteis antes ou depois do
+      código.
+  - id: caso-de-uso-valido
+    prompt: Qual destes é um bom nome de caso de uso para um sistema de estacionamento?
+    options:
+      - Tabela de vagas
+      - Pagar a estadia
+      - Clicar no botão confirmar
+      - Banco de dados de veículos
+    answerIndex: 1
+    explanation: >-
+      Pagar a estadia é um objetivo que o motorista alcança com o sistema. Clicar em um botão é só um
+      passo no caminho desse objetivo. Tabela e banco de dados são partes internas, invisíveis para o
+      ator.
+  - id: classe-escondida
+    prompt: >-
+      Uma locadora tem três carros do mesmo modelo e precisa saber qual deles está com cada cliente.
+      Qual modelagem atende à necessidade?
+    options:
+      - Uma classe Modelo, com um atributo para a quantidade de carros
+      - Uma classe Cliente, com um atributo para o nome do modelo alugado
+      - Uma classe Aluguel ligada diretamente à classe Modelo
+      - Classes Modelo e Carro, com o Aluguel ligado ao Carro
+    answerIndex: 3
+    explanation: >-
+      Como é preciso distinguir cada unidade, o carro físico deve ser uma classe própria, com sua placa.
+      Ligar o aluguel ao modelo diria apenas que alguém está com um carro daquele tipo, sem dizer qual.
+code: []
+practice:
+  - id: modelar-cinema
+    title: Diagrama de classes de um cinema
+    prompt: |
+      Leia a descrição:
+
+      > O cinema tem várias salas. Cada sala tem um número e uma capacidade. Um filme tem título e duração e pode ser exibido em várias sessões. Cada sessão ocorre em uma sala, em uma data e hora, e exibe um filme. O cliente compra ingressos, e cada ingresso vale para uma sessão e um assento.
+
+      1. Liste as classes e seus atributos.
+      2. Escreva as associações com multiplicidades, neste formato: `Sala 1 --- * Sessão`.
+      3. Escreva a leitura em português, nos dois sentidos, de duas associações.
+      4. Aponte uma regra importante que o diagrama **não** mostra.
+    hints:
+      - Os substantivos do texto são candidatos a classe. Alguns são só atributos, como a duração.
+      - O asterisco fica ao lado da classe que aparece várias vezes.
+      - Para o item 4, pense no que impediria duas pessoas de ficarem com o mesmo lugar.
+    solution: |
+      **1. Classes**
+
+      | Classe | Atributos |
+      | --- | --- |
+      | Sala | número, capacidade |
+      | Filme | título, duração |
+      | Sessão | data e hora |
+      | Ingresso | assento |
+      | Cliente | nome |
+
+      O texto não cita atributos do cliente; o nome é uma suposição razoável, que deve ser confirmada. O cinema em si não precisa virar classe se o sistema atender só a uma unidade.
+
+      **2. Associações**
+
+      ```text
+      Sala    1 --- * Sessão
+      Filme   1 --- * Sessão
+      Sessão  1 --- * Ingresso
+      Cliente 1 --- * Ingresso
+      ```
+
+      **3. Leituras**
+
+      - Um filme é exibido em zero ou mais sessões, e cada sessão exibe exatamente um filme.
+      - Uma sessão tem zero ou mais ingressos, e cada ingresso vale para exatamente uma sessão.
+
+      **4. Regras que ficam de fora**
+
+      - Não pode haver dois ingressos para o mesmo assento na mesma sessão.
+      - Duas sessões na mesma sala não podem se sobrepor.
+      - O número de ingressos de uma sessão não passa da capacidade da sala.
+
+      Regras assim precisam ser escritas ao lado do diagrama, como notas ou requisitos. Um engano frequente é ligar o ingresso ao filme. Com isso, o sistema saberia qual filme a pessoa vai ver, mas não o horário nem a sala.
+  - id: estados-do-pedido
+    title: Máquina de estados de um pedido
+    prompt: |
+      Uma pizzaria descreve o caminho de um pedido:
+
+      > O pedido começa como recebido. A cozinha pode aceitá-lo, e ele passa a em preparo, ou recusá-lo. Quando fica pronto, sai para entrega e depois é entregue. O cliente pode cancelar enquanto a cozinha não aceitou.
+
+      1. Escreva os estados e as transições no formato `Estado --evento--> Estado`.
+      2. Diga quais estados são finais, ou seja, sem transições de saída.
+      3. Para cada situação, responda se o modelo permite: cancelar um pedido em preparo; entregar um pedido recusado.
+      4. Escreva uma pergunta que o modelo levanta e que a pizzaria precisa responder.
+    hints:
+      - Estados são situações que duram um tempo. Eventos são os acontecimentos que mudam a situação.
+      - Uma mudança só é permitida se houver uma seta para ela.
+      - Pense no que pode dar errado depois que o pedido sai para entrega.
+    solution: |
+      **1. Transições**
+
+      ```text
+      (o) --> Recebido
+      Recebido    --aceitar-----> Em preparo
+      Recebido    --recusar-----> Recusado
+      Recebido    --cancelar----> Cancelado
+      Em preparo  --despachar---> Em entrega
+      Em entrega  --entregar----> Entregue
+      ```
+
+      Também é correto criar um estado `Pronto` entre o preparo e a entrega, se a pizza costuma esperar pelo entregador e alguém precisa saber disso.
+
+      **2. Estados finais:** `Recusado`, `Cancelado` e `Entregue`.
+
+      **3.** Nenhuma das duas é permitida. Não há seta de `Em preparo` para `Cancelado`, o que respeita a regra da pizzaria. E de `Recusado` não sai seta nenhuma.
+
+      **4. Perguntas possíveis**
+
+      - O que acontece se ninguém atender no endereço? Não há saída de `Em entrega` além de `Entregue`.
+      - Se a cozinha descobrir, durante o preparo, que falta um ingrediente, ela pode desistir do pedido?
+
+      Escrever "cancelar" como estado é um engano comum. Cancelar é o evento, e `Cancelado` é a situação resultante.

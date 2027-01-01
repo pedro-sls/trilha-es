@@ -1,0 +1,129 @@
+quiz:
+  - id: review-ou-retrospectiva
+    prompt: >-
+      O time quer discutir por que as revisões de código estão demorando três dias. Qual evento do
+      Scrum é o mais indicado?
+    options:
+      - Sprint Review, porque o tema envolve revisão
+      - Sprint Retrospective, porque trata do modo de trabalhar
+      - Sprint Planning, porque a demora afeta o que cabe no ciclo
+      - Daily Scrum, porque todos os Developers estão presentes
+    answerIndex: 1
+    explanation: >-
+      A Retrospective inspeciona como o time trabalha e define melhorias. A Sprint Review, apesar do
+      nome, inspeciona o resultado do produto com os interessados, e não a revisão de código.
+  - id: item-sem-teste
+    prompt: >-
+      A Definição de Pronto exige testes automáticos. No último dia da Sprint, um item funciona, mas
+      não tem testes. O que fazer?
+    options:
+      - Apresentá-lo como pronto e criar os testes na próxima Sprint
+      - Retirar os testes da Definição de Pronto nesta Sprint
+      - Prolongar a Sprint por dois dias para terminar os testes
+      - Não o incluir no incremento e devolvê-lo ao Product Backlog
+    answerIndex: 3
+    explanation: >-
+      Um item que não cumpre a definição não integra o incremento e volta ao Product Backlog. A Sprint
+      tem duração fixa, então não se prolonga, e afrouxar a definição só esconde o trabalho que falta.
+  - id: ordem-do-backlog
+    prompt: Dois diretores querem prioridades opostas no produto. Quem decide a ordem do Product Backlog?
+    options:
+      - O Product Owner, depois de ouvir os dois
+      - O Scrum Master, por ser quem conduz o processo
+      - Os Developers, por saberem o esforço de cada item
+      - O diretor de cargo mais alto, em reunião com o time
+    answerIndex: 0
+    explanation: >-
+      O Product Owner responde pela ordem e é uma só pessoa, justamente para que haja uma decisão
+      clara. O Scrum Master cuida da eficácia do time, e os Developers informam o esforço, mas nenhum
+      dos dois define a prioridade.
+  - id: previsao-por-velocidade
+    prompt: >-
+      As velocidades recentes de um time foram 20, 26 e 14. Restam 90 pontos no backlog. Qual previsão
+      é a mais honesta?
+    options:
+      - Exatamente 3 Sprints, pois o time já provou que faz 26
+      - Exatamente 5 Sprints, sem possibilidade de variação
+      - Por volta de 5 Sprints, com margem de variação
+      - Nenhuma, pois a velocidade não serve para prever nada
+    answerIndex: 2
+    explanation: >-
+      A média é 20, e 90 / 20 = 4,5, o que leva a cerca de 5 Sprints. Como os resultados variaram de 14
+      a 26, afirmar um número exato seria falso. Usar só o melhor resultado é otimismo, e não
+      previsão.
+  - id: scrum-sem-pratica-tecnica
+    prompt: >-
+      Um time cumpre todos os eventos do Scrum, mas entrega menos a cada Sprint, porque o código está
+      confuso e cheio de defeitos. O que ataca a causa mais diretamente?
+    options:
+      - Aumentar a duração do Daily Scrum para 40 minutos
+      - Trocar os pontos por horas nas estimativas
+      - Adotar testes automáticos e refatoração contínua
+      - Colocar mais itens na Sprint para compensar a queda
+    answerIndex: 2
+    explanation: >-
+      A causa é técnica, e o Scrum não prescreve práticas de programação. Testes e refatoração, do XP,
+      tratam disso. Mudar a unidade de estimativa altera a medida, mas o código continua ruim.
+code: []
+practice:
+  - id: planejar-um-sprint
+    title: Planeje uma Sprint
+    prompt: |
+      Um time de uma livraria concluiu 15, 19 e 17 pontos nas três últimas Sprints. Na próxima, uma das cinco pessoas estará de férias o tempo todo.
+
+      O Product Backlog está nesta ordem:
+
+      | Item | Pontos |
+      | --- | --- |
+      | A. Buscar livro por título | 5 |
+      | B. Ver detalhes e preço | 3 |
+      | C. Reservar livro para retirada | 5 |
+      | D. Avisar quando a reserva chegar | 5 |
+      | E. Mudar as cores da página inicial | 1 |
+
+      1. Calcule a velocidade média e uma previsão ajustada às férias.
+      2. Escolha os itens e justifique.
+      3. Escreva uma meta para a Sprint em uma frase.
+      4. Proponha uma Definição de Pronto com quatro critérios verificáveis.
+    hints:
+      - Uma aproximação simples para as férias é supor que cada pessoa contribui igualmente.
+      - Some os pontos na ordem do backlog e veja onde passa da previsão.
+      - A meta diz o que o cliente da livraria consegue fazer, e não a lista de itens.
+    solution: |
+      **1.** Média: $$(15 + 19 + 17) / 3 = 51 / 3 = 17$$ pontos. Com 4 das 5 pessoas: $$17 \cdot 4 / 5 = 13{,}6$$, ou cerca de 14 pontos. É uma aproximação, porque pessoas não contribuem todas do mesmo jeito.
+
+      **2.** Na ordem: A = 5, A + B = 8, A + B + C = 13. Com D, seriam 18, acima da previsão. A escolha é **A, B e C**, com 13 pontos.
+
+      O item E caberia, pois a soma daria 14. Só que ele não contribui para a meta. O time pode deixá-lo como opção se sobrar tempo, com a concordância do Product Owner. Incluí-lo só para completar a conta seria tratar a velocidade como cota.
+
+      **3.** "O cliente encontra um livro e o reserva para retirada sem ligar para a loja."
+
+      **4.** Uma Definição de Pronto possível:
+
+      - código revisado por outra pessoa;
+      - testes automáticos passando;
+      - função verificada no celular e no computador;
+      - função disponível no ambiente de homologação.
+
+      Todos esses critérios podem ser respondidos com sim ou não. "Código de boa qualidade" não serve, porque cada pessoa entenderia de um jeito.
+  - id: consertar-o-scrum
+    title: O que está errado neste time?
+    prompt: |
+      Leia as cenas e, para cada uma, diga que regra ou ideia do Scrum ou do XP está sendo contrariada e o que fazer.
+
+      1. No terceiro dia da Sprint, um gerente entrega uma tarefa urgente diretamente a uma desenvolvedora, sem avisar ninguém.
+      2. Na Sprint Review, o time mostra slides, e nenhum cliente foi convidado.
+      3. Só uma pessoa pode alterar o módulo de pagamento. Ela adoeceu, e o trabalho parou.
+      4. O Scrum Master distribui as tarefas todas as manhãs.
+    hints:
+      - Na cena 1, pense em quem ordena o trabalho e no que acontece com a meta da Sprint.
+      - Na cena 3, duas práticas do XP espalham o conhecimento do código.
+      - O Scrum Team se autogerencia. O que isso implica para a cena 4?
+    solution: |
+      **Cena 1.** O pedido contornou o Product Owner e pôs a meta em risco sem que o time soubesse. O gerente deve levar a necessidade ao Product Owner, que conversa com os Developers. Se for mesmo urgente, eles renegociam o escopo da Sprint sem abandonar a meta.
+
+      **Cena 2.** A Review serve para inspecionar o resultado com os interessados e decidir os próximos passos. Sem clientes e sem o produto funcionando, não há o que aprender. Convide ao menos duas pessoas que usam o sistema e deixe que elas o experimentem.
+
+      **Cena 3.** Faltam **propriedade coletiva** e circulação de conhecimento. A **programação em pares** no módulo de pagamento, com revisão por pessoas diferentes, resolve aos poucos. Testes automáticos dão segurança para que outros o alterem.
+
+      **Cena 4.** Os Developers decidem quem faz o quê. Se o Scrum Master distribui tarefas, ele virou chefe do time, e as pessoas param de se coordenar. Ele pode ajudar o time a usar o quadro e a enxergar o que falta para a meta, deixando a escolha com quem executa.
