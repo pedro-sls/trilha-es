@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
+  // Each worker takes about 500 MB. The default, one per core, exhausts the
+  // memory of an ordinary computer.
+  experimental: { cpus: 3 },
   turbopack: {
     rules: {
       "*.css": {
