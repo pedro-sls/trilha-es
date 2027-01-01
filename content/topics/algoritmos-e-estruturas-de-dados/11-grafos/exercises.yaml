@@ -1,0 +1,202 @@
+quiz:
+  - id: escolher-representacao
+    prompt: >-
+      Um grafo tem 50 mil vértices, e cada um se liga a cerca de 10 outros. O programa percorre os
+      vizinhos o tempo todo. Qual representação é mais adequada?
+    options:
+      - "Matriz, porque consultar uma aresta custa O(1)"
+      - "Matriz, porque ela ocupa memória O(V + E)"
+      - "Lista de adjacência, porque guarda só as ligações existentes"
+      - "Lista de adjacência, porque achar uma aresta custa O(1)"
+    answerIndex: 2
+    explanation: >-
+      A matriz teria 2,5 bilhões de posições, quase todas vazias, e cada percurso de vizinhos leria 50
+      mil delas. Consultar uma aresta é mesmo O(1) na matriz, mas essa não é a operação frequente aqui.
+  - id: ordem-da-largura
+    prompt: >-
+      Vizinhos, na ordem em que são lidos: A tem B e C; B tem A e D; C tem A e E; D tem B; E tem C. Qual
+      é a ordem de visita da busca em largura a partir de A?
+    options: ["A, B, C, D, E", "A, B, D, C, E", "A, C, E, B, D", "A, B, C, E, D"]
+    answerIndex: 0
+    explanation: >-
+      Primeiro a camada de distância 1, B e C, e depois a de distância 2, D e E, pois B é explorado
+      antes de C. A ordem A, B, D, C, E é a da busca em profundidade.
+  - id: estrutura-auxiliar
+    prompt: >-
+      Em uma busca em largura, o que acontece se a fila for trocada por uma pilha?
+    options:
+      - A busca deixa de visitar alguns vértices alcançáveis
+      - A busca entra em laço infinito quando há ciclos
+      - O resultado é o mesmo, pois as marcações não mudam
+      - Perde-se a garantia do caminho com menos arestas
+    answerIndex: 3
+    explanation: >-
+      A pilha explora o descoberto mais recente e se aprofunda antes de terminar a camada. Todos os
+      alcançáveis ainda são visitados uma vez, e quem evita o laço infinito é a marcação, não a fila.
+  - id: caminho-com-pesos
+    prompt: >-
+      De X a Y há uma aresta direta de peso 9 e um caminho X, Z, Y com pesos 2 e 3. O que a busca em
+      largura aponta como melhor?
+    options:
+      - O caminho por Z, porque a soma dos pesos é 5
+      - A aresta direta, porque conta só as arestas
+      - Os dois, porque ela devolve todos os caminhos
+      - Nenhum, porque ela não funciona com pesos
+    answerIndex: 1
+    explanation: >-
+      A busca em largura minimiza a quantidade de arestas e ignora os pesos. Para obter o caminho de
+      custo 5, seria preciso um método que some pesos, como o de Dijkstra.
+  - id: quantidade-de-componentes
+    prompt: >-
+      Um grafo não dirigido tem os vértices de 1 a 6 e as arestas 1-2, 2-3 e 4-5. Quantos componentes
+      conexos ele tem?
+    options: ["3", "2", "1", "6"]
+    answerIndex: 0
+    explanation: >-
+      São {1, 2, 3}, {4, 5} e {6}. O vértice 6 não tem arestas, mas forma um componente sozinho;
+      esquecê-lo leva à resposta 2.
+code:
+  - id: caminho-mais-curto
+    title: Trajeto com menos paradas
+    prompt: >-
+      Escreva `menor_caminho(grafo, origem, destino)`, que devolve a lista de vértices de um caminho com
+      o menor número de arestas, incluindo os extremos, ou `None` se não houver caminho. O grafo é um
+      dicionário de listas de vizinhos. Se origem e destino forem iguais, devolva uma lista com um só
+      vértice. Exemplo: com `{"A": ["B"], "B": ["A", "C"], "C": ["B"]}`, de A a C a resposta é
+      `["A", "B", "C"]`.
+    starterCode: |
+      from collections import deque
+
+
+      def menor_caminho(grafo, origem, destino):
+          visitados = {origem}
+          fila = deque([origem])
+          while fila:
+              atual = fila.popleft()
+              for vizinho in grafo[atual]:
+                  if vizinho not in visitados:
+                      visitados.add(vizinho)
+                      fila.append(vizinho)
+          return list(visitados)
+    hints:
+      - A busca inicial descobre quem é alcançável, mas não guarda por onde passou. Que informação falta em cada vértice?
+      - Troque o conjunto por um dicionário `anterior`, em que cada vértice aponta para quem o descobriu. A origem aponta para `None`.
+      - Terminada a busca, parta do destino e siga os anteriores até chegar a `None`. O caminho sai invertido.
+    solution: |
+      from collections import deque
+
+
+      def menor_caminho(grafo, origem, destino):
+          anterior = {origem: None}
+          fila = deque([origem])
+          while fila:
+              atual = fila.popleft()
+              for vizinho in grafo[atual]:
+                  if vizinho not in anterior:
+                      anterior[vizinho] = atual
+                      fila.append(vizinho)
+
+          if destino not in anterior:
+              return None
+          caminho = []
+          vertice = destino
+          while vertice is not None:
+              caminho.append(vertice)
+              vertice = anterior[vertice]
+          caminho.reverse()
+          return caminho
+    solutionExplanation: >-
+      A busca em largura descobre cada vértice pelo caminho mais curto, então basta lembrar quem o
+      descobriu. O dicionário também marca os visitados. A volta do destino à origem é como subir de um
+      nó até a raiz de uma árvore. Interromper a busca ao encontrar o destino é uma melhoria válida.
+    tests:
+      - kind: assertion
+        name: linha simples
+        code: |
+          g = {"A": ["B"], "B": ["A", "C"], "C": ["B"]}
+          r = menor_caminho(g, "A", "C")
+          assert r == ["A", "B", "C"], f"esperado ['A', 'B', 'C'], mas veio {r}"
+      - kind: assertion
+        name: escolhe o caminho mais curto
+        code: |
+          g = {1: [2, 5], 2: [1, 3], 3: [2, 4], 4: [3, 5], 5: [1, 4]}
+          r = menor_caminho(g, 1, 4)
+          assert r == [1, 5, 4], f"esperado [1, 5, 4], mas veio {r}"
+      - kind: assertion
+        name: sem caminho
+        code: |
+          g = {"A": ["B"], "B": ["A"], "C": []}
+          r = menor_caminho(g, "A", "C")
+          assert r is None, f"não há caminho até C, mas veio {r}"
+      - kind: assertion
+        name: origem igual ao destino
+        code: |
+          g = {"A": ["B"], "B": ["A"]}
+          r = menor_caminho(g, "A", "A")
+          assert r == ["A"], f"esperado ['A'], mas veio {r}"
+  - id: contar-grupos
+    title: Grupos de amigos
+    prompt: >-
+      Escreva `contar_grupos(pessoas, amizades)`. `pessoas` é uma lista de nomes, e `amizades` é uma
+      lista de pares de nomes, em que a amizade vale nos dois sentidos. Devolva quantos grupos
+      separados existem, contando quem não tem amigos como um grupo de uma pessoa. Exemplo: com as
+      pessoas Ana, Bia, Caio e Davi e as amizades (Ana, Bia) e (Bia, Caio), a resposta é 2.
+    starterCode: |
+      def contar_grupos(pessoas, amizades):
+          grafo = {}
+          for a, b in amizades:
+              grafo[a] = [b]
+          return len(grafo)
+    hints:
+      - Crie uma lista vazia de vizinhos para cada pessoa. Depois, registre cada amizade nos dois sentidos.
+      - Uma busca a partir de alguém visita o grupo inteiro dessa pessoa. O que significa encontrar, depois disso, alguém não visitado?
+      - Percorra as pessoas. Para cada uma ainda não visitada, some 1 e faça uma busca que marque todo o grupo.
+    solution: |
+      def contar_grupos(pessoas, amizades):
+          grafo = {pessoa: [] for pessoa in pessoas}
+          for a, b in amizades:
+              grafo[a].append(b)
+              grafo[b].append(a)
+
+          visitados = set()
+          grupos = 0
+          for pessoa in pessoas:
+              if pessoa in visitados:
+                  continue
+              grupos += 1
+              visitados.add(pessoa)
+              pendentes = [pessoa]
+              while pendentes:
+                  atual = pendentes.pop()
+                  for amigo in grafo[atual]:
+                      if amigo not in visitados:
+                          visitados.add(amigo)
+                          pendentes.append(amigo)
+          return grupos
+    solutionExplanation: >-
+      Cada busca marca um componente conexo inteiro, então o número de buscas iniciadas é o número de
+      grupos. A lista `pendentes` funciona como pilha e faz uma exploração sem recursão, que não
+      esbarra no limite de chamadas em grupos grandes. Começar pelas pessoas, e não pelas amizades,
+      garante que os isolados sejam contados.
+    tests:
+      - kind: assertion
+        name: exemplo do enunciado
+        code: |
+          r = contar_grupos(["Ana", "Bia", "Caio", "Davi"], [("Ana", "Bia"), ("Bia", "Caio")])
+          assert r == 2, f"esperado 2, mas veio {r}"
+      - kind: assertion
+        name: ninguém se conhece
+        code: |
+          r = contar_grupos(["A", "B", "C"], [])
+          assert r == 3, f"sem amizades, cada pessoa é um grupo; esperado 3, mas veio {r}"
+          assert contar_grupos([], []) == 0, "sem pessoas, não há grupos"
+      - kind: assertion
+        name: amizades em ciclo e fora de ordem
+        code: |
+          r = contar_grupos(["A", "B", "C", "D", "E"], [("C", "A"), ("B", "C"), ("A", "B"), ("E", "D")])
+          assert r == 2, f"esperado 2, mas veio {r}"
+      - kind: assertion
+        name: dois grupos unidos pela última amizade
+        code: |
+          r = contar_grupos([1, 2, 3, 4], [(1, 2), (3, 4), (4, 1)])
+          assert r == 1, f"a última amizade une todos; esperado 1, mas veio {r}"

@@ -1,0 +1,164 @@
+quiz:
+  - id: ordem-de-saida
+    prompt: >-
+      Em uma pilha vazia, executam-se: empilhar 1, empilhar 2, desempilhar, empilhar 3, empilhar 4,
+      desempilhar. Quais elementos restam, da base para o topo?
+    options: ["3 e 4", "1 e 3", "1 e 2", "2 e 3"]
+    answerIndex: 1
+    explanation: >-
+      O primeiro desempilhar retira o 2, e o segundo retira o 4. Ficam 1 e 3. Chegar a 3 e 4 é aplicar
+      a regra da fila, em que saem os mais antigos.
+  - id: sequencia-impossivel
+    prompt: >-
+      Os números 1, 2 e 3 são empilhados nessa ordem, mas você pode desempilhar em qualquer momento
+      entre uma entrada e outra. Qual ordem de saída é impossível?
+    options: ["1, 2, 3", "2, 1, 3", "3, 2, 1", "3, 1, 2"]
+    answerIndex: 3
+    explanation: >-
+      Para o 3 sair primeiro, 1 e 2 já precisam estar na pilha, com o 2 acima do 1. O 2 sairia antes
+      do 1. A ordem 1, 2, 3 é possível: basta desempilhar logo depois de cada entrada.
+  - id: topo-na-lista-python
+    prompt: >-
+      Ao implementar uma pilha com a `list` do Python, por que o topo deve ficar no fim da lista?
+    options:
+      - "Porque inserir e remover no fim não desloca os outros elementos"
+      - "Porque o Python não permite remover o primeiro elemento da lista"
+      - "Porque só assim a ordem de saída é a inversa da ordem de entrada"
+      - "Porque o acesso ao último elemento é o único que custa O(1)"
+    answerIndex: 0
+    explanation: >-
+      No fim, as operações custam O(1) amortizado. Com o topo no começo, a ordem de saída também seria
+      correta, mas cada operação custaria O(n) por causa do deslocamento. O acesso por posição é O(1)
+      em toda a lista.
+  - id: so-contar-parenteses
+    prompt: >-
+      Um colega verifica se um texto está balanceado apenas comparando a quantidade de `(` com a de
+      `)`. Para qual texto a verificação dele erra?
+    options: ["`(a)(b)`", "`((a)`", "`)a(`", "`(a))`"]
+    answerIndex: 2
+    explanation: >-
+      Há uma abertura e um fechamento, então a contagem aceita, mas o fechamento vem antes. Em
+      `((a)` e `(a))` as quantidades são diferentes, e até a contagem simples percebe o erro.
+  - id: aplicacao-da-pilha
+    prompt: Qual destes problemas é resolvido de forma natural por uma pilha?
+    options:
+      - Imprimir documentos na ordem em que foram enviados
+      - Encontrar o cliente com o maior número de compras
+      - Atender primeiro o paciente em estado mais grave
+      - Voltar para as páginas visitadas, da última à primeira
+    answerIndex: 3
+    explanation: >-
+      O botão voltar sempre precisa da página mais recente, que é o topo. Imprimir por ordem de envio
+      pede uma fila, e atender por gravidade pede uma fila de prioridade.
+code:
+  - id: editor-com-desfazer
+    title: Editor com desfazer
+    prompt: >-
+      Escreva `editar(comandos)`, que recebe uma lista de textos e devolve o conteúdo final do editor.
+      O comando `"desfazer"` cancela a última palavra que ainda está no texto. Qualquer outro comando é
+      uma palavra a acrescentar. Desfazer com o texto vazio não tem efeito. As palavras são unidas por
+      um espaço. Exemplo: `editar(["bom", "dia", "desfazer", "trabalho"])` devolve `"bom trabalho"`.
+    starterCode: |
+      def editar(comandos):
+          palavras = []
+          for comando in comandos:
+              palavras.append(comando)
+          return " ".join(palavras)
+    hints:
+      - O código inicial trata tudo como palavra. Separe o caso do comando `"desfazer"`.
+      - A palavra a cancelar é sempre a mais recente. Qual operação da pilha faz isso?
+      - Antes de remover, confira se a pilha tem algum elemento.
+    solution: |
+      def editar(comandos):
+          palavras = []
+          for comando in comandos:
+              if comando == "desfazer":
+                  if palavras:
+                      palavras.pop()
+              else:
+                  palavras.append(comando)
+          return " ".join(palavras)
+    solutionExplanation: >-
+      A lista funciona como pilha: `append` empilha a palavra e `pop` cancela a mais recente. O teste
+      `if palavras` evita o erro ao desfazer sem nada no texto. Ele precisa ficar dentro do caso
+      desfazer; em uma única condição com `and`, a palavra "desfazer" acabaria entrando no texto.
+    tests:
+      - kind: assertion
+        name: exemplo do enunciado
+        code: |
+          r = editar(["bom", "dia", "desfazer", "trabalho"])
+          assert r == "bom trabalho", f"esperado 'bom trabalho', mas veio {r!r}"
+      - kind: assertion
+        name: desfazer várias vezes seguidas
+        code: |
+          r = editar(["a", "b", "c", "desfazer", "desfazer", "d"])
+          assert r == "a d", f"esperado 'a d', mas veio {r!r}"
+      - kind: assertion
+        name: desfazer com o texto vazio
+        code: |
+          r = editar(["desfazer", "oi", "desfazer", "desfazer", "fim"])
+          assert r == "fim", f"esperado 'fim', mas veio {r!r}"
+      - kind: assertion
+        name: nenhum comando
+        code: |
+          assert editar([]) == "", "sem comandos, o texto é vazio"
+  - id: calculadora-pos-fixa
+    title: Calculadora pós-fixa
+    prompt: >-
+      Na notação pós-fixa, o operador vem depois dos dois números: `3 4 +` significa 3 + 4, e
+      `10 2 3 * -` significa 10 - (2 * 3). Escreva `calcular(expressao)`, que recebe um texto com
+      inteiros, que podem ser negativos, como `-3`, e os operadores `+`, `-` e `*`, separados por
+      espaços, e devolve o resultado inteiro. A expressão é sempre válida e pode ser um número sozinho.
+      Exemplo: `calcular("10 2 3 * -")` devolve 4.
+    starterCode: |
+      def calcular(expressao):
+          pilha = []
+          for item in expressao.split():
+              pilha.append(item)
+          return pilha.pop()
+    hints:
+      - Empilhe os números, já convertidos com `int`. O que fazer ao encontrar um operador?
+      - O operador usa os dois números mais recentes. Desempilhe-os, calcule e empilhe o resultado.
+      - Na subtração, a ordem importa. O primeiro que sai da pilha é o número da direita.
+    solution: |
+      def calcular(expressao):
+          pilha = []
+          for item in expressao.split():
+              if item in ("+", "-", "*"):
+                  direita = pilha.pop()
+                  esquerda = pilha.pop()
+                  if item == "+":
+                      pilha.append(esquerda + direita)
+                  elif item == "-":
+                      pilha.append(esquerda - direita)
+                  else:
+                      pilha.append(esquerda * direita)
+              else:
+                  pilha.append(int(item))
+          return pilha.pop()
+    solutionExplanation: >-
+      Os números esperam na pilha até que apareça o operador que os usa. O resultado volta para a
+      pilha porque pode ser operando da próxima conta. Como o número da direita foi empilhado por
+      último, ele sai primeiro, e trocar os dois daria sinal errado na subtração. No fim, sobra só o
+      resultado.
+    tests:
+      - kind: assertion
+        name: uma soma
+        code: |
+          r = calcular("3 4 +")
+          assert r == 7, f"3 4 + deveria dar 7, mas veio {r!r}"
+      - kind: assertion
+        name: ordem na subtração
+        code: |
+          r = calcular("10 2 3 * -")
+          assert r == 4, f"10 2 3 * - deveria dar 4, mas veio {r!r}"
+      - kind: assertion
+        name: resultados que viram operandos
+        code: |
+          r = calcular("1 2 + 5 7 - *")
+          assert r == -6, f"1 2 + 5 7 - * deveria dar -6, mas veio {r!r}"
+      - kind: assertion
+        name: número negativo e número sozinho
+        code: |
+          assert calcular("42") == 42, "um número sozinho é o próprio resultado, como inteiro"
+          assert calcular("-3 5 +") == 2, "-3 é um número, e não um operador"

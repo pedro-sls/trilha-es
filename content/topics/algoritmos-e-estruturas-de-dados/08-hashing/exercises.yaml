@@ -1,0 +1,231 @@
+quiz:
+  - id: calcular-posicoes
+    prompt: >-
+      Uma tabela de 11 posições usa `chave % 11`. Qual par de chaves colide?
+    options: ["14 e 24", "25 e 36", "10 e 11", "22 e 34"]
+    answerIndex: 1
+    explanation: >-
+      25 % 11 = 3 e 36 % 11 = 3. Nos outros pares, os restos são 3 e 2, 10 e 0, 0 e 1. Duas chaves
+      colidem com essa função quando a diferença entre elas é múltipla de 11.
+  - id: papel-da-comparacao
+    prompt: >-
+      Depois de calcular a posição, por que a busca ainda compara a chave procurada com as que estão
+      no balde?
+    options:
+      - Porque chaves diferentes podem cair na mesma posição
+      - Porque a função hash pode mudar entre as chamadas
+      - Porque o balde precisa ser mantido em ordem crescente
+      - Porque a posição calculada pode não existir no vetor
+    answerIndex: 0
+    explanation: >-
+      O hash indica onde procurar, e a igualdade confirma quem é. Se a função mudasse de resultado
+      para a mesma chave, a tabela não funcionaria. O resto da divisão garante que a posição exista.
+  - id: pior-caso-da-tabela
+    prompt: >-
+      Em uma tabela com encadeamento, uma função hash ruim devolve sempre 0. O que acontece?
+    options:
+      - As chaves novas apagam as anteriores
+      - A tabela para de aceitar elementos
+      - As buscas continuam custando O(1)
+      - As buscas passam a custar O(n)
+    answerIndex: 3
+    explanation: >-
+      Todas as chaves ficam no balde 0, que vira uma lista percorrida em sequência. Nada se perde,
+      porque o encadeamento guarda todas; o prejuízo é só de tempo.
+  - id: recalcular-posicoes
+    prompt: >-
+      Por que todas as chaves são guardadas de novo quando a tabela dobra de tamanho?
+    options:
+      - Para eliminar as chaves que estavam repetidas
+      - Para deixar as chaves em ordem crescente
+      - Porque a posição depende do tamanho da tabela
+      - Porque a função hash precisa ser trocada
+    answerIndex: 2
+    explanation: >-
+      A posição é o hash com resto pelo tamanho. Mudando o tamanho, muda o resto, embora a função seja
+      a mesma. Sem recalcular, a busca procuraria no balde errado.
+  - id: quando-nao-usar
+    prompt: Para qual necessidade uma tabela hash é uma escolha ruim?
+    options:
+      - Descobrir se um e-mail já está cadastrado
+      - Listar os pedidos com valor entre 100 e 200
+      - Contar quantas vezes cada palavra aparece
+      - Achar o cliente a partir do CPF completo
+    answerIndex: 1
+    explanation: >-
+      A tabela não mantém ordem entre as chaves, então uma faixa de valores exige olhar tudo. As
+      outras necessidades são buscas por uma chave exata, o ponto forte do hashing.
+code:
+  - id: remover-da-tabela
+    title: Remover e redimensionar
+    prompt: >-
+      Complete dois métodos da `TabelaHash`. `remover(chave)` tira o par da tabela e devolve `True`, ou
+      devolve `False` se a chave não existir. `dobrar()` passa a tabela para o dobro de baldes, com cada
+      par no balde certo. Os dois devem manter `quantidade` correta. Exemplo: com as chaves 5 e 13 em 8
+      baldes, ambas ficam no balde 5; depois de `dobrar()`, a 13 fica no balde 13.
+    starterCode: |
+      class TabelaHash:
+          def __init__(self, tamanho=8):
+              self.baldes = [[] for _ in range(tamanho)]
+              self.quantidade = 0
+
+          def _balde(self, chave):
+              return self.baldes[hash(chave) % len(self.baldes)]
+
+          def guardar(self, chave, valor):
+              balde = self._balde(chave)
+              for par in balde:
+                  if par[0] == chave:
+                      par[1] = valor
+                      return
+              balde.append([chave, valor])
+              self.quantidade += 1
+
+          def obter(self, chave, padrao=None):
+              for par in self._balde(chave):
+                  if par[0] == chave:
+                      return par[1]
+              return padrao
+
+          def remover(self, chave):
+              return False
+
+          def dobrar(self):
+              self.baldes = self.baldes + [[] for _ in self.baldes]
+    hints:
+      - Em `remover`, percorra o balde da chave com índices. Ao achar o par, use `pop(i)`, diminua a quantidade e devolva `True`.
+      - Em `dobrar`, o código inicial mantém cada par no índice antigo. A busca vai procurá-lo nesse índice?
+      - Guarde os baldes antigos em uma variável, crie os novos vazios, zere a quantidade e use `guardar` para cada par.
+    solution: |
+      class TabelaHash:
+          def __init__(self, tamanho=8):
+              self.baldes = [[] for _ in range(tamanho)]
+              self.quantidade = 0
+
+          def _balde(self, chave):
+              return self.baldes[hash(chave) % len(self.baldes)]
+
+          def guardar(self, chave, valor):
+              balde = self._balde(chave)
+              for par in balde:
+                  if par[0] == chave:
+                      par[1] = valor
+                      return
+              balde.append([chave, valor])
+              self.quantidade += 1
+
+          def obter(self, chave, padrao=None):
+              for par in self._balde(chave):
+                  if par[0] == chave:
+                      return par[1]
+              return padrao
+
+          def remover(self, chave):
+              balde = self._balde(chave)
+              for i in range(len(balde)):
+                  if balde[i][0] == chave:
+                      balde.pop(i)
+                      self.quantidade -= 1
+                      return True
+              return False
+
+          def dobrar(self):
+              antigos = self.baldes
+              self.baldes = [[] for _ in range(2 * len(antigos))]
+              self.quantidade = 0
+              for balde in antigos:
+                  for chave, valor in balde:
+                      self.guardar(chave, valor)
+    solutionExplanation: >-
+      `remover` só olha um balde, por isso custa O(1) em média. O `return` logo depois do `pop` evita
+      continuar o laço em uma lista que mudou de tamanho. Em `dobrar`, reutilizar `guardar` recalcula
+      cada posição com o tamanho novo. Zerar a quantidade antes é necessário, porque `guardar` volta a
+      contar os pares.
+    tests:
+      - kind: assertion
+        name: remove só a chave pedida
+        code: |
+          t = TabelaHash()
+          t.guardar(5, "a"); t.guardar(13, "b")
+          assert t.remover(5) is True, "remover uma chave existente deveria devolver True"
+          assert t.obter(5) is None, "a chave 5 deveria ter saído"
+          assert t.obter(13) == "b", "a chave 13, do mesmo balde, deveria continuar"
+          assert t.quantidade == 1, f"deveria restar 1 par, mas quantidade vale {t.quantidade}"
+      - kind: assertion
+        name: remover chave ausente
+        code: |
+          t = TabelaHash()
+          t.guardar(1, "x")
+          assert t.remover(9) is False, "remover uma chave ausente deveria devolver False"
+          assert t.quantidade == 1, "a quantidade não deveria mudar"
+      - kind: assertion
+        name: dobrar recalcula as posições
+        code: |
+          t = TabelaHash()
+          t.guardar(5, "a"); t.guardar(13, "b")
+          t.dobrar()
+          assert len(t.baldes) == 16, f"deveria haver 16 baldes, mas há {len(t.baldes)}"
+          assert t.obter(13) == "b", "a chave 13 não foi encontrada depois de dobrar"
+          assert t.obter(5) == "a", "a chave 5 não foi encontrada depois de dobrar"
+      - kind: assertion
+        name: quantidade depois de dobrar
+        code: |
+          t = TabelaHash(4)
+          for i in range(20):
+              t.guardar(i, i * i)
+          t.dobrar()
+          assert t.quantidade == 20, f"deveria haver 20 pares, mas quantidade vale {t.quantidade}"
+          assert all(t.obter(i) == i * i for i in range(20)), "algum valor se perdeu ao dobrar"
+  - id: par-com-soma
+    title: Dois itens que gastam o vale
+    prompt: >-
+      Um vale-compra precisa ser gasto exatamente com dois produtos. Escreva
+      `par_com_soma(precos, total)`, que devolve uma tupla `(i, j)`, com `i < j`, das posições de dois
+      preços cuja soma é `total`, ou `None` se não houver. Há no máximo um par possível. Percorra a
+      lista uma única vez, com a ajuda de um dicionário. Exemplo: `par_com_soma([8, 3, 12, 5], 17)`
+      devolve `(2, 3)`.
+    starterCode: |
+      def par_com_soma(precos, total):
+          posicoes = {}
+          for i in range(len(precos)):
+              posicoes[precos[i]] = i
+          return None
+    hints:
+      - Ao olhar um preço, qual outro preço completaria o total?
+      - Pergunte ao dicionário se o complemento já apareceu. Se sim, você tem as duas posições.
+      - Consulte o dicionário antes de guardar o preço atual, para não combinar um produto com ele mesmo.
+    solution: |
+      def par_com_soma(precos, total):
+          posicoes = {}
+          for i in range(len(precos)):
+              falta = total - precos[i]
+              if falta in posicoes:
+                  return (posicoes[falta], i)
+              posicoes[precos[i]] = i
+          return None
+    solutionExplanation: >-
+      O dicionário responde em tempo médio O(1) se o complemento já passou, e a função inteira custa
+      O(n), contra O(n²) de testar todos os pares. Consultar antes de guardar impede que um preço 5
+      forme par consigo mesmo para o total 10, mas permite usar dois produtos diferentes de preço 5.
+    tests:
+      - kind: assertion
+        name: exemplo do enunciado
+        code: |
+          r = par_com_soma([8, 3, 12, 5], 17)
+          assert r == (2, 3), f"esperado (2, 3), mas veio {r}"
+      - kind: assertion
+        name: não usa o mesmo produto duas vezes
+        code: |
+          r = par_com_soma([5, 1, 7], 10)
+          assert r is None, f"há um só produto de preço 5, mas veio {r}"
+      - kind: assertion
+        name: dois produtos com o mesmo preço
+        code: |
+          r = par_com_soma([5, 1, 5], 10)
+          assert r == (0, 2), f"esperado (0, 2), mas veio {r}"
+      - kind: assertion
+        name: lista grande
+        code: |
+          precos = list(range(1, 200001))
+          r = par_com_soma(precos, 399999)
+          assert r == (199998, 199999), f"esperado (199998, 199999), mas veio {r}"

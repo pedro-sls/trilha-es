@@ -1,0 +1,174 @@
+quiz:
+  - id: insercao-parcial
+    prompt: >-
+      A ordenação por inserção começa com `[6, 4, 8, 1, 3]`. Como está a lista depois de encaixar o
+      elemento 1?
+    options:
+      - "`[1, 4, 6, 8, 3]`"
+      - "`[1, 4, 8, 6, 3]`"
+      - "`[1, 3, 4, 6, 8]`"
+      - "`[4, 6, 1, 8, 3]`"
+    answerIndex: 0
+    explanation: >-
+      A parte esquerda já era [4, 6, 8]. O 1 passa por todos, e o 3 ainda não foi visitado. A opção
+      `[1, 4, 8, 6, 3]` é o que a seleção produziria na primeira troca, do 1 com o 6.
+  - id: dados-quase-ordenados
+    prompt: >-
+      Uma lista grande está ordenada, exceto por um elemento que ficou uma posição à frente do lugar
+      certo. Qual método tira proveito disso e termina em O(n)?
+    options: ["Seleção", "Merge sort", "Inserção", "Quicksort com o último como pivô"]
+    answerIndex: 2
+    explanation: >-
+      Na inserção, o laço interno quase nunca executa. A seleção faz todas as comparações de qualquer
+      jeito, o merge sort continua O(n log n), e o quicksort com o último como pivô cai perto do pior
+      caso com dados quase ordenados.
+  - id: pior-caso-do-quicksort
+    prompt: >-
+      O que leva o quicksort ao custo O(n²)?
+    options:
+      - A lista ter uma quantidade ímpar de elementos
+      - O pivô ser quase sempre um valor extremo
+      - A recursão usar memória da pilha de chamadas
+      - O pivô dividir a lista em duas partes iguais
+    answerIndex: 1
+    explanation: >-
+      Com um pivô extremo, um lado fica vazio e o outro com n - 1 elementos, e são necessários cerca de
+      `n` níveis em vez de log n. Dividir ao meio é o melhor cenário, e não o pior.
+  - id: significado-de-estavel
+    prompt: >-
+      Pedidos já em ordem de data são ordenados por cidade com um método estável. O que se pode
+      garantir?
+    options:
+      - O tempo será o mesmo para qualquer entrada
+      - A ordenação não usará memória adicional
+      - As cidades aparecerão na ordem do primeiro pedido
+      - Em cada cidade, os pedidos continuam por data
+    answerIndex: 3
+    explanation: >-
+      Estabilidade fala de empates: chaves iguais mantêm a ordem anterior. Ela não diz nada sobre tempo
+      nem memória; o merge sort, por exemplo, é estável e usa memória extra.
+  - id: custo-do-merge
+    prompt: De onde vem o fator `log n` no custo O(n log n) do merge sort?
+    options:
+      - Da quantidade de comparações para juntar duas listas
+      - Da quantidade de elementos que já estavam em ordem
+      - Da quantidade de níveis ao dividir a lista ao meio
+      - Da busca binária feita para achar cada posição
+    answerIndex: 2
+    explanation: >-
+      Dividir `n` ao meio até chegar a 1 leva cerca de log₂ n níveis, e em cada um a intercalação
+      processa `n` elementos. Juntar duas listas é a parte que custa O(n), e não há busca binária.
+code:
+  - id: selecao-com-trocas
+    title: Seleção contando trocas
+    prompt: >-
+      Escreva `ordenar_por_selecao(valores)`, que ordena a própria lista em ordem crescente pelo método
+      da seleção e devolve quantas trocas foram feitas. Só troque quando o menor do restante não
+      estiver no lugar. Não use `sort` nem `sorted`. Exemplo: `[7, 3, 5, 2]` vira `[2, 3, 5, 7]`, com 1
+      troca.
+    starterCode: |
+      def ordenar_por_selecao(valores):
+          trocas = 0
+          for i in range(len(valores)):
+              if valores[i] < valores[0]:
+                  valores[i], valores[0] = valores[0], valores[i]
+                  trocas += 1
+          return trocas
+    hints:
+      - Para cada posição `i`, descubra a posição do menor elemento de `i` até o fim. Isso pede um segundo laço.
+      - Guarde a posição do menor, e não o valor. A troca precisa das duas posições.
+      - A troca acontece depois que o laço interno termina, e só se a posição do menor for diferente de `i`.
+    solution: |
+      def ordenar_por_selecao(valores):
+          trocas = 0
+          for i in range(len(valores) - 1):
+              menor = i
+              for j in range(i + 1, len(valores)):
+                  if valores[j] < valores[menor]:
+                      menor = j
+              if menor != i:
+                  valores[i], valores[menor] = valores[menor], valores[i]
+                  trocas += 1
+          return trocas
+    solutionExplanation: >-
+      O laço interno só procura, e a troca fica para o fim, o que limita o total a n - 1 trocas. Trocar
+      dentro do laço interno também ordenaria, mas com muito mais movimentos. A última posição não
+      precisa ser visitada: quando todas as outras estão certas, ela também está.
+    tests:
+      - kind: assertion
+        name: exemplo do enunciado
+        code: |
+          v = [7, 3, 5, 2]
+          r = ordenar_por_selecao(v)
+          assert v == [2, 3, 5, 7], f"a lista ficou {v}"
+          assert r == 1, f"bastava 1 troca, mas foram {r}"
+      - kind: assertion
+        name: lista já ordenada
+        code: |
+          v = [1, 2, 3, 4]
+          r = ordenar_por_selecao(v)
+          assert v == [1, 2, 3, 4] and r == 0, f"não deveria haver trocas, mas foram {r}"
+      - kind: assertion
+        name: repetidos e negativos
+        code: |
+          v = [4, -1, 4, 0, -1]
+          r = ordenar_por_selecao(v)
+          assert v == [-1, -1, 0, 4, 4], f"a lista ficou {v}"
+          assert r <= 4, f"5 elementos precisam de no máximo 4 trocas, mas foram {r}"
+      - kind: assertion
+        name: vazia e com um elemento
+        code: |
+          assert ordenar_por_selecao([]) == 0, "lista vazia: 0 trocas"
+          assert ordenar_por_selecao([9]) == 0, "um elemento: 0 trocas"
+  - id: classificacao-do-campeonato
+    title: Classificação do campeonato
+    prompt: >-
+      Cada time é um par `(nome, pontos)`. Adapte a ordenação por inserção para escrever
+      `classificar(times)`, que ordena a própria lista do maior para o menor número de pontos. Times
+      empatados devem manter a ordem em que estavam. Não use `sort` nem `sorted`. Exemplo:
+      `[("A", 3), ("B", 7), ("C", 3)]` vira `[("B", 7), ("A", 3), ("C", 3)]`.
+    starterCode: |
+      def classificar(times):
+          for i in range(1, len(times)):
+              atual = times[i]
+              j = i - 1
+              while j >= 0 and times[j] > atual:
+                  times[j + 1] = times[j]
+                  j -= 1
+              times[j + 1] = atual
+    hints:
+      - O código inicial compara os pares inteiros, começando pelo nome. Qual parte do par interessa?
+      - A ordem agora é decrescente. Quem deve ir para a direita, os que têm menos ou mais pontos?
+      - Em um empate, o time que já estava antes deve continuar antes. Isso decide entre `<` e `<=`.
+    solution: |
+      def classificar(times):
+          for i in range(1, len(times)):
+              atual = times[i]
+              j = i - 1
+              while j >= 0 and times[j][1] < atual[1]:
+                  times[j + 1] = times[j]
+                  j -= 1
+              times[j + 1] = atual
+    solutionExplanation: >-
+      Só a condição do laço muda. Comparar `[1]` usa os pontos, e `<` desloca para a direita quem tem
+      menos. Como empatados não são deslocados, o método continua estável. Com `<=`, a lista também
+      sairia em ordem de pontos, mas os empatados teriam a ordem invertida.
+    tests:
+      - kind: assertion
+        name: exemplo do enunciado
+        code: |
+          t = [("A", 3), ("B", 7), ("C", 3)]
+          classificar(t)
+          assert t == [("B", 7), ("A", 3), ("C", 3)], f"a classificação ficou {t}"
+      - kind: assertion
+        name: empates mantêm a ordem
+        code: |
+          t = [("Z", 5), ("M", 5), ("A", 5), ("K", 9)]
+          classificar(t)
+          assert t == [("K", 9), ("Z", 5), ("M", 5), ("A", 5)], f"a classificação ficou {t}"
+      - kind: assertion
+        name: ordem inversa
+        code: |
+          t = [("A", 1), ("B", 2), ("C", 3), ("D", 4)]
+          classificar(t)
+          assert [p for _, p in t] == [4, 3, 2, 1], f"a classificação ficou {t}"

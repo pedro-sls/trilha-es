@@ -1,0 +1,205 @@
+quiz:
+  - id: acesso-por-posicao
+    prompt: >-
+      Um programa lê o tempo todo o elemento de uma posição qualquer e quase nunca insere ou remove.
+      Qual estrutura combina melhor com ele?
+    options:
+      - "Lista encadeada, porque cada nó sabe qual é o próximo"
+      - "Lista sequencial, porque a posição é calculada em O(1)"
+      - "Lista circular, porque o fim está ligado ao começo"
+      - "Lista duplamente encadeada, porque anda nos dois sentidos"
+    answerIndex: 1
+    explanation: >-
+      Com elementos vizinhos na memória, uma conta leva direto à posição `i`. Em qualquer lista
+      encadeada, inclusive a dupla e a circular, é preciso seguir as referências, o que custa O(n).
+  - id: movimentos-na-insercao
+    prompt: >-
+      Uma lista sequencial tem 8 elementos e espaço livre no fim. Quantos elementos precisam ser
+      deslocados para inserir um novo na posição 3, contando a partir de 0?
+    options: ["3", "8", "5", "1"]
+    answerIndex: 2
+    explanation: >-
+      Andam os elementos das posições 3, 4, 5, 6 e 7, que são 5. Os das posições 0, 1 e 2 ficam onde
+      estão. Responder 3 é contar os que vêm antes, justamente os que não se mexem.
+  - id: ordem-das-ligacoes
+    prompt: >-
+      Para inserir o nó `novo` logo depois do nó `p`, qual sequência de comandos está correta?
+    options:
+      - "`novo.proximo = p.proximo` e depois `p.proximo = novo`"
+      - "`p.proximo = novo` e depois `novo.proximo = p.proximo`"
+      - "`novo.proximo = p` e depois `p.proximo = novo`"
+      - "`p = novo` e depois `novo.proximo = p.proximo`"
+    answerIndex: 0
+    explanation: >-
+      O nó novo precisa conhecer o resto da lista antes que `p` deixe de apontar para ele. Na ordem
+      inversa, `p.proximo` já é `novo` quando é lido, e o nó passa a apontar para si mesmo.
+  - id: percurso-que-destroi
+    prompt: >-
+      Um método `mostrar` percorre a lista encadeada repetindo `self.inicio = self.inicio.proximo`
+      até chegar a `None`. O que acontece na segunda chamada de `mostrar`?
+    options:
+      - Mostra os elementos na ordem inversa
+      - Mostra os mesmos elementos de novo
+      - Entra em um laço que não termina
+      - Não mostra nada, pois a lista ficou vazia
+    answerIndex: 3
+    explanation: >-
+      O percurso alterou `inicio`, que terminou em `None`, e os nós ficaram inalcançáveis. Uma
+      variável auxiliar permite andar pela lista sem modificá-la.
+  - id: remocao-com-anterior
+    prompt: >-
+      Por que a remoção em uma lista encadeada simples guarda o nó anterior durante o percurso?
+    options:
+      - Para que a busca pelo valor custe O(1)
+      - Porque a ligação que precisa mudar fica no anterior
+      - Porque o nó removido perde o seu valor
+      - Para poder voltar ao começo da lista
+    answerIndex: 1
+    explanation: >-
+      Remover é fazer o anterior apontar para o próximo do removido, e o nó simples não conhece quem
+      vem antes dele. Guardar o anterior não acelera a busca, que continua O(n).
+code:
+  - id: inserir-no-fim
+    title: Inserir no fim da lista encadeada
+    prompt: >-
+      Complete o método `inserir_no_fim(valor)` da lista encadeada. O novo nó deve ficar depois do
+      último. Se a lista estiver vazia, ele passa a ser o primeiro. Exemplo: depois de inserir 1, 2 e
+      3 nessa ordem, `valores()` devolve `[1, 2, 3]`. O resto do código já está pronto.
+    starterCode: |
+      class No:
+          def __init__(self, valor):
+              self.valor = valor
+              self.proximo = None
+
+
+      class ListaEncadeada:
+          def __init__(self):
+              self.inicio = None
+
+          def valores(self):
+              resultado = []
+              atual = self.inicio
+              while atual is not None:
+                  resultado.append(atual.valor)
+                  atual = atual.proximo
+              return resultado
+
+          def inserir_no_fim(self, valor):
+              novo = No(valor)
+              self.inicio = novo
+    hints:
+      - Separe dois casos. O código inicial só serve para um deles. Qual?
+      - Se a lista não está vazia, ande com uma variável auxiliar até o último nó.
+      - O último nó é aquele cujo `proximo` é `None`. Pare nele, e não depois dele.
+    solution: |
+      class No:
+          def __init__(self, valor):
+              self.valor = valor
+              self.proximo = None
+
+
+      class ListaEncadeada:
+          def __init__(self):
+              self.inicio = None
+
+          def valores(self):
+              resultado = []
+              atual = self.inicio
+              while atual is not None:
+                  resultado.append(atual.valor)
+                  atual = atual.proximo
+              return resultado
+
+          def inserir_no_fim(self, valor):
+              novo = No(valor)
+              if self.inicio is None:
+                  self.inicio = novo
+                  return
+              atual = self.inicio
+              while atual.proximo is not None:
+                  atual = atual.proximo
+              atual.proximo = novo
+    solutionExplanation: >-
+      A condição do laço olha `atual.proximo`, e não `atual`, para parar no último nó, aquele que será
+      ligado ao novo. Se o laço fosse até `atual` valer `None`, não haveria mais nó para ligar. O
+      custo é O(n), e cairia para O(1) se a lista guardasse uma referência para o fim.
+    tests:
+      - kind: assertion
+        name: lista vazia
+        code: |
+          l = ListaEncadeada()
+          l.inserir_no_fim(7)
+          assert l.valores() == [7], f"esperado [7], mas veio {l.valores()}"
+      - kind: assertion
+        name: mantém a ordem de chegada
+        code: |
+          l = ListaEncadeada()
+          for v in [1, 2, 3, 4]:
+              l.inserir_no_fim(v)
+          assert l.valores() == [1, 2, 3, 4], f"esperado [1, 2, 3, 4], mas veio {l.valores()}"
+      - kind: assertion
+        name: o último nó não aponta para ninguém
+        code: |
+          l = ListaEncadeada()
+          l.inserir_no_fim("a")
+          l.inserir_no_fim("b")
+          assert l.inicio.proximo is not None, "o primeiro nó deveria apontar para o segundo"
+          assert l.inicio.proximo.proximo is None, "o proximo do último nó deveria ser None"
+  - id: inverter-lista
+    title: Inverter as ligações
+    prompt: >-
+      Escreva `inverter(inicio)`, que recebe o primeiro nó de uma lista encadeada, ou `None` se ela
+      estiver vazia, inverte as ligações e devolve o novo primeiro nó. Não crie nós novos: mude só o
+      `proximo` dos que já existem. Exemplo: a lista 1, 2, 3 passa a ser 3, 2, 1.
+    starterCode: |
+      class No:
+          def __init__(self, valor, proximo=None):
+              self.valor = valor
+              self.proximo = proximo
+
+
+      def inverter(inicio):
+          return inicio
+    hints:
+      - Desenhe três nós no papel. Depois da inversão, para onde aponta o primeiro? E o segundo?
+      - Percorra com duas variáveis, `anterior` e `atual`. Cada nó deve passar a apontar para o anterior.
+      - Antes de mudar `atual.proximo`, guarde o próximo em outra variável, ou você perde o resto da lista.
+    solution: |
+      class No:
+          def __init__(self, valor, proximo=None):
+              self.valor = valor
+              self.proximo = proximo
+
+
+      def inverter(inicio):
+          anterior = None
+          atual = inicio
+          while atual is not None:
+              seguinte = atual.proximo
+              atual.proximo = anterior
+              anterior = atual
+              atual = seguinte
+          return anterior
+    solutionExplanation: >-
+      A cada passo, os nós já visitados formam uma lista invertida que começa em `anterior`. A variável
+      `seguinte` preserva o caminho para o restante. Quando `atual` vale `None`, `anterior` é o antigo
+      último nó, que agora é o primeiro. São O(n) passos e nenhuma memória proporcional ao tamanho.
+    tests:
+      - kind: assertion
+        name: três nós
+        code: |
+          n3 = No(3); n2 = No(2, n3); n1 = No(1, n2)
+          r = inverter(n1)
+          assert r is n3, "o novo primeiro deveria ser o nó que era o último"
+          assert r.proximo is n2 and n2.proximo is n1, "a ordem deveria ser 3, 2, 1"
+          assert n1.proximo is None, "o antigo primeiro deveria apontar para None"
+      - kind: assertion
+        name: lista vazia
+        code: |
+          assert inverter(None) is None, "inverter uma lista vazia deveria devolver None"
+      - kind: assertion
+        name: um só nó
+        code: |
+          n = No(9)
+          assert inverter(n) is n, "com um nó, o primeiro continua o mesmo"
+          assert n.proximo is None, "o único nó deveria apontar para None"

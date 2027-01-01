@@ -1,0 +1,152 @@
+quiz:
+  - id: situacao-nao-linear
+    prompt: Qual destas situações pede uma estrutura não linear?
+    options:
+      - As páginas visitadas em uma aba, na ordem da visita
+      - Os cargos de uma empresa e quem responde a quem
+      - Os pedidos de uma cozinha, por ordem de chegada
+      - As temperaturas medidas a cada hora do dia
+    answerIndex: 1
+    explanation: >-
+      Uma chefia pode ter vários subordinados, então não há um único próximo: é uma árvore. As outras
+      situações formam sequências, em que cada item tem no máximo um anterior e um próximo.
+  - id: custo-de-lacos-em-sequencia
+    prompt: >-
+      Uma função percorre uma lista de `n` elementos para achar o maior e, depois que esse laço
+      termina, percorre a lista de novo para contar quantas vezes ele aparece. Qual é o custo?
+    options: ["O(n²)", "O(1)", "O(log n)", "O(n)"]
+    answerIndex: 3
+    explanation: >-
+      Os laços estão em sequência, então os custos se somam: n + n = 2n, que é O(n). Seria O(n²) se o
+      segundo laço executasse por inteiro dentro de cada repetição do primeiro.
+  - id: dobro-de-elementos
+    prompt: >-
+      Um algoritmo O(n²) leva cerca de 2 segundos para 10 mil registros. Quanto tempo se espera, mais
+      ou menos, para 20 mil registros?
+    options: ["8 segundos", "4 segundos", "2 segundos", "20 mil segundos"]
+    answerIndex: 0
+    explanation: >-
+      Dobrar `n` multiplica n² por 4, e 4 vezes 2 segundos são 8 segundos. A resposta 4 segundos
+      valeria para um algoritmo O(n), em que o trabalho cresce na mesma proporção dos dados.
+  - id: custo-escondido
+    prompt: >-
+      As listas `a` e `b` têm `n` elementos cada. Qual é o custo, no pior caso, de um laço
+      `for x in a` cujo bloco só testa `if x in b`?
+    options:
+      - "O(1), porque o teste é uma única instrução"
+      - "O(n), porque há um só laço no código"
+      - "O(n²), porque `in` percorre a lista `b`"
+      - "O(log n), porque `in` divide a lista `b`"
+    answerIndex: 2
+    explanation: >-
+      Em uma lista, `in` compara elemento por elemento, o que custa O(n). Feito `n` vezes, dá O(n²).
+      Contar só os laços visíveis leva à resposta O(n), que ignora o trabalho da operação pronta.
+  - id: tipo-abstrato
+    prompt: Qual frase descreve um tipo abstrato de dados, e não uma implementação?
+    options:
+      - Os elementos ficam em posições vizinhas de um vetor
+      - Cada elemento guarda uma referência para o seguinte
+      - O vetor dobra de tamanho quando não há mais espaço
+      - O último elemento a entrar é o primeiro a sair
+    answerIndex: 3
+    explanation: >-
+      A ordem de entrada e saída é um comportamento que quem usa a estrutura percebe, seja qual for a
+      construção interna. As outras frases contam como os dados são guardados, o que poderia mudar
+      sem afetar quem usa a estrutura.
+code:
+  - id: contar-comparacoes
+    title: Contando comparações
+    prompt: >-
+      Escreva a função `contar_comparacoes(valores, alvo)`, que faz uma busca do começo para o fim e
+      devolve quantos elementos foram comparados com o alvo. A busca para assim que encontra o alvo.
+      Exemplos: em `[40, 10, 30]`, procurar 10 devolve 2, e procurar 99 devolve 3. Em uma lista vazia,
+      a resposta é 0.
+    starterCode: |
+      def contar_comparacoes(valores, alvo):
+          comparacoes = 0
+          for valor in valores:
+              if valor == alvo:
+                  comparacoes += 1
+          return comparacoes
+    hints:
+      - O código inicial conta quantas vezes o alvo aparece. O que deveria ser contado a cada elemento visitado?
+      - A comparação acontece mesmo quando o valor é diferente, então a contagem fica fora do `if`.
+      - Ao encontrar o alvo, a busca acaba. Um `return` dentro do `if` resolve.
+    solution: |
+      def contar_comparacoes(valores, alvo):
+          comparacoes = 0
+          for valor in valores:
+              comparacoes += 1
+              if valor == alvo:
+                  return comparacoes
+          return comparacoes
+    solutionExplanation: >-
+      Cada elemento visitado custa uma comparação, por isso o contador aumenta antes do `if`. O melhor
+      caso devolve 1, quando o alvo é o primeiro. O pior caso devolve `n`, quando o alvo é o último ou
+      não existe, e é por isso que a busca sequencial é O(n).
+    tests:
+      - kind: assertion
+        name: alvo no meio
+        code: |
+          r = contar_comparacoes([40, 10, 30], 10)
+          assert r == 2, f"procurar 10 em [40, 10, 30] deveria devolver 2, mas veio {r}"
+      - kind: assertion
+        name: alvo no começo e no fim
+        code: |
+          assert contar_comparacoes([7, 8, 9], 7) == 1, "alvo no começo: 1 comparação"
+          assert contar_comparacoes([7, 8, 9], 9) == 3, "alvo no fim: 3 comparações"
+      - kind: assertion
+        name: alvo ausente e lista vazia
+        code: |
+          assert contar_comparacoes([40, 10, 30], 99) == 3, "sem o alvo, todos são comparados"
+          assert contar_comparacoes([], 5) == 0, "lista vazia: nenhuma comparação"
+      - kind: assertion
+        name: para na primeira ocorrência
+        code: |
+          r = contar_comparacoes([5, 3, 5, 5], 5)
+          assert r == 1, f"a busca deveria parar no primeiro 5, mas fez {r} comparações"
+  - id: caminho-ate-a-raiz
+    title: Do arquivo até a raiz
+    prompt: >-
+      Uma árvore de pastas está em duas listas: `nomes[i]` é o nome do item `i`, e `pai[i]` é a
+      posição do pai dele, ou -1 se ele for a raiz. Escreva `caminho(nomes, pai, posicao)`, que
+      devolve o caminho completo do item, da raiz até ele, separado por barras. Exemplo: com
+      `nomes = ["docs", "aulas", "prova"]` e `pai = [-1, 0, 1]`, a chamada `caminho(nomes, pai, 2)`
+      devolve `"docs/aulas/prova"`.
+    starterCode: |
+      def caminho(nomes, pai, posicao):
+          return nomes[pai[posicao]] + "/" + nomes[posicao]
+    hints:
+      - O código inicial sobe um só nível. Você não sabe quantos níveis existem, então qual laço combina com o problema?
+      - Repita enquanto a posição atual for diferente de -1, trocando-a pela posição do pai.
+      - Ao subir, os nomes aparecem do item para a raiz. Junte cada nome antes do que você já tem.
+    solution: |
+      def caminho(nomes, pai, posicao):
+          partes = []
+          while posicao != -1:
+              partes.append(nomes[posicao])
+              posicao = pai[posicao]
+          partes.reverse()
+          return "/".join(partes)
+    solutionExplanation: >-
+      Cada item tem um só pai, então existe um único caminho até a raiz, e um `while` basta para
+      percorrê-lo. Os nomes são coletados de baixo para cima e depois invertidos. O número de
+      repetições depende da profundidade do item, e não do total de itens da árvore.
+    tests:
+      - kind: assertion
+        name: três níveis
+        code: |
+          r = caminho(["docs", "aulas", "prova"], [-1, 0, 1], 2)
+          assert r == "docs/aulas/prova", f"esperado docs/aulas/prova, mas veio {r}"
+      - kind: assertion
+        name: a própria raiz
+        code: |
+          r = caminho(["docs", "aulas"], [-1, 0], 0)
+          assert r == "docs", f"o caminho da raiz é só o nome dela, mas veio {r}"
+      - kind: assertion
+        name: raiz fora da primeira posição
+        code: |
+          nomes = ["c", "a", "raiz", "b"]
+          pai = [3, 2, -1, 1]
+          r = caminho(nomes, pai, 0)
+          assert r == "raiz/a/b/c", f"esperado raiz/a/b/c, mas veio {r}"

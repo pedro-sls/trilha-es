@@ -1,0 +1,179 @@
+quiz:
+  - id: elementos-examinados
+    prompt: >-
+      Na lista `[2, 4, 7, 9, 13, 20, 28]`, a busca binária procura 4, com `meio = (inicio + fim) // 2`.
+      Quais elementos são examinados, em ordem?
+    options: ["2, 4", "9, 7, 4", "9, 2, 4", "9, 4"]
+    answerIndex: 3
+    explanation: >-
+      O primeiro meio é a posição 3, com valor 9. Sobra o trecho de 0 a 2, cujo meio é a posição 1,
+      onde está o 4. A busca não caminha de vizinho em vizinho; por isso o 7 não é examinado.
+  - id: condicao-para-binaria
+    prompt: Em qual situação a busca binária funciona corretamente e em O(log n)?
+    options:
+      - Vetor ordenado, com acesso direto por posição
+      - Lista encadeada com os valores em ordem
+      - Vetor fora de ordem, mas sem valores repetidos
+      - Qualquer vetor que tenha tamanho par
+    answerIndex: 0
+    explanation: >-
+      São duas exigências: ordem, para poder descartar metade, e acesso ao meio em O(1). A lista
+      encadeada cumpre só a primeira, e chegar ao meio dela custa O(n).
+  - id: dobrar-os-dados
+    prompt: >-
+      Uma busca binária examina no máximo 20 elementos em uma lista com um milhão de itens. Quantos
+      examina, no máximo, se a lista passar a ter dois milhões?
+    options: ["40", "21", "20", "400"]
+    answerIndex: 1
+    explanation: >-
+      Um único passo a mais reduz dois milhões a um milhão, e o resto é igual. Dobrar para 40 seria o
+      comportamento de um método linear.
+  - id: uma-busca-so
+    prompt: >-
+      Uma lista fora de ordem será consultada uma única vez. O que é mais eficiente para `n` grande?
+    options:
+      - Ordenar e depois usar a busca binária
+      - Usar a busca binária sem ordenar
+      - Fazer uma busca sequencial direta
+      - Ordenar e depois usar a sequencial
+    answerIndex: 2
+    explanation: >-
+      Percorrer custa O(n), menos do que ordenar, que custa O(n log n) nos bons métodos gerais. A
+      ordenação só se paga quando há muitas buscas. Sem ordenar, a binária pode responder errado.
+  - id: laco-sem-fim
+    prompt: >-
+      Na busca binária com `while inicio <= fim`, alguém escreve `inicio = meio` no lugar de
+      `inicio = meio + 1`. Qual é a consequência?
+    options:
+      - A busca pode nunca terminar em alguns casos
+      - A busca deixa de encontrar o primeiro elemento
+      - A busca passa a custar O(n) em todos os casos
+      - Nada muda, porque o meio já foi comparado
+    answerIndex: 0
+    explanation: >-
+      Quando `inicio` já é igual a `meio`, a atribuição não altera nada, e o trecho deixa de
+      diminuir. O fato de o meio já ter sido comparado é justamente o motivo para excluí-lo.
+code:
+  - id: primeira-ocorrencia
+    title: Primeira ocorrência
+    prompt: >-
+      Em uma lista crescente que pode ter valores repetidos, escreva `primeira(valores, alvo)`, que
+      devolve a posição da primeira ocorrência do alvo, ou -1 se ele não existir. Use busca binária,
+      sem percorrer os repetidos um a um, e não use o módulo `bisect`. Exemplo:
+      `primeira([3, 5, 5, 5, 9], 5)` devolve 1.
+    starterCode: |
+      def primeira(valores, alvo):
+          inicio = 0
+          fim = len(valores) - 1
+          while inicio <= fim:
+              meio = (inicio + fim) // 2
+              if valores[meio] == alvo:
+                  return meio
+              if valores[meio] < alvo:
+                  inicio = meio + 1
+              else:
+                  fim = meio - 1
+          return -1
+    hints:
+      - O código inicial para na primeira igualdade que encontra. Essa posição é sempre a mais à esquerda?
+      - Ao encontrar o alvo, guarde a posição como candidata e continue procurando à esquerda dela.
+      - Continuar à esquerda significa fazer `fim = meio - 1`, o mesmo que se faz quando o valor é maior.
+    solution: |
+      def primeira(valores, alvo):
+          inicio = 0
+          fim = len(valores) - 1
+          resposta = -1
+          while inicio <= fim:
+              meio = (inicio + fim) // 2
+              if valores[meio] < alvo:
+                  inicio = meio + 1
+              else:
+                  if valores[meio] == alvo:
+                      resposta = meio
+                  fim = meio - 1
+          return resposta
+    solutionExplanation: >-
+      Cada igualdade melhora a resposta, porque a nova posição está sempre à esquerda da anterior. A
+      busca só termina com o trecho vazio, então o custo é O(log n) mesmo que a lista inteira seja
+      feita de repetidos. Encontrar um e depois voltar passo a passo custaria O(n) nesse caso.
+    tests:
+      - kind: assertion
+        name: repetidos no meio
+        code: |
+          r = primeira([3, 5, 5, 5, 9], 5)
+          assert r == 1, f"esperado 1, mas veio {r}"
+      - kind: assertion
+        name: todos iguais
+        code: |
+          r = primeira([4] * 9, 4)
+          assert r == 0, f"com todos iguais, a primeira posição é 0, mas veio {r}"
+      - kind: assertion
+        name: ausente e lista vazia
+        code: |
+          assert primeira([1, 3, 7], 4) == -1, "4 não está na lista"
+          assert primeira([], 4) == -1, "a lista vazia não contém nada"
+      - kind: assertion
+        name: não percorre a lista toda
+        code: |
+          class Contada(list):
+              leituras = 0
+              def __getitem__(self, i):
+                  Contada.leituras += 1
+                  return list.__getitem__(self, i)
+              def __iter__(self):
+                  Contada.leituras += len(self)
+                  return list.__iter__(self)
+          dados = Contada([1] * 1000 + [2] * 9000)
+          r = primeira(dados, 2)
+          assert r == 1000, f"esperado 1000, mas veio {r}"
+          assert Contada.leituras <= 100, f"foram {Contada.leituras} leituras; a busca binária precisa de poucas dezenas"
+  - id: raiz-inteira
+    title: Raiz quadrada inteira
+    prompt: >-
+      A busca binária também serve para procurar uma resposta em uma faixa de números. Escreva
+      `raiz_inteira(n)`, que recebe um inteiro `n` maior ou igual a 0 e devolve o maior inteiro `r` tal
+      que `r * r` não passe de `n`. Use só inteiros, com busca binária entre 0 e `n`. Exemplos:
+      `raiz_inteira(16)` devolve 4 e `raiz_inteira(20)` também devolve 4.
+    starterCode: |
+      def raiz_inteira(n):
+          inicio = 0
+          fim = n
+          meio = (inicio + fim) // 2
+          return meio
+    hints:
+      - Os quadrados crescem junto com os números. Se `meio * meio` passa de `n`, que metade pode ser descartada?
+      - Se `meio * meio` não passa de `n`, `meio` é um candidato. Guarde-o e procure um maior.
+      - A estrutura é a mesma do exercício anterior, com uma resposta que melhora a cada candidato.
+    solution: |
+      def raiz_inteira(n):
+          inicio = 0
+          fim = n
+          resposta = 0
+          while inicio <= fim:
+              meio = (inicio + fim) // 2
+              if meio * meio <= n:
+                  resposta = meio
+                  inicio = meio + 1
+              else:
+                  fim = meio - 1
+          return resposta
+    solutionExplanation: >-
+      Não existe um vetor, mas existe uma ordem: até certo ponto os quadrados cabem em `n`, e depois
+      nenhum cabe. A busca encontra essa fronteira. Mesmo para um número com 18 algarismos bastam
+      cerca de 60 passos, enquanto testar 1, 2, 3... exigiria centenas de milhões.
+    tests:
+      - kind: assertion
+        name: quadrado perfeito e não perfeito
+        code: |
+          assert raiz_inteira(16) == 4, f"a raiz de 16 é 4, mas veio {raiz_inteira(16)}"
+          assert raiz_inteira(20) == 4, f"para 20, a resposta é 4, mas veio {raiz_inteira(20)}"
+      - kind: assertion
+        name: valores pequenos
+        code: |
+          r = [raiz_inteira(n) for n in range(10)]
+          assert r == [0, 1, 1, 1, 2, 2, 2, 2, 2, 3], f"para n de 0 a 9 veio {r}"
+      - kind: assertion
+        name: número muito grande
+        code: |
+          r = raiz_inteira(10 ** 18 - 1)
+          assert r == 10 ** 9 - 1, f"esperado 999999999, mas veio {r}"

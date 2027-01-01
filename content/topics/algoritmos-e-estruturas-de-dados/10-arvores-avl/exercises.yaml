@@ -1,0 +1,220 @@
+quiz:
+  - id: calcular-fator
+    prompt: >-
+      A subárvore esquerda de um nó tem altura 1, e a direita está vazia, com altura -1. Qual é o fator
+      de balanceamento do nó, calculado como esquerda menos direita?
+    options: ["1", "0", "-2", "2"]
+    answerIndex: 3
+    explanation: >-
+      1 - (-1) = 2, fora do limite permitido. O valor 1 aparece quando se trata a árvore vazia como se
+      tivesse altura 0, a mesma de uma folha.
+  - id: caso-de-rotacao
+    prompt: >-
+      Em uma AVL vazia, inserem-se 10, 30 e 20, nessa ordem. O que é preciso para reequilibrar?
+    options:
+      - Uma rotação à esquerda no 10
+      - À direita no 30 e depois à esquerda no 10
+      - À esquerda no 30 e depois à direita no 10
+      - Nenhuma rotação, pois ela já é uma AVL
+    answerIndex: 1
+    explanation: >-
+      O 10 pende para a direita (fator -2), e o 30 pende para a esquerda (fator 1): caso
+      direita-esquerda, que pede rotação dupla. Uma só rotação no 10 deixaria o 30 na raiz com fator 2.
+  - id: raiz-final
+    prompt: >-
+      Depois de inserir 1, 2, 3, 4, 5, 6 e 7, nessa ordem, em uma AVL, qual é a raiz?
+    options: ["4", "1", "2", "7"]
+    answerIndex: 0
+    explanation: >-
+      A raiz muda de 1 para 2 na inserção do 3 e de 2 para 4 na inserção do 6. No fim, a árvore é
+      perfeita, com 4 no topo. Em uma árvore de busca comum, a raiz continuaria sendo 1.
+  - id: destino-da-subarvore
+    prompt: >-
+      Na rotação à direita, o filho esquerdo x sobe e o nó y desce. Para onde vai a antiga subárvore
+      direita de x?
+    options:
+      - Continua sendo a subárvore direita de x
+      - É descartada e inserida de novo na árvore
+      - Passa a ser a subárvore esquerda de y
+      - Passa a ser a subárvore direita de y
+    answerIndex: 2
+    explanation: >-
+      As chaves dela estão entre x e y, então devem ficar à esquerda de y. O lugar à direita de x agora
+      é do próprio y, e a direita de y já está ocupada pela subárvore que ele tinha.
+  - id: garantia-da-avl
+    prompt: O que a AVL garante e a árvore binária de busca comum não garante?
+    options:
+      - Que as chaves saiam em ordem no percurso
+      - Que a busca custe O(log n) no pior caso
+      - Que a busca custe O(1) na maioria dos casos
+      - Que não seja preciso comparar as chaves
+    answerIndex: 1
+    explanation: >-
+      A altura limitada vale para qualquer ordem de inserção. O percurso em ordem crescente existe nas
+      duas árvores, e o custo médio O(1) é característica das tabelas hash.
+code:
+  - id: rotacao-a-esquerda
+    title: Rotação à esquerda
+    prompt: >-
+      Escreva `rotacao_esquerda(x)`, o espelho da rotação à direita: o filho direito `y` sobe, `x`
+      passa a ser filho esquerdo de `y`, e a antiga subárvore esquerda de `y` passa para a direita de
+      `x`. Atualize as alturas dos dois nós e devolva a nova raiz da subárvore. Exemplo: a linha
+      10, 20, 30, toda à direita, vira 20 com filhos 10 e 30.
+    starterCode: |
+      class No:
+          def __init__(self, valor):
+              self.valor = valor
+              self.esquerda = None
+              self.direita = None
+              self.altura = 0
+
+
+      def altura(no):
+          return -1 if no is None else no.altura
+
+
+      def atualizar_altura(no):
+          no.altura = 1 + max(altura(no.esquerda), altura(no.direita))
+
+
+      def rotacao_esquerda(x):
+          y = x.direita
+          y.esquerda = x
+          return y
+    hints:
+      - O código inicial sobrescreve `y.esquerda`. O que havia ali antes, e onde essa subárvore deveria ficar?
+      - Antes de ligar `x` abaixo de `y`, faça `x.direita` receber a antiga esquerda de `y`.
+      - Atualize primeiro a altura do nó que ficou embaixo.
+    solution: |
+      class No:
+          def __init__(self, valor):
+              self.valor = valor
+              self.esquerda = None
+              self.direita = None
+              self.altura = 0
+
+
+      def altura(no):
+          return -1 if no is None else no.altura
+
+
+      def atualizar_altura(no):
+          no.altura = 1 + max(altura(no.esquerda), altura(no.direita))
+
+
+      def rotacao_esquerda(x):
+          y = x.direita
+          x.direita = y.esquerda
+          y.esquerda = x
+          atualizar_altura(x)
+          atualizar_altura(y)
+          return y
+    solutionExplanation: >-
+      As chaves da subárvore do meio são maiores que x e menores que y, por isso ela cabe à direita de
+      x. Se `x.direita` não fosse alterada, x e y apontariam um para o outro, e qualquer percurso
+      entraria em um ciclo. A altura de x vem primeiro, porque a de y depende dela.
+    tests:
+      - kind: assertion
+        name: três nós em linha
+        code: |
+          a, b, c = No(10), No(20), No(30)
+          b.direita = c; a.direita = b
+          atualizar_altura(b); atualizar_altura(a)
+          r = rotacao_esquerda(a)
+          assert r is b, "a nova raiz deveria ser o nó 20"
+          assert r.esquerda is a and r.direita is c, "o 20 deveria ter os filhos 10 e 30"
+          assert a.direita is None, "o 10 não deveria mais ter filho direito"
+      - kind: assertion
+        name: a subárvore do meio muda de pai
+        code: |
+          x, y, m, d = No(10), No(30), No(20), No(40)
+          y.esquerda = m; y.direita = d; x.direita = y
+          atualizar_altura(y); atualizar_altura(x)
+          r = rotacao_esquerda(x)
+          assert r is y, "a nova raiz deveria ser o nó 30"
+          assert x.direita is m, "o 20 deveria passar a ser filho direito do 10"
+      - kind: assertion
+        name: alturas atualizadas
+        code: |
+          a, b, c = No(10), No(20), No(30)
+          b.direita = c; a.direita = b
+          atualizar_altura(b); atualizar_altura(a)
+          r = rotacao_esquerda(a)
+          assert a.altura == 0, f"a altura do 10 deveria ser 0, mas é {a.altura}"
+          assert r.altura == 1, f"a altura do 20 deveria ser 1, mas é {r.altura}"
+  - id: verificar-balanceamento
+    title: Todos os nós estão equilibrados?
+    prompt: >-
+      Escreva `esta_balanceada(no)`, que devolve `True` se, em todos os nós, as alturas das subárvores
+      diferirem em no máximo 1, e `False` caso contrário. Os nós não guardam a altura. Não é preciso
+      verificar a ordem das chaves. Uma árvore vazia está balanceada. Exemplo: três nós em linha não
+      estão balanceados.
+    starterCode: |
+      class No:
+          def __init__(self, valor, esquerda=None, direita=None):
+              self.valor = valor
+              self.esquerda = esquerda
+              self.direita = direita
+
+
+      def altura(no):
+          if no is None:
+              return -1
+          return 1 + max(altura(no.esquerda), altura(no.direita))
+
+
+      def esta_balanceada(no):
+          if no is None:
+              return True
+          return abs(altura(no.esquerda) - altura(no.direita)) <= 1
+    hints:
+      - O código inicial confere só um nó. Desenhe uma árvore com a raiz equilibrada e um problema mais abaixo.
+      - A árvore está balanceada se a raiz estiver equilibrada e as duas subárvores também estiverem.
+      - Combine as três condições com `and`, chamando a própria função para cada lado.
+    solution: |
+      class No:
+          def __init__(self, valor, esquerda=None, direita=None):
+              self.valor = valor
+              self.esquerda = esquerda
+              self.direita = direita
+
+
+      def altura(no):
+          if no is None:
+              return -1
+          return 1 + max(altura(no.esquerda), altura(no.direita))
+
+
+      def esta_balanceada(no):
+          if no is None:
+              return True
+          diferenca = abs(altura(no.esquerda) - altura(no.direita))
+          return (
+              diferenca <= 1
+              and esta_balanceada(no.esquerda)
+              and esta_balanceada(no.direita)
+          )
+    solutionExplanation: >-
+      A definição vale para todos os nós, e a recursão a aplica em cada subárvore. Esta versão
+      recalcula alturas e, em uma árvore balanceada, custa O(n log n). Dá para chegar a O(n) com uma
+      função que devolve a altura e o resultado juntos, em uma só passagem.
+    tests:
+      - kind: assertion
+        name: linha de três nós
+        code: |
+          assert esta_balanceada(No(1, None, No(2, None, No(3)))) is False, "três nós em linha não estão balanceados"
+      - kind: assertion
+        name: árvores balanceadas
+        code: |
+          assert esta_balanceada(None) is True, "a árvore vazia está balanceada"
+          r = No(50, No(30, No(20), No(40)), No(70))
+          assert esta_balanceada(r) is True, "nesta árvore, nenhum nó passa do limite"
+      - kind: assertion
+        name: problema escondido abaixo da raiz
+        code: |
+          r = No(50, No(30, No(20, No(10))), No(70, None, No(80, None, No(90))))
+          assert esta_balanceada(r) is False, "a raiz tem fator 0, mas os nós 30 e 70 passam do limite"
+          esquerda = No(30, No(20, No(10)), No(40))
+          direita = No(70, No(60, No(55)), No(80, None, No(90, None, No(95))))
+          assert esta_balanceada(esquerda) is True, "nesta subárvore, nenhum nó passa do limite"
+          assert esta_balanceada(No(50, esquerda, direita)) is False, "só o nó 80, dois níveis abaixo da raiz, passa do limite"

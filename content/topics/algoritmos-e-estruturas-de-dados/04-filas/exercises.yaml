@@ -1,0 +1,194 @@
+quiz:
+  - id: estado-da-fila
+    prompt: >-
+      Em uma fila vazia, executam-se: enfileirar 5, enfileirar 8, desenfileirar, enfileirar 2,
+      enfileirar 9, desenfileirar. Qual é a fila resultante, do começo para o fim?
+    options: ["5, 8", "9, 2", "2, 9", "5, 2"]
+    answerIndex: 2
+    explanation: >-
+      Saem o 5 e depois o 8, os mais antigos em cada momento. Restam 2 e 9, na ordem de chegada.
+      Obter 5 e 2 é tratar a estrutura como pilha, retirando o mais recente.
+  - id: posicao-na-circular
+    prompt: >-
+      Uma fila circular tem capacidade 5, começo no índice 3 e 4 elementos. Em que índice entra o
+      próximo elemento?
+    options: ["2", "4", "7", "0"]
+    answerIndex: 0
+    explanation: >-
+      A conta é (3 + 4) % 5 = 2. O valor 7 aparece quando se esquece o resto da divisão, e essa
+      posição não existe em um vetor de 5 lugares.
+  - id: remover-no-fim
+    prompt: >-
+      Em uma fila feita com lista encadeada simples e referências para as duas pontas, por que se
+      remove no nó inicial, e não no nó final?
+    options:
+      - Porque inserir no começo da lista custaria O(n)
+      - Porque o nó final não guarda nenhum valor útil
+      - Porque uma lista encadeada não tem acesso ao fim
+      - Porque remover o final exigiria achar o penúltimo nó
+    answerIndex: 3
+    explanation: >-
+      O nó simples não conhece o anterior, então achar o penúltimo custaria O(n). Inserir no começo é
+      O(1), logo não é esse o impedimento, e a referência para o fim existe neste caso.
+  - id: custo-de-pop-zero
+    prompt: >-
+      Um programa atende uma fila de `n` clientes usando `lista.pop(0)` até esvaziá-la, sem novas
+      chegadas. Qual é o custo total?
+    options:
+      - "O(n), porque há uma remoção para cada cliente"
+      - "O(n²), porque cada remoção desloca os restantes"
+      - "O(1), porque sempre se remove o primeiro"
+      - "O(log n), porque a lista diminui a cada passo"
+    answerIndex: 1
+    explanation: >-
+      Os deslocamentos somam (n - 1) + (n - 2) + ... + 0, que cresce com n². Responder O(n) conta as
+      remoções e ignora o trabalho dentro de cada uma. Com `deque.popleft`, o total seria O(n).
+  - id: escolher-a-estrutura
+    prompt: >-
+      Um serviço recebe pedidos e deve processar primeiro os marcados como urgentes; entre os demais,
+      qualquer ordem serve. O que descreve melhor essa necessidade?
+    options:
+      - Uma pilha, pois o pedido novo é o mais importante
+      - Uma fila comum, pois há uma ordem de chegada
+      - Uma fila de prioridade, pois a saída depende da urgência
+      - Uma fila circular, pois os pedidos se repetem
+    answerIndex: 2
+    explanation: >-
+      A saída depende de um atributo do elemento, e não de quando ele chegou. Uma fila comum deixaria
+      um pedido urgente esperando todos os que chegaram antes.
+code:
+  - id: fila-circular
+    title: Fila circular
+    prompt: >-
+      Complete a classe `FilaCircular`, que usa um vetor de tamanho fixo. `enfileirar(valor)` insere no
+      fim e devolve `True`, ou devolve `False` sem alterar nada se a fila estiver cheia.
+      `desenfileirar()` remove e devolve o primeiro, ou devolve `None` se a fila estiver vazia. Não use
+      `append` nem `pop`. Exemplo: com capacidade 2, enfileirar A, B e C devolve `True`, `True` e
+      `False`.
+    starterCode: |
+      class FilaCircular:
+          def __init__(self, capacidade):
+              self.itens = [None] * capacidade
+              self.comeco = 0
+              self.quantidade = 0
+
+          def enfileirar(self, valor):
+              self.itens[self.quantidade] = valor
+              self.quantidade += 1
+              return True
+
+          def desenfileirar(self):
+              return None
+    hints:
+      - A fila está cheia quando a quantidade é igual a `len(self.itens)`. Trate esse caso primeiro.
+      - O lugar livre fica `quantidade` casas depois do começo, dando a volta com o resto da divisão.
+      - Ao remover, guarde o valor, avance `comeco` também com o resto da divisão e diminua a quantidade.
+    solution: |
+      class FilaCircular:
+          def __init__(self, capacidade):
+              self.itens = [None] * capacidade
+              self.comeco = 0
+              self.quantidade = 0
+
+          def enfileirar(self, valor):
+              if self.quantidade == len(self.itens):
+                  return False
+              posicao = (self.comeco + self.quantidade) % len(self.itens)
+              self.itens[posicao] = valor
+              self.quantidade += 1
+              return True
+
+          def desenfileirar(self):
+              if self.quantidade == 0:
+                  return None
+              valor = self.itens[self.comeco]
+              self.itens[self.comeco] = None
+              self.comeco = (self.comeco + 1) % len(self.itens)
+              self.quantidade -= 1
+              return valor
+    solutionExplanation: >-
+      Os elementos nunca mudam de lugar; quem anda é o começo. O resto da divisão leva os índices de
+      volta ao início do vetor e permite reaproveitar as posições liberadas. Gravar `None` na posição
+      removida é opcional, mas evita manter na memória um objeto que já saiu.
+    tests:
+      - kind: assertion
+        name: ordem de chegada
+        code: |
+          f = FilaCircular(3)
+          f.enfileirar("A"); f.enfileirar("B")
+          r = f.desenfileirar()
+          assert r == "A", f"o primeiro a sair deveria ser A, mas veio {r}"
+          assert f.desenfileirar() == "B", "o segundo a sair deveria ser B"
+      - kind: assertion
+        name: fila cheia e fila vazia
+        code: |
+          f = FilaCircular(2)
+          assert f.desenfileirar() is None, "fila vazia deveria devolver None"
+          assert [f.enfileirar(x) for x in "ABC"] == [True, True, False], "com capacidade 2, o terceiro deveria ser recusado"
+          assert f.desenfileirar() == "A", "a recusa não deveria alterar a fila"
+      - kind: assertion
+        name: dá a volta no vetor
+        code: |
+          f = FilaCircular(3)
+          saida = []
+          for i in range(10):
+              assert f.enfileirar(i) is True, f"deveria haver lugar para o elemento {i}"
+              if i > 0:
+                  saida.append(f.desenfileirar())
+          saida.append(f.desenfileirar())
+          assert saida == list(range(10)), f"a ordem deveria ser de 0 a 9, mas veio {saida}"
+          assert len(f.itens) == 3, "o vetor não deveria crescer"
+  - id: fila-do-suporte
+    title: Tempo de espera no suporte
+    prompt: >-
+      Uma pessoa atende chamados por ordem de chegada, um por vez. Escreva `esperas(chamados)`, que
+      recebe uma lista de pares `(chegada, duracao)` em minutos, já ordenada pela chegada, e devolve
+      uma lista com quantos minutos cada chamado esperou para começar a ser atendido. Exemplo:
+      `esperas([(0, 10), (3, 5), (20, 2)])` devolve `[0, 7, 0]`, pois o segundo chega no minuto 3 e
+      só é atendido no 10.
+    starterCode: |
+      def esperas(chamados):
+          resultado = []
+          livre_em = 0
+          for chegada, duracao in chamados:
+              resultado.append(livre_em - chegada)
+              livre_em += duracao
+          return resultado
+    hints:
+      - Rode o código inicial com o exemplo. O que ele responde para o terceiro chamado?
+      - O atendimento começa no maior valor entre a chegada e o momento em que a pessoa fica livre.
+      - O próximo momento livre é o início deste atendimento mais a duração dele.
+    solution: |
+      def esperas(chamados):
+          resultado = []
+          livre_em = 0
+          for chegada, duracao in chamados:
+              inicio = max(chegada, livre_em)
+              resultado.append(inicio - chegada)
+              livre_em = inicio + duracao
+          return resultado
+    solutionExplanation: >-
+      Como a lista já está por ordem de chegada, percorrê-la equivale a retirar da fila. O `max` cobre
+      as duas situações: há alguém sendo atendido, e o chamado espera, ou a pessoa está ociosa, e o
+      atendimento começa na chegada. Somar durações sem considerar os períodos ociosos produz esperas
+      erradas.
+    tests:
+      - kind: assertion
+        name: exemplo do enunciado
+        code: |
+          r = esperas([(0, 10), (3, 5), (20, 2)])
+          assert r == [0, 7, 0], f"esperado [0, 7, 0], mas veio {r}"
+      - kind: assertion
+        name: chegadas ao mesmo tempo
+        code: |
+          r = esperas([(5, 4), (5, 4), (5, 4)])
+          assert r == [0, 4, 8], f"esperado [0, 4, 8], mas veio {r}"
+      - kind: assertion
+        name: ocioso no meio
+        code: |
+          r = esperas([(2, 3), (10, 5), (12, 1), (13, 1)])
+          assert r == [0, 0, 3, 3], f"esperado [0, 0, 3, 3], mas veio {r}"
+      - kind: assertion
+        name: nenhum chamado
+        code: |
+          assert esperas([]) == [], "sem chamados, a lista é vazia"

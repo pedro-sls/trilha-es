@@ -1,0 +1,195 @@
+quiz:
+  - id: posicao-de-insercao
+    prompt: >-
+      Em uma árvore binária de busca vazia, inserem-se 50, 30, 70, 60 e 65, nessa ordem. Onde fica o
+      65?
+    options:
+      - Filho esquerdo do 70
+      - Filho direito do 70
+      - Filho direito do 60
+      - Filho esquerdo do 60
+    answerIndex: 2
+    explanation: >-
+      65 é maior que 50, menor que 70 e maior que 60, então desce para a direita do 60. A esquerda do
+      70 já estava ocupada pelo próprio 60; a inserção sempre continua até achar um lugar vazio.
+  - id: percurso-em-ordem
+    prompt: >-
+      Que percurso de uma árvore binária de busca visita as chaves em ordem crescente?
+    options: ["Pré-ordem", "Por nível", "Pós-ordem", "Em ordem"]
+    answerIndex: 3
+    explanation: >-
+      Ele visita tudo o que é menor, depois o nó e depois tudo o que é maior. A pré-ordem visita a raiz
+      primeiro, e a raiz só é a menor chave se não houver nada à esquerda dela.
+  - id: arvore-de-busca-valida
+    prompt: >-
+      A raiz é 20, com filho esquerdo 10 e filho direito 30. O nó 10 tem um filho direito. Qual valor
+      ele pode ter para que a árvore seja de busca?
+    options: ["15", "25", "5", "35"]
+    answerIndex: 0
+    explanation: >-
+      Ele precisa ser maior que 10 e menor que 20, pois está na subárvore esquerda da raiz. O 25
+      respeita o pai, mas viola a regra em relação à raiz, e uma busca por ele iria para a direita.
+  - id: chaves-em-sequencia
+    prompt: >-
+      Mil códigos são inseridos em ordem crescente em uma árvore binária de busca simples. Qual é a
+      altura resultante, contada em ligações?
+    options: ["9", "999", "10", "500"]
+    answerIndex: 1
+    explanation: >-
+      Cada chave nova é maior que todas e vira filha direita da última, formando uma linha de mil nós
+      e 999 ligações. A altura 9 seria a menor possível, com os nós bem distribuídos.
+  - id: remover-com-dois-filhos
+    prompt: >-
+      Na remoção de um nó com dois filhos, por que o menor valor da subárvore direita pode ocupar o
+      lugar dele?
+    options:
+      - Porque ele é sempre uma folha da árvore
+      - Porque ele é o valor mais próximo da raiz
+      - Porque ele é o maior valor de toda a árvore
+      - Porque fica entre a esquerda e o resto da direita
+    answerIndex: 3
+    explanation: >-
+      Isso preserva a propriedade de busca nos dois lados. Ele nem sempre é uma folha: não tem filho
+      esquerdo, mas pode ter um filho direito, que sobe no lugar dele.
+code:
+  - id: altura-da-arvore
+    title: Altura e folhas
+    prompt: >-
+      Escreva duas funções recursivas. `altura(no)` devolve o número de ligações do caminho mais longo
+      até uma folha, com -1 para a árvore vazia. `contar_folhas(no)` devolve quantos nós não têm
+      filhos. Exemplo: para `No(5, No(3), No(8, None, No(9)))`, a altura é 2 e há 2 folhas.
+    starterCode: |
+      class No:
+          def __init__(self, valor, esquerda=None, direita=None):
+              self.valor = valor
+              self.esquerda = esquerda
+              self.direita = direita
+
+
+      def altura(no):
+          if no is None:
+              return 0
+          return 1 + altura(no.esquerda)
+
+
+      def contar_folhas(no):
+          return 0
+    hints:
+      - Na altura, o código inicial só olha um lado e usa outra convenção para a árvore vazia. Qual dos lados define o caminho mais longo?
+      - Um nó sem filhos precisa ter altura 0. Confira com a sua fórmula, usando -1 para cada lado vazio.
+      - Nas folhas, há três casos. Árvore vazia não tem nenhuma, um nó sem filhos vale 1, e os demais somam os dois lados.
+    solution: |
+      class No:
+          def __init__(self, valor, esquerda=None, direita=None):
+              self.valor = valor
+              self.esquerda = esquerda
+              self.direita = direita
+
+
+      def altura(no):
+          if no is None:
+              return -1
+          return 1 + max(altura(no.esquerda), altura(no.direita))
+
+
+      def contar_folhas(no):
+          if no is None:
+              return 0
+          if no.esquerda is None and no.direita is None:
+              return 1
+          return contar_folhas(no.esquerda) + contar_folhas(no.direita)
+    solutionExplanation: >-
+      As duas funções resolvem os lados e combinam os resultados, uma com o máximo e a outra com a
+      soma. Com -1 para a árvore vazia, uma folha fica com 1 + (-1) = 0, sem caso especial. Cada nó é
+      visitado uma vez, então o custo é O(n).
+    tests:
+      - kind: assertion
+        name: exemplo do enunciado
+        code: |
+          r = No(5, No(3), No(8, None, No(9)))
+          assert altura(r) == 2, f"a altura deveria ser 2, mas veio {altura(r)}"
+          assert contar_folhas(r) == 2, f"deveria haver 2 folhas, mas veio {contar_folhas(r)}"
+      - kind: assertion
+        name: árvore vazia e um só nó
+        code: |
+          assert altura(None) == -1, "a altura da árvore vazia é -1"
+          assert altura(No(1)) == 0, "a altura de um só nó é 0"
+          assert contar_folhas(None) == 0, "a árvore vazia não tem folhas"
+          assert contar_folhas(No(1)) == 1, "um nó sozinho é uma folha"
+      - kind: assertion
+        name: caminho mais longo passa pela esquerda e pela direita
+        code: |
+          r = No(9, No(2, None, No(6, No(4, None, No(5)))), No(10))
+          assert altura(r) == 4, f"a altura deveria ser 4, mas veio {altura(r)}"
+          assert contar_folhas(r) == 2, f"deveria haver 2 folhas, mas veio {contar_folhas(r)}"
+  - id: validar-arvore-de-busca
+    title: Ela é mesmo de busca?
+    prompt: >-
+      Escreva `eh_de_busca(no)`, que devolve `True` se a árvore for binária de busca, sem chaves
+      repetidas, e `False` caso contrário. Uma árvore vazia é de busca. Exemplo: uma raiz 50 com filho
+      esquerdo 30, que tem filho direito 60, não é de busca, porque o 60 está à esquerda do 50.
+    starterCode: |
+      class No:
+          def __init__(self, valor, esquerda=None, direita=None):
+              self.valor = valor
+              self.esquerda = esquerda
+              self.direita = direita
+
+
+      def eh_de_busca(no):
+          if no is None:
+              return True
+          if no.esquerda is not None and no.esquerda.valor >= no.valor:
+              return False
+          if no.direita is not None and no.direita.valor <= no.valor:
+              return False
+          return eh_de_busca(no.esquerda) and eh_de_busca(no.direita)
+    hints:
+      - O código inicial compara só pai e filho. Desenhe o exemplo do enunciado e veja por que ele passa.
+      - Existe um percurso que produz as chaves em ordem crescente quando a árvore é de busca. O que ele produz quando não é?
+      - Monte a lista do percurso em ordem e confira se cada chave é menor que a seguinte.
+    solution: |
+      class No:
+          def __init__(self, valor, esquerda=None, direita=None):
+              self.valor = valor
+              self.esquerda = esquerda
+              self.direita = direita
+
+
+      def coletar(no, chaves):
+          if no is not None:
+              coletar(no.esquerda, chaves)
+              chaves.append(no.valor)
+              coletar(no.direita, chaves)
+
+
+      def eh_de_busca(no):
+          chaves = []
+          coletar(no, chaves)
+          for i in range(1, len(chaves)):
+              if chaves[i - 1] >= chaves[i]:
+                  return False
+          return True
+    solutionExplanation: >-
+      O percurso em ordem é crescente se, e somente se, a árvore for de busca, então basta conferir a
+      lista, em O(n). Usar `append` em uma única lista evita as cópias que a soma de listas faria.
+      Outra solução correta passa para cada subárvore os limites mínimo e máximo permitidos.
+    tests:
+      - kind: assertion
+        name: árvore válida
+        code: |
+          r = No(50, No(30, No(20), No(40)), No(70, No(60), No(90)))
+          assert eh_de_busca(r) is True, "esta árvore é de busca"
+      - kind: assertion
+        name: violação distante do pai
+        code: |
+          r = No(50, No(30, None, No(60)), No(70))
+          assert eh_de_busca(r) is False, "o 60 está à esquerda do 50, então não é de busca"
+          r = No(50, No(30), No(70, No(40), None))
+          assert eh_de_busca(r) is False, "o 40 está à direita do 50, então não é de busca"
+      - kind: assertion
+        name: vazia, um nó e chave repetida
+        code: |
+          assert eh_de_busca(None) is True, "a árvore vazia é de busca"
+          assert eh_de_busca(No(1)) is True, "um só nó é de busca"
+          assert eh_de_busca(No(5, None, No(5))) is False, "chaves repetidas não são permitidas"

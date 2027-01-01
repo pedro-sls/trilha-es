@@ -1,0 +1,154 @@
+quiz:
+  - id: rastrear-chamadas
+    prompt: >-
+      A função `f(n)` devolve 0 quando `n` é 0; nos outros casos, devolve `n % 2 + f(n // 2)`. Quanto
+      vale `f(6)`?
+    options: ["3", "2", "1", "0"]
+    answerIndex: 1
+    explanation: >-
+      f(6) = 0 + f(3), f(3) = 1 + f(1), f(1) = 1 + f(0), e f(0) = 0. A soma é 0 + 1 + 1 + 0 = 2. São
+      três passos até o caso base, e quem conta os passos em vez de somar os restos responde 3.
+  - id: caso-base-inalcancavel
+    prompt: >-
+      Uma função devolve 1 se `n == 1` e, nos outros casos, devolve `n * f(n - 1)`. Para qual chamada
+      ela não termina normalmente?
+    options: ["`f(1)`", "`f(2)`", "`f(0)`", "`f(500)`"]
+    answerIndex: 2
+    explanation: >-
+      Partindo de 0, os valores são -1, -2, -3 e assim por diante, e nunca chegam a 1. Já 500 chamadas
+      cabem no limite usual de cerca de mil do Python.
+  - id: memoria-da-recursao
+    prompt: >-
+      Por que o fatorial recursivo usa O(n) de memória, enquanto a versão com laço usa O(1)?
+    options:
+      - "Porque a recursão calcula cada produto mais de uma vez"
+      - "Porque o resultado recursivo é um número maior"
+      - "Porque a recursão guarda todos os produtos em uma lista"
+      - "Porque cada chamada fica na pilha até a seguinte terminar"
+    answerIndex: 3
+    explanation: >-
+      No ponto mais fundo, há n + 1 chamadas abertas, cada uma com o seu `n`. Não há repetição de
+      contas no fatorial; isso acontece no Fibonacci direto, que faz duas chamadas por passo.
+  - id: fibonacci-lento
+    prompt: >-
+      O que torna a versão recursiva direta de Fibonacci muito mais lenta do que a versão com
+      memoização?
+    options:
+      - Ela recalcula os mesmos valores muitas vezes
+      - Ela usa somas, que são operações lentas
+      - Ela não tem um caso base bem definido
+      - Ela visita os números na ordem errada
+    answerIndex: 0
+    explanation: >-
+      `fib(n - 1)` e `fib(n - 2)` compartilham quase todos os subproblemas, e nada é guardado. O caso
+      base existe e está correto, tanto que a resposta final sai certa.
+  - id: escolha-recursao
+    prompt: Em qual tarefa a recursão traz uma vantagem clara sobre um laço simples?
+    options:
+      - Somar os itens de uma lista com um milhão de números
+      - Mostrar os números de 1 a 100 na tela
+      - Listar os arquivos de uma pasta e de todas as subpastas
+      - Encontrar o maior valor de um vetor sem ordem
+    answerIndex: 2
+    explanation: >-
+      A profundidade das subpastas é desconhecida, e cada uma repete a estrutura da maior. Para somar
+      um milhão de números, a recursão simples ainda estouraria o limite da pilha.
+code:
+  - id: soma-dos-digitos
+    title: Soma dos dígitos
+    prompt: >-
+      Escreva a função recursiva `soma_digitos(n)`, que recebe um inteiro maior ou igual a 0 e devolve
+      a soma dos seus algarismos. Não use laços nem converta o número em texto. Exemplo:
+      `soma_digitos(472)` devolve 13, pois 4 + 7 + 2 é 13.
+    starterCode: |
+      def soma_digitos(n):
+          return n % 10
+    hints:
+      - O código inicial devolve só o último algarismo. Que operação retira esse algarismo do número?
+      - Suponha que você já saiba a soma dos algarismos de `n // 10`. O que falta somar?
+      - Qual número tem resposta imediata? Um número de um só algarismo é a própria soma.
+    solution: |
+      def soma_digitos(n):
+          if n < 10:
+              return n
+          return n % 10 + soma_digitos(n // 10)
+    solutionExplanation: >-
+      O resto por 10 separa o último algarismo, e a divisão inteira produz um número com um algarismo a
+      menos, o que garante o progresso até o caso base. O 0 também é coberto, por ser menor que 10. A
+      quantidade de chamadas é igual à de algarismos.
+    tests:
+      - kind: assertion
+        name: três algarismos
+        code: |
+          r = soma_digitos(472)
+          assert r == 13, f"soma_digitos(472) deveria ser 13, mas veio {r}"
+      - kind: assertion
+        name: um algarismo e zero
+        code: |
+          assert soma_digitos(7) == 7, "a soma de 7 é 7"
+          assert soma_digitos(0) == 0, "a soma de 0 é 0"
+      - kind: assertion
+        name: zeros no meio e número longo
+        code: |
+          assert soma_digitos(1005) == 6, "1 + 0 + 0 + 5 é 6"
+          assert soma_digitos(99999999) == 72, "oito vezes 9 é 72"
+      - kind: assertion
+        name: usa recursão
+        code: |
+          original = soma_digitos
+          chamadas = []
+          def soma_digitos(n):
+              chamadas.append(n)
+              return original(n)
+          soma_digitos(123)
+          assert len(chamadas) > 1, "a função deveria chamar a si mesma"
+  - id: maior-profundidade
+    title: Profundidade das pastas
+    prompt: >-
+      Uma pasta é uma lista em que cada item é um número, o tamanho de um arquivo, ou outra lista, uma
+      subpasta. Escreva `profundidade(pasta)`, que devolve quantos níveis de pastas existem, contando a
+      própria. Uma pasta sem subpastas tem profundidade 1. Exemplos: `profundidade([10, 20])` devolve
+      1 e `profundidade([10, [20, [5]], [7]])` devolve 3.
+    starterCode: |
+      def profundidade(pasta):
+          niveis = 1
+          for item in pasta:
+              if isinstance(item, list):
+                  niveis += 1
+          return niveis
+    hints:
+      - O código inicial conta quantas subpastas diretas existem. Duas subpastas lado a lado aumentam a profundidade?
+      - Se você soubesse a profundidade de cada subpasta, qual delas determinaria a resposta?
+      - Guarde a maior profundidade entre as subpastas, começando em 0, e some 1 pela pasta atual.
+    solution: |
+      def profundidade(pasta):
+          maior = 0
+          for item in pasta:
+              if isinstance(item, list):
+                  maior = max(maior, profundidade(item))
+          return maior + 1
+    solutionExplanation: >-
+      A profundidade é 1, pela própria pasta, mais a maior profundidade entre as subpastas. Quando não
+      há subpastas, `maior` continua 0, e esse é o caso base. Somar as profundidades em vez de pegar a
+      maior confundiria pastas vizinhas com pastas aninhadas.
+    tests:
+      - kind: assertion
+        name: sem subpastas
+        code: |
+          assert profundidade([10, 20]) == 1, "sem subpastas, a profundidade é 1"
+          assert profundidade([]) == 1, "uma pasta vazia ainda conta como um nível"
+      - kind: assertion
+        name: exemplo do enunciado
+        code: |
+          r = profundidade([10, [20, [5]], [7]])
+          assert r == 3, f"esperado 3, mas veio {r}"
+      - kind: assertion
+        name: pastas vizinhas não se somam
+        code: |
+          r = profundidade([[1], [2], [3], [4]])
+          assert r == 2, f"quatro subpastas lado a lado dão profundidade 2, mas veio {r}"
+      - kind: assertion
+        name: a mais funda está no fim
+        code: |
+          r = profundidade([[1], 2, [[], [[[8]]]]])
+          assert r == 5, f"esperado 5, mas veio {r}"
