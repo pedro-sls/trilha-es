@@ -1,0 +1,120 @@
+quiz:
+  - id: situacao-atual
+    prompt: >-
+      "The search service has been down since 9 a.m." Qual é a situação no momento em que a frase é
+      escrita?
+    options:
+      - O serviço está fora do ar
+      - O serviço já voltou a funcionar
+      - O serviço cai todos os dias às 9h
+      - O serviço cairá a partir das 9h
+    answerIndex: 0
+    explanation: >-
+      O Present Perfect com "since" descreve uma situação que começou no passado e continua. Traduzir
+      por "esteve fora do ar" sugere que o problema acabou. Se já tivesse acabado, o texto diria, por
+      exemplo, "was down from 9 to 10 a.m.".
+  - id: comportamento-ou-ocorrencia
+    prompt: >-
+      Qual frase descreve um comportamento que se repete, e não uma ocorrência única?
+    options:
+      - '"The page froze when I clicked on Save."'
+      - '"The page has just frozen."'
+      - '"The page freezes when I click on Save."'
+      - '"The page did not freeze yesterday."'
+    answerIndex: 2
+    explanation: >-
+      "Freezes" está no Present Simple e indica o que acontece sempre que a pessoa clica. "Froze"
+      conta um episódio do passado. Para quem investiga, a primeira informação é mais útil: o defeito
+      pode ser reproduzido.
+  - id: papel-do-has
+    prompt: Em qual frase "has" significa "tem", no sentido de possuir?
+    options:
+      - '"The script has finished."'
+      - '"The package has a new owner."'
+      - '"The build has failed twice."'
+      - '"The team has moved the files."'
+    answerIndex: 1
+    explanation: >-
+      Depois de "has" vem um grupo nominal, "a new owner": o pacote tem um novo responsável. Nas
+      outras, vem um particípio ("finished", "failed", "moved"), e "has" é só o auxiliar do Present
+      Perfect.
+  - id: tempo-com-data
+    prompt: >-
+      Qual opção completa corretamente "The company ______ the old API in 2023"?
+    options:
+      - '"has removed"'
+      - '"removes"'
+      - '"have removed"'
+      - '"removed"'
+    answerIndex: 3
+    explanation: >-
+      "In 2023" situa o fato em um momento encerrado, o que pede o Past Simple. "Has removed" é a
+      escolha tentadora, mas o Present Perfect não combina com uma data passada definida. Sem a data,
+      ele seria possível.
+  - id: negacao-no-passado
+    prompt: 'O que diz a mensagem "The update did not install correctly"?'
+    options:
+      - A atualização não costuma ser instalada corretamente
+      - A atualização ainda não foi feita, mas será
+      - A atualização não foi instalada corretamente
+      - A atualização não deve ser instalada desse modo
+    answerIndex: 2
+    explanation: >-
+      "Did" marca o passado, e por isso "install" fica na forma básica. Quem olha só para o verbo
+      principal lê a frase no presente, como se falasse de um hábito. Nesse caso, o auxiliar seria
+      "does".
+code: []
+practice:
+  - id: linha-do-tempo
+    title: Monte a linha do tempo
+    prompt: |
+      Leia a atualização de status, escrita para este exercício:
+
+      > **Email delivery problem**
+      >
+      > On Tuesday morning, some users **reported** missing emails. We **found** the cause at 11 a.m.: a full disk on one server. We **replaced** the disk, and new emails now **arrive** normally. We **have recovered** most of the missing messages, but some users **have not received** theirs yet.
+
+      1. Para cada verbo em negrito, diga o tempo verbal.
+      2. Coloque em ordem, em português, o que aconteceu.
+      3. O problema está totalmente resolvido? Que frase mostra isso?
+
+      Exemplo: em _The server went down at 3 a.m._, _went_ é Past Simple de _go_.
+    hints:
+      - Found e reported estão no mesmo tempo, embora só um termine em -ed.
+      - Yet, em frase negativa, significa ainda.
+      - Theirs evita repetir um grupo nominal. Qual?
+    solution: |
+      **1. Tempos.** _Reported_, _found_ (de _find_) e _replaced_: Past Simple. _Arrive_: Present Simple. _Have recovered_ e _have not received_: Present Perfect.
+
+      **2. Ordem dos fatos.**
+
+      1. Usuários relataram e-mails que não chegaram, na terça de manhã.
+      2. Às 11h, a equipe descobriu a causa: um disco cheio em um servidor.
+      3. O disco foi trocado.
+      4. Situação atual: e-mails novos chegam normalmente, e a maior parte das mensagens perdidas foi recuperada.
+
+      O disco encheu antes de tudo isso, mas o texto não informa quando.
+
+      **3. Não está.** A última frase mostra: _some users have not received theirs yet_, "alguns usuários ainda não receberam as deles". _Theirs_ retoma as mensagens que faltam. Quem parasse em _new emails now arrive normally_ encerraria o caso cedo demais.
+  - id: escolher-o-tempo
+    title: Escolha o tempo e justifique
+    prompt: |
+      Complete com a forma correta do verbo entre parênteses e justifique em português. Depois traduza a frase.
+
+      1. _This command ______ (delete) all temporary files. Use it with care._
+      2. _Last night, the test ______ (take) forty minutes._
+      3. _I ______ (not / see) this error since we changed the library._
+      4. _The team ______ (use) this tool for three years, and it is still our favorite._
+
+      Exemplo: _We ______ (fix) the bug yesterday._ Resposta: _fixed_, porque _yesterday_ situa o fato em um momento encerrado. Tradução: "Corrigimos o defeito ontem."
+    hints:
+      - Procure a pista de tempo de cada frase antes de olhar para o verbo.
+      - Take é irregular. O passado é took, e o particípio, taken.
+      - Na frase 4, a segunda parte mostra que a equipe ainda usa a ferramenta.
+    solution: |
+      1. **deletes**. É o comportamento do comando, no Present Simple, com _-s_ porque o sujeito é _this command_. Tradução: "Este comando apaga todos os arquivos temporários. Use-o com cuidado."
+      2. **took**. _Last night_ indica um momento encerrado: Past Simple. Tradução: "Ontem à noite, o teste levou quarenta minutos."
+      3. **have not seen** (ou _haven't seen_). O período começa na troca da biblioteca e vem até agora: Present Perfect. Tradução: "Não vejo esse erro desde que trocamos a biblioteca."
+      4. **has used**. _For three years_ e _still_ mostram que a situação continua. Tradução: "A equipe usa essa ferramenta há três anos, e ela ainda é a nossa favorita."
+
+      Nas frases 3 e 4, a tradução natural usa o presente em português. Na frase 3, _changed_ fica no Past Simple porque a troca foi um fato pontual. Na 4, _has been using_ também seria correto; é outra forma, que destaca a continuidade.

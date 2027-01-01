@@ -1,0 +1,120 @@
+quiz:
+  - id: must-not-ou-have-to
+    prompt: >-
+      Um guia diz: "You do not have to create an account to download the file." O que isso significa?
+    options:
+      - É proibido criar uma conta antes de baixar o arquivo
+      - É recomendável criar uma conta antes de baixar o arquivo
+      - Não é possível criar uma conta e baixar o arquivo
+      - Não é necessário criar uma conta para baixar o arquivo
+    answerIndex: 3
+    explanation: >-
+      "Do not have to" indica falta de obrigação: você pode criar a conta, mas não precisa. A
+      proibição seria expressa com "must not". A confusão acontece porque, na afirmação, "must" e
+      "have to" têm sentido parecido.
+  - id: forca-da-instrucao
+    prompt: >-
+      Em uma especificação que segue a RFC 2119, qual frase descreve algo opcional?
+    options:
+      - '"The client MUST send a date."'
+      - '"The client MAY send a date."'
+      - '"The client SHOULD send a date."'
+      - '"The client MUST NOT send a date."'
+    answerIndex: 1
+    explanation: >-
+      MAY indica que o item é opcional. SHOULD costuma ser tomado como opcional, mas é uma
+      recomendação: quem não a segue precisa ter uma boa razão e conhecer as consequências. MUST e
+      MUST NOT são absolutos.
+  - id: sentido-de-must
+    prompt: >-
+      Em qual frase "must" expressa uma dedução, e não uma obrigação?
+    options:
+      - '"The office is empty. Everyone must be at home."'
+      - '"You must choose a password with 12 characters."'
+      - '"All files must be reviewed before the release."'
+      - '"Visitors must wear a badge inside the office."'
+    answerIndex: 0
+    explanation: >-
+      Quem escreve vê o escritório vazio e conclui que todos devem estar em casa. Nas demais, há uma
+      regra a cumprir. O português "deve" tem os mesmos dois sentidos, e por isso é preciso olhar se
+      a frase traz um indício ou uma regra.
+  - id: should-de-expectativa
+    prompt: >-
+      Um tutorial diz: "Run the command. You should see the message Done." A mensagem não apareceu. Qual
+      é a melhor interpretação?
+    options:
+      - Está tudo certo, pois ver a mensagem era só uma recomendação
+      - Você deveria ter escrito a mensagem Done no terminal
+      - Algo provavelmente falhou, pois esse era o resultado esperado
+      - O tutorial proíbe continuar sem a permissão do autor
+    answerIndex: 2
+    explanation: >-
+      Aqui "should" indica o que se espera que aconteça. Se não aconteceu, vale verificar o passo
+      anterior. Lê-lo como conselho leva a ignorar um sinal de falha.
+  - id: possibilidade-no-resumo
+    prompt: >-
+      Qual resumo é fiel à frase "The new version might be slower on older phones"?
+    options:
+      - A nova versão talvez seja mais lenta em celulares antigos
+      - A nova versão é mais lenta em celulares antigos
+      - A nova versão não deve ser usada em celulares antigos
+      - A nova versão era mais lenta em celulares antigos
+    answerIndex: 0
+    explanation: >-
+      "Might" indica possibilidade. A segunda opção transforma a hipótese em fato, que é o engano mais
+      comum em resumos. A frase também não proíbe o uso nem fala do passado.
+code: []
+practice:
+  - id: classificar-instrucoes
+    title: Obrigatório, recomendado ou opcional?
+    prompt: |
+      Leia as regras de colaboração de um projeto fictício:
+
+      > - You **must** open an issue before you submit a large change.
+      > - You **may** write the issue in English or Portuguese.
+      > - Commit messages **should** be short.
+      > - You **must not** include real customer data in tests.
+      > - You **do not have to** update the documentation. Our team **will** do it.
+
+      1. Monte uma tabela com três colunas: regra em português, força (obrigatório, proibido, recomendado, opcional, dispensado) e modal.
+      2. Uma pessoa atualizou a documentação junto com a mudança. Ela descumpriu alguma regra?
+
+      Exemplo de linha: "Guardar o token em lugar seguro | recomendado | _should_".
+    hints:
+      - Há cinco itens na lista, e o último tem dois verbos a observar.
+      - Em do not have to, a negação recai sobre a obrigação, e não sobre a ação.
+      - Para a pergunta 2, pense se dispensado é o mesmo que proibido.
+    solution: |
+      **1. Tabela.**
+
+      | Regra em português                                             | Força        | Modal            |
+      | -------------------------------------------------------------- | ------------ | ---------------- |
+      | Abrir uma issue antes de enviar uma mudança grande             | obrigatório  | _must_           |
+      | Escrever a issue em inglês ou português                        | opcional     | _may_            |
+      | Usar mensagens de commit curtas                                | recomendado  | _should_         |
+      | Incluir dados reais de clientes nos testes                     | proibido     | _must not_       |
+      | Atualizar a documentação                                       | dispensado   | _do not have to_ |
+
+      No último item, _will_ informa o que a equipe do projeto fará: ela mesma atualizará a documentação. No segundo, o que é opcional é a **escolha da língua**, e não abrir a issue.
+
+      **2. Não descumpriu.** A regra apenas dispensa o trabalho. Se o projeto quisesse impedir, diria _You must not update the documentation_. Ainda assim, vale avisar a equipe, para que ninguém faça o mesmo trabalho duas vezes.
+  - id: traduzir-o-deve
+    title: Os sentidos de "deve"
+    prompt: |
+      As três frases em português usam "deve", com sentidos diferentes. Passe cada uma para o inglês com um modal adequado e explique a escolha.
+
+      1. "O sistema deve bloquear a conta depois de cinco tentativas." (requisito obrigatório)
+      2. "Você deve fazer uma pausa de vez em quando." (conselho)
+      3. "O arquivo não abre. Ele deve estar corrompido." (suposição a partir de um indício)
+
+      Exemplo: "Isto pode ser um problema de rede" vira _This could be a network problem_, porque se trata de uma possibilidade.
+    hints:
+      - Descubra primeiro o sentido. Seria possível trocar deve por é obrigado a, convém ou provavelmente?
+      - Um mesmo modal do inglês serve para duas das três frases.
+      - "Vocabulário útil: lock the account, take a break, corrupted."
+    solution: |
+      1. _The system **must** lock the account after five attempts._ É uma exigência. _Should_ enfraqueceria o requisito, e alguém poderia tratá-lo como adiável.
+      2. _You **should** take a break from time to time._ É um conselho.
+      3. _The file does not open. It **must** be corrupted._ É uma dedução com base em um indício. Se a certeza for menor, use _might be_ ou _could be_.
+
+      Repare que _must_ aparece nas frases 1 e 3 com sentidos distintos. Na 1, vem seguido de uma ação que alguém precisa garantir (_lock_). Na 3, vem seguido de _be_ e de um estado que se supõe.

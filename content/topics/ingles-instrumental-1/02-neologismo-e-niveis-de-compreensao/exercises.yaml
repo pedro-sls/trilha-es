@@ -1,0 +1,127 @@
+quiz:
+  - id: processo-de-formacao
+    prompt: >-
+      "Malware" vem de "malicious" e "software". Que processo formou essa palavra?
+    options:
+      - Conversão, pois a palavra mudou de classe gramatical
+      - Sigla, pois ela reúne as iniciais de uma expressão
+      - Cruzamento, pois ela funde pedaços de duas palavras
+      - Derivação, pois ela acrescenta um sufixo a uma base
+    answerIndex: 2
+    explanation: >-
+      A palavra aproveita o começo de "malicious" e o fim de "software", o que caracteriza o
+      cruzamento, ou "blend". Não é sigla, porque uma sigla usaria só as iniciais, como em "API". E
+      "ware" aqui é um pedaço de "software", não um sufixo comum como "-ness".
+  - id: classe-de-build
+    prompt: >-
+      Na frase "The build takes ten minutes", qual é a função de "build"?
+    options:
+      - Substantivo, pois vem depois de "the" e antes do verbo
+      - Verbo, pois "to build" significa construir
+      - Adjetivo, pois descreve a duração de dez minutos
+      - Verbo no passado, pois a construção já terminou há tempo
+    answerIndex: 0
+    explanation: >-
+      O artigo "the" pede um nome, e o verbo da frase é "takes". A frase quer dizer que a montagem do
+      programa leva dez minutos. Reconhecer "build" só como verbo é o engano de quem olha a palavra
+      sem olhar a posição. O passado de "build" seria "built".
+  - id: nivel-adequado
+    prompt: >-
+      Você vai executar em produção um comando que altera o banco de dados, seguindo um guia em
+      inglês. Que nível de compreensão é necessário?
+    options:
+      - Geral, porque o comando já está pronto no guia
+      - De pontos principais, porque os avisos do guia são secundários
+      - Geral no texto e detalhado apenas no título do guia
+      - Detalhado, porque um passo mal entendido tem consequências
+    answerIndex: 3
+    explanation: >-
+      Instruções que alteram dados exigem entender cada passo, inclusive os avisos. O fato de o
+      comando estar pronto não dispensa a leitura: é nas observações que costumam aparecer as
+      condições em que ele não deve ser usado.
+  - id: detalhe-da-nota
+    prompt: >-
+      Uma nota diz: "After June 30, version 3.9 will not receive security updates." O que se pode
+      afirmar?
+    options:
+      - A versão 3.9 deixará de abrir depois de 30 de junho
+      - A versão 3.9 ficará sem correções de segurança após essa data
+      - A versão 3.9 receberá a última atualização depois de 30 de junho
+      - A versão 3.9 será atualizada sozinha para a seguinte em 30 de junho
+    answerIndex: 1
+    explanation: >-
+      O texto fala apenas de atualizações de segurança. Concluir que o programa vai parar de abrir é
+      acrescentar uma informação que não está escrita. Sem correções, o uso fica mais arriscado, mas
+      continua possível.
+  - id: sentido-novo
+    prompt: Qual destas palavras é um caso de sentido novo dado a uma palavra que já existia?
+    options:
+      - '"Unfollow", deixar de seguir um perfil'
+      - '"API", interface de programação de aplicações'
+      - '"Cloud", serviços acessados pela internet'
+      - '"Malware", programa feito para causar dano'
+    answerIndex: 2
+    explanation: >-
+      "Cloud" já significava nuvem e ganhou um sentido próprio na computação, sem mudar de forma.
+      "Unfollow" recebeu um prefixo, "API" é uma sigla e "malware" é um cruzamento: nesses casos,
+      surgiu uma forma nova.
+code: []
+practice:
+  - id: desmontar-palavras
+    title: Desmonte as palavras novas
+    prompt: |
+      Leia as frases, no estilo de issues e mensagens de projeto:
+
+      1. _This helper function is **reusable**._
+      2. _Can you **screenshot** the error?_
+      3. _The team wants to **unpublish** the old package._
+      4. _The settings page is not **user-friendly**._
+
+      Para cada palavra em negrito, informe: as partes ou o processo de formação, a classe na frase (verbo, substantivo ou adjetivo) e uma tradução da frase inteira.
+
+      Exemplo: em _The endpoint is rate-limited_, as partes são _rate_ + _limited_; é adjetivo; "o endereço tem limite de pedidos por período".
+    hints:
+      - Procure primeiro prefixos (re-, un-) e sufixos (-able). O que cada um acrescenta?
+      - Na frase 2, observe o que vem depois de can you. Que classe de palavra se espera ali?
+      - Friendly vem de friend. O que seria algo amigável para user, o usuário?
+    solution: |
+      | Palavra         | Formação                                                   | Classe    | Tradução da frase                                         |
+      | --------------- | ---------------------------------------------------------- | --------- | --------------------------------------------------------- |
+      | _reusable_      | _re-_ (de novo) + _use_ + _-able_ (que pode ser)           | adjetivo  | Esta função auxiliar é reutilizável.                      |
+      | _screenshot_    | composição (_screen_ + _shot_), aqui convertida em verbo   | verbo     | Você pode capturar a tela do erro?                        |
+      | _unpublish_     | _un-_ (reverter a ação) + _publish_                        | verbo     | A equipe quer retirar de publicação o pacote antigo.      |
+      | _user-friendly_ | composição: _user_ (usuário) + _friendly_ (amigável)       | adjetivo  | A página de configurações não é fácil de usar.            |
+
+      Dois cuidados: em _unpublish_, o prefixo _un-_ indica desfazer a ação, não a simples negação que ele traz em adjetivos como _unsafe_ (inseguro). Em _user-friendly_, a tradução natural é "fácil de usar", e não "amigável ao usuário", embora esta última também seja vista em português.
+  - id: tres-niveis-na-pratica
+    title: Um aviso em três níveis
+    prompt: |
+      Leia o aviso, escrito para este exercício:
+
+      > **Scheduled maintenance**
+      >
+      > Our file storage service will be partially unavailable on Saturday, May 9, from 2 a.m. to 5 a.m. (UTC). During this time, you will be able to view your files, but you will not be able to upload new ones.
+      >
+      > No action is required. Uploads that fail during the maintenance will not be retried automatically.
+
+      Responda em português:
+
+      1. **Compreensão geral:** do que trata o texto? (uma frase)
+      2. **Pontos principais:** o que um usuário precisa saber? (até três itens)
+      3. **Detalhada:** um programa seu envia arquivos toda madrugada de sábado, às 3h no horário UTC. O que vai acontecer com o envio de 9 de maio e o que você precisa fazer?
+    hints:
+      - Partially unavailable avisa que só uma parte para. Que frase diz qual é essa parte?
+      - View e upload aparecem em situações opostas. Qual das duas continua possível?
+      - Retried vem de try (tentar) com o prefixo re-. O que significa não ser retried automaticamente?
+    solution: |
+      **1. Geral.** É o aviso de uma manutenção programada em um serviço de armazenamento de arquivos.
+
+      **2. Pontos principais.**
+
+      - A manutenção será no sábado, 9 de maio, das 2h às 5h (UTC).
+      - Será possível ver os arquivos, mas não enviar novos.
+      - Os envios que falharem não serão repetidos automaticamente.
+
+      **3. Detalhada.** O horário das 3h está dentro do intervalo, então o envio vai falhar. Como o serviço não tentará de novo sozinho, você precisa mudar o horário daquele dia ou repetir o envio depois das 5h (UTC).
+
+      O texto diz _No action is required_ (nenhuma ação é necessária), e isso vale para o usuário em geral. No seu caso, o detalhe da última frase muda a conclusão. É um bom exemplo de quando a compreensão dos pontos principais não basta.

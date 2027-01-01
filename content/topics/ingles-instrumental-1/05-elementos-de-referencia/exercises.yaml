@@ -1,0 +1,118 @@
+quiz:
+  - id: referente-de-it
+    prompt: >-
+      "The browser stores the token in a cookie and deletes it when the user logs out. The cookie
+      itself is kept." A que "it" se refere?
+    options:
+      - Ao navegador
+      - Ao cookie
+      - Ao usuário
+      - Ao token
+    answerIndex: 3
+    explanation: >-
+      A segunda frase diz que o próprio cookie é mantido, então o que se apaga é o token. "Cookie" é
+      o nome mais próximo de "it" e por isso atrai a escolha, mas a substituição entra em contradição
+      com o restante do texto.
+  - id: this-como-fato
+    prompt: >-
+      "Two people edited the same file at the same time. This caused a conflict." A que "this" se
+      refere?
+    options:
+      - Ao arquivo que foi editado
+      - À edição simultânea do arquivo
+      - Às duas pessoas da equipe
+      - Ao conflito entre as versões
+    answerIndex: 1
+    explanation: >-
+      "This" retoma a ideia inteira da frase anterior: duas pessoas editaram o mesmo arquivo ao mesmo
+      tempo. O arquivo sozinho não causa conflito. O conflito é a consequência, citada depois do
+      verbo.
+  - id: the-former-the-latter
+    prompt: >-
+      "The project has a stable branch and an experimental branch. Use the former in production." Qual
+      ramo deve ir para produção?
+    options:
+      - O estável, que foi citado primeiro
+      - O experimental, que foi citado por último
+      - Os dois, um depois do outro
+      - Um ramo antigo, anterior aos dois
+    answerIndex: 0
+    explanation: >-
+      "The former" retoma o primeiro de dois itens, e "the latter", o último. Quem associa "former" a
+      "antigo", sentido que a palavra tem em "former employee" (ex-funcionário), procura um terceiro
+      ramo que o texto não menciona.
+  - id: it-sem-referente
+    prompt: Em qual frase "it" não retoma nenhum elemento do texto?
+    options:
+      - '"The script is old, but it still works."'
+      - '"Open the file and save it as a PDF."'
+      - '"It is necessary to restart the computer."'
+      - '"I found a bug and reported it."'
+    answerIndex: 2
+    explanation: >-
+      Em "It is necessary to restart", o pronome só ocupa a posição do sujeito, e a tradução é "É
+      necessário reiniciar". Nas outras frases, "it" retoma, na ordem, o script, o arquivo e o
+      defeito.
+  - id: they-no-singular
+    prompt: >-
+      "When a customer cancels an order, they receive an email." Qual é a leitura correta?
+    options:
+      - A equipe da loja recebe um e-mail
+      - O cliente deve cancelar o pedido por e-mail
+      - Todos os clientes da loja recebem um e-mail
+      - O cliente que cancelou recebe um e-mail
+    answerIndex: 3
+    explanation: >-
+      "They" retoma "a customer", no singular, porque o texto não informa o gênero da pessoa. Quem lê
+      "they" sempre como plural imagina que todos os clientes são avisados a cada cancelamento.
+code: []
+practice:
+  - id: mapa-de-referentes
+    title: Mapa de referentes
+    prompt: |
+      Leia o trecho de um relatório de problema, escrito para este exercício:
+
+      > On Monday, a developer changed the payment service. **(1) They** tested **(2) it** on a local machine, **(3) where** everything worked. After the deploy, customers saw an error when **(4) they** tried to pay. The team restored the previous version, **(5) which** solved the problem in five minutes.
+
+      Para cada elemento numerado, diga o referente e a pista que levou a ele.
+
+      Exemplo: em _The app saves your password in plain text. This is a security risk_, _this_ se refere ao fato de salvar a senha em texto puro; a pista é que o risco está na ação, e não na senha.
+    hints:
+      - They aparece duas vezes, com referentes diferentes. Teste cada candidato na frase.
+      - Where pede um lugar. Qual é o lugar citado logo antes?
+      - Em (5), pergunte o que resolveu o problema. Foi a versão, por existir, ou a ação de restaurá-la?
+    solution: |
+      1. **They**: _a developer_, uma pessoa. O nome está no singular, e o gênero não foi informado. É a única pessoa citada até ali.
+      2. **it**: _the payment service_. É o que foi alterado, portanto o que precisava de teste.
+      3. **where**: _a local machine_, a máquina da própria pessoa. É o lugar citado imediatamente antes.
+      4. **they**: _customers_. São os clientes que tentam pagar e veem o erro.
+      5. **which**: a ação de restaurar a versão anterior. A vírgula antes de _which_ e o sentido indicam que ele retoma a oração inteira.
+
+      No item 5, responder "a versão anterior" é compreensível, mas menos preciso: ela já existia na segunda-feira e não resolvia nada até ser restaurada.
+  - id: desfazer-ambiguidade
+    title: Desfaça a ambiguidade
+    prompt: |
+      A frase abaixo está em um documento de requisitos e admite mais de uma leitura:
+
+      > When the supervisor reviews the technician's report, the system sends **them** a notification.
+
+      1. Escreva, em português, ao menos duas leituras possíveis.
+      2. Explique por que a gramática sozinha não resolve.
+      3. Reescreva a frase em inglês de duas maneiras, cada uma com uma só leitura, sem usar _them_.
+
+      Exemplo com outra frase: _The function calls the API and it returns a list_ pode virar _The function calls the API, and the API returns a list_.
+    hints:
+      - Quais são as duas pessoas citadas antes de them?
+      - Them pode retomar uma pessoa só, sem indicar o gênero, ou mais de uma.
+      - Para eliminar a dúvida, repita o nome no lugar do pronome.
+    solution: |
+      **1. Leituras.** (a) O sistema avisa a pessoa que fez o relatório, o técnico ou a técnica. (b) O sistema avisa quem revisou, a pessoa que supervisiona. Há ainda uma terceira possível: avisar as duas.
+
+      **2. Por que a gramática não resolve.** _Them_ aceita tanto uma pessoa de gênero não informado quanto um grupo. _Supervisor_ e _technician_ são pessoas citadas na mesma frase, então número, tipo e proximidade não bastam. O bom senso favorece (a), porque quem revisou já sabe da revisão, mas um requisito não deve depender disso.
+
+      **3. Reescritas.**
+
+      - (a) _When the supervisor reviews the technician's report, the system sends **the technician** a notification._
+      - (b) _When the supervisor reviews the technician's report, the system sends **the supervisor** a notification._
+
+      Repetir o nome deixa a frase menos variada e muito mais segura. Em requisitos, a clareza vale mais.

@@ -1,0 +1,113 @@
+quiz:
+  - id: sentido-de-unless
+    prompt: >-
+      "The file is deleted after 7 days unless you mark it as important." Quando o arquivo é mantido?
+    options:
+      - Quando você não o marca como importante
+      - Quando você o marca como importante
+      - Quando se passam mais de 7 dias
+      - Em nenhum caso, pois a exclusão é automática
+    answerIndex: 1
+    explanation: >-
+      "Unless" significa "a menos que": o arquivo é apagado, a menos que você o marque. Ler "unless"
+      como "if" inverte a regra e leva a crer que marcar o arquivo provoca a exclusão.
+  - id: prever-com-however
+    prompt: >-
+      Qual continuação é a mais coerente para "The new editor has many useful features. However, ..."?
+    options:
+      - '"it also has a dark theme."'
+      - '"for example, it checks your spelling."'
+      - '"therefore, many people like it."'
+      - '"it uses too much memory."'
+    answerIndex: 3
+    explanation: >-
+      "However" anuncia um contraste com a afirmação positiva, e o consumo excessivo de memória é uma
+      desvantagem. O tema escuro seria mais uma qualidade, o que pediria "in addition". As outras
+      opções trazem exemplo e consequência.
+  - id: papel-do-since
+    prompt: Em qual frase "since" indica causa?
+    options:
+      - '"Since the disk is full, we cannot save the file."'
+      - '"We have used this tool since 2022."'
+      - '"The server has been slow since the last update."'
+      - '"Nobody has changed the code since Friday."'
+    answerIndex: 0
+    explanation: >-
+      O disco cheio é o motivo de não ser possível salvar: "como o disco está cheio...". Nas outras,
+      "since" marca um ponto de partida no tempo. A frase sobre a última atualização pode sugerir uma
+      causa, mas o que ela afirma é desde quando o servidor está lento.
+  - id: instead-of
+    prompt: >-
+      "Use environment variables instead of writing passwords in the code." O que a frase recomenda?
+    options:
+      - Escrever as senhas no código e nas variáveis de ambiente
+      - Escrever as senhas no código, sem variáveis de ambiente
+      - Usar variáveis de ambiente e não escrever senhas no código
+      - Usar variáveis de ambiente só quando não houver senhas no código
+    answerIndex: 2
+    explanation: >-
+      O que vem depois de "instead of" é o que deve ser abandonado: escrever senhas no código. Quem
+      traduz "instead of" por "além de" mantém justamente a prática que a frase quer evitar.
+  - id: eg-e-ie
+    prompt: >-
+      "Upload the image in a compressed format (e.g., JPG)." O que se pode concluir?
+    options:
+      - JPG é o único formato aceito
+      - JPG é o único formato recusado
+      - JPG é outro nome para imagem
+      - JPG é um dos formatos possíveis
+    answerIndex: 3
+    explanation: >-
+      "E.g." introduz um exemplo, então outros formatos compactados também podem servir. Se o texto
+      quisesse dizer que é exatamente esse, usaria "i.e.". Trocar as duas abreviaturas é um engano
+      frequente até em textos publicados.
+code: []
+practice:
+  - id: seguir-o-raciocinio
+    title: Siga as placas do texto
+    prompt: |
+      Leia o comentário de uma pessoa que revisou uma mudança de código, escrito para este exercício:
+
+      > Thanks for this change! The code is clear and the tests pass. **However**, the function reads the whole file into memory. **As a result**, it may fail with very large files. **Although** most of our users have small files, some companies send files larger than 2 GB. Could you read the file line by line **instead**? **Once** you change that, I will approve it.
+
+      1. Para cada marcador em negrito, diga a relação que ele cria e traduza-o.
+      2. O que precisa mudar e por quê? Responda em uma ou duas frases.
+      3. A mudança já está aprovada?
+
+      Exemplo: em _The app is small, but it is slow_, _but_ cria contraste e se traduz por "mas".
+    hints:
+      - Separe o que é elogio do que é pedido. Que marcador faz a virada?
+      - Em Although, as duas partes são verdadeiras. Qual delas pesa mais para quem escreve?
+      - Once, nessa frase, responde à pergunta quando.
+    solution: |
+      **1. Marcadores.**
+
+      | Marcador      | Relação       | Tradução           |
+      | ------------- | ------------- | ------------------ |
+      | _However_     | contraste     | no entanto         |
+      | _As a result_ | consequência  | como resultado     |
+      | _Although_    | contraste     | embora             |
+      | _instead_     | substituição  | em vez disso       |
+      | _Once_        | sequência     | assim que          |
+
+      **2. O pedido.** A função deve ler o arquivo linha por linha, e não inteiro de uma vez na memória, porque pode falhar com arquivos muito grandes, como os de mais de 2 GB que algumas empresas enviam.
+
+      **3. Ainda não.** _Once you change that, I will approve it_ quer dizer "assim que você mudar isso, eu vou aprovar". A aprovação depende da alteração. A abertura simpática (_Thanks for this change!_) pode dar a impressão contrária a quem para antes de _However_.
+  - id: ligar-as-ideias
+    title: Ligue as ideias
+    prompt: |
+      Una cada par de frases em inglês com o marcador indicado, fazendo os ajustes necessários. Depois traduza o resultado.
+
+      1. _The server is old. It works well._ (although)
+      2. _You need a password. You cannot open the file without it._ (unless)
+      3. _We closed the old office. The rent was too high._ (because)
+
+      Exemplo: _The disk is full. We cannot save the file._ (since) vira _Since the disk is full, we cannot save the file._ Tradução: "Como o disco está cheio, não podemos salvar o arquivo."
+    hints:
+      - Although pode abrir a frase. Nesse caso, uma vírgula separa as duas partes, e não se usa but.
+      - Com unless, comece por You cannot open the file. A segunda parte fica afirmativa.
+      - Because vem antes do motivo. Qual das duas frases é o motivo?
+    solution: |
+      1. _**Although** the server is old, it works well._ Tradução: "Embora o servidor seja antigo, ele funciona bem." Também está correto _The server works well, although it is old_. Em inglês, não se usa _although_ e _but_ juntos na mesma relação.
+      2. _You cannot open the file **unless** you have a password._ Tradução: "Você não consegue abrir o arquivo, a menos que tenha uma senha." Como _unless_ já contém a ideia de "se não", dizer _unless you do not have a password_ inverteria o sentido.
+      3. _We closed the old office **because** the rent was too high._ Tradução: "Fechamos o escritório antigo porque o aluguel era caro demais." O motivo é o aluguel. Trocar as partes diria que o aluguel era caro porque o escritório fechou.

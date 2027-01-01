@@ -1,0 +1,129 @@
+quiz:
+  - id: genero-ou-tipo
+    prompt: Qual alternativa apresenta apenas gêneros textuais?
+    options:
+      - Narração, descrição e argumentação
+      - Anúncio, currículo e nota de versão
+      - Notícia, narração e manual
+      - Exposição, e-mail e injunção
+    answerIndex: 1
+    explanation: >-
+      Anúncio, currículo e nota de versão são formas de texto que circulam em situações reais.
+      Narração, descrição, argumentação, exposição e injunção são tipos, isto é, maneiras de construir
+      trechos. As opções mistas mostram a confusão mais comum entre os dois conceitos.
+  - id: alcance-do-up-to
+    prompt: >-
+      Um anúncio diz: "Save up to 40% on all plans." O que se pode concluir?
+    options:
+      - Todos os planos têm 40% de desconto
+      - Pelo menos um plano tem mais de 40% de desconto
+      - O desconto é de no mínimo 40% em qualquer plano
+      - Nenhum plano tem mais de 40% de desconto
+    answerIndex: 3
+    explanation: >-
+      "Up to" estabelece um máximo: o desconto vai até 40%. A presença de "all plans" leva muita gente
+      a ler que todos têm 40%, mas alguns podem ter bem menos. "No mínimo" seria "at least".
+  - id: frase-verificavel
+    prompt: Qual frase de anúncio apresenta um fato que pode ser verificado?
+    options:
+      - '"Exports reports as PDF and CSV."'
+      - '"The smartest way to manage your time."'
+      - '"Your customers will love it."'
+      - '"Better reports, happier teams."'
+    answerIndex: 0
+    explanation: >-
+      Basta usar o programa para conferir se ele exporta nesses dois formatos. "The smartest way" é um
+      superlativo sem medida, e "will love it" é uma previsão. "Better reports" traz um comparativo
+      que não informa em relação a quê.
+  - id: proposito-do-texto
+    prompt: >-
+      Uma página se chama "5 tips to organize your team". Cada dica termina recomendando o mesmo
+      aplicativo pago, com um botão "Buy now". O que melhor indica o gênero e o propósito dela?
+    options:
+      - A numeração, que mostra ser um manual de instruções
+      - O título e as dicas, que mostram ser um artigo informativo
+      - Os botões e a recomendação repetida, que visam a vender
+      - O uso de "your", que mostra ser uma carta pessoal
+    answerIndex: 2
+    explanation: >-
+      O propósito é levar à compra, e isso aproxima a página de um anúncio, apesar da forma de artigo.
+      Classificar pelo título é julgar só a aparência. "Your" é recurso comum na publicidade e não
+      caracteriza uma carta.
+  - id: condicoes-do-teste
+    prompt: >-
+      As condições de uma oferta dizem: "Free for the first month, then $9/month. Cancel anytime." O
+      que acontece com quem assina e não faz mais nada?
+    options:
+      - Continua usando sem pagar, pois a oferta é gratuita
+      - Passa a pagar 9 dólares por mês depois do primeiro mês
+      - Perde o acesso no fim do primeiro mês, sem cobrança
+      - Paga 9 dólares no primeiro mês e nada depois disso
+    answerIndex: 1
+    explanation: >-
+      "Then" indica a sequência: depois do mês gratuito, vem a cobrança mensal. "Cancel anytime" diz
+      que é possível cancelar, não que o cancelamento é automático. Prestar atenção só em "Free" é o
+      que torna esse tipo de cobrança uma surpresa.
+code: []
+practice:
+  - id: analisar-um-anuncio
+    title: Leia o anúncio com lupa
+    prompt: |
+      Leia o anúncio, de um produto fictício:
+
+      > **Your backups, on autopilot**
+      >
+      > CopyNest saves your files every hour, so you never have to worry again. Join the most trusted backup service on the web.
+      >
+      > **Up to 1 TB of storage from $3/month***
+      >
+      > [ Protect my files ]
+      >
+      > \*Price for the 50 GB plan. The 1 TB plan costs $15/month.
+
+      Em português:
+
+      1. Identifique a headline, a CTA e as condições.
+      2. Classifique como fato verificável ou opinião: (a) _saves your files every hour_; (b) _the most trusted backup service on the web_.
+      3. A frase em destaque sobre preço é verdadeira? Que impressão enganosa ela pode causar?
+
+      Exemplo de classificação: "_Works on Windows, Mac and Linux_: fato verificável, basta testar".
+    hints:
+      - A CTA costuma ser um botão com um verbo que convida a agir.
+      - Most trusted é um superlativo. O anúncio diz como isso foi medido?
+      - Separe as duas expressões da frase de preço, up to 1 TB e from $3, e veja a que plano cada uma pertence.
+    solution: |
+      **1. Partes.** Headline: _Your backups, on autopilot_ (suas cópias de segurança no piloto automático). CTA: _Protect my files_. Condições: o texto com asterisco.
+
+      **2. Classificação.** (a) É um fato verificável: dá para observar se a cópia ocorre de hora em hora. (b) É opinião ou exagero, pois não há dado nem fonte que sustente o superlativo.
+
+      **3. Preço.** Cada parte é verdadeira: há um plano de até 1 TB, e os preços começam em 3 dólares. Juntas na mesma frase, elas sugerem que 1 TB custa 3 dólares por mês. As condições mostram que esse preço vale para 50 GB e que 1 TB custa 15 dólares, cinco vezes mais.
+
+      A lição serve para qualquer anúncio: _up to_ e _from_ descrevem extremos, que podem ser de ofertas diferentes.
+  - id: mudar-de-genero
+    title: Do anúncio à documentação
+    prompt: |
+      O mesmo conteúdo muda conforme o gênero. Leia a frase de anúncio:
+
+      > _Blazing-fast exports! Get your reports in seconds, in any format you need._
+
+      A ficha técnica do produto fictício informa: exporta em PDF e CSV; um relatório de 1.000 linhas leva cerca de 4 segundos; o limite é de 10.000 linhas por relatório.
+
+      1. Aponte dois problemas da frase do anúncio para quem busca informação exata.
+      2. Escreva, em português, uma versão para a documentação, com duas ou três frases.
+      3. Desafio: escreva a mesma versão em inglês, com frases simples.
+
+      Exemplo de transformação: "_Works everywhere!_" vira "Compatível com Windows e Linux".
+    hints:
+      - Compare any format com a lista de formatos da ficha.
+      - Na documentação, troque adjetivos por números e inclua os limites.
+      - Em inglês, comece com You can export reports as...
+    solution: |
+      **1. Problemas.** _Any format_ é falso, porque só há PDF e CSV. _In seconds_ e _blazing-fast_ são vagos: não dizem quantos segundos nem para que tamanho. A frase também omite o limite de linhas.
+
+      **2. Versão em português.** "Você pode exportar relatórios em PDF e CSV. Um relatório de 1.000 linhas leva cerca de 4 segundos. O limite é de 10.000 linhas por relatório."
+
+      **3. Versão em inglês.** _You can export reports as PDF or CSV. A report with 1,000 rows takes about 4 seconds. The limit is 10,000 rows per report._
+
+      Note a escrita dos números: em inglês, a vírgula separa os milhares, e o ponto separa os decimais. O texto _1.000 rows_ seria lido como "uma linha", com três casas decimais.
+
+      A sua redação pode ser diferente. Confira se ela traz os formatos, o tempo com o tamanho correspondente e o limite.

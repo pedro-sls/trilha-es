@@ -1,0 +1,109 @@
+quiz:
+  - id: nucleo-do-grupo
+    prompt: 'Qual é o núcleo de "customer support ticket number"?'
+    options: ['"customer"', '"support"', '"number"', '"ticket"']
+    answerIndex: 2
+    explanation: >-
+      Sem preposição, o núcleo é a última palavra: trata-se do número do chamado de suporte ao
+      cliente. "Customer" vem primeiro e por isso atrai quem lê na ordem do português, mas é só um
+      modificador.
+  - id: ordem-e-sentido
+    prompt: 'O que é "a configuration file editor"?'
+    options:
+      - Um editor de arquivos de configuração
+      - Um arquivo de configuração do editor
+      - Uma configuração do editor de arquivos
+      - Um arquivo que edita configurações
+    answerIndex: 0
+    explanation: >-
+      O núcleo é "editor". Voltando, "file editor" é um editor de arquivos, e "configuration file" diz
+      quais. "Arquivo de configuração do editor" seria "editor configuration file", em que o núcleo é
+      "file".
+  - id: nucleo-com-preposicao
+    prompt: >-
+      Em "the main cause of the network failures", sobre o que a expressão fala?
+    options:
+      - Sobre as falhas, pois "failures" é a última palavra
+      - Sobre a rede, pois "network" está perto do fim
+      - Sobre a causa, pois "cause" vem antes da preposição
+      - Sobre as causas, pois "failures" está no plural
+    answerIndex: 2
+    explanation: >-
+      Com "of", o núcleo principal está antes da preposição: "cause". A regra da última palavra vale
+      só para grupos sem preposição. O plural de "failures" não passa para "cause": é uma causa de
+      várias falhas.
+  - id: funcao-do-ing
+    prompt: Em qual expressão a palavra terminada em "-ing" é o núcleo do grupo nominal?
+    options:
+      - '"a loading screen"'
+      - '"automated testing"'
+      - '"missing files"'
+      - '"a mapping tool"'
+    answerIndex: 1
+    explanation: >-
+      Em "automated testing" (teste automatizado), "testing" é a coisa nomeada, e "automated" a
+      especifica. Nas outras, a palavra em "-ing" vem antes e modifica o núcleo: tela, arquivos e
+      ferramenta.
+  - id: titulo-de-issue
+    prompt: 'O que relata a issue "Missing translation on account deletion page"?'
+    options:
+      - A conta foi excluída porque faltava uma tradução
+      - A página de tradução de contas desapareceu
+      - A exclusão da página apagou uma tradução
+      - Falta uma tradução na página de exclusão de conta
+    answerIndex: 3
+    explanation: >-
+      "On" separa dois grupos. No primeiro, o núcleo é "translation", que está faltando. No segundo, é
+      "page", a página de exclusão de conta. Nada foi excluído: "deletion" só informa de que página se
+      trata.
+code: []
+practice:
+  - id: de-tras-para-a-frente
+    title: De trás para a frente
+    prompt: |
+      Para cada grupo nominal, identifique o núcleo e traduza:
+
+      1. _email notification settings_
+      2. _the default database connection timeout_
+      3. _a list of recently deleted files_
+      4. _unused memory_
+      5. _the tool used by the security team_
+
+      Exemplo: _password reset link_. Núcleo: _link_. Tradução: link de redefinição de senha.
+    hints:
+      - Primeiro separe os grupos que têm preposição ou particípio à direita do núcleo dos que não têm.
+      - No item 2, timeout é o tempo limite de espera, e default quer dizer padrão.
+      - No item 5, used abre a parte da direita. O que vem logo antes dele?
+    solution: |
+      1. Núcleo: _settings_. Tradução: configurações de notificação por e-mail.
+      2. Núcleo: _timeout_. Tradução: o tempo limite padrão de conexão com o banco de dados. Passo a passo: tempo limite → de conexão → com o banco de dados → padrão. _Default_ modifica _timeout_, não o banco.
+      3. Núcleo: _list_, antes de _of_. Tradução: uma lista de arquivos excluídos recentemente. Dentro da parte da direita há outro grupo, com núcleo _files_.
+      4. Núcleo: _memory_. Tradução: memória não utilizada.
+      5. Núcleo: _tool_, antes do particípio _used_. Tradução: a ferramenta usada pela equipe de segurança.
+  - id: trocar-a-ordem
+    title: A ordem muda o sentido
+    prompt: |
+      1. Explique em português a diferença de sentido em cada par:
+         - _a project folder_ / _a folder project_
+         - _code review_ / _review code_ (em _We review code every Friday_)
+      2. Escreva em inglês, sem usar preposição:
+         - o relatório de erros do servidor
+         - uma ferramenta de busca de imagens
+
+      Exemplo: _a test database_ é um banco de dados usado para testes; _a database test_ é um teste feito em um banco de dados.
+    hints:
+      - Em cada expressão, circule a última palavra e pergunte se ela é um nome ou se há um verbo antes dela.
+      - Para escrever em inglês, comece escolhendo o núcleo e coloque-o no fim.
+      - Lembre-se de que o nome modificador costuma ficar no singular.
+    solution: |
+      **1. Diferenças.**
+
+      - _A project folder_ é uma pasta (núcleo _folder_) que guarda um projeto. _A folder project_ é um projeto (núcleo _project_) sobre pastas, como um programa que as organiza.
+      - _Code review_ é um grupo nominal: revisão de código. Em _We review code every Friday_, _review_ é verbo: nós revisamos código toda sexta-feira.
+
+      **2. Em inglês.**
+
+      - _the server error report_. Núcleo: _report_. _Error_ fica no singular, embora o relatório trate de vários erros. _Server_ vem antes de _error_, e o conjunto pode ser lido como "relatório dos erros do servidor".
+      - _an image search tool_. Núcleo: _tool_. O artigo é _an_ porque a palavra seguinte, _image_, começa com som de vogal.
+
+      Um engano provável no segundo caso é _a tool search image_, que segue a ordem do português e seria entendido como uma imagem.

@@ -1,0 +1,134 @@
+quiz:
+  - id: skimming-ou-scanning
+    prompt: >-
+      Você precisa descobrir em qual porta um servidor funciona por padrão. A página da documentação é
+      longa, e você sabe que ela traz essa informação. O que fazer?
+    options:
+      - Skimming, lendo a primeira frase de cada parágrafo
+      - Skimming, resumindo o texto em uma frase curta
+      - Leitura detalhada de toda a página, do início ao fim
+      - Scanning, procurando um número perto da palavra "port"
+    answerIndex: 3
+    explanation: >-
+      Você já sabe qual dado quer e que forma ele tem, o que caracteriza o scanning. O skimming daria
+      a ideia geral da página, mas poderia passar por cima do número. A leitura detalhada chega à
+      resposta com esforço desnecessário.
+  - id: falso-cognato-eventually
+    prompt: >-
+      Um guia diz: "If the disk is not cleaned up, the server will eventually stop." O que ele afirma?
+    options:
+      - O servidor vai acabar parando se o disco não for limpo
+      - O servidor para de vez em quando, com ou sem limpeza
+      - O servidor pode parar, mas isso acontece raramente
+      - O servidor para assim que o disco começa a ficar mais cheio
+    answerIndex: 0
+    explanation: >-
+      "Eventually" significa por fim, mais cedo ou mais tarde. A parada é certa, só não tem data. O
+      engano mais comum é ler "eventualmente", no sentido de "às vezes", e tratar o problema como
+      algo ocasional.
+  - id: sinal-de-substituicao
+    prompt: >-
+      A documentação mostra o comando `ping <host>`. O servidor que você quer testar se chama
+      `intranet`. O que você digita?
+    options:
+      - "`ping <host>`"
+      - "`ping <intranet>`"
+      - "`ping intranet`"
+      - "`ping host intranet`"
+    answerIndex: 2
+    explanation: >-
+      Os sinais `<` e `>` marcam a parte que deve ser trocada pelo valor real e não são digitados.
+      Manter os sinais em volta do nome é o engano mais frequente, e muitos terminais dão a eles outro
+      significado.
+  - id: sentido-de-support
+    prompt: >-
+      Qual é a melhor tradução de "This version does not support Windows 7"?
+    options:
+      - Esta versão não aguenta o peso do Windows 7
+      - Esta versão não é compatível com o Windows 7
+      - Esta versão não recebe ajuda do Windows 7
+      - Esta versão não substitui o Windows 7
+    answerIndex: 1
+    explanation: >-
+      Em textos técnicos, "support" costuma indicar compatibilidade ou atendimento oferecido. A
+      semelhança com "suportar", no sentido de aguentar, leva a uma tradução que não faz sentido na
+      frase.
+  - id: limite-do-skimming
+    prompt: >-
+      Depois de um skimming em um guia de instalação, o que você pode afirmar com segurança?
+    options:
+      - Quais são todos os comandos, na ordem correta
+      - Que o guia não traz exceções para o seu sistema
+      - Quais versões são compatíveis entre si
+      - De que o guia trata e onde está cada assunto
+    answerIndex: 3
+    explanation: >-
+      O skimming dá a visão geral e um mapa das partes. Exceções, versões e comandos exigem leitura
+      detalhada dos trechos certos. Concluir que não há exceções porque você não as viu de relance é
+      arriscado.
+code: []
+practice:
+  - id: explorar-um-changelog
+    title: Explore um registro de mudanças
+    prompt: |
+      Leia o registro de mudanças de um projeto fictício:
+
+      > #### 2.3.0 (March 14)
+      >
+      > **Added**
+      >
+      > - Dark theme.
+      > - Option to export reports in CSV format.
+      >
+      > **Fixed**
+      >
+      > - The calendar now shows the correct date in all time zones.
+      >
+      > **Removed**
+      >
+      > - The `--legacy` option. Use `--format=old` instead.
+
+      1. Faça um skimming e diga, em uma frase, do que o texto trata.
+      2. Liste cinco cognatos.
+      3. Faça scanning: em que data saiu a versão? Que formato de exportação foi acrescentado?
+      4. Um colega usa o programa com `--legacy`. O que ele precisa mudar?
+
+      Exemplo de cognato para o item 2: _option_ (opção).
+    hints:
+      - As três palavras em negrito já dizem que tipo de informação vem em cada lista.
+      - Para o item 3, decida antes que forma a resposta tem, como mês e dia ou uma sigla em maiúsculas.
+      - Instead significa em vez disso. Em vez de quê?
+    solution: |
+      **1.** O texto lista o que foi acrescentado, corrigido e removido na versão 2.3.0 de um programa.
+
+      **2.** Há vários. Cinco deles: _export_ (exportar), _format_ (formato), _calendar_ (calendário), _correct_ (correto) e _zones_ (zonas). _Date_ (data) e _removed_ (removido) também valem.
+
+      **3.** A versão saiu em 14 de março (_March 14_). O formato acrescentado foi CSV.
+
+      **4.** A opção `--legacy` foi removida. Ele deve usar `--format=old` no lugar dela (_instead_).
+
+      Repare no caminho: os títulos em negrito dispensaram a leitura das partes _Added_ e _Fixed_ para responder ao item 4. Bastou ir a _Removed_.
+  - id: caca-aos-falsos-cognatos
+    title: Corrija a tradução
+    prompt: |
+      Um colega traduziu três frases e errou por causa de falsos cognatos. Encontre a palavra que causou cada erro e corrija a tradução.
+
+      | Original                                                        | Tradução do colega                                              |
+      | --------------------------------------------------------------- | --------------------------------------------------------------- |
+      | _The bug is not in the library. It is actually in our code._     | O defeito não está na livraria. Atualmente está no nosso código. |
+      | _We realized that the test was wrong._                          | Nós realizamos que o teste estava errado.                       |
+      | _The script pretends to be a browser._                          | O script pretende ser um navegador.                             |
+
+      Exemplo de formato: "Frase X: palavra ... ; tradução correta: ...".
+    hints:
+      - A primeira frase tem dois falsos cognatos.
+      - Leia as traduções em português. Quais soam estranhas ou não fazem sentido em um projeto de software?
+      - Na terceira, pense em um programa que se apresenta a um site como se fosse outra coisa.
+    solution: |
+      **Frase 1:** palavras _library_ e _actually_. Tradução correta: "O defeito não está na biblioteca. Na verdade, está no nosso código." _Library_ é biblioteca, no caso um conjunto de código reutilizável. _Actually_ introduz a realidade em contraste com uma suposição.
+
+      **Frase 2:** palavra _realized_. Tradução correta: "Percebemos que o teste estava errado."
+
+      **Frase 3:** palavra _pretends_. Tradução correta: "O script finge ser um navegador", ou "se faz passar por um navegador".
+
+      A estranheza da segunda tradução em português é um bom alarme. A primeira e a terceira são mais perigosas, porque as frases traduzidas parecem normais: só a comparação com o contexto revela o erro.

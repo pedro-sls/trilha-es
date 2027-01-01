@@ -1,0 +1,142 @@
+quiz:
+  - id: conhecimento-em-uso
+    prompt: >-
+      Ao ver "Disk full. Free up some space and try again.", uma pessoa que não conhece a expressão
+      "free up" conclui que precisa apagar arquivos, porque sabe o que se faz com um disco cheio. Que
+      conhecimento foi decisivo?
+    options:
+      - O conhecimento linguístico, sobre vocabulário
+      - O conhecimento de mundo, sobre computadores
+      - O conhecimento textual, sobre o formato de avisos
+      - Nenhum, pois ela apenas adivinhou o sentido
+    answerIndex: 1
+    explanation: >-
+      A pessoa usou o que sabe sobre discos cheios para chegar ao sentido de "free up" (liberar). Não
+      foi vocabulário, já que ela não conhecia a expressão. Também não foi um palpite sem base: a
+      conclusão se apoia na situação e no restante da frase.
+  - id: classificar-linguagem
+    prompt: >-
+      Um e-mail de suporte tem apenas texto corrido, sem imagens, ícones ou destaques. Como se
+      classifica a linguagem usada nele?
+    options:
+      - Não verbal, porque ninguém está falando
+      - Mista, porque a mensagem aparece em uma tela
+      - Não verbal, porque a mensagem é escrita
+      - Verbal, porque a mensagem é feita de palavras
+    answerIndex: 3
+    explanation: >-
+      Linguagem verbal é a que usa palavras, faladas ou escritas. O engano mais comum é tomar
+      "verbal" como sinônimo de "oral". Seria mista se elementos como ícones ou imagens também
+      ajudassem a construir a mensagem.
+  - id: hipotese-e-confirmacao
+    prompt: >-
+      Uma janela com ícone verde traz o texto "Import completed. 12 rows were skipped." Qual é a
+      leitura mais completa?
+    options:
+      - A importação terminou, mas 12 linhas ficaram de fora
+      - A importação terminou, e as 12 linhas foram gravadas
+      - A importação falhou, e 12 linhas precisam ser corrigidas
+      - A importação continua, e ainda faltam 12 linhas
+    answerIndex: 0
+    explanation: >-
+      "Completed" confirma o fim do processo, e "skipped" quer dizer puladas, ignoradas. Quem olha só
+      o ícone verde tende a supor que tudo foi gravado e deixa de notar as linhas que faltaram.
+  - id: objetivo-de-leitura
+    prompt: >-
+      Você quer saber apenas se uma biblioteca funciona na versão 3.12 do Python. Qual é a maneira
+      mais adequada de ler a documentação dela?
+    options:
+      - Ler do começo ao fim, traduzindo cada parágrafo
+      - Ler só o título, pois ele resume o projeto
+      - Procurar a parte de requisitos e localizar a versão
+      - Procurar no dicionário todas as palavras desconhecidas
+    answerIndex: 2
+    explanation: >-
+      O objetivo é uma informação pontual, então basta localizá-la. Ler tudo também levaria à
+      resposta, mas com um esforço que o objetivo não pede. O título dificilmente informa as versões
+      aceitas.
+  - id: papel-da-metacognicao
+    prompt: >-
+      Durante a leitura de um tutorial, qual atitude mostra que a pessoa está acompanhando a própria
+      compreensão?
+    options:
+      - Ler em voz alta para melhorar a pronúncia dos termos
+      - Notar que um passo não faz sentido e voltar ao anterior
+      - Copiar os comandos na ordem em que aparecem na página
+      - Contar quantas palavras desconhecidas há em cada parágrafo
+    answerIndex: 1
+    explanation: >-
+      Acompanhar a compreensão é perceber quando o sentido se perdeu e agir para recuperá-lo. Copiar
+      os comandos em ordem pode ser feito sem entender nada, e contar palavras desconhecidas não diz
+      se a ideia foi compreendida.
+code: []
+practice:
+  - id: ler-uma-janela
+    title: Do sinal à decisão
+    prompt: |
+      Leia a janela abaixo, de um sistema fictício.
+
+      ```text
+      +---------------------------------------------------+
+      |  (?)  Delete project "website-2025"?              |
+      |                                                   |
+      |  This will permanently remove 48 files.           |
+      |  This action cannot be undone.                    |
+      |                                                   |
+      |      [ Cancel ]        [ Delete project ]         |
+      +---------------------------------------------------+
+      ```
+
+      Em português:
+
+      1. Aponte dois elementos não verbais e diga o que cada um sugere.
+      2. Explique o que acontece se a pessoa escolher o botão da direita.
+      3. Diga que conhecimento de mundo ajuda a entender _cannot be undone_.
+
+      Exemplo de resposta para o item 1: "a moldura separa a mensagem do restante da tela e indica que ela pede atenção".
+    hints:
+      - No item 1, procure o que você entenderia mesmo se o texto estivesse em uma língua desconhecida.
+      - Permanently se parece com uma palavra do português. O que ela acrescenta a remove?
+      - Pense no comando desfazer dos editores, que em inglês se chama undo.
+    solution: |
+      **1. Elementos não verbais.** O sinal de interrogação em destaque sugere que o sistema faz uma pergunta e espera uma resposta. Os colchetes em volta de duas expressões curtas, lado a lado, sugerem botões, ou seja, uma escolha entre duas ações. Também vale citar a posição do texto maior no alto, que funciona como título.
+
+      **2. Consequência.** O projeto "website-2025" será excluído, com seus 48 arquivos, de forma permanente. Não haverá como voltar atrás.
+
+      **3. Conhecimento de mundo.** Quem já usou o comando de desfazer (_undo_, em geral Ctrl+Z) sabe que muitas ações podem ser revertidas. _Cannot be undone_ avisa que esta não pode.
+
+      Repare que o verbo do botão, _Delete project_, repete o do título. Isso reduz o risco de alguém confirmar sem saber o quê.
+  - id: plano-de-leitura
+    title: Três objetivos, três leituras
+    prompt: |
+      Você abriu a página de um projeto fictício e encontrou este texto:
+
+      > **quick-notes**
+      >
+      > A simple app for taking notes in the terminal.
+      >
+      > **Requirements:** Python 3.11 or newer.
+      >
+      > **Usage:** run `notes add "Buy milk"` to create a note. Run `notes list` to see all your notes.
+      >
+      > **Limitations:** notes are stored in plain text. Do not use this app for passwords.
+
+      Para cada objetivo abaixo, diga **qual parte** você leria e **qual é a resposta**, em português:
+
+      - a) Descobrir se o programa funciona no seu computador, que tem Python 3.10.
+      - b) Decidir se ele serve para guardar a senha do banco.
+      - c) Descobrir como ver as notas já criadas.
+
+      Exemplo de formato: "a) Parte: ... Resposta: ...".
+    hints:
+      - As palavras em negrito funcionam como placas. Traduza-as primeiro.
+      - Newer é a forma comparativa de new. O que significa 3.11 or newer para quem tem a 3.10?
+      - Plain text é texto sem nenhuma proteção. Quem abrir o arquivo consegue ler tudo.
+    solution: |
+      **a)** Parte: _Requirements_ (requisitos). Resposta: não funciona como está. O programa pede Python 3.11 ou mais novo, e a versão 3.10 é anterior.
+
+      **b)** Parte: _Limitations_ (limitações). Resposta: não serve. As notas ficam em texto puro, e o próprio autor pede que o programa não seja usado para senhas.
+
+      **c)** Parte: _Usage_ (uso). Resposta: executar `notes list`.
+
+      Em nenhum dos três casos foi preciso ler o texto inteiro com a mesma atenção. Os destaques em negrito (não verbal) indicaram onde estava cada resposta (verbal).

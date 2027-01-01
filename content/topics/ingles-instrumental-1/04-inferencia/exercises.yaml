@@ -1,0 +1,118 @@
+quiz:
+  - id: pista-de-contraste
+    prompt: >-
+      "The first version was brittle, but the new one keeps working even when the input is wrong." O
+      que "brittle" deve significar?
+    options:
+      - Lenta para responder a cada pedido
+      - Frágil, que quebra com facilidade
+      - Moderna, feita com técnicas novas
+      - Gratuita, aberta para qualquer pessoa
+    answerIndex: 1
+    explanation: >-
+      "But" anuncia um contraste. A nova versão continua funcionando mesmo com entrada errada, logo a
+      primeira quebrava com facilidade. "Lenta" também seria um defeito, mas nada na frase fala de
+      velocidade, e o contraste precisa ser com o que está escrito.
+  - id: partes-da-palavra
+    prompt: 'O que significa "misconfigured" em "The server is misconfigured"?'
+    options:
+      - Ainda não configurado
+      - Configurado outra vez
+      - Configurado de modo errado
+      - Fácil de configurar
+    answerIndex: 2
+    explanation: >-
+      "Mis-" indica que algo foi feito de modo errado. "Não configurado" seria "unconfigured", e a
+      diferença importa: em um caso falta fazer a configuração, no outro é preciso corrigir a que já
+      existe. "Configurado outra vez" seria "reconfigured".
+  - id: er-comparativo
+    prompt: >-
+      Em qual frase a palavra terminada em "-er" indica quem ou o que realiza uma ação?
+    options:
+      - '"The scheduler starts the backup at night."'
+      - '"The new version is smaller than the old one."'
+      - '"We need a safer way to store passwords."'
+      - '"Loading is slower on old phones."'
+    answerIndex: 0
+    explanation: >-
+      "Scheduler" vem do verbo "schedule" (agendar) e é o que faz o agendamento. Nas outras frases,
+      "-er" forma o comparativo de um adjetivo: menor, mais segura, mais lento. Em uma delas, "than"
+      reforça a comparação.
+  - id: definicao-na-frase
+    prompt: >-
+      "Requests are throttled, that is, slowed down on purpose, when traffic is high." Que pista
+      revela o sentido de "throttled"?
+    options:
+      - O prefixo da palavra, que indica negação
+      - O contraste marcado por "when" no fim da frase
+      - O exemplo que aparece logo depois de "requests"
+      - A explicação que vem logo depois de "that is"
+    answerIndex: 3
+    explanation: >-
+      "That is" (isto é) introduz uma explicação: os pedidos são desacelerados de propósito. "When"
+      indica a ocasião em que isso acontece, e não um contraste. A palavra não tem prefixo de
+      negação.
+  - id: falso-prefixo
+    prompt: >-
+      Em qual palavra a retirada das primeiras letras ajuda a descobrir o sentido?
+    options:
+      - '"Reason", retirando "re-"'
+      - '"Unreliable", retirando "un-"'
+      - '"Under", retirando "un-"'
+      - '"Present", retirando "pre-"'
+    answerIndex: 1
+    explanation: >-
+      "Reliable" existe e significa confiável, então "unreliable" é não confiável. Nas demais, o que
+      sobra não ajuda: "ason" e "der" não são palavras, e "sent" (enviado) não explica "present".
+code: []
+practice:
+  - id: inferir-em-uma-issue
+    title: Leia uma issue sem dicionário
+    prompt: |
+      Leia a issue, escrita para este exercício:
+
+      > **Search box freezes on long queries**
+      >
+      > When I type more than 100 characters, the search box becomes **unresponsive**. It does not react to clicks or key presses. Short queries work fine.
+      >
+      > A **workaround** is to paste the text instead of typing it. It is not a real solution, but it lets me keep working.
+      >
+      > I think the search runs on every key press, which is **wasteful**. Running it only when the user stops typing should be enough.
+
+      Para cada palavra em negrito, escreva: o sentido aproximado, a pista que você usou e o tipo de inferência (contextual, estrutural ou as duas).
+
+      Exemplo: em _The page was sluggish. Users complained that it was too slow_, o sentido é "lenta", a pista é _too slow_ e a inferência é contextual.
+    hints:
+      - Unresponsive tem prefixo e sufixo. A frase seguinte também explica o que acontece.
+      - Para workaround, leia a frase que começa com It is not a real solution.
+      - Waste significa desperdício. O que o sufixo -ful acrescenta?
+    solution: |
+      | Palavra        | Sentido aproximado                       | Pista                                                                                       | Tipo                     |
+      | -------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------ |
+      | _unresponsive_ | que não responde, travada                | _un-_ (não) + _respons(e)_ + _-ive_; a frase seguinte diz que não reage a cliques nem teclas | estrutural e contextual  |
+      | _workaround_   | solução provisória, jeito de contornar   | Não é a solução verdadeira, mas permite continuar trabalhando                                | contextual               |
+      | _wasteful_     | que desperdiça recursos                  | _waste_ + _-ful_; o autor propõe fazer a busca menos vezes                                   | estrutural e contextual  |
+
+      Em _workaround_, as partes também ajudam: _work_ (trabalhar) + _around_ (em volta), dar a volta no problema. Se você as usou, a resposta "as duas" está certa.
+  - id: familia-de-palavras
+    title: Monte a família de palavras
+    prompt: |
+      A partir da raiz, complete cada frase com a forma adequada. Use os prefixos e sufixos do texto e justifique em português.
+
+      1. (_use_) _This menu is \_\_\_\_\_\_. Nobody clicks on it, and it takes up space._
+      2. (_install_) _The \_\_\_\_\_\_ of the update takes two minutes. Do not close the window during this time._
+      3. (_name_) _To \_\_\_\_\_\_ a file, choose a new name and press Enter._
+      4. (_predict_) _The results are \_\_\_\_\_\_: every run gives a different number._
+
+      Exemplo: (_read_) _The code is clean and \_\_\_\_\_\_._ Resposta: _readable_, porque depois de "clean and" cabe outro adjetivo.
+    hints:
+      - Antes de escolher a forma, decida que classe de palavra a lacuna pede.
+      - Nas frases 1 e 4, o restante da frase mostra que o sentido é negativo.
+      - Na frase 4, você precisa de um prefixo e de um sufixo ao mesmo tempo.
+    solution: |
+      1. **useless** (inútil). Depois de _is_ cabe um adjetivo, e ninguém clica no menu: o sentido é negativo. _Unused_ (não usado), com _un-_, também serve.
+      2. **installation** (instalação). Entre _the_ e _of the update_, a lacuna pede um nome. O sufixo _-ation_ forma o nome da ação.
+      3. **rename** (renomear). Depois de _to_ vem um verbo, e _choose a new name_ indica dar nome de novo.
+      4. **unpredictable** (imprevisíveis). É um adjetivo com negação: _un-_ + _predict_ + _-able_. A pista vem depois dos dois-pontos: cada execução dá um número diferente.
+
+      Erros prováveis: _unuseful_ na primeira, que não é a forma usual em inglês, e _installer_ na segunda. _Installer_ existe, mas é o programa que instala. O que leva dois minutos é o processo.

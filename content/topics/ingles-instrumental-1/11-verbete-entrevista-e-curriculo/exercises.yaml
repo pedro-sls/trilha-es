@@ -1,0 +1,157 @@
+quiz:
+  - id: acepcao-correta
+    prompt: >-
+      Um verbete de "issue" traz: 1. noun, an important topic; 2. noun, a magazine published at a
+      particular time; 3. noun, a problem; 4. verb, to officially give something. Qual acepção serve
+      para "The bank will issue a new card"?
+    options:
+      - A 1, pois o cartão é um assunto importante
+      - A 2, pois o cartão é uma nova edição
+      - A 4, pois a palavra é um verbo na frase
+      - A 3, pois o banco tem um problema
+    answerIndex: 2
+    explanation: >-
+      Depois de "will" vem um verbo, então só a acepção 4 é possível: o banco vai emitir um novo
+      cartão. Quem trabalha com software tende a pensar em "problema", mas nesse sentido a palavra é
+      substantivo.
+  - id: verbo-do-item
+    prompt: >-
+      Uma pessoa descreve no CV um estágio que terminou em 2024. Qual item segue o costume do gênero?
+    options:
+      - '"Created weekly reports for the sales team."'
+      - '"I am creating weekly reports for sales."'
+      - '"Create weekly reports for the sales team."'
+      - '"My reports for the sales team were good."'
+    answerIndex: 0
+    explanation: >-
+      Para trabalhos encerrados, o item começa com verbo no passado e dispensa o sujeito. "Create"
+      seria adequado a um trabalho atual e, por isso, daria a entender que o estágio continua. A
+      última opção traz uma opinião em vez de uma realização.
+  - id: how-long
+    prompt: >-
+      Na entrevista, perguntam: "How long have you worked with databases?" Qual resposta atende à
+      pergunta?
+    options:
+      - '"In 2023, at my first job."'
+      - '"Yes, I have worked with them."'
+      - '"I like databases very much."'
+      - '"For about two years."'
+    answerIndex: 3
+    explanation: >-
+      "How long" pede uma duração, e "for about two years" informa exatamente isso. "In 2023" responde
+      a "when", outra pergunta. Também caberia "Since 2023", que indica o início de algo que continua.
+  - id: falso-cognato-no-cv
+    prompt: >-
+      Qual título é adequado, em um CV em inglês, para a seção que informa curso e instituição?
+    options:
+      - '"Formation"'
+      - '"Education"'
+      - '"Graduation"'
+      - '"Instruction"'
+    answerIndex: 1
+    explanation: >-
+      "Education" é o título usual da seção de formação acadêmica. "Formation" lembra o português, mas
+      se refere ao ato de formar algo ou a um arranjo, como a formação de uma rocha. "Graduation" é a
+      conclusão do curso ou a cerimônia.
+  - id: expected-no-cv
+    prompt: >-
+      Um CV traz "Bachelor's degree in Computer Science (expected 2027)". O que se entende?
+    options:
+      - A pessoa concluiu o curso e espera um emprego em 2027
+      - A pessoa pretende começar o curso em 2027
+      - A pessoa cursa a graduação e deve concluí-la em 2027
+      - A pessoa espera que o diploma seja aceito até 2027
+    answerIndex: 2
+    explanation: >-
+      "Expected" indica a data prevista de conclusão. Sem essa palavra, o leitor suporia um curso já
+      concluído. Se a pessoa ainda fosse começar, o CV precisaria dizer isso de outro modo, com a data
+      de início.
+code: []
+practice:
+  - id: consultar-o-verbete
+    title: Consulte o verbete certo
+    prompt: |
+      Leia o verbete, escrito para este exercício:
+
+      ```text
+      patch  /pætʃ/
+        noun [C]
+          1. a small area that is different from what is around it
+          2. a piece of material used to cover a hole
+          3. (computing) a small change that corrects a program
+        verb [T]
+          1. to repair a hole with a piece of material
+          2. (computing) to correct a program with a small change
+      ```
+
+      Para cada frase, indique a classe de _patch_, a acepção e a tradução da frase:
+
+      1. _The company released a patch for the security problem._
+      2. _Drive slowly. There is a patch of ice on the road._
+      3. _We need to patch all servers before Friday._
+
+      Exemplo com _address_: em _We need to address this issue_, é verbo, acepção 2, "Precisamos tratar deste problema".
+    hints:
+      - O que vem logo antes de patch em cada frase, um artigo ou to?
+      - O rótulo (computing) ajuda, mas confira se a frase fala mesmo de programas.
+      - Na frase 2, o gelo cobre um trecho da estrada ou tapa um buraco?
+    solution: |
+      1. Substantivo, acepção 3. "A empresa lançou uma correção para o problema de segurança." O artigo _a_ indica nome, e o assunto é software.
+      2. Substantivo, acepção 1. "Dirija devagar. Há um trecho com gelo na estrada." É uma área diferente do que está em volta. A acepção 2 não serve, porque o gelo não foi posto ali para cobrir nada.
+      3. Verbo, acepção 2. "Precisamos aplicar a correção em todos os servidores antes de sexta-feira." _To_ antes da palavra indica verbo, e o complemento é _all servers_, como prevê o `[T]`.
+
+      Em português, muitas equipes dizem "aplicar o patch". Se o texto for para fora da área técnica, "correção" é mais claro.
+  - id: reescrever-o-curriculo
+    title: Conserte o currículo
+    prompt: |
+      Um estudante escreveu este trecho de currículo em inglês. O estágio já terminou, e o curso acaba em 2028.
+
+      ```text
+      FORMATION
+      Graduation in Software Engineering, 2028
+
+      EXPERIENCE
+      Internship, Horizonte Store (Jan 2025 - Jun 2025)
+      - I was responsible for helping in many things of the site.
+      - I actually correct errors in the product page.
+      ```
+
+      O que ele fez de fato: corrigiu 12 erros na página de produtos e atualizou, toda semana, as fotos e os preços do site.
+
+      1. Aponte ao menos quatro problemas.
+      2. Reescreva o trecho em inglês.
+      3. Prepare, em inglês simples, a resposta para _Tell me about a problem you solved_, com duas a quatro frases no roteiro STAR. Você pode supor detalhes para o treino.
+
+      Exemplo de item bem escrito: _Wrote a Python script that automated the monthly inventory report._
+    hints:
+      - Há três falsos cognatos no trecho. Dois estão na primeira seção.
+      - O estágio acabou. Em que tempo devem estar os verbos dos itens?
+      - Para o item 3, comece por The product page had an error e siga com a tarefa, a ação e o resultado.
+    solution: |
+      **1. Problemas.**
+
+      - _Formation_ deve ser _Education_.
+      - _Graduation_ não é o nome do curso: use _Bachelor's degree_.
+      - Falta _expected_ antes de 2028, pois o curso não terminou.
+      - _Many things_ é vago e não mostra o que foi feito.
+      - _Actually_ não significa "atualmente" e não cabe no item.
+      - _Correct_ está no presente, mas o estágio acabou.
+      - _I was_ e _I_ são dispensáveis: os itens começam pelo verbo.
+
+      **2. Reescrita possível.**
+
+      ```text
+      EDUCATION
+      Bachelor's degree in Software Engineering (expected 2028)
+
+      EXPERIENCE
+      Web Intern, Horizonte Store (Jan 2025 - Jun 2025)
+      - Fixed 12 errors on the product page.
+      - Updated product photos and prices every week.
+      ```
+
+      _Internship_ é o estágio, e _intern_, a pessoa. Como o item informa o cargo, _Web Intern_ é mais adequado.
+
+      **3. Resposta possível.** _The product page showed the wrong price for some items. My task was to find the cause. I compared the page with the spreadsheet and found an error in the code that read the prices. I fixed it, and all the prices were correct again._
+
+      As quatro frases correspondem a situação, tarefa, ação e resultado, todas no Past Simple. Em uma entrevista de verdade, use só fatos que aconteceram.
