@@ -1,0 +1,139 @@
+quiz:
+  - id: registros-simultaneos
+    prompt: >-
+      Duas pessoas emprestam o mesmo exemplar ao mesmo tempo. O que impede com segurança dois empréstimos
+      abertos?
+    options:
+      - Uma mensagem na tela pedindo atenção antes de confirmar o empréstimo
+      - Um índice único no banco para exemplares sem data de devolução
+      - Uma consulta de disponibilidade feita quando a página é carregada
+      - Um relatório semanal que lista os exemplares registrados em dobro
+    answerIndex: 1
+    explanation: >-
+      O banco recusa a segunda gravação mesmo que as duas verificações tenham dado certo antes. A consulta
+      ao carregar a página fica desatualizada, e o relatório só descobre o problema depois.
+  - id: dado-derivado
+    prompt: Por que não guardar uma coluna `atrasado` na tabela de empréstimos?
+    options:
+      - Porque o SQL não permite guardar valores de verdadeiro ou falso em tabelas
+      - Porque o leitor poderia ver a coluna e ficar constrangido com o atraso
+      - Porque uma coluna a mais deixaria todas as consultas muito mais lentas
+      - Porque ela fica errada com a passagem do tempo, e o prazo já basta
+    answerIndex: 3
+    explanation: >-
+      O atraso depende da data de hoje e pode ser calculado. Guardar o resultado cria uma segunda versão
+      do fato, que precisa ser atualizada todos os dias.
+  - id: fronteira-do-prazo
+    prompt: >-
+      A biblioteca decidiu que vencer hoje ainda não é atraso. Qual condição, junto com devolução vazia,
+      está certa?
+    options:
+      - O prazo é menor que a data de hoje
+      - O prazo é menor ou igual à data de hoje
+      - O prazo é maior que a data de hoje
+      - O prazo é diferente da data de hoje
+    answerIndex: 0
+    explanation: >-
+      Só prazos anteriores a hoje contam. Com menor ou igual, quem devolveria hoje apareceria como
+      atrasado, um erro que passa despercebido se ninguém testar a fronteira.
+  - id: comparacao-com-nulo
+    prompt: O que retorna uma consulta com `WHERE devolucao = NULL` em uma tabela com empréstimos abertos?
+    options:
+      - Todos os empréstimos abertos, porque a devolução deles está vazia
+      - Todos os empréstimos, porque NULL combina com qualquer valor
+      - Nenhuma linha, porque é preciso usar IS NULL para achar ausência
+      - Um erro de sintaxe, porque NULL não pode aparecer em consultas
+    answerIndex: 2
+    explanation: >-
+      A comparação com NULL não resulta em verdadeiro, então nada é selecionado. O comando é aceito sem
+      erro, e por isso o engano costuma demorar a ser percebido.
+  - id: data-como-parametro
+    prompt: Por que a função de avaliação recebe a data de hoje como parâmetro?
+    options:
+      - Porque funções em Python não conseguem consultar o relógio do computador
+      - Porque o teste pode fixar a data e dar o mesmo resultado sempre
+      - Porque o banco de dados exige que todas as datas venham da tela
+      - Porque a pessoa deve digitar a data atual em cada empréstimo
+    answerIndex: 1
+    explanation: >-
+      Com a data fixa, dá para testar a virada do mês em qualquer dia. No uso normal, o programa passa a
+      data atual, sem pedir nada a ninguém.
+code: []
+practice:
+  - id: modelar-cooperativa
+    title: Modelar a cooperativa
+    prompt: |
+      Regras de uma cooperativa de catadores:
+
+      1. Cada entrega tem uma pessoa, um tipo de material, uma data e um peso maior que zero.
+      2. O preço por quilo de cada material muda ao longo do tempo.
+      3. O pagamento de um mês antigo não pode mudar quando o preço atual muda.
+
+      Crie as tabelas em SQL e explique como a regra 3 é atendida.
+    hints:
+      - Se o preço ficar só na tabela de materiais, o que acontece ao recalcular janeiro?
+      - Há duas saídas, copiar o preço na entrega ou guardar o histórico de preços.
+      - Guarde dinheiro em centavos, como número inteiro, para evitar erros de arredondamento.
+    solution: |
+      ```sql
+      CREATE TABLE pessoa (
+        id INTEGER PRIMARY KEY,
+        nome TEXT NOT NULL
+      );
+
+      CREATE TABLE material (
+        id INTEGER PRIMARY KEY,
+        nome TEXT NOT NULL UNIQUE,
+        preco_centavos_kg INTEGER NOT NULL CHECK (preco_centavos_kg >= 0)
+      );
+
+      CREATE TABLE entrega (
+        id INTEGER PRIMARY KEY,
+        pessoa_id INTEGER NOT NULL REFERENCES pessoa(id),
+        material_id INTEGER NOT NULL REFERENCES material(id),
+        data TEXT NOT NULL,
+        gramas INTEGER NOT NULL CHECK (gramas > 0),
+        preco_centavos_kg INTEGER NOT NULL CHECK (preco_centavos_kg >= 0)
+      );
+      ```
+
+      **Regra 3:** o preço vigente é copiado para `entrega` no momento do registro. Se o papelão passar de 60 para 70 centavos por quilo, as entregas antigas continuam com 60.
+
+      Isso não é repetição indevida. São dois fatos diferentes: o preço **atual** do material e o preço **aplicado** àquela entrega. Uma tabela de histórico, com início de vigência, também resolve e permite ver a evolução.
+
+      Exemplo de valor: 5.000 gramas a 60 centavos o quilo dão 5 × 60 = 300 centavos, ou R$ 3,00. Combine com a cooperativa como arredondar frações de centavo.
+  - id: consulta-e-teste
+    title: Consulta com teste de mesa
+    prompt: |
+      Considere os empréstimos abaixo, com a data de hoje em `2026-05-10`:
+
+      | id | leitor | exemplar | prazo | devolucao |
+      | --- | --- | --- | --- | --- |
+      | 1 | Ana | 10 | 2026-05-09 | NULL |
+      | 2 | Ana | 11 | 2026-05-10 | NULL |
+      | 3 | Bento | 12 | 2026-05-01 | 2026-05-08 |
+      | 4 | Célia | 13 | 2026-04-30 | NULL |
+
+      1. Quais linhas estão atrasadas, se vencer hoje não é atraso?
+      2. Ana pode levar mais um livro, com limite de 2 abertos?
+      3. O exemplar 12 pode ser emprestado?
+      4. Escreva a consulta que conta os empréstimos abertos por leitor, supondo uma tabela `emprestimo` com a coluna `leitor`.
+    hints:
+      - Verifique primeiro quais linhas têm devolução vazia.
+      - Bento devolveu depois do prazo. O empréstimo dele ainda está aberto?
+      - Para contar por leitor, agrupe com GROUP BY.
+    solution: |
+      1. Linhas **1** e **4**. A linha 2 vence hoje. A linha 3 foi devolvida com atraso, mas já está encerrada.
+      2. **Não.** As linhas 1 e 2 estão abertas, e o limite é 2.
+      3. **Sim.** A devolução está registrada, então não há empréstimo aberto para o exemplar 12.
+      4. Consulta:
+
+      ```sql
+      SELECT leitor, COUNT(*) AS abertos
+      FROM emprestimo
+      WHERE devolucao IS NULL
+      GROUP BY leitor
+      ORDER BY leitor;
+      ```
+
+      Resultado: Ana com 2 e Célia com 1. Bento não aparece, porque o filtro retirou a única linha dele antes do agrupamento. Para mostrá-lo com zero, seria preciso partir da tabela de leitores com um `LEFT JOIN`.

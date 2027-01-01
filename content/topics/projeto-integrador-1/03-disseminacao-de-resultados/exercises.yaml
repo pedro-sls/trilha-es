@@ -1,0 +1,104 @@
+quiz:
+  - id: formato-para-comunidade
+    prompt: >-
+      A equipe quer que três voluntárias usem o sistema depois do semestre. Qual combinação serve melhor a
+      esse público?
+    options:
+      - Artigo completo com revisão da literatura e descrição do método usado
+      - Repositório público com diagrama de classes e instruções de compilação
+      - Demonstração com prática e um guia de uma página ao lado do computador
+      - Relatório final do docente, com anexos técnicos e planilha de horas
+    answerIndex: 2
+    explanation: >-
+      As voluntárias precisam conseguir fazer as tarefas. Artigo, repositório e relatório têm valor para
+      outros públicos, mas não ensinam a emprestar um livro na terça-feira.
+  - id: pontos-percentuais
+    prompt: >-
+      As devoluções no prazo passaram de 50% para 65%. Qual frase está correta?
+    options:
+      - Houve aumento de 15 pontos percentuais, ou 30% sobre o valor inicial
+      - Houve aumento de 15% sobre o valor inicial, ou 30 pontos percentuais
+      - Houve aumento de 65 pontos percentuais no total de devoluções do mês
+      - Houve aumento de 15%, e pontos percentuais significam a mesma coisa
+    answerIndex: 0
+    explanation: >-
+      A diferença entre as taxas é de 15 pontos. Em relação a 50, são 15 dividido por 50, ou 30%. Dizer só
+      aumento de 15% mistura as duas medidas.
+  - id: codigo-sem-licenca
+    prompt: >-
+      Um repositório público não traz nenhuma licença. O que uma associação de outra cidade deve concluir?
+    options:
+      - Pode usar e modificar à vontade, porque tudo que é público é livre
+      - Pode vender o sistema, desde que mude o nome e as cores das telas
+      - O código está em domínio público, porque os autores não o registraram
+      - Não há permissão clara, e o melhor é pedir uma licença aos autores
+    answerIndex: 3
+    explanation: >-
+      O direito autoral existe sem registro, e visibilidade não é autorização. A licença é o que informa
+      às pessoas o que podem fazer com o código.
+  - id: numero-com-contexto
+    prompt: Qual complemento torna "o tempo caiu 75%" mais confiável?
+    options:
+      - Um gráfico colorido com setas grandes que destacam a queda obtida
+      - A quantidade de medições, quem participou e em quais condições
+      - A opinião da equipe de que o resultado superou todas as expectativas
+      - A lista das linguagens e bibliotecas usadas para construir o sistema
+    answerIndex: 1
+    explanation: >-
+      Com essas informações, o leitor avalia de onde vem o número e até onde ele vale. Gráfico e elogio
+      reforçam a impressão, mas não acrescentam evidência.
+  - id: anonimato
+    prompt: Qual trecho protege melhor a identidade de uma pessoa entrevistada?
+    options:
+      - A diretora da única escola do distrito, 58 anos, contou que falta apoio
+      - M. S., presidente da associação desde 2019, relatou atrasos na entrega
+      - Uma das pessoas entrevistadas relatou dificuldade para ler a tela
+      - Dona Maria, nome fictício, dona da banca em frente à igreja, reclamou
+    answerIndex: 2
+    explanation: >-
+      Cargo, lugar e idade permitem identificar alguém mesmo sem o nome completo. Nome fictício também
+      falha quando os outros detalhes apontam para uma única pessoa.
+code: []
+practice:
+  - id: tres-publicos
+    title: Um resultado, três públicos
+    prompt: |
+      Dados fictícios: antes do projeto, uma cooperativa levava em média 6 horas para fechar o pagamento mensal; depois, 1 hora e meia. Foram observados dois fechamentos antes e dois depois. Um erro de arredondamento apareceu no primeiro mês e foi corrigido.
+
+      Calcule a redução percentual e escreva um parágrafo para: (a) os cooperados; (b) o README; (c) um resumo acadêmico.
+    hints:
+      - Converta tudo para minutos ou use 1,5 hora.
+      - Os cooperados querem saber do pagamento e de como conferir.
+      - No resumo, informe a quantidade de observações e uma limitação.
+    solution: |
+      **Conta:** 6 - 1,5 = 4,5 horas. 4,5 ÷ 6 = 0,75, portanto redução de **75%**.
+
+      **(a) Cooperados:** "Fechar o pagamento do mês agora leva cerca de uma hora e meia. Antes, levava seis. No primeiro mês encontramos um erro de arredondamento, que já foi corrigido. Cada pessoa recebe um resumo com o peso e o valor. Se algo parecer errado, fale com a tesouraria no mesmo dia."
+
+      **(b) README:** "Calcula o pagamento de cooperados a partir do peso e do tipo de material. Inclui dados fictícios para teste. Limitação: não se integra a balanças. A versão atual corrige o arredondamento de centavos."
+
+      **(c) Resumo:** "Este relato descreve o desenvolvimento, com uma cooperativa, de uma ferramenta de cálculo de pagamentos. Em dois fechamentos observados antes e dois depois, o tempo médio passou de 6 para 1,5 hora. O número pequeno de observações impede generalizações. Um erro de arredondamento no primeiro uso levou à criação de casos de teste com a tesouraria."
+
+      Os fatos são os mesmos nos três textos. Compare os seus e verifique se nenhum esconde o erro ou promete mais do que foi medido.
+  - id: revisar-divulgacao
+    title: Revisar uma publicação
+    prompt: |
+      Reescreva a postagem fictícia e liste os problemas:
+
+      > "Transformamos a vida de TODOS no bairro! Nosso sistema é 100% seguro. Veja a tela com os cadastros reais das famílias. Dona Lúcia, que quase não sabe ler, adorou!"
+    hints:
+      - Procure afirmações que ninguém mediu.
+      - O que a imagem e a menção a Lúcia expõem?
+      - A nova versão deve dizer o que o sistema faz e para quem.
+    solution: |
+      **Problemas**
+
+      1. "TODOS" é uma generalização sem evidência.
+      2. "100% seguro" não pode ser garantido por nenhuma equipe.
+      3. A tela expõe dados pessoais das famílias.
+      4. O comentário sobre a leitura de Lúcia a constrange e a identifica.
+      5. O texto não diz o que o sistema faz.
+
+      **Versão possível:** "Com a associação do bairro, criamos um registro de entrega de cestas que funciona sem internet. Três voluntárias usam a ferramenta desde maio e ajudaram a definir as telas. A imagem mostra dados fictícios. O código e o guia de uso estão no endereço do projeto. Sugestões são bem-vindas."
+
+      Se a postagem original já tiver sido publicada, apague-a, avise a associação sobre a exposição e converse com o docente sobre as providências. Apagar não garante que ninguém tenha copiado a imagem.

@@ -1,0 +1,141 @@
+quiz:
+  - id: validar-no-servidor
+    prompt: >-
+      A tela já impede empréstimos com campos vazios. Por que o servidor também deve validar?
+    options:
+      - Porque o navegador apaga os campos no momento em que envia o pedido
+      - Porque o servidor é mais rápido que o navegador para comparar textos
+      - Porque um pedido pode chegar ao servidor sem passar pela tela
+      - Porque o banco de dados não aceita dados que vieram de um navegador
+    answerIndex: 2
+    explanation: >-
+      Quem controla o cliente pode enviar qualquer coisa. A validação na tela melhora o uso, e a do
+      servidor protege os dados. Uma não substitui a outra.
+  - id: status-do-conflito
+    prompt: O pedido está bem escrito, mas o exemplar já está emprestado. Qual status comunica melhor isso?
+    options:
+      [
+        "200, com o texto erro no corpo",
+        "404, de recurso não encontrado",
+        "500, de falha no servidor",
+        "409, de pedido em conflito",
+      ]
+    answerIndex: 3
+    explanation: >-
+      O pedido conflita com a situação atual. O recurso existe, o servidor funcionou como deveria, e um 200
+      diria ao programa que o empréstimo foi feito.
+  - id: fetch-e-erro
+    prompt: O servidor responde 500 a um `fetch`. O que acontece no código do cliente?
+    options:
+      - A resposta chega normalmente, e o código precisa verificar o `ok`
+      - O `catch` é executado sempre, porque 500 é tratado como falha de rede
+      - O navegador repete o pedido até receber uma resposta com status 200
+      - O programa para de executar e a página é recarregada pelo navegador
+    answerIndex: 0
+    explanation: >-
+      Houve resposta, então não há falha de rede. Quem não confere `ok` acaba tratando um erro como
+      sucesso, um dos enganos mais comuns com essa função.
+  - id: resposta-perdida
+    prompt: >-
+      A conexão cai logo depois do envio de um empréstimo. O que o cliente pode afirmar?
+    options:
+      - O empréstimo não foi salvo, pois sem resposta o servidor desfaz tudo
+      - Não se sabe se foi salvo, e é preciso consultar a situação
+      - O empréstimo foi salvo, porque o pedido saiu do navegador
+      - O servidor está fora do ar e nenhum registro do dia é confiável
+    answerIndex: 1
+    explanation: >-
+      O pedido pode ter sido processado e só a resposta ter se perdido. Afirmar que falhou leva a pessoa a
+      repetir e, talvez, a duplicar o registro.
+  - id: botao-escondido
+    prompt: >-
+      A equipe escondeu o botão "Excluir leitor" para quem não coordena. O que falta?
+    options:
+      - Trocar a cor do botão para indicar que a função está bloqueada
+      - Colocar o botão em outra página, com um endereço difícil de adivinhar
+      - Conferir no navegador o perfil da pessoa antes de enviar o pedido
+      - Conferir no servidor se a pessoa que pediu tem essa permissão
+    answerIndex: 3
+    explanation: >-
+      A rota continua aceitando pedidos feitos sem o botão, e uma conferência no navegador pode ser
+      contornada. Endereço difícil também não é proteção, porque pode aparecer no histórico, em registros
+      ou no próprio código.
+code: []
+practice:
+  - id: contrato-de-api
+    title: Escrever um contrato de API
+    prompt: |
+      Defina o contrato para **corrigir o peso de uma entrega** em uma cooperativa. Só a tesouraria pode corrigir, o motivo é obrigatório e um mês já pago não pode ser alterado.
+
+      Informe método e endereço, corpo do pedido, resposta de sucesso e pelo menos quatro erros, com status e código.
+    hints:
+      - A entrega já existe e apenas parte dela muda.
+      - Diferencie quem não entrou no sistema de quem entrou sem permissão.
+      - Mês pago é erro de formato ou conflito com a situação atual?
+    solution: |
+      **Pedido:** `PATCH /entregas/42`
+
+      ```json
+      { "gramas": 5000, "motivo": "Digitado 50 kg em vez de 5 kg" }
+      ```
+
+      **Sucesso:** `200`
+
+      ```json
+      { "id": 42, "gramas": 5000, "gramasAnterior": 50000, "corrigidoEm": "2026-05-10" }
+      ```
+
+      | Status | Código | Quando |
+      | --- | --- | --- |
+      | 400 | `DADOS_INVALIDOS` | Peso menor ou igual a zero, ou motivo vazio |
+      | 401 | `NAO_AUTENTICADO` | Pessoa não entrou no sistema |
+      | 403 | `SEM_PERMISSAO` | Entrou, mas não é da tesouraria |
+      | 404 | `ENTREGA_NAO_ENCONTRADA` | Não existe a entrega 42 |
+      | 409 | `MES_PAGO` | O pagamento do mês já foi fechado |
+
+      Outra opção válida é `POST /entregas/42/correcoes`, que trata cada correção como um registro próprio e valoriza o histórico. O contrato está bom se quem faz a tela conseguir trabalhar sem perguntar os nomes dos campos.
+  - id: encontrar-falhas
+    title: Revisar o tratamento de um pedido
+    prompt: |
+      Encontre pelo menos **quatro problemas** neste código de cliente e reescreva a função.
+
+      ```javascript
+      async function devolver(id) {
+        const r = await fetch("/emprestimos/" + id + "/devolucao", { method: "POST" });
+        const dados = await r.json();
+        alert("Devolvido!");
+        console.log(dados.leitor.nome, dados.leitor.contato);
+      }
+      ```
+    hints:
+      - O que aparece na tela se o servidor responder 409?
+      - E se não houver conexão?
+      - Que informação vai para o console sem necessidade?
+    solution: |
+      **Problemas**
+
+      1. Mostra "Devolvido!" sem verificar `r.ok`.
+      2. Falta de conexão gera uma exceção que ninguém trata.
+      3. Se a resposta não for JSON, `r.json()` falha.
+      4. Exibe nome e contato do leitor no console, sem necessidade.
+      5. A função não informa o resultado a quem a chamou, e fica presa a `alert`.
+
+      ```javascript
+      async function devolver(id) {
+        let resposta;
+        try {
+          resposta = await fetch(`/emprestimos/${encodeURIComponent(id)}/devolucao`, {
+            method: "POST",
+          });
+        } catch {
+          return { ok: false, mensagem: "Sem conexão. Confira na lista se a devolução foi salva." };
+        }
+
+        if (resposta.ok) return { ok: true, mensagem: "Devolução registrada." };
+
+        const erro = await resposta.json().catch(() => null);
+        return { ok: false, mensagem: erro?.mensagem ?? "Não foi possível registrar a devolução." };
+      }
+      ```
+
+      A tela decide como mostrar a mensagem. O servidor também deveria deixar de enviar o contato, já que a devolução não precisa dele.

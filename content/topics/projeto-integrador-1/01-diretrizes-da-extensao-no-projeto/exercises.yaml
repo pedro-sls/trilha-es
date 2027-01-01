@@ -1,0 +1,106 @@
+quiz:
+  - id: evidencia-no-projeto
+    prompt: Qual registro prova melhor que houve interação dialógica no projeto?
+    options:
+      - Uma foto da equipe com o parceiro no dia da entrega, publicada no site do campus
+      - Uma ata com a nova ordem das funções, pedida pelo parceiro, e o motivo
+      - Um relatório de quarenta páginas que descreve toda a arquitetura do sistema
+      - Um e-mail da equipe avisando o parceiro sobre a data da apresentação final
+    answerIndex: 1
+    explanation: >-
+      A ata mostra influência real em uma decisão. A foto mostra presença, o relatório descreve a técnica
+      e o e-mail apenas informa.
+  - id: limite-do-escopo
+    prompt: Por que o termo de abertura deve dizer o que não será feito?
+    options:
+      - Para que a equipe possa recusar qualquer conversa sobre mudanças futuras
+      - Para substituir a lista de requisitos que seria escrita nas semanas seguintes
+      - Para alinhar expectativas antes que um item imaginado vire cobrança
+      - Para transferir ao parceiro a culpa por atrasos no desenvolvimento
+    answerIndex: 2
+    explanation: >-
+      Limites claros evitam que cada lado suponha uma entrega diferente. Eles podem ser renegociados e não
+      dispensam o detalhamento dos requisitos.
+  - id: pedido-arriscado
+    prompt: >-
+      O parceiro pede que a lista de leitores, com endereço e telefone, fique pública para facilitar o
+      contato. O que a equipe deve fazer?
+    options:
+      - Atender, porque a interação dialógica dá ao parceiro a palavra final
+      - Recusar em silêncio e entregar o sistema sem comentar o pedido
+      - Atender e incluir no termo que a responsabilidade é toda dele
+      - Explicar o risco e buscar com ele outra forma de fazer contato
+    answerIndex: 3
+    explanation: >-
+      Diálogo inclui contribuir com conhecimento técnico e legal. Obedecer expõe os leitores, e calar
+      esconde uma decisão que o parceiro precisa conhecer.
+  - id: divisao-de-papeis
+    prompt: >-
+      Em uma equipe de cinco, duas pessoas fazem todas as visitas e três só programam. Qual é o principal
+      problema?
+    options:
+      - Quem programa decide detalhes sem conhecer o contexto de uso
+      - Duas pessoas são poucas para anotar tudo o que o parceiro diz
+      - Pessoas que visitam a comunidade não podem escrever código
+      - O parceiro ficará confuso se conhecer mais de duas pessoas
+    answerIndex: 0
+    explanation: >-
+      Cada campo, mensagem e regra envolve pequenas escolhas. Um rodízio espalha o conhecimento, sem
+      exigir que todos estejam em todas as visitas.
+  - id: momento-da-medida
+    prompt: Quando a equipe deve registrar a situação inicial que será comparada no final?
+    options:
+      - Na semana da apresentação, junto com a medição do resultado
+      - Depois do primeiro ciclo, quando já existir uma tela pronta
+      - Antes de o novo sistema mudar a rotina das pessoas
+      - Quando o docente pedir os números para fechar a nota
+    answerIndex: 2
+    explanation: >-
+      A linha de base precisa retratar a rotina sem a mudança. Depois que o sistema entra em uso, a
+      situação original já não pode ser observada.
+code: []
+practice:
+  - id: termo-de-abertura
+    title: Termo de abertura
+    prompt: |
+      Escreva um termo de abertura de uma página para este caso: uma biblioteca comunitária com 300 livros controla empréstimos em um caderno. Rosa coordena, há duas voluntárias, e a internet cai com frequência. A equipe tem quatro estudantes e 15 semanas.
+
+      Inclua os oito itens do texto. Marque o que for suposição.
+    hints:
+      - O resultado deve ser uma mudança na biblioteca, com medida.
+      - Liste ao menos três coisas que ficarão de fora.
+      - A queda de internet afeta a solução e também a forma de contato.
+    solution: |
+      Exemplo:
+
+      - **Problema:** Rosa e as voluntárias demoram a saber onde está um livro. (A demora será medida na semana 2.)
+      - **Resultado:** localizar a situação de um livro em até 30 segundos, em 9 de 10 consultas observadas.
+      - **Limites:** sem compra de livros, sem aplicativo de celular, sem multa por atraso.
+      - **Pessoas:** Rosa decide pela biblioteca, com uma voluntária como suplente; docente orientador; quatro estudantes.
+      - **Encontros:** a cada duas semanas, na biblioteca. Recados por telefone.
+      - **Dados:** nome e um contato opcional do leitor. Testes com dados fictícios. Acesso só para as três pessoas da biblioteca.
+      - **Depois:** contas em nome da biblioteca, três pessoas capacitadas, exportação mensal em planilha.
+      - **Direitos:** a combinar e registrar com o docente, a biblioteca e o setor responsável do campus. A equipe sugere uma licença de software livre.
+
+      **Suposições a confirmar:** existe um computador disponível; Rosa tem autonomia para decidir; os encontros quinzenais são viáveis.
+
+      Sua resposta pode variar. Verifique se o resultado é mensurável e se nenhum limite importante ficou implícito.
+  - id: revisao-das-diretrizes
+    title: Revisão da semana 8
+    prompt: |
+      Leia o resumo fictício e avalie as quatro diretrizes com **evidência**, **lacuna** e **ação corretiva**.
+
+      > "Fizemos uma visita na semana 2. Desde então, trocamos mensagens com a coordenadora, que aprovou as telas. O banco de dados segue o que vimos na disciplina. Ainda não medimos quanto tempo leva um registro no caderno. O sistema entra em uso na semana 12."
+    hints:
+      - Aprovar telas por mensagem é informar, consultar ou decidir junto?
+      - Ainda dá tempo de medir a situação inicial? Até quando?
+      - Para a formação cidadã, o resumo traz alguma reflexão?
+    solution: |
+      | Diretriz | Evidência | Lacuna | Ação |
+      | --- | --- | --- | --- |
+      | Interação dialógica | Visita e aprovação por mensagem | Só uma pessoa opina, sobre algo pronto | Revisão presencial na semana 9 com quem registra |
+      | Formação cidadã | Nenhuma no texto | Não há reflexão sobre o contexto | Diário individual e conversa de 20 minutos |
+      | Produção de mudanças | Uso previsto para a semana 12 | Falta a linha de base | Cronometrar dez registros no caderno antes da semana 12 |
+      | Ensino, pesquisa e extensão | Modelagem aplicada | Nenhuma pergunta investigada | Investigar quais dados do caderno são de fato consultados |
+
+      A ação mais urgente é a linha de base, porque depois da semana 12 a rotina antiga não poderá mais ser observada.

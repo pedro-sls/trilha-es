@@ -1,0 +1,133 @@
+quiz:
+  - id: mensagem-de-erro
+    prompt: Qual mensagem mais ajuda quem está no balcão com fila?
+    options:
+      - Operação inválida. Consulte o administrador do sistema para obter mais detalhes
+      - Erro 409 ao processar a requisição de criação da entidade empréstimo
+      - Ops! Algo deu errado por aqui. Nossa equipe já está trabalhando nisso
+      - Ana já tem 2 livros. Registre uma devolução antes de emprestar outro
+    answerIndex: 3
+    explanation: >-
+      A mensagem diz o que aconteceu e qual é a saída. A versão simpática com "Ops!" parece amigável, mas
+      não informa a causa nem o que fazer.
+  - id: tela-por-tabela
+    prompt: Por que uma tela para cada tabela do banco costuma ser uma escolha ruim?
+    options:
+      - Porque a tarefa da pessoa costuma envolver várias tabelas de uma vez
+      - Porque o navegador só consegue mostrar os dados de uma tabela por página
+      - Porque as tabelas do banco nunca podem ter o mesmo nome das telas
+      - Porque toda tela precisa exibir os dados de pelo menos quatro tabelas
+    answerIndex: 0
+    explanation: >-
+      Emprestar um livro usa leitor, exemplar e empréstimo. A pessoa pensa na tarefa, e a interface deve
+      esconder a organização interna.
+  - id: cor-como-pista
+    prompt: Na lista, só a cor vermelha indica atraso. Qual mudança resolve melhor o problema?
+    options:
+      - Usar um vermelho mais forte e aumentar a área colorida da linha
+      - Trocar o vermelho por verde, que é uma cor mais agradável
+      - Escrever Atrasado ao lado do nome e manter a cor como reforço
+      - Explicar o significado da cor no manual entregue à biblioteca
+    answerIndex: 2
+    explanation: >-
+      O texto funciona para quem não distingue cores e para quem usa leitor de tela. Intensificar a cor
+      mantém a mesma dependência.
+  - id: tarefa-de-teste
+    prompt: Qual instrução é adequada para um teste de usabilidade da devolução?
+    options:
+      - Clique em Movimentações, depois em Encerrar, e diga se foi fácil
+      - Bento trouxe este livro de volta. Mostre o que você faria
+      - Veja como a tela de devolução ficou simples e conte se gostou
+      - Leia o manual inteiro e depois explique como funciona a devolução
+    answerIndex: 1
+    explanation: >-
+      Ela dá um objetivo e deixa a pessoa encontrar o caminho. Dizer onde clicar esconde justamente o
+      problema que o teste deveria revelar.
+  - id: resultado-de-teste
+    prompt: Em um teste, quatro de cinco pessoas concluíram a tarefa. Qual conclusão é adequada?
+    options:
+      - O sistema tem 80% de aprovação entre todos os moradores do bairro
+      - O teste deu certo, e a quinta pessoa só precisa de treinamento
+      - A interface está pronta, porque a maioria conseguiu usar sem ajuda
+      - Vale investigar onde a quinta pessoa parou e testar a correção
+    answerIndex: 3
+    explanation: >-
+      Testes pequenos servem para encontrar problemas. O grupo não representa o bairro inteiro, e quem não
+      conseguiu é quem traz a informação mais útil.
+code: []
+practice:
+  - id: redesenhar-tela
+    title: Redesenhar uma tela
+    prompt: |
+      A tela inicial da biblioteca tem estes botões, todos do mesmo tamanho: "Gerenciar entidades", "Inserir transação", "Finalizar transação", "Relatórios", "Configurações", "Listar inadimplentes", "Backup".
+
+      Em um sábado típico há 15 empréstimos, 12 devoluções, 2 cadastros e 1 consulta de atrasos. O relatório é mensal.
+
+      Proponha novos nomes, uma ordem de importância e um wireframe em texto.
+    hints:
+      - Agrupe por frequência e por importância.
+      - Troque os termos técnicos por verbos que a voluntária usaria.
+      - Funções raras podem ficar em um menu secundário.
+    solution: |
+      | Nome antigo | Nome novo | Posição |
+      | --- | --- | --- |
+      | Inserir transação | Emprestar | Destaque |
+      | Finalizar transação | Devolver | Destaque |
+      | Listar inadimplentes | Atrasados | Segundo nível |
+      | Gerenciar entidades | Livros e Leitores | Segundo nível |
+      | Relatórios | Relatório do mês | Menu |
+      | Backup | Cópia de segurança | Menu, só para a coordenação |
+      | Configurações | Configurações | Menu, só para a coordenação |
+
+      ```text
+      +------------------------------------------+
+      | Biblioteca do bairro              Menu   |
+      |                                          |
+      |  [   EMPRESTAR   ]  [   DEVOLVER   ]     |
+      |                                          |
+      |  Atrasados (3)    Livros    Leitores     |
+      +------------------------------------------+
+      ```
+
+      Emprestar e devolver somam 27 das 30 ações do sábado, ou 90%. "Inadimplentes" foi trocado porque remete a dívida e pode constranger. Seu desenho pode ser outro. Verifique se as duas tarefas principais são encontradas em poucos segundos por alguém de fora do grupo.
+  - id: avaliar-formulario
+    title: Avaliar um formulário
+    prompt: |
+      Aponte os problemas de uso e acessibilidade e corrija o código. Considere que o telefone é opcional.
+
+      ```html
+      <input placeholder="Nome">
+      <input placeholder="Telefone" required>
+      <div onclick="salvar()">OK</div>
+      <p style="color: #cccccc">Campos inválidos</p>
+      ```
+    hints:
+      - Tente imaginar o uso só com o teclado.
+      - O que acontece com o placeholder quando a pessoa começa a digitar?
+      - A mensagem diz qual campo corrigir?
+    solution: |
+      **Problemas**
+
+      1. Campos sem rótulo. O `placeholder` some durante a digitação.
+      2. Telefone obrigatório contraria a regra.
+      3. Um `div` com `onclick` não recebe foco pelo teclado nem é anunciado como botão.
+      4. "OK" não diz o que será feito.
+      5. Cinza `#cccccc` sobre branco tem contraste perto de 1,6:1, muito abaixo de 4,5:1.
+      6. A mensagem não informa qual campo está errado nem como corrigir.
+
+      ```html
+      <form id="cadastro" method="post">
+        <label for="nome">Nome do leitor</label>
+        <input id="nome" name="nome" autocomplete="off" required aria-describedby="erro-nome">
+        <p id="erro-nome" style="color: #a40000"></p>
+
+        <label for="telefone">Telefone (opcional)</label>
+        <input id="telefone" name="telefone" type="tel" autocomplete="off">
+
+        <button type="submit">Cadastrar leitor</button>
+      </form>
+      ```
+
+      Com o nome vazio, o próprio navegador impede o envio e avisa, por causa do `required`. O parágrafo de erro serve para o que ele não percebe, como um nome feito só de espaços ou uma recusa do servidor. Ele começa vazio e, nessa hora, recebe um texto como "Informe o nome do leitor". O campo ganha `aria-invalid="true"` e o foco, para que o leitor de tela leia a mensagem.
+
+      O `method="post"` evita que o nome e o telefone apareçam no endereço da página se o script falhar. O preenchimento automático foi desligado porque a voluntária cadastra outras pessoas, e não ela mesma. O envio passa a ser tratado no evento `submit`, que também funciona com a tecla Enter.

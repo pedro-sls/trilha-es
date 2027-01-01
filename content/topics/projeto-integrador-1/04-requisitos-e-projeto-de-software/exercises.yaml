@@ -1,0 +1,110 @@
+quiz:
+  - id: requisito-verificavel
+    prompt: Qual requisito pode ser verificado por duas pessoas sem discussão de gosto?
+    options:
+      - O sistema deve ter telas agradáveis, modernas e fáceis para qualquer pessoa
+      - O sistema deve ser robusto e responder de maneira adequada aos usuários
+      - O sistema deve recusar o terceiro empréstimo aberto de um mesmo leitor
+      - O sistema deve usar as melhores práticas para garantir uma ótima experiência
+    answerIndex: 2
+    explanation: >-
+      Basta tentar o terceiro empréstimo e observar. Os demais usam palavras como agradáveis, adequada e
+      ótima, que cada pessoa interpreta de um jeito.
+  - id: regra-de-negocio
+    prompt: Qual item é uma regra de negócio da biblioteca?
+    options:
+      - Livros raros só podem ser consultados no local
+      - A consulta deve funcionar mesmo sem conexão
+      - A tela deve permitir a busca por título e autor
+      - Os dados devem ser guardados em um banco relacional
+    answerIndex: 0
+    explanation: >-
+      Essa norma vale até com caderno. Funcionar sem conexão é requisito não funcional, buscar por título é
+      funcional e o tipo de banco é uma decisão de projeto.
+  - id: livro-e-exemplar
+    prompt: >-
+      A biblioteca tem três cópias da mesma obra. O que acontece se o modelo tiver apenas o conceito Livro,
+      com um campo disponível?
+    options:
+      - O cadastro será recusado, pois a obra tem mais de uma cópia
+      - Nada muda, porque a quantidade de cópias interessa apenas ao relatório anual
+      - O leitor poderá levar as três cópias, porque o campo aceita qualquer número
+      - Emprestar uma cópia fará a obra inteira parecer indisponível
+    answerIndex: 3
+    explanation: >-
+      Um único campo não representa três situações diferentes. Separar exemplar permite que uma cópia
+      esteja emprestada e duas continuem na estante.
+  - id: caminho-alternativo
+    prompt: Qual critério de aceite cobre um caso de erro na devolução?
+    options:
+      - Ao registrar a devolução, o livro volta a aparecer como disponível na busca
+      - Se não houver empréstimo aberto, o sistema avisa e não altera os dados
+      - A tela de devolução mostra o título do livro e o nome da pessoa que o levou
+      - A devolução registrada guarda a data em que o livro voltou para a estante
+    answerIndex: 1
+    explanation: >-
+      Ele descreve o que acontece quando a condição normal falha. Os outros três são úteis, mas tratam da
+      situação em que tudo está certo.
+  - id: pedido-de-mudanca
+    prompt: >-
+      Na semana 9, o parceiro pede reservas pela internet. A equipe já está com o tempo tomado. Qual é a
+      resposta mais adequada?
+    options:
+      - Aceitar tudo e trabalhar mais, para não decepcionar o parceiro
+      - Recusar, porque requisitos não podem mudar depois da semana 5
+      - Mostrar o efeito no prazo e decidir juntos o que sairia para isso entrar
+      - Incluir a função em segredo e contar somente se ela ficar pronta
+    answerIndex: 2
+    explanation: >-
+      Mudanças fazem parte do projeto, mas têm custo. Tornar a troca visível respeita o parceiro e a
+      equipe, enquanto aceitar tudo apenas esconde o atraso.
+code: []
+practice:
+  - id: escrever-historias
+    title: Histórias e critérios
+    prompt: |
+      Trecho de conversa com a cooperativa:
+
+      > "Quando chega material, eu peso e anoto no papel com o nome da pessoa. Às vezes esqueço de anotar o tipo. No fim do mês, somo tudo. Uma vez anotei 50 quilos em vez de 5 e só vi depois de pagar."
+
+      Escreva **duas histórias**, com **dois critérios de aceite** cada, incluindo pelo menos um caso de erro por história. Liste uma dúvida para a próxima conversa.
+    hints:
+      - Há duas tarefas principais, registrar a entrega e corrigir um registro.
+      - O que o sistema deve fazer quando o tipo do material não é informado?
+      - Um peso alto é sempre erro? Talvez o sistema deva confirmar em vez de bloquear.
+    solution: |
+      **H1.** Como responsável pela pesagem, quero registrar pessoa, tipo e peso para que o pagamento do mês use dados completos.
+
+      - Dado que pessoa, tipo e peso foram informados, quando eu salvar, então a entrega aparece no total do mês daquela pessoa.
+      - Dado que o tipo está vazio, quando eu tentar salvar, então o sistema mostra que falta o tipo e mantém os outros dados na tela.
+
+      **H2.** Como responsável pela pesagem, quero corrigir um registro para que ninguém receba um valor errado.
+
+      - Dado um registro de 50 kg, quando eu corrigir para 5 kg e informar o motivo, então o total é recalculado e o valor anterior fica guardado.
+      - Dado um mês já pago, quando eu tentar corrigir, então o sistema avisa que o pagamento foi feito e não altera o registro diretamente.
+
+      **Dúvida:** qual peso é incomum o bastante para pedir confirmação? A resposta deve vir da cooperativa, talvez a partir dos registros antigos.
+
+      O último critério supõe uma regra sobre mês pago. Marque-a como **a confirmar** com a cooperativa.
+  - id: matriz-de-rastreio
+    title: Do requisito ao teste
+    prompt: |
+      Para os requisitos abaixo, indique o tipo (funcional, não funcional ou regra de negócio), reescreva os que forem vagos e proponha um teste.
+
+      1. O empréstimo dura 15 dias.
+      2. O sistema deve ser seguro.
+      3. A voluntária pode consultar os atrasados.
+      4. Deve funcionar no computador antigo da biblioteca.
+    hints:
+      - Defina o que conta como atraso no próprio dia do prazo.
+      - Seguro contra o quê? Escolha uma ameaça real daquele contexto.
+      - Para o computador antigo, anote o modelo, o navegador e a tarefa a testar.
+    solution: |
+      | Nº | Tipo | Redação | Teste |
+      | --- | --- | --- | --- |
+      | 1 | Regra de negócio | O prazo é a data de saída mais 15 dias corridos | Saída em 01/04 gera prazo em 16/04 |
+      | 2 | Não funcional | Só pessoas autenticadas da biblioteca veem os contatos dos leitores | Acessar a página sem entrar no sistema não mostra nenhum contato |
+      | 3 | Funcional | Listar empréstimos sem devolução cujo prazo é anterior à data de hoje | Prazo de ontem aparece; prazo de hoje não aparece |
+      | 4 | Não funcional | Registrar um empréstimo no navegador já instalado no computador da biblioteca | Fazer a tarefa naquele computador, do início ao fim |
+
+      "Seguro" se desdobra em vários requisitos. O exemplo escolheu um. Confirme com a biblioteca se os 15 dias são corridos e se vencer no dia de hoje já é atraso, porque essas respostas mudam o código.

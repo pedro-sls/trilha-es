@@ -1,0 +1,116 @@
+quiz:
+  - id: minimo-que-funciona
+    prompt: Para uma biblioteca que usa caderno, qual versão mínima já permite trocar de ferramenta?
+    options:
+      - Tela de login, perfil com foto e recuperação de senha por e-mail
+      - Cadastro completo de livros, com capa, sinopse e avaliação dos leitores
+      - Cadastros simples, empréstimo, devolução e consulta de situação
+      - Painel com gráficos de leitura por mês, por idade e por gênero literário
+    answerIndex: 2
+    explanation: >-
+      Ela cobre a tarefa inteira que o caderno faz hoje. As outras podem ser bonitas ou trabalhosas, mas
+      nenhuma permite registrar que um livro saiu e voltou.
+  - id: automatizar-confusao
+    prompt: >-
+      Duas pessoas aplicam a regra de prioridade das cestas de maneiras diferentes. O que fazer antes de
+      programar o cálculo?
+    options:
+      - Combinar uma regra única com o grupo e testá-la em casos reais
+      - Programar as duas regras e deixar o sistema sortear uma por família
+      - Escolher a regra mais fácil de programar e informar a decisão ao grupo
+      - Criar uma tela em que cada pessoa digite a prioridade que preferir
+    answerIndex: 0
+    explanation: >-
+      O problema está na regra, e o software só o tornaria mais rápido. Decidir pela facilidade técnica
+      tira do grupo uma escolha que afeta famílias.
+  - id: relevancia
+    prompt: Qual argumento sustenta melhor a relevância social de um projeto?
+    options:
+      - O aplicativo poderá ser instalado por qualquer pessoa com celular no país
+      - O sistema usará tecnologias muito procuradas em vagas de emprego
+      - Nenhuma outra equipe da turma propôs um tema parecido neste semestre
+      - Famílias perdem a cesta quando a lista de entrega está desatualizada
+    answerIndex: 3
+    explanation: >-
+      O argumento mostra quem é afetado e o que perde. Alcance possível, valor no currículo e
+      originalidade não indicam um problema social.
+  - id: recortar-tema
+    prompt: >-
+      A equipe quer melhorar a saúde pública do município em 15 semanas. Qual recorte mantém a relevância e
+      fica viável?
+    options:
+      - Integrar os prontuários de todos os postos de saúde do município
+      - Ajudar um posto a avisar pacientes sobre mudança de horário
+      - Criar um portal com todas as informações de saúde do estado
+      - Desistir do tema, porque saúde é grande demais para estudantes
+    answerIndex: 1
+    explanation: >-
+      O recorte tem um lugar, um público e uma tarefa. Integrar prontuários ou reunir dados do estado
+      amplia o problema, e desistir ignora que temas grandes têm partes tratáveis.
+  - id: nao-tera-agora
+    prompt: Para que serve registrar itens na faixa "não terá agora"?
+    options:
+      - Para guardar as funções que a equipe ainda não sabe como programar
+      - Para prometer que todos eles serão feitos na última semana do semestre
+      - Para mostrar que a comunidade fez pedidos sem importância para o projeto
+      - Para deixar visível uma decisão de escopo que pode ser revista depois
+    answerIndex: 3
+    explanation: >-
+      A faixa evita dúvidas sobre o que ficou de fora e guarda a ideia. Ela não é uma promessa, não
+      mede a dificuldade técnica e não julga quem pediu.
+code: []
+practice:
+  - id: software-ou-processo
+    title: Software, processo ou os dois
+    prompt: |
+      Para cada situação, diga se a causa pede mudança de **processo**, **software** ou **ambos**, e proponha o primeiro passo.
+
+      1. Três voluntários anotam a mesma doação em cadernos diferentes e os totais não batem.
+      2. Moradores faltam às reuniões, marcadas às 15h de quarta-feira.
+      3. Uma cooperativa calcula à mão o pagamento de 25 pessoas, por peso entregue, e erra todo mês.
+      4. Ninguém sabe quem pode autorizar a saída de uma ferramenta emprestada.
+    hints:
+      - Imagine o melhor sistema possível já pronto. A situação continuaria?
+      - Em alguns casos, uma regra precisa existir antes de ser programada.
+      - O primeiro passo deve ser pequeno e gerar informação.
+    solution: |
+      1. **Ambos.** Definir um único ponto de registro e quem registra. Uma planilha compartilhada pode ajudar. Primeiro passo: comparar uma semana dos três cadernos e achar onde divergem.
+      2. **Processo.** O horário provavelmente coincide com o trabalho, o que deve ser confirmado. Primeiro passo: perguntar a dez moradores quais horários são viáveis. Um lembrete não resolveria se o horário for impossível.
+      3. **Software**, desde que a regra esteja clara. Primeiro passo: refazer com a cooperativa os pagamentos do último mês e escrever a regra, com os casos especiais.
+      4. **Processo.** Decidir responsáveis e critérios. Depois, um registro simples pode mostrar quem autorizou.
+
+      Conclusões diferentes valem se você explicar o que o software mudaria. O erro a evitar é propor aplicativo nos quatro.
+  - id: priorizar-moscow
+    title: Priorizar em quatro faixas
+    prompt: |
+      Uma cooperativa de catadores quer registrar o material entregue por pessoa e calcular o pagamento. Classifique em precisa ter, deveria ter, poderia ter e não terá agora:
+
+      - cadastrar cooperado
+      - registrar peso e tipo de material
+      - calcular valor por pessoa
+      - corrigir um lançamento errado
+      - gráfico anual
+      - exportar para planilha
+      - aplicativo para o cooperado consultar
+      - integração com balança eletrônica
+
+      Justifique as decisões que geraram dúvida.
+    hints:
+      - Pergunte, para cada item, se o pagamento do mês sairia sem ele.
+      - Erros de digitação acontecem no primeiro dia. Qual é o contorno?
+      - Transparência com os cooperados pode ser atendida por algo mais simples que um aplicativo.
+    solution: |
+      | Faixa | Itens |
+      | --- | --- |
+      | Precisa ter | cadastrar cooperado; registrar peso e tipo; calcular valor; corrigir lançamento |
+      | Deveria ter | exportar para planilha |
+      | Poderia ter | gráfico anual |
+      | Não terá agora | aplicativo de consulta; integração com balança |
+
+      **Dúvidas**
+
+      - _Corrigir lançamento_ parece detalhe, mas um peso errado muda o pagamento de alguém. A correção deve guardar o valor anterior e quem alterou.
+      - _Exportar_ tem contorno temporário, que é copiar os totais, mas protege a cooperativa se o sistema parar.
+      - _Consulta do cooperado_ é importante para a transparência. Nesta versão, um resumo impresso por pessoa atende.
+
+      A faixa "precisa ter" ficou com quatro itens de oito. Se a sua tiver sete, provavelmente a priorização ainda não foi feita.
