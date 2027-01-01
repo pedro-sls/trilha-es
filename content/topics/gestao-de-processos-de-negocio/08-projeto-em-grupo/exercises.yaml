@@ -1,0 +1,137 @@
+quiz:
+  - id: tamanho-do-escopo
+    prompt: Qual processo é o mais adequado para um projeto de um semestre com cinco pessoas?
+    options:
+      - Administrar a escola, do ingresso à formatura
+      - Digitar o nome do aluno no formulário
+      - Solicitar e emitir declaração de matrícula
+      - Planejar uma única festa de fim de ano
+    answerIndex: 2
+    explanation: >-
+      A declaração tem início e fim claros, repete-se e envolve alguns papéis. Administrar a escola
+      reúne dezenas de processos, digitar um nome é um passo de tarefa, e uma festa única é um
+      projeto.
+  - id: ordem-de-construcao
+    prompt: Por que levar primeiro o caminho principal até o software funcionando?
+    options:
+      - Para revelar cedo os erros de entendimento e de integração
+      - Para não precisar tratar as exceções depois
+      - Para que cada pessoa do grupo trabalhe sem depender das demais
+      - Para dispensar o modelo as-is
+    answerIndex: 0
+    explanation: >-
+      Percorrer todas as etapas com uma fatia pequena testa as ligações entre elas enquanto ainda há
+      tempo de corrigir. As exceções continuam necessárias e entram em seguida.
+  - id: coluna-vazia
+    prompt: >-
+      Na tabela que liga problema, mudança, requisito, teste e indicador, há um requisito sem nenhum
+      problema associado. Qual é a melhor leitura?
+    options:
+      - O requisito é o mais inovador e deve ter prioridade
+      - A tabela está errada, pois requisitos não têm origem
+      - O problema será descoberto quando o sistema estiver pronto
+      - Ele pode ser desnecessário ou ter origem não registrada
+    answerIndex: 3
+    explanation: >-
+      A lacuna pede uma pergunta: que dor ele resolve? Se ninguém souber, é candidato a sair. Dar
+      prioridade a algo sem motivo conhecido consome o tempo do que tem.
+  - id: conflito-no-diagrama
+    prompt: >-
+      Duas pessoas editam o mesmo arquivo `.bpmn` em paralelo, e o Git acusa conflito. Qual prática
+      evita o problema de forma mais eficaz?
+    options:
+      - Guardar apenas a imagem do diagrama no repositório
+      - Dividir o processo em subprocessos, um arquivo para cada
+      - Enviar o arquivo por mensagem e juntar à mão as duas versões
+      - Deixar os diagramas fora do controle de versão
+    answerIndex: 1
+    explanation: >-
+      Arquivos separados permitem trabalhar em paralelo sem tocar no mesmo XML. Guardar só a imagem
+      evita o conflito, mas impede qualquer um de editar o modelo.
+  - id: afirmacao-honesta
+    prompt: >-
+      O grupo cronometrou quatro agendamentos simulados por colegas. Como relatar o resultado?
+    options:
+      - "O sistema torna o agendamento 60% mais rápido na clínica"
+      - "Os usuários aprovaram a rapidez do sistema"
+      - "Em quatro simulações com colegas, o tempo mediano caiu de 5 para 2 minutos"
+      - "O tempo não foi medido, pois o sistema não está em uso"
+    answerIndex: 2
+    explanation: >-
+      A frase diz o que foi medido, com quem e em que condição. A primeira estende para a clínica um
+      resultado obtido em simulação com poucas pessoas, e a segunda fala em usuários que não
+      participaram.
+code: []
+practice:
+  - id: planejar-projeto
+    title: Planejar o projeto do grupo
+    prompt: |
+      Seu grupo de quatro pessoas tem oito semanas e escolheu o processo "Reservar laboratório da faculdade". Hoje, o professor manda e-mail, a coordenação confere uma planilha e responde. Às vezes duas turmas aparecem na mesma sala.
+
+      Elabore:
+
+      a) o escopo, com o que entra, o que fica fora e uma dúvida;
+      b) um plano por semana, com entrega e critério de pronto;
+      c) o fio de um problema: problema, mudança, requisito, teste e indicador.
+
+      Exemplo de critério de pronto: "a coordenadora percorreu no diagrama a última reserva feita".
+    hints:
+      - Reserve as primeiras semanas para conversar com a coordenação e com um professor, mas não deixe o software para o fim.
+      - Coloque ao menos dois momentos de validação com quem usa.
+      - A reserva em dobro é o problema mais visível. Por que ela acontece com a planilha?
+    solution: |
+      Esta é uma resposta possível.
+
+      **a) Escopo**
+
+      - Entra: pedir, conferir, confirmar, recusar e cancelar reserva de laboratório.
+      - Fora: manutenção de equipamentos, reserva de auditório, controle de chaves.
+      - Dúvida: aulas fixas do semestre têm prioridade sobre reservas avulsas?
+
+      **b) Plano**
+
+      | Semana | Entrega                                       | Pronto quando                                             |
+      | ------ | --------------------------------------------- | --------------------------------------------------------- |
+      | 1      | ficha do processo e entrevistas               | coordenação concorda com início e fins                    |
+      | 2      | as-is em BPMN e medida de partida             | a última reserva real foi percorrida no modelo            |
+      | 3      | análise e to-be do caminho principal          | cada mudança aponta para um problema                      |
+      | 4      | primeira fatia: pedir e confirmar reserva     | critérios de aceite passam; coordenação testou            |
+      | 5      | recusa e cancelamento                         | critérios passam                                          |
+      | 6      | regra de prioridade das aulas fixas           | regra escrita e testada                                   |
+      | 7      | validação com dois professores e a coordenação | casos reais concluídos no novo fluxo; tempos anotados    |
+      | 8      | correções, documentação e apresentação        | lista de limites conhecidos publicada                     |
+
+      Validações com usuários nas semanas 1, 2, 4 e 7.
+
+      **c) Fio**
+
+      | Problema | Mudança | Requisito | Teste | Indicador |
+      | -------- | ------- | --------- | ----- | --------- |
+      | Duas turmas na mesma sala, porque a planilha é conferida e preenchida em momentos diferentes | o sistema verifica e bloqueia o horário na mesma operação | Reservar horário livre | dois pedidos para o mesmo horário: só um é aceito, e o outro recebe aviso | reservas em conflito por mês, com meta zero |
+
+      A causa importa: a coordenação consulta a planilha, responde outros e-mails e só depois anota. Nesse intervalo, outro pedido pode ser aceito.
+  - id: revisar-entrega
+    title: Revisar a entrega de outro grupo
+    prompt: |
+      Um grupo apresentou este resumo:
+
+      > "Nosso projeto é um aplicativo de caronas para a faculdade. O as-is foi feito com base na nossa experiência. O to-be tem 60 atividades em um diagrama. Os requisitos são: login, mapa, chat, avaliação com estrelas e tema escuro. O aplicativo reduz o trânsito em 30%. Ainda não mostramos a ninguém, mas está quase pronto."
+
+      Escreva uma revisão com ao menos cinco pontos. Para cada um: o problema, o motivo de ele importar e uma ação concreta.
+
+      Exemplo: "Falta um fim no caminho X. O caso ficaria parado. Incluir o evento 'Pedido vencido'".
+    hints:
+      - Compare cada frase com a coluna "está pronta quando" da tabela de etapas.
+      - Procure afirmações que não têm evidência.
+      - Uma boa revisão termina em algo que o grupo possa fazer nesta semana.
+    solution: |
+      | Problema                                          | Por que importa                                                   | Ação                                                                 |
+      | ------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------- |
+      | O as-is veio só da experiência do grupo           | pode não representar quem dá ou pega carona                       | entrevistar três motoristas e três passageiros e percorrer um caso   |
+      | 60 atividades em um só diagrama                   | ninguém consegue revisar nem validar                              | manter de 5 a 10 etapas e mover o resto para subprocessos            |
+      | Os requisitos são funções, sem ligação com problemas | não se sabe qual é necessário; tema escuro e estrelas parecem enfeite | montar a tabela problema, mudança, requisito, teste, indicador |
+      | "Reduz o trânsito em 30%"                         | não há medida nem aplicativo em uso                               | retirar a frase; propor um indicador que se possa medir, como caronas combinadas por semana |
+      | Ninguém de fora viu                               | erros de entendimento aparecerão tarde                            | mostrar o to-be e a primeira fatia a dois usuários nesta semana      |
+      | "Quase pronto"                                    | não informa o que falta                                           | escrever a definição de pronto e listar o que passa e o que não passa |
+
+      Um ponto a acrescentar é a segurança: caronas envolvem encontros entre pessoas, e o processo não trata a confirmação de que são da faculdade.

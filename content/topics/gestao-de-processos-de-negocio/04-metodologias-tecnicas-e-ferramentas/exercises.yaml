@@ -1,0 +1,153 @@
+quiz:
+  - id: qual-e-o-gargalo
+    prompt: >-
+      Três etapas em sequência têm capacidade de 30, 18 e 25 casos por dia. A demanda é de 20 por
+      dia. O que acontece?
+    options:
+      - O processo entrega 20 por dia, pois a média das capacidades supera a demanda
+      - O processo entrega 18 por dia, e a fila cresce antes da segunda etapa
+      - O processo entrega 25 por dia, a capacidade da última etapa
+      - O processo entrega 18 por dia, e a fila cresce antes da terceira etapa
+    answerIndex: 1
+    explanation: >-
+      A segunda etapa só dá conta de 18 dos 20 casos, então 2 por dia se acumulam na entrada dela. A
+      terceira recebe 18 e tem folga. A média das capacidades não diz nada, porque o caso passa por
+      todas as etapas.
+  - id: tecnica-de-descoberta
+    prompt: >-
+      Dois setores descrevem a mesma passagem de trabalho de maneiras opostas. Que técnica resolve
+      melhor a divergência?
+    options:
+      - Uma oficina com os dois setores diante do modelo
+      - Um questionário anônimo para toda a empresa
+      - A leitura do manual de procedimentos
+      - Uma nova entrevista, em separado, com a chefia de cada setor
+    answerIndex: 0
+    explanation: >-
+      Na oficina, os dois lados veem o mesmo desenho e resolvem o ponto na hora. Entrevistas separadas
+      repetiriam as duas versões, e o manual mostra a regra, não necessariamente a prática.
+  - id: registro-minimo
+    prompt: Quais colunas são indispensáveis em um registro de eventos para minerar um processo?
+    options:
+      - Nome do cliente, setor e valor
+      - Atividade, custo e responsável
+      - Data, setor e descrição livre
+      - Caso, atividade e data e hora
+    answerIndex: 3
+    explanation: >-
+      O caso agrupa os eventos de uma instância, a atividade diz o que ocorreu, e a data e hora dá a
+      ordem. Responsável e custo enriquecem a análise, mas sem o caso não dá para saber quais eventos
+      pertencem à mesma execução.
+  - id: classificar-etapa
+    prompt: >-
+      Em uma venda, a empresa emite a nota fiscal exigida por lei. Como classificar essa etapa na
+      análise de valor?
+    options:
+      - Agrega valor ao cliente, pois ele recebe a nota
+      - Não agrega valor e deve ser eliminada
+      - Necessária ao negócio, por exigência legal
+      - Desperdício de transporte, pois a nota circula
+    answerIndex: 2
+    explanation: >-
+      A obrigação legal impede a eliminação, embora o cliente não compre por causa da nota. O engano
+      comum é eliminar tudo o que não agrega valor direto. Nesse grupo, o objetivo é executar com o
+      menor esforço possível.
+  - id: depois-do-gargalo
+    prompt: >-
+      Uma equipe dobra a capacidade do gargalo, mas a produção do processo cresce só 10%. Qual é a
+      explicação mais provável?
+    options:
+      - Outra etapa passou a ser o gargalo
+      - A etapa melhorada nunca foi o gargalo
+      - O tempo de processamento total aumentou
+      - A lei de Little deixou de valer
+    answerIndex: 0
+    explanation: >-
+      A produção cresceu até o limite da próxima etapa mais restrita. Se a etapa melhorada nunca
+      tivesse sido o gargalo, a produção não teria crescido nada.
+code: []
+practice:
+  - id: achar-o-gargalo
+    title: Achar o gargalo de um atendimento
+    prompt: |
+      Um processo de troca de produtos recebe **50 pedidos por dia**:
+
+      | Etapa               | Pessoas | Minutos disponíveis por pessoa | Minutos por pedido |
+      | ------------------- | ------- | ------------------------------ | ------------------ |
+      | Registrar pedido    | 1       | 480                            | 6                  |
+      | Avaliar produto     | 3       | 400                            | 30                 |
+      | Emitir novo envio   | 1       | 240                            | 4                  |
+
+      1. Calcule a capacidade diária de cada etapa e aponte o gargalo.
+      2. Em quantos pedidos por dia a fila cresce?
+      3. Descobriu-se que 30% dos pedidos, de baixo valor, podem ser trocados sem avaliação. O problema se resolve?
+      4. Em vez disso, contratar uma quarta pessoa para avaliar resolveria?
+
+      Exemplo de cálculo: 2 pessoas com 300 minutos e 20 minutos por caso dão 600 ÷ 20 = 30 casos por dia.
+    hints:
+      - Multiplique as pessoas pelos minutos disponíveis antes de dividir pelos minutos por pedido.
+      - No item 3, a avaliação deixa de receber todos os pedidos. Quantos ela passa a receber?
+      - Compare a carga de cada etapa com a capacidade dela, e não com a das outras.
+    solution: |
+      **1. Capacidades**
+
+      - Registrar: 480 ÷ 6 = 80 por dia.
+      - Avaliar: 3 × 400 ÷ 30 = 40 por dia.
+      - Emitir: 240 ÷ 4 = 60 por dia.
+
+      O gargalo é a avaliação, com capacidade 40 para uma demanda de 50.
+
+      **2. Fila**: cresce 50 − 40 = 10 pedidos por dia.
+
+      **3. Dispensar 30%**: a avaliação recebe 70% de 50 = 35 pedidos, abaixo dos 40 que suporta. A emissão recebe os 50, abaixo de 60. O problema se resolve. O processo inteiro passa a suportar até 57 pedidos por dia, pois $$40 / 0{,}7 \approx 57{,}1$$.
+
+      **4. Quarta pessoa**: a capacidade iria a 4 × 400 ÷ 30 ≈ 53,3 pedidos por dia. Também atende aos 50, com folga pequena e um salário a mais.
+
+      A regra do item 3 dá mais folga e não custa uma contratação, mas exige aceitar o risco de trocar produtos sem avaliação. Essa decisão é do negócio, e os números ajudam a tomá-la.
+  - id: pareto-e-porques
+    title: Priorizar causas e propor uma ação
+    prompt: |
+      Em um mês, 80 entregas de uma loja atrasaram:
+
+      | Causa                         | Casos |
+      | ----------------------------- | ----- |
+      | Produto sem estoque           | 12    |
+      | Endereço incompleto           | 36    |
+      | Transportadora atrasou        | 20    |
+      | Erro na separação             | 8     |
+      | Outros                        | 4     |
+
+      1. Monte a tabela de Pareto, com percentual e acumulado.
+      2. Aplique os porquês à causa principal, com ao menos três perguntas, e proponha uma ação.
+      3. Defina o indicador que mostrará se a ação funcionou.
+
+      Exemplo de cadeia: "A tela travou. Por quê? A consulta demorou. Por quê? Faltava um índice."
+    hints:
+      - Ordene da maior para a menor antes de acumular. Deixe "Outros" no fim.
+      - Continue perguntando até chegar a algo que a empresa possa mudar, e não a uma pessoa.
+      - O indicador deve medir a causa atacada. Pense também em um que mostre o efeito no atraso total.
+    solution: |
+      **1. Pareto**
+
+      | Causa                  | Casos | %   | Acumulado |
+      | ---------------------- | ----- | --- | --------- |
+      | Endereço incompleto    | 36    | 45% | 45%       |
+      | Transportadora atrasou | 20    | 25% | 70%       |
+      | Produto sem estoque    | 12    | 15% | 85%       |
+      | Erro na separação      | 8     | 10% | 95%       |
+      | Outros                 | 4     | 5%  | 100%      |
+
+      **2. Porquês** (um exemplo)
+
+      - O entregador não achou o local. Por quê? O endereço não tinha número ou complemento.
+      - Por que não tinha? O site aceitou o cadastro assim.
+      - Por que aceitou? O campo é opcional e não há aviso.
+
+      Ação: exigir o número, com a opção explícita "sem número", e pedir a confirmação do endereço ao fechar a compra.
+
+      **3. Indicador**
+
+      - Da causa: percentual de entregas com endereço incompleto = entregas com o problema ÷ total de entregas do mês.
+      - Do efeito: percentual de entregas no prazo.
+
+      O segundo é necessário porque a primeira medida pode melhorar enquanto o cliente continua recebendo com atraso por outro motivo.

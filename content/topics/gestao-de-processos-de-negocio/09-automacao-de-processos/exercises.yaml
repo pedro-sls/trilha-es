@@ -1,0 +1,139 @@
+quiz:
+  - id: melhor-candidato
+    prompt: Qual atividade é a melhor candidata à automação completa?
+    options:
+      - Negociar o contrato com o maior cliente
+      - Conferir 900 notas por mês com regras fixas
+      - Definir a estratégia de preços do ano
+      - Preparar um relatório simples, pedido duas vezes por ano
+    answerIndex: 1
+    explanation: >-
+      Volume alto, regra clara e dados digitais favorecem o retorno. O relatório é simples, mas o uso
+      raro dificilmente paga a construção e a manutenção.
+  - id: falha-ou-excecao
+    prompt: >-
+      Uma tarefa de serviço recebe a resposta "limite de crédito insuficiente". O que o processo deve
+      fazer?
+    options:
+      - Tentar de novo com pausas crescentes até a aprovação
+      - Registrar em log e encerrar sem aviso
+      - Reiniciar a instância desde o começo
+      - Seguir um caminho de negócio previsto para a recusa
+    answerIndex: 3
+    explanation: >-
+      O serviço funcionou e deu uma resposta válida, que é uma exceção de negócio. Tentar de novo
+      serve para falha técnica, como falta de resposta. Aqui, a repetição devolveria a mesma recusa.
+  - id: idempotencia
+    prompt: >-
+      O motor chama o serviço de cobrança, a resposta se perde e ele chama de novo. O que evita a
+      cobrança em dobro?
+    options:
+      - Um identificador único da operação, reconhecido pelo serviço
+      - Um tempo de espera maior e aleatório antes da segunda chamada
+      - Um gateway exclusivo antes da cobrança
+      - Um registro em log de cada chamada feita
+    answerIndex: 0
+    explanation: >-
+      Com o identificador, o serviço percebe que já executou aquela operação e devolve o resultado
+      anterior. Esperar mais só reduz a chance do problema, e o log permite descobri-lo depois, mas
+      não o evita.
+  - id: quando-usar-rpa
+    prompt: Em qual situação o uso de RPA é mais justificável?
+    options:
+      - O sistema de destino tem uma API documentada
+      - O fluxo exige julgamento de uma pessoa em cada caso
+      - O sistema de destino só pode ser usado pela tela
+      - A tela do sistema muda a cada semana
+    answerIndex: 2
+    explanation: >-
+      O robô de tela é uma alternativa para quando não há API. Se ela existe, é mais estável usá-la.
+      Uma tela que muda toda semana quebraria o robô com frequência.
+  - id: papel-da-correlacao
+    prompt: >-
+      Há 300 instâncias esperando a mensagem "documento assinado". Chega uma mensagem. Como o motor
+      sabe qual instância deve avançar?
+    options:
+      - Avança a instância mais antiga, pela ordem de chegada
+      - Usa uma chave, como o número do contrato
+      - Avança todas, pois a mensagem é um aviso geral
+      - Pergunta à pessoa responsável pelo processo
+    answerIndex: 1
+    explanation: >-
+      A correlação compara um dado da mensagem com o de cada instância. Avançar todas seria o
+      comportamento de um sinal, e a ordem de chegada associaria a assinatura ao contrato errado.
+code: []
+practice:
+  - id: conta-da-automacao
+    title: Vale a pena automatizar?
+    prompt: |
+      Uma empresa trata 400 cadastros de fornecedores por mês, a 15 minutos cada. Uma proposta de automação prevê:
+
+      - 70% dos casos sem intervenção;
+      - os demais levarão 25 minutos cada;
+      - 360 horas de construção e 10 horas de manutenção por mês.
+
+      1. Calcule as horas atuais, as horas futuras de trabalho humano nos cadastros e a economia líquida mensal.
+      2. Em quantos meses a construção se paga?
+      3. Se só 50% dos casos seguirem sem intervenção, o que acontece com o prazo?
+      4. Que ação, antes de automatizar, poderia aumentar a taxa de casos sem intervenção?
+
+      Exemplo de economia líquida: 90 horas economizadas menos 10 de manutenção são 80 horas por mês.
+    hints:
+      - Calcule as horas dos casos com intervenção usando 25 minutos, e não 15.
+      - Desconte a manutenção todos os meses antes de dividir a construção pela economia.
+      - Para o item 4, pense no motivo que faz um cadastro precisar de uma pessoa.
+    solution: |
+      **1.** Hoje: 400 × 15 = 6000 min = 100 h.
+
+      Depois: 30% de 400 = 120 casos × 25 = 3000 min = 50 h.
+
+      Economia bruta: 100 − 50 = 50 h. Líquida: 50 − 10 = **40 h por mês**.
+
+      **2.** 360 ÷ 40 = **9 meses**.
+
+      **3.** Com 50%: 200 casos × 25 = 5000 min ≈ 83,3 h. Economia bruta ≈ 16,7 h, líquida ≈ 6,7 h. O prazo passa a 360 ÷ 6,67 ≈ **54 meses**. O projeto deixa de fazer sentido.
+
+      A taxa de casos sem intervenção é o número mais sensível da conta. Vale medi-la com uma amostra de cadastros reais antes de decidir.
+
+      **4.** Melhorar a entrada: formulário com validação, campos obrigatórios e documentos exigidos no envio. Muitos casos precisam de pessoas por chegarem incompletos. Essa melhoria é barata e ajuda mesmo que a automação não seja feita.
+  - id: desenhar-automacao
+    title: Desenhar um fluxo automático com falhas
+    prompt: |
+      Desenhe em BPMN, por tabela de elementos (Id, Elemento, Próximo), a automação abaixo:
+
+      > "Ao receber um pedido, o sistema aplica a política de aprovação. Se o resultado for 'aprovar', cobra o cartão. Se for 'análise', uma pessoa decide entre aprovar e recusar. Se a cobrança for negada pelo banco, o cliente é avisado e o pedido termina. Se o serviço de cobrança não responder, alguém da operação resolve."
+
+      Depois, explique para a tarefa de cobrança: limite de tentativas, como evitar a cobrança em dobro e qual chave usaria.
+
+      Exemplo de linha: `B1 | Borda de T2, erro: Cobrança negada | T4`.
+    hints:
+      - A política de aprovação é um tipo de tarefa próprio, seguido de um gateway.
+      - Há dois problemas diferentes na cobrança. Um é uma resposta do banco, e o outro é a falta de resposta.
+      - O pedido aprovado por uma pessoa também precisa ser cobrado. Como os caminhos se encontram antes da cobrança?
+    solution: |
+      | Id  | Elemento                                                    | Próximo                    |
+      | --- | ----------------------------------------------------------- | -------------------------- |
+      | E1  | Início de mensagem: Pedido recebido                         | T1                         |
+      | T1  | Tarefa de regra de negócio: Aplicar política de aprovação   | G1                         |
+      | G1  | Gateway exclusivo: Qual o resultado?                        | aprovar: G3; análise: T2   |
+      | T2  | Tarefa de usuário: Analisar pedido                          | G2                         |
+      | G2  | Gateway exclusivo: Pedido aprovado?                         | sim: G3; não: T5           |
+      | G3  | Gateway exclusivo (reúne)                                   | T3                         |
+      | T3  | Tarefa de serviço: Cobrar cartão                            | F1                         |
+      | B1  | Borda de T3, erro: Cobrança negada                          | T4                         |
+      | B2  | Borda de T3, erro: Serviço indisponível                     | T6                         |
+      | T4  | Tarefa de envio: Avisar cobrança não realizada              | F2                         |
+      | T5  | Tarefa de envio: Avisar recusa                              | F3                         |
+      | T6  | Tarefa de usuário: Resolver cobrança pendente               | G4                         |
+      | G4  | Gateway exclusivo: Cobrança resolvida?                      | sim: F1; não: T4           |
+      | F1  | Fim: Pedido cobrado                                         |                            |
+      | F2  | Fim: Pedido encerrado sem cobrança                          |                            |
+      | F3  | Fim: Pedido recusado                                        |                            |
+
+      **Cobrança**
+
+      - Tentativas: por exemplo, três, com pausas crescentes. Só depois disso a tarefa gera o erro "Serviço indisponível". A resposta "negada" vai direto a B1, sem repetição.
+      - Cobrança em dobro: todas as tentativas do mesmo pedido enviam o mesmo identificador de operação, e o serviço devolve o resultado anterior se já tiver cobrado.
+      - Chave: algo como `cobranca-pedido-1234`, derivado do pedido. Um valor sorteado a cada tentativa não serviria, porque o serviço veria operações diferentes.
+
+      Em T6, a pessoa deve primeiro consultar se a cobrança ocorreu. A falta de resposta não prova que ela falhou.

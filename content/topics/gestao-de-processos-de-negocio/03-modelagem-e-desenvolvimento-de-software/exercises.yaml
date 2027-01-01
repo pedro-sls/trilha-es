@@ -1,0 +1,161 @@
+quiz:
+  - id: processo-ou-caso-de-uso
+    prompt: >-
+      Entre "solicitar compra" e "avaliar solicitação" podem se passar dois dias. Que consequência
+      isso tem para o software?
+    options:
+      - As duas ações precisam ficar na mesma tela
+      - A gerência precisa estar conectada na hora em que o pedido é feito
+      - A solicitação precisa ter seu estado guardado entre as ações
+      - O processo deve ser dividido em dois sistemas
+    answerIndex: 2
+    explanation: >-
+      Como há uma espera, o sistema precisa lembrar em que ponto a solicitação está e mostrá-la na
+      lista de pendências. Juntar tudo em uma tela supõe que as duas pessoas agem ao mesmo tempo, o
+      que o processo não garante.
+  - id: elemento-para-artefato
+    prompt: >-
+      O processo diz que, se o cliente não pagar em 3 dias, a reserva é cancelada. O que esse
+      elemento costuma virar no software?
+    options:
+      - Uma tarefa agendada que cancela reservas vencidas
+      - Um perfil de acesso para clientes atrasados
+      - Um campo de texto para anotar o cancelamento
+      - Um caso de uso iniciado pelo cliente que não pagou a reserva
+    answerIndex: 0
+    explanation: >-
+      O disparo é a passagem do tempo, e não a ação de uma pessoa, então o sistema precisa verificar
+      os prazos sozinho. Um caso de uso iniciado pelo cliente não funciona, porque o problema é
+      justamente ele não ter feito nada.
+  - id: passo-sem-requisito
+    prompt: >-
+      Na matriz de rastreabilidade, o passo "Conferir mercadoria" não tem nenhum requisito ligado a
+      ele. O que fazer?
+    options:
+      - Criar logo uma tela de conferência para completar a matriz
+      - Apagar o passo do processo, pois o sistema não o cobre
+      - Ligar o passo a qualquer requisito parecido
+      - Confirmar com o negócio se ele será manual
+    answerIndex: 3
+    explanation: >-
+      A ausência pode ser uma decisão legítima, já que a conferência pode seguir manual, ou um
+      esquecimento. A matriz levanta a pergunta, e quem responde é o negócio. Criar a tela sem
+      perguntar gera custo sem motivo.
+  - id: testes-pelos-caminhos
+    prompt: >-
+      Um processo tem uma decisão A (sim ou não). Se A for "não", ele termina. Se for "sim", há uma
+      decisão B (sim ou não), e os dois caminhos terminam. Não há laços. Quantos caminhos completos
+      existem?
+    options: ["2", "3", "4", "6"]
+    answerIndex: 1
+    explanation: >-
+      Os caminhos são: A não; A sim e B não; A sim e B sim. São 3. Responder 4 multiplica as opções
+      das duas decisões, mas B nem é avaliada quando A é "não".
+  - id: automatizar-as-is
+    prompt: >-
+      O cliente quer digitalizar um fluxo em que o mesmo documento é conferido por três setores com o
+      mesmo critério. Qual é a melhor primeira atitude?
+    options:
+      - Construir as três telas de conferência exatamente como pedido
+      - Recusar o projeto por estar mal definido
+      - Entender por que há três conferências e rever o to-be
+      - Deixar só a última conferência sem avisar o cliente
+    answerIndex: 2
+    explanation: >-
+      A repetição pode ser desperdício ou ter um motivo que o relato não trouxe. Descubra e proponha a
+      mudança junto com o cliente. Construir as três perpetua o problema, e remover sem avisar pode
+      quebrar uma obrigação real.
+code: []
+practice:
+  - id: processo-para-requisitos
+    title: Do processo aos requisitos
+    prompt: |
+      Uma clínica definiu este processo to-be:
+
+      1. Início: o paciente pede uma consulta pelo site.
+      2. O sistema mostra os horários livres, e o paciente escolhe um.
+      3. Um dia antes, o sistema envia um lembrete.
+      4. O paciente confirma ou cancela. Se cancelar, o horário é liberado. Fim: consulta cancelada.
+      5. No dia, a recepção registra a chegada.
+      6. O médico atende e registra o atendimento. Fim: consulta realizada.
+
+      Escreva:
+
+      a) uma tabela com cada passo, o tipo (pessoa com sistema, só sistema ou manual) e o requisito correspondente;
+      b) a história de usuário do passo 5, com três critérios de aceite;
+      c) uma exceção que o processo não trata.
+
+      Exemplo de linha: `Passo 3 | só sistema | RF03 Enviar lembrete um dia antes`.
+    hints:
+      - Um passo pode gerar mais de um requisito. O passo 4 trata de confirmar, cancelar e liberar o horário.
+      - Critérios de aceite devem poder ser respondidos com sim ou não em um teste.
+      - Pense no que acontece se uma das pessoas não fizer o que se espera dela.
+    solution: |
+      **a) Requisitos**
+
+      | Passo | Tipo                 | Requisito                                                              |
+      | ----- | -------------------- | ---------------------------------------------------------------------- |
+      | 1 e 2 | pessoa com sistema   | RF01 Mostrar horários livres; RF02 Agendar consulta                     |
+      | 3     | só sistema           | RF03 Enviar lembrete um dia antes                                      |
+      | 4     | pessoa com sistema   | RF04 Confirmar consulta; RF05 Cancelar consulta e liberar o horário     |
+      | 5     | pessoa com sistema   | RF06 Registrar chegada do paciente                                     |
+      | 6     | manual e com sistema | RF07 Registrar atendimento. O atendimento em si é manual               |
+
+      **b) História**
+
+      > Como recepcionista, quero registrar a chegada do paciente, para que o médico saiba quem já pode ser atendido.
+
+      - A lista mostra as consultas do dia que não foram canceladas.
+      - Ao registrar, a hora da chegada é gravada, e a consulta muda para "aguardando atendimento".
+      - O médico responsável passa a ver o paciente na lista dele.
+
+      **c) Exceções possíveis**
+
+      - O paciente não confirma nem cancela. O horário continua reservado?
+      - O paciente confirma e não aparece. Falta um fim, como "paciente ausente".
+      - O médico precisa cancelar o dia inteiro.
+
+      Qualquer uma delas exige uma decisão da clínica antes de virar requisito.
+  - id: impacto-de-mudanca
+    title: Análise de impacto de uma mudança
+    prompt: |
+      No processo de compras deste tópico (solicitar, verificar orçamento, avaliar, enviar pedido), a empresa decide: **solicitações acima de R$ 5.000,00 precisam também da aprovação da diretoria, depois da gerência**.
+
+      1. Reescreva os passos afetados do processo.
+      2. Liste o impacto em: perfis de acesso, estados da solicitação, regras, requisitos e testes.
+      3. Quantos caminhos completos o processo passa a ter?
+
+      Exemplo de item de impacto: "Perfis: criar o perfil Diretoria".
+    hints:
+      - Onde fica a nova decisão sobre o valor, antes ou depois da resposta da gerência?
+      - Uma solicitação pode esperar pela diretoria. Isso exige um estado novo?
+      - Desenhe a árvore de decisões e conte os fins, sem multiplicar as opções.
+    solution: |
+      **1. Passos**
+
+      - 4. A gerência avalia. Se recusar: avisar o solicitante. Fim: recusada.
+      - 5. Se a gerência aprovar, decisão: o valor é maior que R$ 5.000,00?
+      - 6. Se for maior, a diretoria avalia. Se recusar: avisar o solicitante. Fim: recusada.
+      - 7. Se a diretoria aprovar, ou se o valor não passar do limite: enviar o pedido ao fornecedor. Fim: enviada.
+
+      **2. Impacto**
+
+      | Aspecto    | Mudança                                                                                   |
+      | ---------- | ----------------------------------------------------------------------------------------- |
+      | Perfis     | criar "Diretoria", com acesso às solicitações acima do limite                             |
+      | Estados    | criar "aguardando diretoria"                                                              |
+      | Regras     | limite de R$ 5.000,00, de preferência configurável; exatamente R$ 5.000,00 não exige diretoria |
+      | Requisitos | alterar "Avaliar solicitação"; criar "Avaliar solicitação pela diretoria"                 |
+      | Testes     | valores 4.999,99, 5.000,00 e 5.000,01; recusa pela diretoria                              |
+
+      **3. Caminhos**
+
+      São cinco:
+
+      1. sem orçamento;
+      2. recusada pela gerência;
+      3. aprovada pela gerência, valor dentro do limite;
+      4. acima do limite, recusada pela diretoria;
+      5. acima do limite, aprovada pela diretoria.
+
+      Antes eram três. O caminho "aprovada" se dividiu em três, porque só ele chega à nova decisão.

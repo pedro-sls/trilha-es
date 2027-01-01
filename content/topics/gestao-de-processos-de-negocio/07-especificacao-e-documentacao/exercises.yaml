@@ -1,0 +1,131 @@
+quiz:
+  - id: onde-registrar-criterio
+    prompt: >-
+      O limite de desconto depende do tipo de cliente e do valor da compra. Onde essa informação fica
+      melhor?
+    options:
+      - Em uma tabela de decisão citada no diagrama
+      - Escrita dentro do losango do gateway, por extenso
+      - Repetida no diagrama, na ficha e no procedimento
+      - Apenas no treinamento de quem vende
+    answerIndex: 0
+    explanation: >-
+      A tabela mostra todas as combinações e pode mudar sem alterar o desenho. Repetir em vários
+      lugares parece mais seguro, mas basta uma atualização esquecida para os documentos se
+      contradizerem.
+  - id: linhas-da-tabela
+    prompt: >-
+      Uma tabela de decisão tem quatro condições de sim ou não. Quantas combinações ela precisa
+      cobrir para ser completa?
+    options: ["4", "8", "16", "32"]
+    answerIndex: 2
+    explanation: >-
+      São 2 × 2 × 2 × 2 = 16 combinações. Elas podem caber em menos linhas, com o valor "qualquer",
+      mas todas precisam estar cobertas. O 8 resulta de multiplicar 4 por 2, em vez de elevar 2 à
+      quarta potência.
+  - id: letra-a-na-raci
+    prompt: Na matriz RACI, o que a letra A indica em uma tarefa?
+    options:
+      - Quem ajuda na execução quando há atraso
+      - Quem responde pelo resultado, uma única pessoa ou papel
+      - Quem é avisado depois da conclusão
+      - Todos os que precisam aprovar a tarefa, sem limite de quantidade
+    answerIndex: 1
+    explanation: >-
+      O A vem de accountable, quem responde pelo resultado, e deve ser único. Quem é avisado recebe I.
+      Ler o A como "aprovadores" e marcar vários é o que dilui a responsabilidade.
+  - id: melhor-instrucao
+    prompt: Qual instrução está mais bem escrita para um procedimento?
+    options:
+      - O cadastro deverá ser devidamente verificado antes do prosseguimento
+      - Verificar tudo com atenção para evitar problemas futuros
+      - É importante que os dados estejam corretos no sistema
+      - O atendente compara o CPF do documento com o do cadastro e registra a divergência
+    answerIndex: 3
+    explanation: >-
+      Ela diz quem faz, o que faz e que registro fica. As outras não permitem saber se o trabalho foi
+      feito, mesmo quando soam formais.
+  - id: validar-documentacao
+    prompt: Qual é a melhor forma de descobrir falhas em um procedimento recém-escrito?
+    options:
+      - Pedir ao autor que o releia no dia seguinte
+      - Conferir se todos os campos do modelo de documento foram preenchidos
+      - Pedir a alguém de fora que trate um caso real só com o texto
+      - Enviar o arquivo a todos e aguardar comentários
+    answerIndex: 2
+    explanation: >-
+      Quem não conhece o processo tropeça no que o autor deixou implícito. O autor completa as lacunas
+      de memória ao reler, e campos preenchidos não garantem que o conteúdo seja suficiente.
+code: []
+practice:
+  - id: documentar-tarefa
+    title: Documentar uma tarefa
+    prompt: |
+      Transforme o relato em uma descrição de tarefa no formato do tópico (executor, prazo, entrada, saída, passos numerados e exceção):
+
+      > "Quando chega um chamado novo, alguém do suporte dá uma olhada, vê se é coisa grave e coloca a prioridade. Se faltar informação, pede para o cliente. Normalmente a gente faz isso logo de manhã ou quando dá."
+
+      Marque com **[confirmar]** tudo o que você precisou supor.
+
+      Exemplo de passo bem escrito: "Localizar o pedido pelo número na etiqueta".
+    hints:
+      - Comece pela saída. O que existe depois da tarefa que não existia antes?
+      - A expressão "coisa grave" precisa virar um critério. Aponte para uma regra com identificador em vez de inventar o critério no passo.
+      - Dizer "quando dá" não define um prazo. Proponha um e marque para confirmação.
+    solution: |
+      > **T1. Classificar chamado**
+      >
+      > **Executor:** analista de suporte de plantão **[confirmar]**. **Prazo:** 2 horas úteis após a abertura **[confirmar]**.
+      >
+      > **Entrada:** chamado com situação "novo". **Saída:** chamado com prioridade definida e situação "classificado".
+      >
+      > **Passos:**
+      >
+      > 1. Abrir o chamado mais antigo com situação "novo".
+      > 2. Conferir se há descrição do problema, sistema afetado e forma de contato **[confirmar os campos]**.
+      > 3. Definir a prioridade conforme a regra RN01.
+      > 4. Registrar a prioridade e mudar a situação para "classificado".
+      >
+      > **Exceção:** se faltar informação no passo 2, pedir o dado ao cliente e mudar a situação para "aguardando cliente".
+
+      A regra RN01 deve ser escrita à parte com a equipe, por exemplo: "prioridade alta quando o sistema está parado para todos os usuários" **[confirmar]**.
+
+      As marcações são o resultado mais útil da primeira versão. Elas viram a pauta da próxima conversa com o suporte.
+  - id: tabela-de-decisao
+    title: Construir uma tabela de decisão completa
+    prompt: |
+      Uma loja define o frete assim:
+
+      > "Compras a partir de R$ 200,00 têm frete grátis, exceto para itens grandes. Cliente assinante não paga frete, a não ser em item grande, quando paga metade. Nos demais casos, o frete é normal."
+
+      1. Liste as três condições e calcule quantas combinações existem.
+      2. Monte a tabela completa, usando "qualquer" quando couber.
+      3. Verifique que ela cobre todas as combinações, sem sobreposição.
+      4. O texto é ambíguo em algum ponto?
+
+      Exemplo de linha: `item grande: não | assinante: sim | valor a partir de R$ 200: qualquer | frete grátis`.
+    hints:
+      - As condições são de sim ou não. Item grande aparece nas duas exceções, então comece por ele.
+      - Para item grande, o valor da compra ainda faz diferença?
+      - Conte quantas combinações cada linha representa. Cada "qualquer" dobra a contagem.
+    solution: |
+      **1.** Condições: item grande? Assinante? Valor a partir de R$ 200,00? São $$2^3 = 8$$ combinações.
+
+      **2.**
+
+      | Linha | Item grande? | Assinante? | A partir de R$ 200,00? | Frete  |
+      | ----- | ------------ | ---------- | ---------------------- | ------ |
+      | 1     | não          | sim        | qualquer               | grátis |
+      | 2     | não          | não        | sim                    | grátis |
+      | 3     | não          | não        | não                    | normal |
+      | 4     | sim          | sim        | qualquer               | metade |
+      | 5     | sim          | não        | qualquer               | normal |
+
+      **3.** As linhas cobrem 2 + 1 + 1 + 2 + 2 = 8 combinações. Não há sobreposição, pois duas linhas quaisquer diferem em ao menos uma condição sem usar "qualquer" nela.
+
+      **4.** Há dúvidas legítimas:
+
+      - Se a compra tem um item grande e outros pequenos, o frete é calculado por item ou pela compra inteira?
+      - Os R$ 200,00 são contados antes ou depois dos descontos?
+
+      A tabela obriga a fazer essas perguntas, que o texto corrido escondia.

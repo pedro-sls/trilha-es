@@ -1,0 +1,148 @@
+quiz:
+  - id: proposito-do-modelo
+    prompt: >-
+      Você vai apresentar à diretoria onde um processo de vendas perde tempo. Que modelo atende
+      melhor?
+    options:
+      - Um com todos os campos de cada tela usada na venda
+      - Um com a regra oficial do manual, sem os desvios
+      - Um com as etapas e as esperas entre elas
+      - Um com as instruções detalhadas de cada vendedor
+    answerIndex: 2
+    explanation: >-
+      O propósito é localizar o tempo perdido, então bastam as etapas e as esperas. Campos de tela e
+      instruções são detalhe para outros públicos, e a regra oficial esconderia justamente os
+      desvios que causam atraso.
+  - id: por-que-as-is
+    prompt: Qual é o melhor motivo para entender o processo atual antes de redesenhá-lo?
+    options:
+      - Descobrir por que cada etapa existe antes de removê-la
+      - Provar que as pessoas trabalham de forma errada
+      - Produzir uma documentação completa de todos os setores da empresa
+      - Evitar que o novo processo seja diferente do antigo
+    answerIndex: 0
+    explanation: >-
+      Uma etapa que parece inútil pode atender a uma lei ou evitar uma perda. Sem o as-is, o redesenho
+      elimina essa proteção sem perceber. O objetivo não é documentar tudo nem preservar o processo
+      antigo.
+  - id: nome-de-atividade
+    prompt: Qual é o melhor nome para uma atividade em um modelo de processo?
+    options:
+      - Setor de crédito
+      - Crédito aprovado
+      - Processamento geral dos pedidos
+      - Analisar crédito do cliente
+    answerIndex: 3
+    explanation: >-
+      Verbo no infinitivo mais objeto diz que trabalho é feito. "Crédito aprovado" descreve um estado
+      e serviria para um evento. "Setor de crédito" é um participante.
+  - id: verificar-ou-validar
+    prompt: >-
+      Um modelo respeita todas as regras da notação, mas a equipe que executa o trabalho diz que
+      nunca faz a etapa 4. O que falhou?
+    options:
+      - A verificação, pois há um erro de sintaxe não percebido no modelo
+      - A validação, pois o modelo não corresponde à realidade
+      - A notação, pois não tem símbolo para a etapa
+      - O nível de detalhe, pois faltam instruções
+    answerIndex: 1
+    explanation: >-
+      Validar é comparar o modelo com a realidade, com a ajuda de quem executa. Verificar trata
+      das regras da notação, e nelas o modelo passou. É possível ter um modelo impecável e falso.
+  - id: atividade-e-decisao
+    prompt: >-
+      Em um modelo, o ponto de decisão "Há estoque?" aparece logo após o início, sem nenhuma
+      atividade antes. Qual é o problema?
+    options:
+      - Decisões só podem aparecer no fim do processo
+      - A pergunta deveria ter mais de duas respostas
+      - Falta a atividade que consulta o estoque
+      - O nome da decisão deveria ser um substantivo
+    answerIndex: 2
+    explanation: >-
+      O ponto de decisão só escolhe o caminho com base em uma informação que já existe. Alguém ou
+      algum sistema precisa consultar o estoque antes. O engano comum é tratar a decisão como se ela
+      fizesse esse trabalho.
+code: []
+practice:
+  - id: relato-para-tabela
+    title: Do relato à tabela de elementos
+    prompt: |
+      Transforme o relato em uma tabela com as colunas N.º, Elemento, Quem e Próximo, como no exemplo da compra.
+
+      > "O cliente manda o equipamento para conserto. A recepção registra a entrada. O técnico faz o diagnóstico e o orçamento, e a recepção manda o orçamento ao cliente. Se ele aceitar, o técnico conserta e a recepção devolve o equipamento. Se não aceitar, a recepção devolve sem conserto."
+
+      Em seguida, escreva duas perguntas sobre exceções que você faria à equipe.
+
+      Exemplo de linha: `2 | Registrar entrada | Recepção | 3`.
+    hints:
+      - Comece pelos limites. O que dispara o processo e de quantas formas ele pode terminar?
+      - A resposta do cliente chega de fora. Reserve uma linha para o momento em que a empresa a recebe.
+      - A devolução aparece nos dois caminhos, com resultados diferentes. Você pode usar duas atividades.
+    solution: |
+      | N.º | Elemento                              | Quem     | Próximo                 |
+      | --- | ------------------------------------- | -------- | ----------------------- |
+      | 1   | Início: equipamento recebido          | Recepção | 2                       |
+      | 2   | Registrar entrada                     | Recepção | 3                       |
+      | 3   | Diagnosticar defeito                  | Técnico  | 4                       |
+      | 4   | Elaborar orçamento                    | Técnico  | 5                       |
+      | 5   | Enviar orçamento ao cliente           | Recepção | 6                       |
+      | 6   | Receber resposta do cliente           | Recepção | 7                       |
+      | 7   | Decisão: orçamento aceito?            |          | sim: 8; não: 10         |
+      | 8   | Consertar equipamento                 | Técnico  | 9                       |
+      | 9   | Devolver equipamento consertado       | Recepção | Fim: conserto entregue  |
+      | 10  | Devolver equipamento sem conserto     | Recepção | Fim: devolvido sem conserto |
+
+      **Perguntas possíveis**
+
+      - O que acontece se o cliente não responder ao orçamento? Existe prazo?
+      - E se, durante o conserto, o técnico descobrir que o custo será maior que o orçado?
+      - Quem recebe o pagamento, e em que momento? O relato nem o menciona.
+
+      A linha 6 é a que mais se esquece. Sem ela, a decisão da linha 7 usaria uma resposta que ainda não chegou.
+  - id: melhorar-modelo-ruim
+    title: Revisar um modelo mal construído
+    prompt: |
+      Um colega entregou este modelo do processo de férias:
+
+      | N.º | Elemento                 | Próximo        |
+      | --- | ------------------------ | -------------- |
+      | 1   | Funcionário              | 2              |
+      | 2   | Pedido                   | 3              |
+      | 3   | Decisão: tem saldo?      | sim: 4         |
+      | 4   | Gerência                 | 5              |
+      | 5   | Clicar no botão "Salvar" | 6              |
+      | 6   | RH                       |                |
+
+      Aponte ao menos quatro problemas e escreva uma versão corrigida.
+
+      Exemplo de problema: "o elemento 1 é uma pessoa, e não uma atividade ou um evento".
+    hints:
+      - Verifique cada nome. Ele diz que trabalho é feito ou que fato ocorreu?
+      - Siga cada caminho até o fim. Todos chegam a um resultado?
+      - Procure um elemento em nível de detalhe diferente dos demais.
+    solution: |
+      **Problemas**
+
+      1. "Funcionário", "Gerência" e "RH" são participantes, e não atividades. Eles pertencem à coluna "Quem".
+      2. "Pedido" é um documento. Falta o verbo ou o fato: "pedido de férias recebido".
+      3. A decisão não tem o caminho "não".
+      4. Ninguém consulta o saldo antes da decisão.
+      5. "Clicar no botão Salvar" é uma instrução de uso, em nível muito mais detalhado que o resto.
+      6. Não há evento de fim nem resultado.
+      7. A gerência aparece, mas a decisão dela não.
+
+      **Versão corrigida**
+
+      | N.º | Elemento                                 | Quem     | Próximo                       |
+      | --- | ---------------------------------------- | -------- | ----------------------------- |
+      | 1   | Início: pedido de férias recebido        | RH       | 2                             |
+      | 2   | Consultar saldo de férias                | RH       | 3                             |
+      | 3   | Decisão: há saldo?                       |          | sim: 5; não: 4                |
+      | 4   | Informar falta de saldo                  | RH       | Fim: pedido recusado por saldo |
+      | 5   | Avaliar período pedido                   | Gerência | 6                             |
+      | 6   | Decisão: período aprovado?               |          | sim: 8; não: 7                |
+      | 7   | Informar recusa do período               | RH       | Fim: período recusado         |
+      | 8   | Registrar férias e avisar o funcionário  | RH       | Fim: férias agendadas         |
+
+      A correção supõe que o RH recebe o pedido. Em um trabalho real, você confirmaria isso com a equipe.

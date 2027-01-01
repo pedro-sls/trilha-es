@@ -1,0 +1,144 @@
+quiz:
+  - id: processo-ou-projeto
+    prompt: Qual das situações descreve um processo de negócio?
+    options:
+      - Migrar os dados do sistema antigo para o novo até março
+      - Atender cada pedido de troca, até a entrega do item
+      - Reunir no mesmo setor todas as pessoas que atendem clientes
+      - Construir a primeira versão do aplicativo de vendas
+    answerIndex: 1
+    explanation: >-
+      O atendimento de trocas se repete, tem um disparo (a solicitação) e um resultado (o novo item
+      entregue). A migração e a construção do aplicativo são projetos, pois acontecem uma vez.
+      Reunir pessoas em um setor é organizar um departamento.
+  - id: onde-agir-no-tempo
+    prompt: >-
+      Em um processo sequencial, o trabalho soma 1 hora e as esperas somam 19 horas. Qual mudança
+      reduz mais o tempo de ciclo?
+    options:
+      - Automatizar todo o trabalho, que passa a levar zero
+      - Dobrar a velocidade de quem executa as tarefas
+      - Contratar uma pessoa para conferir o resultado final
+      - Reduzir as esperas em 20%, com o trabalho igual
+    answerIndex: 3
+    explanation: >-
+      Reduzir as esperas em 20% corta 3,8 horas das 20 horas do ciclo. Automatizar tudo cortaria no
+      máximo 1 hora. O engano comum é olhar para as tarefas, que são visíveis, e esquecer as filas
+      entre elas.
+  - id: lei-de-little
+    prompt: >-
+      Um processo estável recebe 8 pedidos por dia e tem, em média, 40 pedidos em andamento. Qual é o
+      tempo médio de ciclo?
+    options: ["5 dias", "32 dias", "48 dias", "320 dias"]
+    answerIndex: 0
+    explanation: >-
+      Pela lei de Little, 40 = 8 × tempo de ciclo, logo o ciclo é 40 ÷ 8 = 5 dias. Multiplicar 40 por
+      8 inverte a relação e dá 320, que não tem sentido como tempo.
+  - id: tipo-de-processo
+    prompt: >-
+      Em uma empresa que vende um sistema por assinatura, como se classifica o processo de contratar
+      novos funcionários?
+    options:
+      - Primário, porque sem pessoas não há produto
+      - De gestão, porque a decisão é da diretoria
+      - De apoio, porque sustenta os demais
+      - Nenhum, porque contratação é um projeto
+    answerIndex: 2
+    explanation: >-
+      A contratação dá condições para que os processos primários funcionem, mas o cliente externo não
+      recebe o resultado dela diretamente. Ser indispensável não torna um processo primário, que é o
+      engano da primeira opção.
+  - id: papel-do-dono
+    prompt: >-
+      Cada setor cumpre seu prazo, mas o pedido do cliente atrasa. O que falta com mais
+      probabilidade?
+    options:
+      - Metas mais rígidas para cada setor
+      - Um responsável de ponta a ponta
+      - Um sistema mais rápido em cada etapa
+      - Uma descrição mais detalhada de cada cargo
+    answerIndex: 1
+    explanation: >-
+      Se todos cumprem os próprios prazos, o atraso está entre os setores, onde ninguém responde por
+      ele. O dono do processo cobre esse espaço. Metas mais rígidas por setor reforçam a visão
+      isolada que gerou o problema.
+code: []
+practice:
+  - id: eficiencia-do-suporte
+    title: Eficiência de um atendimento
+    prompt: |
+      Uma equipe mediu um chamado de suporte, em horas de expediente:
+
+      | Etapa                | Processamento | Espera antes da etapa |
+      | -------------------- | ------------- | --------------------- |
+      | Triagem              | 5 min         | 0                     |
+      | Análise              | 30 min        | 2 h                   |
+      | Correção             | 45 min        | 6 h                   |
+      | Confirmação          | 10 min        | 1 h                   |
+
+      1. Calcule o tempo de processamento, o de espera, o de ciclo e a eficiência.
+      2. Compare duas propostas: (A) reduzir todo o processamento à metade; (B) reduzir toda a espera à metade. Qual é a redução percentual do ciclo em cada uma?
+      3. Defina um indicador para acompanhar a melhoria, com fórmula, unidade, fonte dos dados e meta.
+
+      Exemplo de indicador em outro contexto: "percentual de entregas no prazo = entregas no prazo ÷ total de entregas, medido por mês no sistema de logística, meta de 95%".
+    hints:
+      - Passe tudo para minutos antes de somar.
+      - O ciclo de cada proposta é o processamento novo mais a espera nova. Compare com o ciclo original.
+      - Um bom indicador mede o que o cliente sente. Prefira um que vá da abertura do chamado à confirmação.
+    solution: |
+      **1. Medidas atuais**
+
+      - Processamento: 5 + 30 + 45 + 10 = 90 min.
+      - Espera: 2 + 6 + 1 = 9 h = 540 min.
+      - Ciclo: 90 + 540 = 630 min, ou 10 h 30 min.
+      - Eficiência: $$90 / 630 \approx 14{,}3\%$$.
+
+      **2. Propostas**
+
+      | Proposta | Processamento | Espera | Ciclo | Redução                              |
+      | -------- | ------------- | ------ | ----- | ------------------------------------ |
+      | A        | 45            | 540    | 585   | $$45 / 630 \approx 7{,}1\%$$  |
+      | B        | 90            | 270    | 360   | $$270 / 630 \approx 42{,}9\%$$ |
+
+      A proposta B é muito superior, e nenhuma pessoa precisa trabalhar mais rápido.
+
+      **3. Um indicador possível**
+
+      - Nome: tempo de ciclo do chamado.
+      - Fórmula: data e hora da confirmação menos data e hora da abertura, em horas de expediente, com a mediana do mês.
+      - Fonte: registros do sistema de chamados.
+      - Meta: 6 horas, que é o ciclo da proposta B.
+
+      A mediana evita que um único chamado muito longo distorça o resultado. Outras respostas valem, desde que tenham fórmula, fonte e meta verificáveis.
+  - id: delimitar-um-processo
+    title: Delimitar um processo a partir de um relato
+    prompt: |
+      Leia o relato de quem trabalha em uma biblioteca:
+
+      > "O aluno pede o livro pelo site. A gente vê se tem na estante. Se tiver, separa e manda um e-mail avisando. Ele vem com a carteirinha e retira. Se não tiver, avisamos que o livro está emprestado e acabou. Quem separa é o pessoal da estante, e quem entrega é o balcão."
+
+      Monte uma tabela com: nome do processo, evento de início, atividades (com quem executa), decisões, objetos, resultados possíveis e cliente. Depois aponte uma informação importante que o relato não traz.
+
+      Exemplo de nome bem formado: "Reembolsar viagem", com verbo e objeto.
+    hints:
+      - O nome deve dizer o que o processo faz, e não o setor que o executa.
+      - Há mais de um resultado possível. Siga os dois caminhos da decisão até o fim.
+      - Procure situações sem resposta no relato, como prazos e desistências.
+    solution: |
+      | Item             | Resposta                                                                                  |
+      | ---------------- | ----------------------------------------------------------------------------------------- |
+      | Nome             | Emprestar livro solicitado pelo site                                                      |
+      | Evento de início | O aluno envia o pedido pelo site                                                          |
+      | Atividades       | Verificar a estante, separar o livro e enviar o e-mail (estante); entregar o livro (balcão); avisar que está emprestado (estante ou sistema) |
+      | Decisão          | O livro está na estante?                                                                  |
+      | Objetos          | Pedido, livro, e-mail de aviso, carteirinha                                                |
+      | Resultados       | Livro emprestado; pedido encerrado por indisponibilidade                                  |
+      | Cliente          | O aluno                                                                                   |
+
+      **Lacunas do relato**, das quais basta uma:
+
+      - Quanto tempo o livro fica separado se o aluno não aparecer? Esse seria um terceiro resultado: reserva vencida.
+      - Quem avisa sobre a indisponibilidade? O relato diz "avisamos", sem definir a pessoa.
+      - O empréstimo é registrado em algum sistema, e por quem?
+
+      Relatos costumam cobrir o caminho em que tudo dá certo. Perguntar pelos demais é parte do trabalho de quem modela.

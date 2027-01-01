@@ -1,0 +1,132 @@
+quiz:
+  - id: lembrete-na-borda
+    prompt: >-
+      Depois de 4 horas, o sistema deve lembrar o analista de concluir a tarefa "Avaliar crédito",
+      sem cancelá-la. Como modelar?
+    options:
+      - Evento de tempo na borda da tarefa, com interrupção
+      - Evento de tempo no fluxo, logo depois da tarefa
+      - Gateway exclusivo "Passaram 4 horas?" após a tarefa
+      - Evento de tempo na borda da tarefa, sem interrupção
+    answerIndex: 3
+    explanation: >-
+      O evento de borda sem interrupção cria uma ficha extra para o lembrete, e a avaliação continua.
+      Com interrupção, ela seria cancelada. No fluxo depois da tarefa, o relógio só começaria quando a
+      avaliação já tivesse terminado.
+  - id: primeiro-que-ocorrer
+    prompt: >-
+      Após enviar uma proposta, a empresa segue um caminho se o cliente responder e outro se
+      passarem 5 dias. Que elemento é o adequado?
+    options:
+      - Gateway paralelo, pois as duas esperas ocorrem juntas
+      - Gateway baseado em eventos, com mensagem e tempo
+      - Gateway exclusivo, com a pergunta "Respondeu?"
+      - Gateway inclusivo, com as duas condições
+    answerIndex: 1
+    explanation: >-
+      O caminho depende do evento que ocorrer primeiro. O exclusivo avaliaria a pergunta logo após o
+      envio, sem esperar. O paralelo exigiria que os dois eventos acontecessem.
+  - id: erro-na-borda
+    prompt: Por que não existe evento de erro na borda sem interrupção?
+    options:
+      - Porque a atividade falhou e não pode seguir
+      - Porque o erro só pode ser usado em eventos de início
+      - Porque o erro é sempre tratado por outra empresa
+      - Porque a atividade já terminou quando o erro ocorre
+    answerIndex: 0
+    explanation: >-
+      Se a atividade falhou, não há o que continuar, e por isso a especificação só prevê a versão que
+      interrompe. Se o trabalho pode prosseguir, o caso é de escalonamento ou de mensagem. Quando a
+      atividade já terminou, o recurso é a compensação.
+  - id: varias-instancias
+    prompt: >-
+      Uma tarefa precisa ser feita uma vez para cada um dos 6 itens do pedido, por pessoas
+      diferentes e ao mesmo tempo. Que marcador usar?
+    options:
+      - Seta em círculo
+      - Três linhas horizontais
+      - Três linhas verticais
+      - Sinal de mais
+    answerIndex: 2
+    explanation: >-
+      As linhas verticais indicam várias instâncias em paralelo. As horizontais, uma após a outra. A
+      seta em círculo é um laço, que repete até uma condição, e o sinal de mais indica um subprocesso
+      recolhido.
+  - id: fim-de-terminacao
+    prompt: >-
+      Um processo tem duas fichas ativas em caminhos paralelos do mesmo nível. Uma delas chega a um
+      evento de fim de terminação. O que ocorre?
+    options:
+      - O processo espera a outra ficha e só então termina
+      - A outra ficha é compensada e volta ao início
+      - Só o caminho da primeira ficha termina
+      - O processo termina na hora para as duas
+    answerIndex: 3
+    explanation: >-
+      A terminação encerra tudo o que está ativo naquele nível, sem compensar nada. Esperar as demais
+      fichas é o comportamento do evento de fim comum.
+code: []
+practice:
+  - id: modelar-prazo-e-cancelamento
+    title: Reserva com prazo de confirmação
+    prompt: |
+      Modele em BPMN, por tabela de elementos (Id, Elemento, Próximo), o processo de reserva de um hotel:
+
+      > "O hóspede envia o pedido de reserva. O sistema bloqueia o quarto e envia o pedido de pagamento. Se o pagamento chegar, o sistema confirma a reserva. Se o hóspede desistir por mensagem, o quarto é liberado. Se nada acontecer em 24 horas, o quarto também é liberado, e o hóspede é avisado."
+
+      Indique as mensagens trocadas com a piscina do Hóspede.
+
+      Exemplo de linha: `T1 | Tarefa de serviço: Bloquear quarto | T2`.
+    hints:
+      - Depois do pedido de pagamento, três coisas diferentes podem acontecer. Qual gateway espera pela primeira?
+      - Cada saída desse gateway precisa chegar a um evento que captura algo.
+      - A liberação do quarto ocorre em dois caminhos, mas só um deles tem aviso. Duplicar a tarefa deixa o desenho mais claro.
+    solution: |
+      Piscina **Hotel** e piscina **Hóspede** (caixa-preta).
+
+      | Id  | Elemento                                            | Próximo      |
+      | --- | --------------------------------------------------- | ------------ |
+      | E1  | Início de mensagem: Pedido de reserva recebido      | T1           |
+      | T1  | Tarefa de serviço: Bloquear quarto                  | T2           |
+      | T2  | Tarefa de envio: Enviar pedido de pagamento         | G1           |
+      | G1  | Gateway baseado em eventos                          | I1, I2, I3   |
+      | I1  | Intermediário de mensagem: Pagamento recebido       | T3           |
+      | I2  | Intermediário de mensagem: Desistência recebida     | T4           |
+      | I3  | Intermediário de tempo: 24 horas                    | T5           |
+      | T3  | Tarefa de envio: Confirmar reserva                  | F1           |
+      | T4  | Tarefa de serviço: Liberar quarto                   | F2           |
+      | T5  | Tarefa de serviço: Liberar quarto                   | T6           |
+      | T6  | Tarefa de envio: Avisar vencimento                  | F3           |
+      | F1  | Fim: Reserva confirmada                             |              |
+      | F2  | Fim: Reserva cancelada pelo hóspede                 |              |
+      | F3  | Fim: Reserva vencida                                |              |
+
+      Mensagens: Hóspede → E1, I1 e I2; T2, T3 e T6 → Hóspede.
+
+      Um gateway exclusivo em G1 estaria errado, porque nenhum dos três fatos ocorreu ainda quando a ficha chega. Uma questão a levar ao hotel: o que fazer se o pagamento chegar logo depois das 24 horas?
+  - id: escolher-elementos
+    title: Escolher o elemento certo
+    prompt: |
+      Para cada situação, indique o elemento da BPMN e, quando for evento de borda, se interrompe ou não. Justifique em uma frase.
+
+      1. Durante a tarefa "Montar proposta", se o cliente desistir, a montagem deve parar.
+      2. Após cobrar o cliente com sucesso, o envio se mostra impossível, e é preciso devolver o dinheiro.
+      3. Pedir um parecer a cada membro de uma comissão, todos ao mesmo tempo.
+      4. O cliente pode pedir a alteração do endereço em qualquer momento do processo, sem parar o resto.
+      5. Na tarefa automática "Gerar boleto", o banco responde com falha, e o caso deve ir para tratamento manual.
+      6. A mesma verificação de identidade é usada por quatro processos diferentes.
+
+      Exemplo: "Prazo de 2 dias para cancelar a análise: evento de tempo na borda, com interrupção, porque a análise deixa de ser necessária".
+    hints:
+      - Pergunte primeiro se a atividade ainda está em execução ou se já terminou.
+      - Depois pergunte se o trabalho original deve continuar após o evento.
+      - Para algo que vale durante o processo inteiro, existe um subprocesso sem setas de entrada.
+    solution: |
+      1. **Evento de mensagem na borda, com interrupção.** A desistência vem do cliente, e continuar a montagem perde o sentido.
+      2. **Compensação.** A cobrança já terminou, portanto um evento de borda comum não atuaria mais. A tarefa "Estornar" fica ligada ao evento de compensação de "Cobrar".
+      3. **Várias instâncias paralelas** (três linhas verticais), com uma instância para cada membro.
+      4. **Subprocesso de evento** com início de mensagem **sem interrupção** (círculo tracejado). Ele vale para o processo todo, e o fluxo principal continua.
+      5. **Evento de erro na borda**, que sempre interrompe, com saída para uma tarefa de usuário.
+      6. **Atividade de chamada**, com borda grossa, que aponta para o processo reutilizado.
+
+      No item 4, um evento de borda em cada tarefa também funcionaria, mas repetiria o mesmo desenho e deixaria descobertos os momentos de espera entre as tarefas.

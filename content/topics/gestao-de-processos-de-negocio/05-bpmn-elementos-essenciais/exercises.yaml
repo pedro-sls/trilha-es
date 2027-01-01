@@ -1,0 +1,148 @@
+quiz:
+  - id: divide-e-reune
+    prompt: >-
+      Um gateway exclusivo divide o fluxo em dois caminhos, e um gateway paralelo reúne esses
+      caminhos. O que acontece quando o processo executa?
+    options:
+      - Os dois caminhos são executados e depois sincronizados
+      - O processo trava na reunião dos caminhos
+      - A atividade seguinte é executada duas vezes
+      - O processo funciona, pois todo losango reúne da mesma forma
+    answerIndex: 1
+    explanation: >-
+      O exclusivo ativa só um caminho, e o paralelo espera uma ficha de cada entrada. A execução dupla
+      acontece no erro inverso, quando se divide com paralelo e se reúne com exclusivo.
+  - id: piscina-ou-raia
+    prompt: >-
+      Compras e Financeiro são setores da mesma empresa e participam do mesmo processo, que troca
+      mensagens com um fornecedor. Como representar?
+    options:
+      - Uma piscina para os três participantes, cada um em uma raia
+      - Três piscinas, ligadas por fluxos de sequência
+      - Três raias em piscinas diferentes, sem mensagens
+      - Uma piscina com duas raias e outra piscina para o fornecedor
+    answerIndex: 3
+    explanation: >-
+      Setores que executam o mesmo processo ficam em raias. O fornecedor é outro participante, com
+      processo próprio, e se comunica por mensagens. Colocá-lo como raia sugeriria que a empresa
+      controla as atividades dele.
+  - id: borda-do-evento
+    prompt: Um círculo com linha dupla e um relógio dentro, entre duas tarefas, representa o quê?
+    options:
+      - Uma espera ligada ao tempo no meio do processo
+      - O início agendado de um novo processo
+      - Uma tarefa que tem prazo definido para terminar
+      - O fim do processo por tempo esgotado
+    answerIndex: 0
+    explanation: >-
+      A linha dupla indica evento intermediário, e o relógio, tempo. Colocado no fluxo entre duas
+      tarefas, ele segura a ficha até a data ou duração definida. O início teria borda fina. O prazo
+      de uma tarefa é indicado com o evento preso à borda dela.
+  - id: quantas-fichas
+    prompt: >-
+      Um gateway inclusivo tem três saídas, com as condições "tem bagagem", "pediu refeição" e "é
+      menor de idade". Uma pessoa adulta tem bagagem e pediu refeição. Quantos caminhos são
+      ativados?
+    options: ["Um", "Três", "Dois", "Nenhum"]
+    answerIndex: 2
+    explanation: >-
+      O inclusivo ativa todos os caminhos cuja condição é verdadeira, aqui dois. Um seria o
+      comportamento do exclusivo, e três, o do paralelo.
+  - id: tipo-de-tarefa
+    prompt: >-
+      Uma tarefa consulta o saldo do cliente em outro sistema da empresa, sem ação humana. Qual tipo
+      é o adequado?
+    options:
+      - Tarefa manual
+      - Tarefa de usuário
+      - Tarefa de serviço
+      - Subprocesso recolhido
+    answerIndex: 2
+    explanation: >-
+      A tarefa de serviço é executada por um sistema, sem pessoas. A de usuário exige alguém
+      trabalhando com apoio de um software, e a manual é feita sem esse apoio.
+code: []
+practice:
+  - id: modelar-matricula
+    title: Modelar uma inscrição em curso
+    prompt: |
+      Modele em BPMN, com uma tabela de elementos igual à do exemplo (Id, Elemento, Raia, Próximo), o processo da escola:
+
+      > "O candidato envia a inscrição pelo site. A secretaria confere os documentos. Se estiverem incompletos, avisa o candidato, e a inscrição é encerrada. Se estiverem completos, duas coisas acontecem ao mesmo tempo: a secretaria cria a matrícula no sistema e o financeiro emite o boleto. Quando as duas terminam, a secretaria envia a confirmação ao candidato."
+
+      Indique as piscinas, as raias e os fluxos de mensagem.
+
+      Exemplo de linha: `T1 | Tarefa de usuário: Conferir documentos | Secretaria | G1`.
+    hints:
+      - O candidato está fora da escola. Ele é uma raia ou outra piscina?
+      - A expressão "ao mesmo tempo" pede um gateway, e "quando as duas terminam" pede outro.
+      - Siga a ficha nos dois caminhos da decisão. Cada um deve chegar a um fim com nome próprio.
+    solution: |
+      Piscinas: **Escola**, com as raias Secretaria e Financeiro, e **Candidato**, caixa-preta.
+
+      | Id  | Elemento                                         | Raia       | Próximo               |
+      | --- | ------------------------------------------------ | ---------- | --------------------- |
+      | E1  | Início de mensagem: Inscrição recebida           | Secretaria | T1                    |
+      | T1  | Tarefa de usuário: Conferir documentos           | Secretaria | G1                    |
+      | G1  | Gateway exclusivo: Documentos completos?         | Secretaria | não: T2; sim: G2      |
+      | T2  | Tarefa de envio: Avisar pendência                | Secretaria | F1                    |
+      | F1  | Fim: Inscrição encerrada por pendência           | Secretaria |                       |
+      | G2  | Gateway paralelo (divide)                        | Secretaria | T3 e T4               |
+      | T3  | Tarefa de usuário: Criar matrícula               | Secretaria | G3                    |
+      | T4  | Tarefa de usuário: Emitir boleto                 | Financeiro | G3                    |
+      | G3  | Gateway paralelo (reúne)                         | Secretaria | T5                    |
+      | T5  | Tarefa de envio: Enviar confirmação              | Secretaria | F2                    |
+      | F2  | Fim: Matrícula confirmada                        | Secretaria |                       |
+
+      Fluxos de mensagem: Candidato → E1 (inscrição); T2 → Candidato (pendência); T5 → Candidato (confirmação).
+
+      Pontos de conferência:
+
+      - G2 e G3 são do mesmo tipo, portanto a confirmação sai uma única vez e só depois das duas tarefas.
+      - Nenhum fluxo de sequência toca a piscina do Candidato.
+      - Se a emissão do boleto for automática, T4 passa a ser tarefa de serviço. O relato não esclarece isso.
+  - id: corrigir-diagrama
+    title: Corrigir um diagrama com erros
+    prompt: |
+      O diagrama abaixo representa o empréstimo de equipamentos. Piscina 1: Empresa, com as raias Funcionário e TI. Piscina 2: Fornecedor.
+
+      | Id  | Elemento                                    | Onde        | Próximo                              |
+      | --- | ------------------------------------------- | ----------- | ------------------------------------ |
+      | E1  | Início: Pedido enviado                      | Funcionário | G1 (sequência)                       |
+      | G1  | Gateway exclusivo: Consultar estoque        | TI          | sim: T1; não: T2                     |
+      | T1  | Tarefa: Separar equipamento                 | TI          | G2 (sequência)                       |
+      | T2  | Tarefa: Encomendar equipamento              | TI          | T3 (sequência)                       |
+      | T3  | Tarefa: Enviar equipamento                  | Fornecedor  | G2 (sequência)                       |
+      | G2  | Gateway paralelo (reúne)                    | TI          | T4 (sequência)                       |
+      | T4  | Tarefa: Entregar equipamento                | TI          |                                      |
+
+      Encontre os quatro erros de notação ou de lógica, explique a consequência de cada um e escreva a versão corrigida.
+
+      Exemplo de resposta: "T9 está na raia errada; quem lê acredita que o setor X executa a tarefa".
+    hints:
+      - Leia o nome de G1. Ele é uma pergunta ou um trabalho?
+      - Quais setas passam de uma piscina para outra? Que tipo de conexão é permitido ali?
+      - Siga a ficha quando há estoque. O que G2 fica esperando?
+    solution: |
+      **Erros**
+
+      1. G1 executa trabalho ("Consultar estoque"). O gateway só encaminha. Falta uma tarefa antes dele.
+      2. Fluxos de sequência entram e saem da piscina Fornecedor (T2 → T3 e T3 → G2). Entre piscinas só há fluxo de mensagem.
+      3. G2 é paralelo, mas os caminhos vêm de um exclusivo. O processo trava, porque só uma ficha chega.
+      4. Falta o evento de fim depois de T4, e o resultado não tem nome.
+
+      **Versão corrigida**
+
+      | Id  | Elemento                                         | Raia        | Próximo          |
+      | --- | ------------------------------------------------ | ----------- | ---------------- |
+      | E1  | Início: Pedido enviado                           | Funcionário | T1               |
+      | T1  | Tarefa de usuário: Consultar estoque             | TI          | G1               |
+      | G1  | Gateway exclusivo: Há equipamento?               | TI          | sim: T2; não: T3 |
+      | T2  | Tarefa manual: Separar equipamento               | TI          | G2               |
+      | T3  | Tarefa de envio: Encomendar equipamento          | TI          | T4               |
+      | T4  | Tarefa de recebimento: Receber equipamento       | TI          | G2               |
+      | G2  | Gateway exclusivo (reúne)                        | TI          | T5               |
+      | T5  | Tarefa manual: Entregar equipamento              | TI          | F1               |
+      | F1  | Fim: Equipamento entregue                        | TI          |                  |
+
+      O Fornecedor vira uma piscina caixa-preta. Fluxos de mensagem: T3 → Fornecedor (encomenda) e Fornecedor → T4 (entrega).
