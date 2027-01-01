@@ -140,8 +140,8 @@ INSERT INTO equipamento (patrimonio, modelo_id, em_manutencao) VALUES
   (1001, 1, false), (1002, 1, false), (2001, 2, false), (3001, 3, true);
 
 INSERT INTO aluno (matricula, nome, email) VALUES
-  ('0101', 'Lia', 'lia@exemplo.com'),
-  ('0102', 'Téo', 'teo@exemplo.com');
+  ('0101', 'Lia', 'lia@example.com'),
+  ('0102', 'Téo', 'teo@example.com');
 
 INSERT INTO emprestimo (patrimonio, matricula, retirada, prazo, devolucao) VALUES
   (1001, '0101', '2026-05-04', '2026-05-06', '2026-05-06'),

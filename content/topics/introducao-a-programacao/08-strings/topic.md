@@ -21,7 +21,7 @@ references:
 
 ## Explicação
 
-Um site pede o e-mail da pessoa no cadastro e de novo na entrada. No cadastro, ela digitou `ana@exemplo.com`. Na entrada, o celular pôs uma maiúscula no início e um espaço no final. Para uma pessoa, é o mesmo e-mail. Para o Python, são textos diferentes, e a comparação com `==` resulta em `False`. Boa parte do trabalho com textos consiste em colocá-los em um formato previsível antes de usá-los.
+Um site pede o e-mail da pessoa no cadastro e de novo na entrada. No cadastro, ela digitou `ana@example.com`. Na entrada, o celular pôs uma maiúscula no início e um espaço no final. Para uma pessoa, é o mesmo e-mail. Para o Python, são textos diferentes, e a comparação com `==` resulta em `False`. Boa parte do trabalho com textos consiste em colocá-los em um formato previsível antes de usá-los.
 
 ### Uma sequência de caracteres
 
@@ -103,8 +103,8 @@ Na segunda linha, o texto `"ANA"` foi criado e descartado, porque ninguém o gua
 Os parênteses são necessários mesmo quando não há nada dentro deles, porque são eles que acionam o método. Quando um método devolve uma string, você pode chamar outro logo em seguida. A leitura é da esquerda para a direita, e isso resolve o problema do e-mail:
 
 ```python
-cadastrado = "ana@exemplo.com"
-digitado = "Ana@exemplo.com "
+cadastrado = "ana@example.com"
+digitado = "Ana@example.com "
 print(digitado == cadastrado)
 print(digitado.strip().lower() == cadastrado)
 ```

@@ -101,9 +101,9 @@ ALTER TABLE cliente DROP COLUMN celular;
 
 ```sql
 INSERT INTO cliente (id, nome, email) VALUES
-  (1, 'Ana', 'ana@exemplo.com'),
-  (2, 'Bento', 'bento@exemplo.com'),
-  (3, 'Cida', 'cida@exemplo.com');
+  (1, 'Ana', 'ana@example.com'),
+  (2, 'Bento', 'bento@example.com'),
+  (3, 'Cida', 'cida@example.com');
 
 INSERT INTO locacao (id, cliente_id, inicio, valor) VALUES
   (10, 1, '2026-05-02', 25.00),

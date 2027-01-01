@@ -36,7 +36,7 @@ public class Clinica {
         Agenda porEmail = new Agenda(new Email());
         Agenda porSms = new Agenda(new Sms());
 
-        porEmail.lembrar("ana@exemplo.com", "9h");
+        porEmail.lembrar("ana@example.com", "9h");
         porSms.lembrar("83 90000-0000", "10h");
     }
 }
@@ -75,7 +75,7 @@ class Agenda {
 Saída:
 
 ```text
-E-mail para ana@exemplo.com: Sua consulta é às 9h
+E-mail para ana@example.com: Sua consulta é às 9h
 SMS para 83 90000-0000: Sua consulta é às 10h
 ```
 

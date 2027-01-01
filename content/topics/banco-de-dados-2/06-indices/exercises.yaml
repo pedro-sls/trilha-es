@@ -54,9 +54,9 @@ quiz:
     prompt: >-
       Existe um índice em `lower(email)`. Qual condição pode usá-lo?
     options:
-      - email = 'ana@exemplo.com'
+      - email = 'ana@example.com'
       - upper(email) = 'ANA@EXEMPLO.COM'
-      - lower(email) = 'ana@exemplo.com'
+      - lower(email) = 'ana@example.com'
       - lower(nome) = 'ana'
     answerIndex: 2
     explanation: >-

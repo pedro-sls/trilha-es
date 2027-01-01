@@ -134,7 +134,7 @@ practice:
   - id: diagnosticar-servico
     title: Onde está o problema?
     prompt: |
-      Uma API deveria atender em `http://api.exemplo.com:8000`. O servidor tem o IP `192.0.2.10`. No servidor, `ss -tln` mostra (sem as colunas das filas):
+      Uma API deveria atender em `http://api.example.com:8000`. O servidor tem o IP `192.0.2.10`. No servidor, `ss -tln` mostra (sem as colunas das filas):
 
       ```text
       State   Local Address:Port   Peer Address:Port
@@ -176,7 +176,7 @@ practice:
 
       Ninguém respondeu, nem para recusar. Verifique, em ordem:
 
-      1. O nome `api.exemplo.com` aponta para `192.0.2.10`? Um registro antigo levaria a outra máquina.
+      1. O nome `api.example.com` aponta para `192.0.2.10`? Um registro antigo levaria a outra máquina.
       2. O firewall do servidor permite a porta 8000?
       3. Há um firewall do provedor ou da rede antes do servidor?
 

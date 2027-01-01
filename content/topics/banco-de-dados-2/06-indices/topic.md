@@ -39,7 +39,7 @@ CREATE TABLE pedido (
 INSERT INTO pedido
 SELECT n, n % 5000, DATE '2025-01-01' + n % 500,
        CASE WHEN n % 100 = 0 THEN 'aberto' ELSE 'entregue' END,
-       'Pessoa' || n || '@exemplo.com'
+       'Pessoa' || n || '@example.com'
 FROM generate_series(1, 200000) AS n;
 
 ANALYZE pedido;
@@ -116,7 +116,7 @@ A busca de e-mail sem diferenciar maiúsculas esconde a coluna em uma função. 
 
 ```sql
 CREATE INDEX pedido_email_minusculo ON pedido (lower(email));
-EXPLAIN SELECT id FROM pedido WHERE lower(email) = 'pessoa42@exemplo.com';
+EXPLAIN SELECT id FROM pedido WHERE lower(email) = 'pessoa42@example.com';
 ```
 
 A consulta precisa usar a **mesma** expressão do índice.

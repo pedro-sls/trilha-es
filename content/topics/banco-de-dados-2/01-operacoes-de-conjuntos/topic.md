@@ -39,14 +39,14 @@ CREATE TABLE boletim (
 );
 
 INSERT INTO cliente (id, email, cidade) VALUES
-  (1, 'ana@exemplo.com', 'Patos'),
-  (2, 'bento@exemplo.com', 'Sousa'),
-  (3, 'cida@exemplo.com', 'Patos');
+  (1, 'ana@example.com', 'Patos'),
+  (2, 'bento@example.com', 'Sousa'),
+  (3, 'cida@example.com', 'Patos');
 
 INSERT INTO boletim (email, origem) VALUES
-  ('ana@exemplo.com', 'site'),
-  ('davi@exemplo.com', 'evento'),
-  ('cida@exemplo.com', 'site');
+  ('ana@example.com', 'site'),
+  ('davi@example.com', 'evento'),
+  ('cida@example.com', 'site');
 ```
 
 ### UNION: tudo de um e tudo do outro
@@ -60,10 +60,10 @@ ORDER BY email;
 
 ```text
 email
-ana@exemplo.com
-bento@exemplo.com
-cida@exemplo.com
-davi@exemplo.com
+ana@example.com
+bento@example.com
+cida@example.com
+davi@example.com
 ```
 
 São 3 linhas de cada lado, mas o resultado tem 4. `UNION` elimina as repetições, tanto as que existem entre os dois lados quanto as que já existiam dentro de um deles.
@@ -94,8 +94,8 @@ ORDER BY email;
 
 ```text
 email
-ana@exemplo.com
-cida@exemplo.com
+ana@example.com
+cida@example.com
 ```
 
 ### EXCEPT: o que está no primeiro e não no segundo
@@ -108,7 +108,7 @@ SELECT email FROM cliente;
 
 ```text
 email
-davi@exemplo.com
+davi@example.com
 ```
 
 A ordem importa. Invertendo os lados, a pergunta vira "clientes que não recebem o boletim", e a resposta é Bento.
@@ -145,12 +145,12 @@ ORDER BY email, tipo;
 
 ```text
 email | tipo
-ana@exemplo.com | boletim
-ana@exemplo.com | cliente
-bento@exemplo.com | cliente
-cida@exemplo.com | boletim
-cida@exemplo.com | cliente
-davi@exemplo.com | boletim
+ana@example.com | boletim
+ana@example.com | cliente
+bento@example.com | cliente
+cida@example.com | boletim
+cida@example.com | cliente
+davi@example.com | boletim
 ```
 
 Com essa coluna, nem o `UNION` eliminaria a repetição de Ana: a comparação é da **linha inteira**, e as linhas são diferentes.
@@ -201,8 +201,8 @@ ORDER BY email;
 
 ```text
 email
-bento@exemplo.com
-davi@exemplo.com
+bento@example.com
+davi@example.com
 ```
 
 Resultado vazio significa que os dois lados têm o mesmo conjunto de linhas. Se puder haver linhas repetidas, compare também a quantidade.

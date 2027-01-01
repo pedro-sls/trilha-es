@@ -224,7 +224,7 @@ practice:
 
       ```json
       {
-        "type": "https://api.exemplo.com/erros/horario-ocupado",
+        "type": "https://api.example.com/erros/horario-ocupado",
         "title": "Horário ocupado",
         "status": 409,
         "detail": "A sala 12 já tem reserva entre 15:00 e 16:00."

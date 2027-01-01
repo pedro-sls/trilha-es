@@ -146,13 +146,13 @@ O `[...]` transforma a sequência em lista, para que você possa usar `map`.
 `replace` aceita uma regex. Com `g`, troca todas as ocorrências. No texto novo, `$1` e `$2` representam os grupos, e também é possível passar uma função:
 
 ```javascript
-console.log("(83) 3612-1200".replace(/\D/g, ""));
+console.log("(00) 1234-5678".replace(/\D/g, ""));
 console.log("58015435".replace(/^(\d{5})(\d{3})$/, "$1-$2"));
 console.log("custa 10 ou 25".replace(/\d+/g, (numero) => Number(numero) * 2));
 ```
 
 ```text
-8336121200
+0012345678
 58015-435
 custa 20 ou 50
 ```

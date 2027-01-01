@@ -50,7 +50,7 @@ quiz:
     options:
       - O e-mail de um cliente antigo, que já saiu
       - O e-mail de um colega, com o conhecimento dele
-      - Um e-mail inventado, como ana@exemplo.com
+      - Um e-mail inventado, como ana@example.com
       - Um e-mail real com o domínio trocado
     answerIndex: 2
     explanation: >-

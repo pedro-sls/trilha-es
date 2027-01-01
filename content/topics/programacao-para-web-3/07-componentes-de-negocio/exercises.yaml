@@ -191,7 +191,7 @@ practice:
               }
               faturaAtual.setStatus("PAGA");
               faturaAtual.setPagaEm(LocalDate.now());
-              new EmailSmtp("smtp.exemplo.com").enviar(faturaAtual.getEmail(), "Pagamento recebido");
+              new EmailSmtp("smtp.example.com").enviar(faturaAtual.getEmail(), "Pagamento recebido");
               faturas.save(faturaAtual);
           }
       }
