@@ -5,6 +5,10 @@ estimatedMinutes: 40
 requires:
   - educacao-ambiental-e-sustentabilidade/politica-nacional-e-conservacao
 references:
+  - author: INSTITUTO CHICO MENDES DE CONSERVAÇÃO DA BIODIVERSIDADE
+    title: Plano de manejo da Floresta Nacional da Restinga de Cabedelo
+    publisher: ICMBio
+    year: 2016
   - author: PHILIPPI JR., A.; PELICIONI, M. C. F.
     title: Educação ambiental e sustentabilidade
     publisher: Manole
