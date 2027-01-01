@@ -1,15 +1,28 @@
 import { createPythonRunner, type RunPython } from "./harness";
-import type { RunRequest, WorkerResponse } from "./protocol";
+import { serveWorker } from "../serve-worker";
 
 /** Copied from the `pyodide` package into `public/` before each build. */
 const PYODIDE_URL = "/pyodide/";
 
 /**
- * Exercises come from contributors and share the site's origin. These channels
- * would let them read the student's session, which Supabase broadcasts to tabs.
+ * Exercises come from contributors and share the site's origin. The channels
+ * would let them read the student's session, which Supabase broadcasts to tabs,
+ * and so would a new worker, where the channels exist again. The sockets would
+ * let them send it away. `fetch` stays: the policy limits it to this site.
  */
-function removeSharedChannels(): void {
-  for (const name of ["BroadcastChannel", "indexedDB", "caches"]) {
+const FORBIDDEN_GLOBALS = [
+  "BroadcastChannel",
+  "indexedDB",
+  "caches",
+  "Worker",
+  "SharedWorker",
+  "WebSocket",
+  "WebTransport",
+  "EventSource",
+];
+
+function removeForbiddenGlobals(): void {
+  for (const name of FORBIDDEN_GLOBALS) {
     for (let owner: object | null = self; owner; owner = Object.getPrototypeOf(owner)) {
       Reflect.deleteProperty(owner, name);
     }
@@ -17,7 +30,7 @@ function removeSharedChannels(): void {
 }
 
 async function load(): Promise<RunPython> {
-  removeSharedChannels();
+  removeForbiddenGlobals();
   // The bundler starts a classic worker, which Pyodide detects through
   // `importScripts` and refuses. Every chunk of this worker is loaded by now.
   Object.assign(self, {
@@ -32,19 +45,4 @@ async function load(): Promise<RunPython> {
   return createPythonRunner(await loadPyodide({ indexURL: PYODIDE_URL }));
 }
 
-const reply = (response: WorkerResponse) => self.postMessage(response);
-
-const runner = load();
-runner.then(
-  () => reply({ type: "ready" }),
-  () => reply({ type: "load-failed" }),
-);
-
-self.onmessage = async ({ data }: MessageEvent<RunRequest>) => {
-  try {
-    const run = await runner;
-    reply({ type: "done", report: run(data.source, data.tests) });
-  } catch {
-    reply({ type: "crashed" });
-  }
-};
+serveWorker(load());

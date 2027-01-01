@@ -35,7 +35,7 @@ function parseHeaderRules(source: string): HeaderRule[] {
     if (line.startsWith("/")) {
       rules.push({ prefix: line.trim().replace(/\*$/, ""), headers: [] });
     } else if (line.trim()) {
-      const separator = line.indexOf(":");
+      const separator = line.trim().startsWith("!") ? line.length : line.indexOf(":");
       rules
         .at(-1)
         ?.headers.push([
@@ -62,7 +62,11 @@ createServer(async (request, response) => {
   const file = await resolveFile(pathname);
   for (const rule of rules) {
     if (!pathname.startsWith(rule.prefix)) continue;
-    for (const [name, value] of rule.headers) response.appendHeader(name, value);
+    for (const [name, value] of rule.headers) {
+      // `! Name` drops what earlier rules added.
+      if (name.startsWith("!")) response.removeHeader(name.slice(1).trim());
+      else response.appendHeader(name, value);
+    }
   }
   const served = file ?? path.join(root, "404.html");
   response.statusCode = file ? 200 : 404;

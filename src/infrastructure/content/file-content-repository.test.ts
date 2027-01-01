@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { stringify } from "yaml";
+import { buildSearchDocuments } from "@/application/search";
 import { ContentError } from "./content-error";
 import { FileContentRepository } from "./file-content-repository";
 
@@ -59,6 +60,7 @@ interface TopicFiles {
   body?: string;
   quiz?: object[];
   code?: object[];
+  practice?: object[];
 }
 
 async function writeTopic(folder = FOLDER, files: TopicFiles = {}) {
@@ -74,26 +76,36 @@ async function writeTopic(folder = FOLDER, files: TopicFiles = {}) {
   );
   await write(
     `${folder}/exercises.yaml`,
-    stringify({ quiz: files.quiz ?? [QUESTION], code: files.code ?? [EXERCISE] }),
+    stringify({
+      quiz: files.quiz ?? [QUESTION],
+      code: files.code ?? [EXERCISE],
+      ...(files.practice && { practice: files.practice }),
+    }),
   );
 }
 
 const repository = () => new FileContentRepository(root);
 
+/** Reads every topic, as the build does. */
+async function loadEverything() {
+  const content = repository();
+  for (const { disciplineSlug, slug } of await content.listTopics()) {
+    await content.findTopic(disciplineSlug, slug);
+  }
+}
+
 async function expectContentError(file: string, field: string, reason?: RegExp) {
-  const error = await repository()
-    .listTopics()
-    .then(
-      () => undefined,
-      (thrown: unknown) => thrown,
-    );
+  const error = await loadEverything().then(
+    () => undefined,
+    (thrown: unknown) => thrown,
+  );
   expect(error).toBeInstanceOf(ContentError);
   expect(error).toMatchObject({ file: `content/${file}`, field });
   if (reason) expect((error as ContentError).message).toMatch(reason);
 }
 
 async function renderExplanation(markdown: string) {
-  await writeTopic(FOLDER, { body: BODY.replace("Texto.", markdown) });
+  await writeTopic(FOLDER, { body: BODY.replace("Texto.", () => markdown) });
   const topic = await repository().findTopic("programacao", "variaveis");
   return topic!.explanation;
 }
@@ -137,7 +149,8 @@ describe("FileContentRepository", () => {
       commonMistakes: "<p>Erro.</p>",
       industryUse: "<p>Uso.</p>",
       quiz: [QUESTION],
-      codeExercises: [EXERCISE],
+      codeExercises: [{ ...EXERCISE, language: "python" }],
+      practice: [],
     });
     expect(await repository().findTopic("programacao", "nada")).toBeUndefined();
   });
@@ -197,6 +210,25 @@ describe("FileContentRepository", () => {
 });
 
 describe("content validation", () => {
+  it("leaves topic texts unread until they are requested", async () => {
+    await writeTopic();
+    await writeTopic("topics/programacao/02-lacos", { body: "sem seções" });
+
+    const content = repository();
+
+    expect(await content.listTopics()).toHaveLength(2);
+    await expect(content.findTopic("programacao", "variaveis")).resolves.toBeDefined();
+    await expect(content.findTopic("programacao", "lacos")).rejects.toThrow(
+      "content/topics/programacao/02-lacos/topic.md",
+    );
+  });
+
+  it("stops the search index, built before the site, on a broken topic", async () => {
+    await writeTopic(FOLDER, { quiz: [{ ...QUESTION, answerIndex: 9 }] });
+
+    await expect(buildSearchDocuments(repository())).rejects.toThrow(ContentError);
+  });
+
   it.each(["variaveis", "1-variaveis", "01_variaveis", "01-Variaveis"])(
     "rejects the folder %s",
     async (name) => {
@@ -330,5 +362,159 @@ describe("content validation", () => {
     await write("curriculum.json", JSON.stringify({ ...CURRICULUM, disciplines }));
 
     await expectContentError("curriculum.json", "disciplines");
+  });
+});
+
+const PRACTICE = {
+  id: "derivada",
+  title: "Derivada",
+  prompt: "Derive:\n\n$$\nf(x) = x^2\n$$\n\n| a |\n| - |\n| 1 |\n",
+  hints: ["Use $$x^n$$.", "Regra da `potência`."],
+  solution: "1. $$f'(x) = 2x$$\n",
+};
+
+async function loadTopic(files: TopicFiles) {
+  await writeTopic(FOLDER, files);
+  const topic = await repository().findTopic("programacao", "variaveis");
+  return topic!;
+}
+
+async function expectRenderError(files: TopicFiles, file: string, field: string) {
+  await expect(loadTopic(files)).rejects.toMatchObject({
+    file: `content/${FOLDER}/${file}`,
+    field,
+    message: expect.stringContaining("fórmula inválida"),
+  });
+}
+
+describe("formulas", () => {
+  it("renders inline and block formulas as MathML", async () => {
+    const html = await renderExplanation(
+      "A área é $$A = \\pi r^2$$.\n\n$$\n\\sum_{i=1}^{n} i\n$$",
+    );
+
+    expect(html).toContain("<mi>π</mi>");
+    expect(html.match(/<math /g)).toHaveLength(2);
+    expect(html.match(/display="block"/g)).toHaveLength(1);
+    expect(html).toMatch(
+      /<span class="math-scroll" tabindex="0"[^>]*><span class="katex"><math/,
+    );
+    expect(html).not.toMatch(/katex-html|style=|<link/);
+  });
+
+  it("keeps a single dollar and code blocks as text", async () => {
+    const html = await renderExplanation("Custa R$ 10 ou R$ 20, e `$$` é o PID.");
+
+    expect(html).not.toContain("<math");
+    expect(html).toContain("R$ 10 ou R$ 20");
+    expect(html).toContain("<code>$$</code>");
+  });
+
+  it.each([
+    ["an unknown command", "$$\\nada{x}$$"],
+    ["a link", "$$\\href{javascript:alert(1)}{x}$$"],
+    ["a url", "$$\\url{https://example.com}$$"],
+    ["an HTML attribute", "$$\\htmlData{onclick=alert(1)}{x}$$"],
+    ["a class", "$$\\htmlClass{x}{y}$$"],
+    ["an image", "$$\\includegraphics{https://example.com/a.png}$$"],
+    ["a link behind a macro", "$$\\def\\a{\\href{https://example.com}{x}}\\a$$"],
+    ["a recursive macro", "$$\\def\\a{\\a}\\a$$"],
+    ["a missing delimiter", "o valor $$x + 1"],
+  ])("stops the build on %s", async (_, formula) => {
+    await expectRenderError(
+      { body: BODY.replace("Erro.", () => formula) },
+      "topic.md",
+      "Erros comuns",
+    );
+  });
+
+  it("cannot be used to inject HTML", async () => {
+    const html = await renderExplanation("$$\\text{<img src=x onerror=alert(1)>}$$");
+
+    expect(html).not.toContain("<img");
+  });
+});
+
+describe("exercise texts", () => {
+  it("become inline HTML with code and formulas, everything else escaped", async () => {
+    const prompt = '<b>"a" & `x<y`</b> vale $$x^2$$ por R$ 5';
+    const topic = await loadTopic({ quiz: [{ ...QUESTION, prompt }] });
+
+    const html = topic.quiz[0].prompt;
+    expect(html).toContain(
+      '&lt;b&gt;&quot;a&quot; &amp; <code class="inline-code">x&lt;y</code>&lt;/b&gt; vale <span class="katex"><math',
+    );
+    expect(html).toContain("por R$ 5");
+    expect(html).not.toContain("<p>");
+  });
+
+  it("render practice statements and solutions as markdown", async () => {
+    const [practice] = (await loadTopic({ practice: [PRACTICE] })).practice;
+
+    expect(practice.prompt).toContain('display="block"');
+    expect(practice.prompt).toContain('class="table-scroll"');
+    expect(practice.solution).toContain("<ol>");
+    expect(practice.hints[1]).toBe(
+      'Regra da <code class="inline-code">potência</code>.',
+    );
+  });
+
+  it.each([
+    [{ quiz: [{ ...QUESTION, options: ["1", "$$\\x$$"] }] }, "quiz[0].options[1]"],
+    [{ code: [{ ...EXERCISE, hints: ["a", "$$x"] }] }, "code[0].hints[1]"],
+    [
+      { practice: [{ ...PRACTICE, solution: "$$\\frac{1}$$" }] },
+      "practice[0].solution",
+    ],
+  ])("point at the field with a broken formula %#", async (files, field) => {
+    await expectRenderError(files, "exercises.yaml", field);
+  });
+});
+
+describe("code exercise languages", () => {
+  const assertion = { kind: "assertion", name: "teste", code: "check(true)" };
+  const output = { kind: "output", name: "teste", expectedOutput: "1" };
+  const sql = { ...EXERCISE, language: "sql", setup: "CREATE TABLE t (a);" };
+
+  it.each([
+    {
+      ...EXERCISE,
+      language: "javascript",
+      tests: [output, { ...assertion, name: "b" }],
+    },
+    { ...EXERCISE, language: "html", tests: [assertion] },
+    { ...sql, tests: [{ ...output, query: "SELECT a FROM t" }] },
+  ])("accepts $language and defaults stdin", async (exercise) => {
+    const [loaded] = (await loadTopic({ code: [exercise] })).codeExercises;
+
+    expect(loaded.language).toBe(exercise.language);
+    expect(loaded.tests[0].stdin).toEqual([]);
+  });
+
+  it.each([
+    [{ ...EXERCISE, language: "ruby" }, "language"],
+    [{ ...sql, setup: undefined, tests: [output] }, "setup"],
+    [{ ...EXERCISE, setup: "SELECT 1" }, "setup"],
+    [{ ...EXERCISE, language: "html", tests: [output] }, "tests[0].kind"],
+    [{ ...sql, tests: [assertion] }, "tests[0].kind"],
+    [{ ...EXERCISE, tests: [{ ...output, query: "SELECT 1" }] }, "tests[0].query"],
+    [
+      { ...EXERCISE, language: "javascript", tests: [{ ...output, stdin: ["1"] }] },
+      "tests[0].stdin",
+    ],
+  ])("rejects a language rule violation %#", async (exercise, field) => {
+    await writeTopic(FOLDER, { code: [exercise] });
+
+    await expectContentError(`${FOLDER}/exercises.yaml`, `code[0].${field}`);
+  });
+
+  it.each([
+    [{ practice: [{ ...PRACTICE, hints: ["só uma"] }] }, "practice[0].hints"],
+    [{ practice: [{ ...PRACTICE, hints: ["a", "a"] }] }, "practice[0].hints"],
+    [{ practice: [{ ...PRACTICE, id: QUESTION.id }] }, "practice[0].id"],
+  ])("rejects invalid practice %#", async (files, field) => {
+    await writeTopic(FOLDER, files);
+
+    await expectContentError(`${FOLDER}/exercises.yaml`, field);
   });
 });

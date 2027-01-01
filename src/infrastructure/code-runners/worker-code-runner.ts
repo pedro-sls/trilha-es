@@ -1,67 +1,49 @@
-import type { CodeRunner, CodeRunReport } from "@/application/ports";
-import type { CodeTest } from "@/domain/topic";
+import type { CodeRunner, CodeRunReport, CodeRunRequest } from "@/application/ports";
 import type { RunRequest, WorkerResponse } from "./protocol";
+import { failureReport, loadError, RUNNER_ERRORS } from "./report";
+import { RunQueue } from "./run-queue";
 
-export type PythonWorker = Pick<
+export type RunnerWorker = Pick<
   Worker,
   "postMessage" | "terminate" | "onmessage" | "onerror"
 >;
 
 export interface TimeLimits {
-  /** Downloading and starting Python, only paid by the first run. */
+  /** Downloading and starting the runtime, only paid by the first run. */
   readonly loadMs: number;
   readonly runMs: number;
 }
 
 const DEFAULT_LIMITS: TimeLimits = { loadMs: 120_000, runMs: 10_000 };
 
-export const RUNNER_ERRORS = {
-  load: "Não foi possível carregar o Python. Verifique sua conexão e tente de novo.",
-  timeout: "O código demorou demais e foi interrompido. Há um laço que nunca termina?",
-  crash:
-    "O Python parou de forma inesperada. Há uma recursão ou uma lista grande demais?",
-  cancelled: "Execução cancelada.",
-} as const;
-
 type Answer = WorkerResponse | { readonly type: "timeout" | "cancelled" };
 
-function failure(tests: readonly CodeTest[], error: string): CodeRunReport {
-  return {
-    output: "",
-    error,
-    results: tests.map(({ name }) => ({ name, passed: false, message: error })),
-  };
-}
-
 /**
- * Runs Python in a worker, which is the only way to stop an endless loop: the
+ * Runs code in a worker, which is the only way to stop an endless loop: the
  * worker is terminated and a new one is started on the next run.
  */
-export class PyodideCodeRunner implements CodeRunner {
-  private worker: PythonWorker | null = null;
+export class WorkerCodeRunner implements CodeRunner {
+  private worker: RunnerWorker | null = null;
   private cancelWait: (() => void) | null = null;
-  private queue: Promise<unknown> = Promise.resolve();
-  /** Grows on `dispose`, to drop the runs requested before it. */
-  private generation = 0;
+  private readonly queue = new RunQueue();
 
   constructor(
-    private readonly createWorker: () => PythonWorker,
+    /** Shown when it cannot be loaded, such as "Python". */
+    private readonly runtime: string,
+    private readonly createWorker: () => RunnerWorker,
     private readonly limits: TimeLimits = DEFAULT_LIMITS,
   ) {}
 
-  run(source: string, tests: readonly CodeTest[]): Promise<CodeRunReport> {
-    const generation = this.generation;
-    const report = this.queue.then(() =>
-      generation === this.generation
-        ? this.execute({ source, tests })
-        : failure(tests, RUNNER_ERRORS.cancelled),
+  run(source: string, { tests, setup }: CodeRunRequest): Promise<CodeRunReport> {
+    return this.queue.add((isCancelled) =>
+      isCancelled()
+        ? failureReport(tests, RUNNER_ERRORS.cancelled)
+        : this.execute({ source, tests, setup }),
     );
-    this.queue = report;
-    return report;
   }
 
   dispose(): void {
-    this.generation += 1;
+    this.queue.cancel();
     this.cancelWait?.();
     this.stop();
   }
@@ -72,7 +54,7 @@ export class PyodideCodeRunner implements CodeRunner {
         this.worker = this.createWorker();
         const loaded = await this.answer(this.worker, this.limits.loadMs);
         if (loaded.type !== "ready") {
-          return this.abort(request, loaded, RUNNER_ERRORS.load);
+          return this.abort(request, loaded, loadError(this.runtime));
         }
       }
       const answer = this.answer(this.worker, this.limits.runMs);
@@ -82,20 +64,21 @@ export class PyodideCodeRunner implements CodeRunner {
       const error =
         result.type === "timeout" ? RUNNER_ERRORS.timeout : RUNNER_ERRORS.crash;
       return this.abort(request, result, error);
-    } catch {
+    } catch (error) {
       // The worker could not even be created or reached.
+      console.error("Could not start the code runner", error);
       this.stop();
-      return failure(request.tests, RUNNER_ERRORS.load);
+      return failureReport(request.tests, loadError(this.runtime));
     }
   }
 
   private abort(request: RunRequest, answer: Answer, error: string): CodeRunReport {
     this.stop();
     const cancelled = answer.type === "cancelled";
-    return failure(request.tests, cancelled ? RUNNER_ERRORS.cancelled : error);
+    return failureReport(request.tests, cancelled ? RUNNER_ERRORS.cancelled : error);
   }
 
-  private answer(worker: PythonWorker, limitMs: number): Promise<Answer> {
+  private answer(worker: RunnerWorker, limitMs: number): Promise<Answer> {
     return new Promise((resolve) => {
       const settle = (answer: Answer) => {
         clearTimeout(timer);
@@ -105,7 +88,10 @@ export class PyodideCodeRunner implements CodeRunner {
       const timer = setTimeout(() => settle({ type: "timeout" }), limitMs);
       this.cancelWait = () => settle({ type: "cancelled" });
       worker.onmessage = ({ data }: MessageEvent<WorkerResponse>) => settle(data);
-      worker.onerror = () => settle({ type: "crashed" });
+      worker.onerror = (event) => {
+        console.error("The code runner worker failed", event);
+        settle({ type: "crashed" });
+      };
     });
   }
 

@@ -48,10 +48,14 @@ export async function buildSearchDocuments(
   const curriculum = await repository.getCurriculum();
   const topics = await repository.listTopics();
 
-  return Promise.all([
-    ...curriculum.disciplines.map((item) => disciplineDocument(repository, item)),
-    ...topics.map((item) => topicDocument(repository, curriculum, item)),
-  ]);
+  const documents = await Promise.all(
+    curriculum.disciplines.map((item) => disciplineDocument(repository, item)),
+  );
+  // One topic at a time: holding hundreds of them at once costs too much memory.
+  for (const topic of topics) {
+    documents.push(await topicDocument(repository, curriculum, topic));
+  }
+  return documents;
 }
 
 async function disciplineDocument(
@@ -86,11 +90,24 @@ async function topicDocument(
   };
 }
 
+const NAMED_ENTITIES: Record<string, string> = {
+  lt: "<",
+  gt: ">",
+  amp: "&",
+  quot: '"',
+};
+
 /** Only meant for our own rendered HTML, to feed the index; not a sanitizer. */
 function toPlainText(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, "")
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/\s+/g, " ")
-    .trim();
+  return (
+    html
+      // MathML carries the LaTeX source too; indexing both would repeat formulas.
+      .replace(/<annotation[^>]*>[\s\S]*?<\/annotation>/g, "")
+      .replace(/<[^>]*>/g, "")
+      .replace(/&(?:#x([0-9a-f]+)|(lt|gt|amp|quot));/gi, (_, hex, name) =>
+        hex ? String.fromCodePoint(parseInt(hex, 16)) : NAMED_ENTITIES[name],
+      )
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }

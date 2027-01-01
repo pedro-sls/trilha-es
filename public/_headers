@@ -11,3 +11,9 @@
 
 /pyodide/*
   Cache-Control: public, max-age=86400
+
+# Where exercise code runs. Its own policy replaces the site's: it may evaluate
+# code, but has no network, and is isolated even when opened directly.
+/sandbox/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts

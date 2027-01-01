@@ -2,7 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import type { QuizQuestion } from "@/domain/topic";
-import { RichText } from "../ui/rich-text";
+import { InlineHtml } from "../ui/inline-html";
+
+/** Names the option even where the browser gives a formula no accessible name. */
+function letterOf(index: number): string {
+  return `${String.fromCharCode("a".charCodeAt(0) + index)})`;
+}
 
 function Question({ question, number }: { question: QuizQuestion; number: number }) {
   const [choice, setChoice] = useState<number | null>(null);
@@ -18,7 +23,7 @@ function Question({ question, number }: { question: QuizQuestion; number: number
     <form onSubmit={check} className="panel p-4">
       <fieldset>
         <legend className="font-semibold">
-          {number}. <RichText text={question.prompt} />
+          {number}. <InlineHtml html={question.prompt} />
         </legend>
         <div className="mt-3 flex flex-col gap-1">
           {question.options.map((option, index) => (
@@ -37,7 +42,8 @@ function Question({ question, number }: { question: QuizQuestion; number: number
                 }}
               />
               <span>
-                <RichText text={option} />
+                <span className="font-semibold">{letterOf(index)}</span>{" "}
+                <InlineHtml html={option} />
               </span>
             </label>
           ))}
@@ -53,7 +59,7 @@ function Question({ question, number }: { question: QuizQuestion; number: number
           >
             <strong>{correct ? "✓ Correto. " : "✗ Ainda não. "}</strong>
             {correct ? (
-              <RichText text={question.explanation} />
+              <InlineHtml html={question.explanation} />
             ) : (
               "Releia o enunciado e tente outra opção."
             )}

@@ -55,12 +55,14 @@ describe("buildSearchDocuments", () => {
     const topic: Topic = {
       ...summary,
       sourcePath: "content/topics/prog/01-lacos/topic.md",
-      explanation: '<p>a &#x3C; b <span style="x">ok</span></p>' as SafeHtml,
+      explanation:
+        '<p>a &#x3C; b <span style="x">ok</span> <math><semantics><mi>x</mi><annotation encoding="application/x-tex">\\chi</annotation></semantics></math> &lt; y</p>' as SafeHtml,
       commonMistakes: "<p>erro</p>" as SafeHtml,
       industryUse: "<p>uso</p>" as SafeHtml,
       references: [],
       quiz: [],
       codeExercises: [],
+      practice: [],
     };
     const repository: ContentRepository = {
       getCurriculum: async () =>
@@ -99,7 +101,7 @@ describe("buildSearchDocuments", () => {
         title: "Laços",
         kind: "topic",
         disciplineName: "Programação",
-        text: "Repetir. a < b ok erro uso",
+        text: "Repetir. a < b ok x < y erro uso",
       },
     ]);
   });

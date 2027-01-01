@@ -1,11 +1,15 @@
 import { ProgressService, type AccountServices } from "@/application/progress-service";
 import type { CodeRunner } from "@/application/ports";
+import type { CodeLanguage } from "@/domain/topic";
 import { SupabaseAuthGateway } from "@/infrastructure/auth/supabase-auth-gateway";
 import { createSupabaseClient } from "@/infrastructure/auth/supabase-client";
 import { LocalStorageProgressRepository } from "@/infrastructure/progress/local-storage-progress-repository";
 import { SupabaseProgressRepository } from "@/infrastructure/progress/supabase-progress-repository";
-import { createPythonWorker } from "@/infrastructure/python/create-python-worker";
-import { PyodideCodeRunner } from "@/infrastructure/python/pyodide-code-runner";
+import { createPythonWorker } from "@/infrastructure/code-runners/python/create-python-worker";
+import { SandboxCodeRunner } from "@/infrastructure/code-runners/sandbox/sandbox-code-runner";
+import { openSandbox } from "@/infrastructure/code-runners/sandbox/sandbox-frame";
+import { createSqlWorker } from "@/infrastructure/code-runners/sql/create-sql-worker";
+import { WorkerCodeRunner } from "@/infrastructure/code-runners/worker-code-runner";
 
 /** Without both variables the site works, only without accounts. */
 function createAccountServices(): AccountServices | null {
@@ -38,6 +42,16 @@ export function getProgressService(): ProgressService {
   return progressService;
 }
 
-export function createCodeRunner(): CodeRunner {
-  return new PyodideCodeRunner(createPythonWorker);
+/** Each runtime is only downloaded when its first exercise runs. */
+const RUNNERS: Readonly<Record<CodeLanguage, () => CodeRunner>> = {
+  python: () => new WorkerCodeRunner("Python", createPythonWorker),
+  sql: () => new WorkerCodeRunner("SQLite", createSqlWorker),
+  javascript: () => new SandboxCodeRunner("javascript", openSandbox),
+  html: () => new SandboxCodeRunner("html", openSandbox),
+};
+
+export function createCodeRunner(language: CodeLanguage): CodeRunner {
+  return RUNNERS[language]();
 }
+
+export { showHtmlPreview } from "@/infrastructure/code-runners/sandbox/sandbox-frame";

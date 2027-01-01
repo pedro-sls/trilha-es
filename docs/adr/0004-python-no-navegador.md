@@ -1,6 +1,6 @@
 # 0004. Python no navegador com Pyodide em Web Worker
 
-- Status: Aceita
+- Status: Aceita; complementada pela [0006](0006-javascript-html-e-sql-no-navegador.md)
 - Data: 2026-12-31
 
 ## Contexto

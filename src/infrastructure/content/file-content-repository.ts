@@ -12,19 +12,25 @@ import {
 import {
   assertValidRequirements,
   loadDisciplineTopics,
-  type TopicSource,
-} from "./load-topics";
-import { renderMarkdown } from "./markdown";
+  type TopicEntry,
+} from "./topic-index";
+import { loadTopic } from "./load-topic";
+import { renderTopic } from "./render-topic";
 import { curriculumSchema, planSchema } from "./schemas";
 
+/** Everything cheap to read; topic texts stay on disk until asked for. */
 interface Catalog {
   readonly curriculum: Curriculum;
   readonly plans: ReadonlyMap<string, DisciplinePlan>;
   /** In curriculum order, then topic order. */
-  readonly topics: ReadonlyMap<string, TopicSource>;
+  readonly topics: ReadonlyMap<string, TopicEntry>;
 }
 
-/** Reads the `content/` directory, validating all of it on first access. */
+/**
+ * Reads the `content/` directory. The curriculum, plans and topic headers are
+ * validated on first access; the rest of a topic only when it is requested. The
+ * build requests every topic, so any content error still stops it.
+ */
 export class FileContentRepository implements ContentRepository {
   private catalog?: Promise<Catalog>;
 
@@ -47,18 +53,8 @@ export class FileContentRepository implements ContentRepository {
 
   async findTopic(disciplineSlug: string, slug: string): Promise<Topic | undefined> {
     const { topics } = await this.load();
-    const source = topics.get(topicId(disciplineSlug, slug));
-    if (!source) return undefined;
-
-    const { explanation, commonMistakes, industryUse } = source.sections;
-    return {
-      ...source.summary,
-      ...source.details,
-      sourcePath: source.file,
-      explanation: await renderMarkdown(explanation),
-      commonMistakes: await renderMarkdown(commonMistakes),
-      industryUse: await renderMarkdown(industryUse),
-    };
+    const entry = topics.get(topicId(disciplineSlug, slug));
+    return entry && renderTopic(await loadTopic(entry));
   }
 
   private load(): Promise<Catalog> {

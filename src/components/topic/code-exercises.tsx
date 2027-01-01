@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CodeRunner } from "@/application/ports";
 import { createCodeRunner } from "@/composition/browser";
-import type { CodeExercise, TopicId } from "@/domain/topic";
+import type { CodeExercise, CodeLanguage, TopicId } from "@/domain/topic";
 import { CodeExerciseCard } from "./code-exercise";
 
 interface CodeExercisesProps {
@@ -11,19 +11,23 @@ interface CodeExercisesProps {
   readonly exercises: readonly CodeExercise[];
 }
 
-/** All exercises of the page share one Python runtime, which is costly to start. */
+/** Exercises in the same language share one runtime, which can be costly to start. */
 export function CodeExercises({ topicId, exercises }: CodeExercisesProps) {
-  const runner = useRef<CodeRunner | null>(null);
+  const runners = useRef(new Map<CodeLanguage, CodeRunner>());
   const [busy, setBusy] = useState(false);
-  const getRunner = useCallback(() => (runner.current ??= createCodeRunner()), []);
+  const getRunner = useCallback((language: CodeLanguage) => {
+    const runner = runners.current.get(language) ?? createCodeRunner(language);
+    runners.current.set(language, runner);
+    return runner;
+  }, []);
 
-  useEffect(
-    () => () => {
-      runner.current?.dispose();
-      runner.current = null;
-    },
-    [],
-  );
+  useEffect(() => {
+    const started = runners.current;
+    return () => {
+      started.forEach((runner) => runner.dispose());
+      started.clear();
+    };
+  }, []);
 
   return (
     <div className="flex flex-col gap-4">

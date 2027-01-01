@@ -4,15 +4,20 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CodeRunReport } from "@/application/ports";
-import type { CodeExercise } from "@/domain/topic";
+import type { CodeExercise, InlineHtml } from "@/domain/topic";
 import { createFakeProgressService } from "../testing/fake-progress-service";
 import { CodeExercises } from "./code-exercises";
 
 const service = createFakeProgressService();
+const showHtmlPreview = vi.fn<(container: HTMLElement, source: string) => () => void>(
+  () => () => {},
+);
 const runner = { run: vi.fn<() => Promise<CodeRunReport>>(), dispose: vi.fn() };
 vi.mock("@/composition/browser", () => ({
   getProgressService: () => service,
   createCodeRunner: () => runner,
+  showHtmlPreview: (container: HTMLElement, source: string) =>
+    showHtmlPreview(container, source),
 }));
 vi.mock("./code-editor", () => ({
   default: (props: {
@@ -30,17 +35,19 @@ vi.mock("./code-editor", () => ({
 
 const exercise: CodeExercise = {
   id: "soma",
+  language: "python",
   title: "Soma",
-  prompt: "Some os números.",
+  prompt: "Some os números." as InlineHtml,
   starterCode: "total = 0",
-  hints: ["Primeira pista", "Segunda pista"],
+  hints: ["Primeira pista", "Segunda pista"] as InlineHtml[],
   solution: "print(1 + 2)",
-  solutionExplanation: "Basta somar.",
+  solutionExplanation: "Basta somar." as InlineHtml,
   tests: [{ kind: "output", name: "soma", stdin: [], expectedOutput: "3" }],
 };
 
-async function openExercise() {
-  const view = render(<CodeExercises topicId="intro/soma" exercises={[exercise]} />);
+async function openExercise(overrides: Partial<CodeExercise> = {}) {
+  const exercises = [{ ...exercise, ...overrides }];
+  const view = render(<CodeExercises topicId="intro/soma" exercises={exercises} />);
   await userEvent.click(screen.getByRole("button", { name: "Resolver no navegador" }));
   await screen.findByRole("textbox", { name: "Código de Soma" });
   return view;
@@ -117,6 +124,27 @@ describe("code exercise", () => {
     await click("Resetar código");
 
     expect(await screen.findByRole("textbox")).toHaveValue("total = 0");
+  });
+
+  it("shows the tables of an SQL exercise before the editor is opened", () => {
+    const sql = { ...exercise, language: "sql" as const, setup: "CREATE TABLE t (a);" };
+
+    render(<CodeExercises topicId="banco/select" exercises={[sql]} />);
+
+    expect(screen.getByText("Tabelas e dados deste exercício")).toBeInTheDocument();
+    expect(screen.getByText("CREATE TABLE t (a);")).toBeInTheDocument();
+  });
+
+  it("previews an HTML page on opening and on each run, never while typing", async () => {
+    runner.run.mockResolvedValue({ output: "", results: [] });
+    await openExercise({ language: "html", starterCode: "<h1>Oi</h1>" });
+    const shown = () => showHtmlPreview.mock.calls.map(([, source]) => source);
+
+    await userEvent.type(screen.getByRole("textbox"), "!");
+    expect(shown()).toEqual(["<h1>Oi</h1>"]);
+    await click("Executar");
+
+    expect(shown()).toEqual(["<h1>Oi</h1>", "<h1>Oi</h1>!"]);
   });
 
   it("frees the Python runtime when the student leaves", async () => {

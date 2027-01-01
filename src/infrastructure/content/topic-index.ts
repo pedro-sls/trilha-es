@@ -1,11 +1,15 @@
 import {
-  exerciseItem,
   isProgressItemId,
   MAX_PROGRESS_ITEM_LENGTH,
   SLUG_PATTERN,
   topicItem,
 } from "@/domain/progress";
-import { topicId, type Topic, type TopicId, type TopicSummary } from "@/domain/topic";
+import {
+  topicId,
+  type BookReference,
+  type TopicId,
+  type TopicSummary,
+} from "@/domain/topic";
 import { ContentError } from "./content-error";
 import {
   displayPath,
@@ -15,28 +19,25 @@ import {
   validate,
   type ContentFile,
 } from "./documents";
-import { parseMarkdown } from "./markdown";
-import { exercisesSchema, frontmatterSchema } from "./schemas";
-import { splitSections, type Sections } from "./sections";
+import { frontmatterSchema } from "./schemas";
 
 const FOLDER = new RegExp(`^(\\d{2})-(${SLUG_PATTERN})$`);
-const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
+export const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
 
-/** A validated topic whose markdown has not been rendered yet. */
-export interface TopicSource {
+/** What the index knows about a topic without reading its texts. */
+export interface TopicEntry {
   readonly summary: TopicSummary;
-  readonly file: string;
-  readonly sections: Sections;
-  readonly details: Pick<Topic, "references" | "quiz" | "codeExercises">;
+  readonly references: readonly BookReference[];
+  readonly folder: ContentFile;
 }
 
 /** Loads `topics/<discipline>/`, ordered by folder number. */
 export async function loadDisciplineTopics(
   root: string,
   disciplineSlug: string,
-): Promise<TopicSource[]> {
+): Promise<TopicEntry[]> {
   const directory = { root, path: `topics/${disciplineSlug}` };
-  const topics: TopicSource[] = [];
+  const topics: TopicEntry[] = [];
 
   for (const entry of await listEntries(directory)) {
     const folder = { root, path: `${directory.path}/${entry.name}` };
@@ -50,14 +51,14 @@ export async function loadDisciplineTopics(
     }
     const [, order, slug] = match;
     assertNewTopic(folder, topics, Number(order), slug);
-    topics.push(await loadTopic(folder, disciplineSlug, Number(order), slug));
+    topics.push(await indexTopic(folder, disciplineSlug, Number(order), slug));
   }
   return topics;
 }
 
 function assertNewTopic(
   folder: ContentFile,
-  topics: readonly TopicSource[],
+  topics: readonly TopicEntry[],
   order: number,
   slug: string,
 ): void {
@@ -69,12 +70,12 @@ function assertNewTopic(
   }
 }
 
-async function loadTopic(
+async function indexTopic(
   folder: ContentFile,
   disciplineSlug: string,
   order: number,
   slug: string,
-): Promise<TopicSource> {
+): Promise<TopicEntry> {
   const textFile = { root: folder.root, path: `${folder.path}/topic.md` };
   const source = await readText(textFile);
   const match = FRONTMATTER.exec(source);
@@ -86,57 +87,40 @@ async function loadTopic(
     frontmatterSchema,
     parseDocument(textFile, match[1]),
   );
-  const body = parseMarkdown(source.slice(match[0].length));
   const id = topicId(disciplineSlug, slug);
   assertStorable(displayPath(folder), topicItem(id));
 
   return {
     summary: { ...frontmatter, id, slug, disciplineSlug, order },
-    file: displayPath(textFile),
-    sections: splitSections(displayPath(textFile), body),
-    details: { references, ...(await loadExercises(folder, id)) },
+    references,
+    folder,
   };
 }
 
 /** Slugs are already validated, so only the length can still be wrong. */
-function assertStorable(file: string, item: string): void {
+export function assertStorable(file: string, item: string): void {
   if (!isProgressItemId(item)) {
     const reason = `"${item}" passa de ${MAX_PROGRESS_ITEM_LENGTH} caracteres`;
     throw new ContentError(file, "id", reason);
   }
 }
 
-async function loadExercises(folder: ContentFile, topic: TopicId) {
-  const file = { root: folder.root, path: `${folder.path}/exercises.yaml` };
-  const data = parseDocument(file, await readText(file));
-  const { quiz, code } = validate(file, exercisesSchema, data);
-
-  const seen = new Set<string>();
-  for (const [group, items] of Object.entries({ quiz, code })) {
-    items.forEach(({ id }, index) => {
-      if (seen.has(id)) {
-        const field = `${group}[${index}].id`;
-        throw new ContentError(displayPath(file), field, `"${id}" repetido`);
-      }
-      seen.add(id);
-      assertStorable(displayPath(file), exerciseItem(topic, id));
-    });
-  }
-  return { quiz, codeExercises: code };
-}
-
 /** Every `requires` must point to an existing topic without forming a cycle. */
-export function assertValidRequirements(topics: readonly TopicSource[]): void {
+export function assertValidRequirements(topics: readonly TopicEntry[]): void {
   const byId = new Map(topics.map((topic) => [topic.summary.id, topic]));
   const checked = new Set<TopicId>();
 
-  function visit(topic: TopicSource, trail: readonly TopicId[]): void {
+  function visit(topic: TopicEntry, trail: readonly TopicId[]): void {
     const { id, requires } = topic.summary;
     if (checked.has(id)) return;
 
     requires.forEach((requiredId, index) => {
       const fail = (reason: string) => {
-        throw new ContentError(topic.file, `requires[${index}]`, reason);
+        const file = displayPath({
+          root: topic.folder.root,
+          path: `${topic.folder.path}/topic.md`,
+        });
+        throw new ContentError(file, `requires[${index}]`, reason);
       };
       if (requiredId === id) fail("o tópico não pode exigir a si mesmo");
       const required = byId.get(requiredId);

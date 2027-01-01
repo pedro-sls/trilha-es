@@ -5,11 +5,15 @@ import { useId, useState } from "react";
 import type { CodeRunner, CodeRunReport } from "@/application/ports";
 import { getProgressService } from "@/composition/browser";
 import { exerciseItem, isCompleted } from "@/domain/progress";
-import type { CodeExercise, TopicId } from "@/domain/topic";
+import type { CodeExercise, CodeLanguage, TopicId } from "@/domain/topic";
 import { useProgress } from "../progress/use-progress";
-import { RichText } from "../ui/rich-text";
+import { InlineHtml } from "../ui/inline-html";
 import { CodeReport } from "./code-report";
 import { CodeSolution } from "./code-solution";
+import { useHints } from "./hints";
+import { HtmlPreview } from "./html-preview";
+import { LANGUAGE_LABELS } from "./languages";
+import { SqlSetup } from "./sql-setup";
 
 const CodeEditor = dynamic(() => import("./code-editor"), {
   ssr: false,
@@ -19,7 +23,7 @@ const CodeEditor = dynamic(() => import("./code-editor"), {
 interface CodeExerciseCardProps {
   readonly topicId: TopicId;
   readonly exercise: CodeExercise;
-  readonly getRunner: () => CodeRunner;
+  readonly getRunner: (language: CodeLanguage) => CodeRunner;
   readonly busy: boolean;
   readonly onBusyChange: (busy: boolean) => void;
 }
@@ -53,13 +57,25 @@ function Workbench(props: CodeExerciseCardProps) {
   const [code, setCode] = useState(exercise.starterCode);
   const [version, setVersion] = useState(0);
   const [run, setRun] = useState<Run>({ state: "idle" });
-  const [revealedHints, setRevealedHints] = useState(0);
+  const hints = useHints(exercise.hints);
+  const [preview, setPreview] = useState({
+    source: exercise.starterCode,
+    revision: 0,
+  });
   const helpId = useId();
 
+  function showPreview(source: string) {
+    setPreview(({ revision }) => ({ source, revision: revision + 1 }));
+  }
+
   async function execute() {
+    showPreview(code);
     props.onBusyChange(true);
     setRun({ state: "running" });
-    const report = await runCode().catch(() => null);
+    const report = await runCode().catch((error: unknown) => {
+      console.error("Could not run the code", error);
+      return null;
+    });
     props.onBusyChange(false);
     if (!report) {
       setRun({ state: "failed" });
@@ -71,14 +87,16 @@ function Workbench(props: CodeExerciseCardProps) {
     }
   }
 
+  // Async, so that a runner that cannot be created also rejects.
   async function runCode() {
-    return props.getRunner().run(code, exercise.tests);
+    return props.getRunner(exercise.language).run(code, exercise);
   }
 
   function reset() {
     setCode(exercise.starterCode);
     setVersion(version + 1);
     setRun({ state: "idle" });
+    showPreview(exercise.starterCode);
   }
 
   return (
@@ -86,6 +104,7 @@ function Workbench(props: CodeExerciseCardProps) {
       <div className="border-line-strong overflow-hidden rounded-lg border">
         <CodeEditor
           key={version}
+          language={exercise.language}
           initialCode={exercise.starterCode}
           label={`Código de ${exercise.title}`}
           describedBy={helpId}
@@ -93,8 +112,8 @@ function Workbench(props: CodeExerciseCardProps) {
         />
       </div>
       <p id={helpId} className="text-ink-muted mt-1 text-xs">
-        Python. Tab sai do editor; para recuar uma linha use Ctrl+] e para voltar
-        Ctrl+[.
+        {LANGUAGE_LABELS[exercise.language]}. Tab sai do editor; para recuar uma linha
+        use Ctrl+] e para voltar Ctrl+[.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
@@ -108,28 +127,14 @@ function Workbench(props: CodeExerciseCardProps) {
         <button type="button" className="button" onClick={reset} disabled={props.busy}>
           Resetar código
         </button>
-        {revealedHints < exercise.hints.length && (
-          <button
-            type="button"
-            className="button"
-            onClick={() => setRevealedHints(revealedHints + 1)}
-          >
-            Ver dica {revealedHints + 1} de {exercise.hints.length}
-          </button>
-        )}
+        {hints.button}
       </div>
       <p role="status" className="mt-3 font-semibold">
         {summarize(run)}
       </p>
       {run.state === "done" && <CodeReport report={run.report} />}
-      <ol aria-live="polite" className="mt-3 flex flex-col gap-2">
-        {exercise.hints.slice(0, revealedHints).map((hint, index) => (
-          <li key={hint} className="border-line bg-sunken rounded-lg border px-3 py-2">
-            <strong>Dica {index + 1}: </strong>
-            <RichText text={hint} />
-          </li>
-        ))}
-      </ol>
+      {exercise.language === "html" && <HtmlPreview {...preview} />}
+      {hints.list}
       <div className="mt-3 flex">
         <CodeSolution exercise={exercise} />
       </div>
@@ -146,10 +151,12 @@ export function CodeExerciseCard(props: CodeExerciseCardProps) {
   return (
     <article className="panel p-4 sm:p-5">
       <h3>{exercise.title}</h3>
+      <p className="text-ink-muted text-sm">{LANGUAGE_LABELS[exercise.language]}</p>
       {solved && <p className="text-primary text-sm font-bold">✓ Resolvido</p>}
       <p className="mt-2 whitespace-pre-line">
-        <RichText text={exercise.prompt} />
+        <InlineHtml html={exercise.prompt} />
       </p>
+      {exercise.setup && <SqlSetup setup={exercise.setup} />}
       {started ? (
         <Workbench {...props} />
       ) : (

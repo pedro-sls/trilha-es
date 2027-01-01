@@ -1,0 +1,124 @@
+<!doctype html>
+<!--
+  Isolated place where exercise code runs. It is loaded in an iframe with
+  sandbox="allow-scripts", so it has an origin of its own and cannot reach the
+  site's storage. The policy below blocks the network and is kept in this file
+  so that it also applies where the headers of `_headers` do not.
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; base-uri 'none'; form-action 'none'"
+    />
+    <script>
+      "use strict";
+      (() => {
+        // Anywhere but an opaque origin, the code received here could reach the
+        // site's storage: embedded without `sandbox`, or opened where the headers
+        // that sandbox it are not sent. Nothing runs then.
+        if (self.origin !== "null") return;
+
+        const AsyncFunction = (async () => {}).constructor;
+        /** The same message the site shows when it has to stop a run itself. */
+        const TIMEOUT =
+          "O código demorou demais e foi interrompido. Há um laço que nunca termina?";
+
+        /** An endless loop here is stopped by the site, which removes this page. */
+        function runJavaScript({ harness, source, assertion }, reply) {
+          const url = URL.createObjectURL(
+            new Blob([harness], { type: "text/javascript" }),
+          );
+          const worker = new Worker(url);
+          worker.onmessage = ({ data }) => reply(data);
+          worker.onerror = () => reply(null);
+          worker.postMessage({ source, assertion });
+        }
+
+        /** The site inserts a call to this in every loop of the student's scripts. */
+        function guardLoops() {
+          let since = 0;
+          self.__trilhaLoop = () => {
+            const now = Date.now();
+            if (!since) {
+              since = now;
+              // Runs only after the loop ends, which restarts the count.
+              setTimeout(() => (since = 0));
+            } else if (now - since > 2000) {
+              throw Object.assign(new Error(TIMEOUT), { endless: true });
+            }
+          };
+        }
+
+        function write(source) {
+          guardLoops();
+          document.write(source);
+          document.close();
+        }
+
+        /** Replaces this document with the student's page, then checks it. */
+        async function runHtml({ source, assertion }, reply) {
+          let output = "";
+          let error = null;
+          const log = (...values) => {
+            output = `${output}${values.map(String).join(" ")}\n`.slice(0, 10_000);
+          };
+          document.open();
+          console.log = console.info = log;
+          addEventListener("error", (event) => {
+            error ??= event.error?.endless
+              ? TIMEOUT
+              : `Erro no script da página: ${event.message}`;
+          });
+          write(source);
+          if (document.readyState !== "complete") {
+            await new Promise((resolve) => addEventListener("load", resolve));
+          }
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          if (assertion === null) return reply({ output, error, failure: null });
+
+          let failure = null;
+          const check = (condition, message) => {
+            if (!condition)
+              throw { failed: message ?? "A página não está como o esperado." };
+          };
+          try {
+            await new AsyncFunction("check", assertion)(check);
+          } catch (thrown) {
+            failure = thrown?.endless
+              ? TIMEOUT
+              : (thrown?.failed ??
+                "Não foi possível verificar: falta um elemento ou nome esperado.");
+          }
+          reply({ output, error, failure });
+        }
+
+        // The only message accepted is the first one from the site, which hands
+        // over a private port. The student's page runs only after that.
+        addEventListener("message", function start(event) {
+          // `location.origin` is still the site's address inside the sandbox, so
+          // only the site itself is listened to.
+          if (event.source !== parent || event.origin !== location.origin) return;
+          const [port] = event.ports;
+          if (event.data?.type === "preview") {
+            removeEventListener("message", start);
+            document.open();
+            write(event.data.source);
+            return;
+          }
+          if (!port) return;
+          removeEventListener("message", start);
+          const send = port.postMessage.bind(port);
+          port.onmessage = ({ data }) => {
+            const reply = (execution) => send({ id: data.id, execution });
+            if (data.kind === "html") runHtml(data, reply);
+            else runJavaScript(data, reply);
+          };
+          send({ type: "ready" });
+        });
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

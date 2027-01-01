@@ -11,7 +11,14 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   use: { baseURL: `http://localhost:${PORT}`, trace: "on-first-retry" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      // The full browser, not the headless shell: like the one students use, it
+      // runs sandboxed frames apart from the page.
+      use: { ...devices["Desktop Chrome"], channel: "chromium" },
+    },
+  ],
   webServer: {
     command: `tsx tests/e2e/static-server.mts ${PORT}`,
     url: `http://localhost:${PORT}`,

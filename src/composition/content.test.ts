@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { contentRepository } from "./content";
 
-// The first test to run parses the whole content folder, slow on a busy machine.
-describe("published content", { timeout: 30_000 }, () => {
+const topicsByDiscipline = Map.groupBy(
+  await contentRepository.listTopics(),
+  ({ disciplineSlug }) => disciplineSlug,
+);
+
+// Generous: other test files compete for the processor.
+describe("published content", { timeout: 60_000 }, () => {
   it("matches the weekly load per semester of the official flowchart", async () => {
     const curriculum = await contentRepository.getCurriculum();
 
@@ -15,11 +20,14 @@ describe("published content", { timeout: 30_000 }, () => {
     expect(hours).toEqual([417, 417, 517, 417, 435, 335, 468, 334]);
   });
 
-  it("is valid and every topic renders", async () => {
-    for (const { disciplineSlug, slug } of await contentRepository.listTopics()) {
-      await expect(
-        contentRepository.findTopic(disciplineSlug, slug),
-      ).resolves.toBeDefined();
-    }
-  });
+  it.each([...topicsByDiscipline])(
+    "is valid and renders in %s",
+    async (discipline, topics) => {
+      for (const { slug } of topics) {
+        await expect(
+          contentRepository.findTopic(discipline, slug),
+        ).resolves.toBeDefined();
+      }
+    },
+  );
 });

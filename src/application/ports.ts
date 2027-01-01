@@ -1,6 +1,6 @@
 import type { Curriculum } from "@/domain/curriculum";
 import type { Progress, ProgressItemId } from "@/domain/progress";
-import type { CodeTest, DisciplinePlan, Topic, TopicSummary } from "@/domain/topic";
+import type { CodeExercise, DisciplinePlan, Topic, TopicSummary } from "@/domain/topic";
 
 /** Read access to the versioned content. Only used while building the site. */
 export interface ContentRepository {
@@ -51,7 +51,10 @@ export interface CodeRunReport {
   readonly results: readonly TestResult[];
 }
 
+/** The parts of an exercise needed to check a solution. */
+export type CodeRunRequest = Pick<CodeExercise, "tests" | "setup">;
+
 export interface CodeRunner {
-  run(source: string, tests: readonly CodeTest[]): Promise<CodeRunReport>;
+  run(source: string, exercise: CodeRunRequest): Promise<CodeRunReport>;
   dispose(): void;
 }
