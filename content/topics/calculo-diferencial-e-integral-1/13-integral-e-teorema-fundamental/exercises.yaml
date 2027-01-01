@@ -1,0 +1,118 @@
+quiz:
+  - id: primitiva-de-polinomio
+    prompt: 'Qual é o resultado de $$\int (3x^2 + 2)\,dx$$?'
+    options: ["$$6x + C$$", "$$x^3 + 2x + C$$", "$$x^3 + 2 + C$$", "$$3x^3 + 2x + C$$"]
+    answerIndex: 1
+    explanation: >-
+      A derivada de $$x^3 + 2x$$ é $$3x^2 + 2$$. A opção $$6x$$ derivou em vez de integrar, e
+      $$3x^3$$ esqueceu de dividir pelo novo expoente.
+  - id: integral-do-cubo-simetrica
+    prompt: 'Vale $$\int_{-1}^{1} x^3\,dx = 0$$. O que isso significa?'
+    options:
+      - A função é nula em todo o intervalo
+      - Não há região entre o gráfico e o eixo
+      - A função não tem primitiva nesse intervalo
+      - As partes acima e abaixo do eixo se compensam
+    answerIndex: 3
+    explanation: >-
+      A integral é um saldo com sinal. A parte de $$-1$$ a 0 contribui com $$-\frac{1}{4}$$ e a de 0
+      a 1, com $$\frac{1}{4}$$. A área da região é $$\frac{1}{2}$$, e não zero.
+  - id: derivada-da-acumulada
+    prompt: 'Se $$G(x) = \int_1^x \sqrt{1 + t^3}\,dt$$, com $$x > 1$$, quanto é $$G''(x)$$?'
+    options:
+      - '$$\sqrt{1 + x^3}$$'
+      - '$$\sqrt{1 + x^3} - \sqrt{2}$$'
+      - '$$\frac{3x^2}{2\sqrt{1 + x^3}}$$'
+      - '$$\sqrt{1 + t^3}$$'
+    answerIndex: 0
+    explanation: >-
+      Pela Parte 1, a derivada da integral acumulada é o integrando calculado em $$x$$. Subtrair
+      $$\sqrt{2}$$ aplica a forma $$F(b) - F(a)$$ ao integrando, em vez de a uma primitiva. O limite
+      inferior é constante e não afeta a derivada.
+  - id: primitiva-de-um-sobre-x
+    prompt: 'Qual é o resultado de $$\int \frac{1}{x}\,dx$$ em um intervalo sem o zero?'
+    options:
+      [
+        '$$-\frac{1}{x^2} + C$$',
+        '$$\frac{x^0}{0} + C$$',
+        '$$\ln\lvert x \rvert + C$$',
+        '$$\frac{2}{x^2} + C$$',
+      ]
+    answerIndex: 2
+    explanation: >-
+      A derivada de $$\ln\lvert x \rvert$$ é $$\frac{1}{x}$$, inclusive para $$x < 0$$. A opção
+      $$-\frac{1}{x^2}$$ é a derivada de $$\frac{1}{x}$$, e a regra da potência falha para expoente
+      $$-1$$.
+  - id: integral-da-taxa-de-requisicoes
+    prompt: 'Se $$r(t)$$ é a taxa de requisições por segundo, com $$t$$ em segundos, o que representa $$\int_0^{60} r(t)\,dt$$?'
+    options:
+      - A taxa média no primeiro minuto
+      - O total de requisições no primeiro minuto
+      - A taxa no instante de 60 segundos
+      - A variação da taxa no primeiro minuto
+    answerIndex: 1
+    explanation: >-
+      Taxa vezes tempo dá quantidade. A média seria essa integral dividida por 60. A variação da
+      taxa é $$r(60) - r(0)$$, que corresponde à integral de $$r'$$, e não de $$r$$.
+code: []
+practice:
+  - id: definida-com-potencias
+    title: Reescrever e integrar
+    prompt: |
+      Calcule $$\int_1^4 \left(\sqrt{x} + \frac{1}{x^2}\right) dx$$.
+    hints:
+      - "Escreva os termos como potências: $$x^{1/2}$$ e $$x^{-2}$$."
+      - 'Some 1 ao expoente e divida pelo novo expoente. Dividir por $$\frac{3}{2}$$ é multiplicar por $$\frac{2}{3}$$.'
+      - '$$4^{3/2} = (\sqrt{4})^3 = 8$$.'
+    solution: |
+      Uma primitiva é
+
+      $$
+      F(x) = \frac{x^{3/2}}{3/2} + \frac{x^{-1}}{-1} = \frac{2}{3}x^{3/2} - \frac{1}{x}
+      $$
+
+      Pelo Teorema Fundamental:
+
+      $$
+      F(4) - F(1) = \left(\frac{16}{3} - \frac{1}{4}\right) - \left(\frac{2}{3} - 1\right)
+      = \frac{14}{3} + \frac{3}{4} = \frac{65}{12} \approx 5{,}42
+      $$
+
+      Os parênteses em $$F(1)$$ são importantes: $$-(-1)$$ vira $$+1$$. A função é contínua em $$[1, 4]$$, e o teorema se aplica.
+  - id: soma-de-riemann-na-mao
+    title: Soma de Riemann com quatro retângulos
+    prompt: |
+      1. Aproxime $$\int_0^2 x^2\,dx$$ com 4 retângulos de mesma largura, usando os extremos direitos.
+      2. Calcule o valor exato.
+      3. Explique por que a aproximação ficou acima do valor exato.
+    hints:
+      - 'A largura é $$\Delta x = 0{,}5$$ e os extremos direitos são $$0{,}5$$; $$1$$; $$1{,}5$$ e $$2$$.'
+      - Some as alturas primeiro e multiplique pela largura no fim.
+    solution: |
+      1. As alturas são $$0{,}25$$; $$1$$; $$2{,}25$$ e $$4$$, com soma $$7{,}5$$. Multiplicando pela largura, $$7{,}5 \cdot 0{,}5 = 3{,}75$$.
+      2. $$\int_0^2 x^2\,dx = \Big[\frac{x^3}{3}\Big]_0^2 = \frac{8}{3} \approx 2{,}67$$.
+      3. A função é crescente em $$[0, 2]$$. Em cada parte, o extremo direito tem a maior altura, e o retângulo cobre mais do que a região sob a curva. Com os extremos esquerdos, o resultado seria $$(0 + 0{,}25 + 1 + 2{,}25) \cdot 0{,}5 = 1{,}75$$, abaixo do exato. Mais retângulos diminuem o erro.
+  - id: deslocamento-e-distancia
+    title: Deslocamento e distância
+    prompt: |
+      Um robô se move em linha reta com velocidade $$v(t) = t^2 - 2t$$, em m/s, para $$0 \le t \le 3$$.
+
+      1. Qual é o deslocamento no intervalo?
+      2. Qual é a distância total percorrida?
+    hints:
+      - O deslocamento é a integral da velocidade.
+      - "Para a distância, descubra onde a velocidade é negativa: $$t(t - 2) < 0$$."
+      - "Integre em $$[0, 2]$$ e em $$[2, 3]$$ separadamente e some os valores absolutos."
+    solution: |
+      Uma primitiva de $$v$$ é $$S(t) = \frac{t^3}{3} - t^2$$.
+
+      1. $$\int_0^3 (t^2 - 2t)\,dt = S(3) - S(0) = 9 - 9 = 0$$. O robô termina onde começou.
+
+      2. A velocidade é negativa em $$(0, 2)$$ e positiva em $$(2, 3)$$.
+
+         - $$\int_0^2 v(t)\,dt = \frac{8}{3} - 4 = -\frac{4}{3}$$
+         - $$\int_2^3 v(t)\,dt = 0 - \left(-\frac{4}{3}\right) = \frac{4}{3}$$
+
+         A distância é $$\frac{4}{3} + \frac{4}{3} = \frac{8}{3} \approx 2{,}67$$ m.
+
+      O deslocamento é um saldo. A distância soma o caminho feito nos dois sentidos.

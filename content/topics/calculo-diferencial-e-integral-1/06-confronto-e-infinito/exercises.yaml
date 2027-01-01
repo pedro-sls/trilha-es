@@ -1,0 +1,103 @@
+quiz:
+  - id: seno-de-quatro-x
+    prompt: 'Quanto vale $$\lim_{x \to 0} \frac{\operatorname{sen} 4x}{x}$$?'
+    options: ["1", '$$\frac{1}{4}$$', "4", "0"]
+    answerIndex: 2
+    explanation: >-
+      Escreva $$4 \cdot \frac{\operatorname{sen} 4x}{4x}$$, que tende a $$4 \cdot 1$$. A resposta 1 aplica o limite
+      fundamental sem notar que o denominador é $$x$$, e não $$4x$$.
+  - id: racional-de-graus-iguais
+    prompt: 'Quanto vale $$\lim_{x \to \infty} \frac{3x^2 - x}{5x^2 + 7}$$?'
+    options: ['$$\frac{3}{5}$$', '$$\infty$$', "1", '$$\frac{2}{12}$$']
+    answerIndex: 0
+    explanation: >-
+      Dividindo por $$x^2$$, os termos com $$\frac{1}{x}$$ e $$\frac{7}{x^2}$$ tendem a zero, e
+      sobram os coeficientes principais. A resposta 1 trata $$\frac{\infty}{\infty}$$ como se fosse
+      divisão de números iguais, e $$\frac{2}{12}$$ é o valor da fração em $$x = 1$$.
+  - id: lateral-infinito
+    prompt: 'Quanto vale $$\lim_{x \to 2^-} \frac{3}{x - 2}$$?'
+    options: ['$$\infty$$', "0", '$$\frac{3}{2}$$', '$$-\infty$$']
+    answerIndex: 3
+    explanation: >-
+      À esquerda de 2, $$x - 2$$ é negativo e muito pequeno, como em
+      $$\frac{3}{-0{,}001} = -3000$$. A resposta $$\infty$$ corresponde ao outro lado, em que o
+      denominador é positivo.
+  - id: seno-sobre-x-no-infinito
+    prompt: 'Quanto vale $$\lim_{x \to \infty} \frac{\operatorname{sen} x}{x}$$?'
+    options: ["1", "0", "Não existe, pois o seno oscila", '$$\infty$$']
+    answerIndex: 1
+    explanation: >-
+      O quociente está entre $$-\frac{1}{x}$$ e $$\frac{1}{x}$$, e ambos tendem a 0. O valor 1 é o
+      limite quando $$x \to 0$$. O seno sozinho oscila, mas dividido por algo que cresce ele é
+      forçado a zero.
+  - id: infinito-menos-infinito
+    prompt: 'Se $$f(x) \to \infty$$ e $$g(x) \to \infty$$, o que se sabe sobre $$f(x) - g(x)$$?'
+    options:
+      - "Tende a 0, pois os infinitos se cancelam"
+      - 'Tende a $$\infty$$, pois $$f$$ cresce sem parar'
+      - Nada sem conhecer melhor as duas funções
+      - 'Nunca tem limite, pois $$\infty$$ não é número'
+    answerIndex: 2
+    explanation: >-
+      É uma indeterminação. Com $$f(x) = x + 5$$ e $$g(x) = x$$, a diferença tende a 5. Com
+      $$f(x) = x^2$$ e $$g(x) = x$$, tende a $$\infty$$. O cancelamento só ocorre em casos
+      particulares.
+code: []
+practice:
+  - id: seno-e-tangente
+    title: Seno sobre tangente
+    prompt: |
+      Calcule $$\lim_{x \to 0} \frac{\operatorname{sen} 3x}{\operatorname{tg} 5x}$$.
+    hints:
+      - 'Escreva $$\operatorname{tg} 5x = \frac{\operatorname{sen} 5x}{\cos 5x}$$.'
+      - 'Faça aparecer $$\frac{\operatorname{sen} 3x}{3x}$$ e $$\frac{5x}{\operatorname{sen} 5x}$$.'
+    solution: |
+      Dividir por uma fração é multiplicar pela inversa:
+
+      $$
+      \frac{\operatorname{sen} 3x}{\operatorname{tg} 5x} = \frac{\operatorname{sen} 3x \cdot \cos 5x}{\operatorname{sen} 5x}
+      $$
+
+      Introduzimos os denominadores de que precisamos, compensando com $$\frac{3x}{5x} = \frac{3}{5}$$:
+
+      $$
+      \frac{\operatorname{sen} 3x}{3x} \cdot \frac{5x}{\operatorname{sen} 5x} \cdot \frac{3}{5} \cdot \cos 5x
+      \to 1 \cdot 1 \cdot \frac{3}{5} \cdot 1 = \frac{3}{5}
+      $$
+
+      O fator $$\frac{5x}{\operatorname{sen} 5x}$$ tende a 1 porque é o inverso de uma expressão que tende a 1.
+  - id: assintotas-e-furo
+    title: Assíntota ou furo?
+    prompt: |
+      Para $$f(x) = \frac{2x^2 - 3x + 1}{x^2 - 1}$$, encontre as assíntotas verticais e horizontais e diga o que ocorre em cada zero do denominador.
+    hints:
+      - "O denominador zera em 1 e em $$-1$$. Calcule o numerador nesses pontos."
+      - "Fatore: $$2x^2 - 3x + 1 = (2x - 1)(x - 1)$$."
+      - "Em $$x = -1$$, analise o sinal dos dois lados."
+    solution: |
+      Para $$x \ne 1$$ e $$x \ne -1$$:
+
+      $$
+      f(x) = \frac{(2x - 1)(x - 1)}{(x - 1)(x + 1)} = \frac{2x - 1}{x + 1}
+      $$
+
+      - **Em 1:** o limite é $$\frac{1}{2}$$, um número. Há um furo no gráfico, e não uma assíntota.
+      - **Em** $$-1$$**:** o numerador simplificado tende a $$-3$$ e o denominador, a 0. Pela direita, $$x + 1 > 0$$ e o limite é $$-\infty$$. Pela esquerda, $$x + 1 < 0$$ e o limite é $$\infty$$. A reta $$x = -1$$ é assíntota vertical.
+      - **No infinito:** os graus são iguais e os coeficientes principais são 2 e 1. O limite é 2 quando $$x \to \infty$$ e quando $$x \to -\infty$$. A reta $$y = 2$$ é assíntota horizontal.
+  - id: confronto-no-infinito
+    title: Confronto no infinito
+    prompt: |
+      Calcule $$\lim_{x \to \infty} \frac{2x + \cos x}{x}$$ e justifique com o Teorema do Confronto.
+    hints:
+      - 'Separe a fração em duas: $$2 + \frac{\cos x}{x}$$.'
+      - 'Use $$-1 \le \cos x \le 1$$ e divida tudo por $$x$$, que é positivo.'
+    solution: |
+      Separando, $$\frac{2x + \cos x}{x} = 2 + \frac{\cos x}{x}$$.
+
+      Para $$x > 0$$, dividir por $$x$$ não inverte as desigualdades:
+
+      $$
+      -\frac{1}{x} \le \frac{\cos x}{x} \le \frac{1}{x}
+      $$
+
+      Os extremos tendem a 0. Pelo Teorema do Confronto, $$\frac{\cos x}{x} \to 0$$. O limite pedido é $$2 + 0 = 2$$.

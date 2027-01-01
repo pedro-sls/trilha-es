@@ -1,0 +1,109 @@
+quiz:
+  - id: crescente-e-concava-para-baixo
+    prompt: "Em um intervalo, $$f' > 0$$ e $$f'' < 0$$. Como $$f$$ se comporta?"
+    options:
+      - Cresce cada vez mais depressa
+      - Decresce cada vez mais devagar
+      - Cresce cada vez mais devagar
+      - Cresce e depois decresce
+    answerIndex: 2
+    explanation: >-
+      A primeira derivada positiva indica crescimento, e a segunda negativa mostra que a inclinação
+      está diminuindo. A segunda derivada negativa não faz a função decrescer: $$\sqrt{x}$$ é um
+      exemplo.
+  - id: quarta-potencia-em-zero
+    prompt: "O que ocorre com $$f(x) = x^4$$ em $$x = 0$$?"
+    options:
+      - "Mínimo local, embora $$f''(0) = 0$$"
+      - "Ponto de inflexão, pois $$f''(0) = 0$$"
+      - "Nada, pois $$f'(0) = 0$$ e $$f''(0) = 0$$"
+      - Máximo local, pois a curva é achatada
+    answerIndex: 0
+    explanation: >-
+      $$f'(x) = 4x^3$$ passa de negativa para positiva, então há mínimo. Como $$f''(x) = 12x^2$$ não
+      troca de sinal, não há inflexão. Segunda derivada nula só diz que o teste não decide.
+  - id: inflexao-da-cubica
+    prompt: "Em que valor de $$x$$ o gráfico de $$f(x) = x^3 - 3x^2$$ tem ponto de inflexão?"
+    options: ["0", "2", "3", "1"]
+    answerIndex: 3
+    explanation: >-
+      $$f''(x) = 6x - 6$$ troca de sinal em $$x = 1$$. Os valores 0 e 2 são zeros da primeira
+      derivada, onde estão os extremos, e 3 é uma raiz da função.
+  - id: teste-da-segunda-derivada
+    prompt: "Sabe-se que $$f'(2) = 0$$ e $$f''(2) = -3$$, com $$f''$$ contínua. O que há em $$x = 2$$?"
+    options:
+      ["Mínimo local", "Máximo local", "Ponto de inflexão", "Não é possível decidir"]
+    answerIndex: 1
+    explanation: >-
+      Tangente horizontal com concavidade para baixo é o topo de um morro. O sinal negativo leva
+      muita gente a responder mínimo, mas ele descreve a tigela virada.
+  - id: extremos-pela-derivada-fatorada
+    prompt: "A derivada de $$f$$ é $$f'(x) = (x - 1)^2 (x - 4)$$. Onde $$f$$ tem extremos locais?"
+    options:
+      - "Mínimo em 4, e nenhum extremo em 1"
+      - "Máximo em 1 e mínimo em 4"
+      - "Mínimo em 1 e máximo em 4"
+      - "Mínimo em 1 e mínimo em 4"
+    answerIndex: 0
+    explanation: >-
+      O fator $$(x - 1)^2$$ nunca é negativo, e a derivada continua negativa dos dois lados de 1. Em
+      4, ela passa de negativa para positiva. Supor que os sinais se alternam em cada zero ignora o
+      expoente par.
+code: []
+practice:
+  - id: estudo-de-quarto-grau
+    title: Estudo completo de um polinômio
+    prompt: |
+      Para $$f(x) = x^4 - 4x^3$$, determine raízes, intervalos de crescimento, extremos, concavidade e pontos de inflexão. Depois, descreva o gráfico.
+    hints:
+      - "Antes de estudar os sinais, ponha o fator comum em evidência em $$f'$$ e em $$f''$$."
+      - "Você deve chegar a $$f'(x) = 4x^2(x - 3)$$ e $$f''(x) = 12x(x - 2)$$."
+      - "O fator $$x^2$$ não muda de sinal. O que isso implica para $$x = 0$$?"
+    solution: |
+      **Raízes:** $$x^3(x - 4) = 0$$ dá 0 e 4.
+
+      **Crescimento:** $$f'(x) = 4x^3 - 12x^2 = 4x^2(x - 3)$$. É negativa para $$x < 3$$ (e nula em 0) e positiva para $$x > 3$$. Logo, $$f$$ decresce em $$(-\infty, 3)$$ e cresce em $$(3, \infty)$$. Há mínimo em 3, com $$f(3) = 81 - 108 = -27$$. Em 0, a tangente é horizontal, mas não há extremo.
+
+      **Concavidade:** $$f''(x) = 12x^2 - 24x = 12x(x - 2)$$.
+
+      | Trecho | $$f''$$ | Concavidade |
+      | --- | --- | --- |
+      | $$x < 0$$ | + | para cima |
+      | $$0 < x < 2$$ | - | para baixo |
+      | $$x > 2$$ | + | para cima |
+
+      As inflexões são $$(0, 0)$$ e $$(2, -16)$$, pois $$f(2) = 16 - 32$$.
+
+      **Gráfico:** desce do infinito, fica por um instante horizontal na origem, continua descendo, muda de concavidade em $$(2, -16)$$, chega ao mínimo global em $$(3, -27)$$ e sobe, cruzando o eixo em 4.
+  - id: estudo-com-exponencial
+    title: Sobe depressa, cai devagar
+    prompt: |
+      Estude $$f(x) = x e^{-x}$$: limites no infinito, extremos, concavidade e inflexão.
+    hints:
+      - "Ponha $$e^{-x}$$ em evidência nas derivadas. Esse fator é sempre positivo."
+      - 'Para $$x \to \infty$$, escreva $$f(x) = \frac{x}{e^x}$$ e use L''Hôpital.'
+      - 'Para $$x \to -\infty$$, observe o sinal e o tamanho de cada fator.'
+    solution: |
+      **No infinito:** $$\lim_{x \to \infty} \frac{x}{e^x} = \lim_{x \to \infty} \frac{1}{e^x} = 0$$, então $$y = 0$$ é assíntota horizontal à direita. Quando $$x \to -\infty$$, $$x$$ é negativo e $$e^{-x}$$ cresce, então $$f \to -\infty$$. Aqui não há indeterminação.
+
+      **Primeira derivada:** $$f'(x) = e^{-x} - x e^{-x} = (1 - x)e^{-x}$$. É positiva para $$x < 1$$ e negativa para $$x > 1$$. Há máximo em $$\left(1, \frac{1}{e}\right)$$, com altura de cerca de $$0{,}37$$.
+
+      **Segunda derivada:** $$f''(x) = -e^{-x} - (1 - x)e^{-x} = (x - 2)e^{-x}$$. A concavidade é para baixo para $$x < 2$$ e para cima para $$x > 2$$. A inflexão é $$\left(2, \frac{2}{e^2}\right)$$, com altura de cerca de $$0{,}27$$.
+
+      A curva sobe, passa pela origem, atinge o topo em 1 e desce aproximando-se do eixo, sem tocá-lo de novo.
+  - id: estudo-de-racional-impar
+    title: Uma racional sem assíntota vertical
+    prompt: |
+      Esboce $$f(x) = \frac{x}{x^2 + 1}$$, sabendo que $$f'(x) = \frac{1 - x^2}{(x^2 + 1)^2}$$ e $$f''(x) = \frac{2x(x^2 - 3)}{(x^2 + 1)^3}$$. Descreva o gráfico em palavras.
+    hints:
+      - Verifique a paridade. Ela reduz o trabalho à metade.
+      - "O denominador nunca é zero. O que isso diz sobre assíntotas verticais?"
+      - "Os sinais das derivadas dependem só dos numeradores."
+    solution: |
+      - **Domínio:** $$\mathbb{R}$$, pois $$x^2 + 1 \ge 1$$. Não há assíntotas verticais.
+      - **Simetria:** $$f(-x) = -f(x)$$, função ímpar. Estudamos $$x \ge 0$$.
+      - **No infinito:** o grau do numerador é menor, e $$y = 0$$ é assíntota horizontal.
+      - **Crescimento:** $$1 - x^2 > 0$$ para $$-1 < x < 1$$. Há máximo em $$\left(1, \frac{1}{2}\right)$$ e mínimo em $$\left(-1, -\frac{1}{2}\right)$$.
+      - **Concavidade:** $$f''$$ é zero em 0, $$\sqrt{3}$$ e $$-\sqrt{3}$$. Para $$0 < x < \sqrt{3}$$, é negativa; para $$x > \sqrt{3}$$, positiva. À esquerda de 0, os sinais se invertem. Há três inflexões: $$(0, 0)$$, $$\left(\sqrt{3}, \frac{\sqrt{3}}{4}\right)$$ e $$\left(-\sqrt{3}, -\frac{\sqrt{3}}{4}\right)$$.
+
+      **Gráfico:** vindo da esquerda, a curva parte de perto do eixo, por baixo, desce até $$-\frac{1}{2}$$ em $$-1$$, sobe pela origem até $$\frac{1}{2}$$ em 1 e volta a se aproximar do eixo, por cima.

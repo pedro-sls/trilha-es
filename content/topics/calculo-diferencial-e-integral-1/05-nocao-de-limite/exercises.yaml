@@ -1,0 +1,113 @@
+quiz:
+  - id: limite-por-fatoracao
+    prompt: 'Quanto vale $$\lim_{x \to 3} \frac{x^2 - x - 6}{x - 3}$$?'
+    options: ["0", "Não existe", "3", "5"]
+    answerIndex: 3
+    explanation: >-
+      O numerador é $$(x - 3)(x + 2)$$. Cancelado o fator comum, resta $$x + 2$$, com limite 5.
+      Dizer que não existe por causa de $$\frac{0}{0}$$ confunde indeterminação com inexistência.
+  - id: limite-ou-valor
+    prompt: 'Seja $$f(x) = x + 1$$ para $$x \ne 2$$ e $$f(2) = 10$$. Quanto vale $$\lim_{x \to 2} f(x)$$?'
+    options: ["10", "3", "Não existe", "6,5"]
+    answerIndex: 1
+    explanation: >-
+      Perto de 2, sem ser 2, vale $$f(x) = x + 1$$, que se aproxima de 3. O valor 10 é o da função no
+      ponto, e ele não participa do limite.
+  - id: laterais-diferentes
+    prompt: 'Seja $$f(x) = x^2 + 1$$ para $$x < 1$$ e $$f(x) = 4 - x$$ para $$x \ge 1$$. O que se pode dizer do limite em 1?'
+    options:
+      - "Não existe, pois os laterais são 2 e 3"
+      - "É 3, pois $$f(1) = 3$$"
+      - "É 2, pois a primeira regra vem antes"
+      - "É 2,5, a média entre os laterais"
+    answerIndex: 0
+    explanation: >-
+      Pela esquerda, $$x^2 + 1$$ tende a 2. Pela direita, $$4 - x$$ tende a 3. Laterais diferentes
+      implicam que o limite não existe. O fato de $$f(1) = 3$$ não decide a questão.
+  - id: significado-de-zero-sobre-zero
+    prompt: 'Ao substituir $$x = a$$ em um quociente, você obtém $$\frac{0}{0}$$. O que isso permite concluir?'
+    options:
+      - O limite é 1, pois os valores são iguais
+      - O limite não existe, pois não se divide por zero
+      - Nada ainda, e a expressão precisa ser reescrita
+      - O limite é 0, pois o numerador é zero
+    answerIndex: 2
+    explanation: >-
+      É uma indeterminação: limites com essa forma podem dar qualquer número ou não existir. Não se
+      divide por zero, é verdade, mas o limite nunca usa o ponto $$a$$, só os valores próximos.
+  - id: condicao-de-continuidade
+    prompt: "O que garante que $$f$$ é contínua em $$a$$?"
+    options:
+      - "$$f(a)$$ existe"
+      - '$$\lim_{x \to a} f(x)$$ existe'
+      - "Os limites laterais em $$a$$ são iguais"
+      - '$$\lim_{x \to a} f(x) = f(a)$$'
+    answerIndex: 3
+    explanation: >-
+      A igualdade inclui a existência dos dois lados. Laterais iguais garantem só o limite: a função
+      ainda pode ter um furo em $$a$$ ou um valor diferente nesse ponto.
+code: []
+practice:
+  - id: limite-com-conjugado
+    title: Limite com raiz
+    prompt: |
+      Calcule $$\lim_{x \to 4} \frac{\sqrt{x + 5} - 3}{x - 4}$$.
+    hints:
+      - Substitua 4 para confirmar que há uma indeterminação.
+      - 'Multiplique numerador e denominador por $$\sqrt{x + 5} + 3$$.'
+      - "O numerador vira $$x + 5 - 9$$. Compare-o com o denominador."
+    solution: |
+      A substituição dá $$\frac{\sqrt{9} - 3}{0} = \frac{0}{0}$$. Usamos o conjugado:
+
+      $$
+      \frac{(\sqrt{x + 5} - 3)(\sqrt{x + 5} + 3)}{(x - 4)(\sqrt{x + 5} + 3)}
+      = \frac{x + 5 - 9}{(x - 4)(\sqrt{x + 5} + 3)}
+      = \frac{x - 4}{(x - 4)(\sqrt{x + 5} + 3)}
+      $$
+
+      Como $$x \ne 4$$, cancelamos $$x - 4$$. Resta
+
+      $$
+      \lim_{x \to 4} \frac{1}{\sqrt{x + 5} + 3} = \frac{1}{6}
+      $$
+
+      Não expanda o denominador: mantê-lo fatorado é o que deixa o cancelamento visível.
+  - id: constante-para-continuidade
+    title: Emendar dois trechos
+    prompt: |
+      Determine $$a$$ para que a função seja contínua em $$x = 2$$:
+
+      $$
+      f(x) =
+      \begin{cases}
+      ax + 1, & \text{se } x \le 2 \\
+      x^2 + a, & \text{se } x > 2
+      \end{cases}
+      $$
+    hints:
+      - Calcule o limite pela esquerda com a primeira regra e pela direita com a segunda.
+      - Iguale os dois resultados e resolva a equação.
+    solution: |
+      - Pela esquerda, $$\lim_{x \to 2^-} (ax + 1) = 2a + 1$$, que também é $$f(2)$$.
+      - Pela direita, $$\lim_{x \to 2^+} (x^2 + a) = 4 + a$$.
+
+      A continuidade pede $$2a + 1 = 4 + a$$, logo $$a = 3$$.
+
+      Conferindo: com $$a = 3$$, os dois lados dão 7. Para $$x \ne 2$$, os trechos são polinômios, então a função é contínua em todo $$\mathbb{R}$$.
+  - id: prova-com-epsilon
+    title: Limite pela definição
+    prompt: |
+      Use a definição com $$\varepsilon$$ e $$\delta$$ para provar que $$\lim_{x \to 2} (4x - 3) = 5$$. Depois, diga qual $$\delta$$ garante um erro menor que $$0{,}01$$.
+    hints:
+      - 'Simplifique $$\lvert (4x - 3) - 5 \rvert$$ até aparecer $$\lvert x - 2 \rvert$$.'
+      - 'Que limite em $$\lvert x - 2 \rvert$$ faz $$4\lvert x - 2 \rvert$$ ficar menor que $$\varepsilon$$?'
+    solution: |
+      Dado $$\varepsilon > 0$$:
+
+      $$
+      \lvert (4x - 3) - 5 \rvert = \lvert 4x - 8 \rvert = 4\lvert x - 2 \rvert
+      $$
+
+      Escolha $$\delta = \frac{\varepsilon}{4}$$. Se $$0 < \lvert x - 2 \rvert < \delta$$, então $$4\lvert x - 2 \rvert < 4 \cdot \frac{\varepsilon}{4} = \varepsilon$$. Isso prova o limite.
+
+      Para $$\varepsilon = 0{,}01$$, basta $$\delta = 0{,}0025$$. Qualquer $$\delta$$ menor também serve.

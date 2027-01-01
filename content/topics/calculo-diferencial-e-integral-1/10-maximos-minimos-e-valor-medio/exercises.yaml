@@ -1,0 +1,102 @@
+quiz:
+  - id: derivada-nula-em-c
+    prompt: "Se $$f'(c) = 0$$, o que se pode concluir com certeza?"
+    options:
+      - "$$c$$ é um ponto crítico, e pode ou não ser extremo"
+      - "$$f$$ tem máximo ou mínimo local em $$c$$"
+      - "$$f$$ tem máximo ou mínimo global em $$c$$"
+      - "$$f(c) = 0$$"
+    answerIndex: 0
+    explanation: >-
+      Em $$x^3$$, a derivada é nula em 0 e não há extremo. O teorema de Fermat garante o caminho
+      contrário: um extremo interior, com derivada, tem derivada nula.
+  - id: minimo-na-extremidade
+    prompt: "Qual é o valor mínimo de $$f(x) = x^2 - 6x + 10$$ no intervalo $$[4, 7]$$?"
+    options: ["1", "17", "3", "2"]
+    answerIndex: 3
+    explanation: >-
+      O ponto crítico é $$x = 3$$, fora do intervalo. Comparando as extremidades, $$f(4) = 2$$ e
+      $$f(7) = 17$$. O valor 1 é $$f(3)$$, o mínimo em $$\mathbb{R}$$, que não vale para este intervalo.
+  - id: ponto-do-valor-medio
+    prompt: "Que valor de $$c$$ satisfaz o Teorema do Valor Médio para $$f(x) = x^2$$ em $$[1, 5]$$?"
+    options: ["2", "6", "3", '$$\sqrt{5}$$']
+    answerIndex: 2
+    explanation: >-
+      A taxa média é $$\frac{25 - 1}{4} = 6$$, e $$2c = 6$$ dá $$c = 3$$. O valor 6 é a taxa, e não
+      o ponto em que ela ocorre.
+  - id: rolle-com-modulo
+    prompt: 'Por que o Teorema de Rolle não se aplica a $$f(x) = \lvert x \rvert$$ em $$[-1, 1]$$?'
+    options:
+      - "Porque $$f$$ não é contínua em 0"
+      - "Porque $$f$$ não é derivável em 0"
+      - 'Porque $$f(-1) \ne f(1)$$'
+      - "Porque o intervalo contém números negativos"
+    answerIndex: 1
+    explanation: >-
+      A função é contínua e $$f(-1) = f(1) = 1$$, mas em 0 há um bico, sem derivada. Continuidade e
+      derivabilidade são hipóteses diferentes, e é comum confundi-las.
+  - id: critico-sem-derivada
+    prompt: "Quais são os pontos críticos de $$f(x) = x^{2/3}$$?"
+    options:
+      - "Nenhum, pois $$f'(x)$$ nunca é zero"
+      - "Todos os $$x < 0$$"
+      - '$$x = \frac{2}{3}$$'
+      - "Só $$x = 0$$, em que a derivada não existe"
+    answerIndex: 3
+    explanation: >-
+      $$f'(x) = \frac{2}{3\sqrt[3]{x}}$$ nunca é zero, mas não existe em 0, que pertence ao domínio.
+      Ali está o mínimo da função. Procurar só $$f'(x) = 0$$ faz perder esse ponto.
+code: []
+practice:
+  - id: extremos-em-intervalo
+    title: Extremos em intervalo fechado
+    prompt: |
+      Determine os valores máximo e mínimo de $$f(x) = x^4 - 8x^2 + 3$$ no intervalo $$[-1, 3]$$.
+    hints:
+      - "Fatore a derivada: $$4x^3 - 16x = 4x(x^2 - 4)$$."
+      - Descarte os pontos críticos fora do intervalo.
+      - Compare os valores da função, incluindo as extremidades.
+    solution: |
+      $$f'(x) = 4x^3 - 16x = 4x(x - 2)(x + 2)$$. Os zeros são $$-2$$, 0 e 2. O $$-2$$ está fora de $$[-1, 3]$$.
+
+      | $$x$$ | $$f(x)$$ |
+      | --- | --- |
+      | $$-1$$ | $$1 - 8 + 3 = -4$$ |
+      | 0 | 3 |
+      | 2 | $$16 - 32 + 3 = -13$$ |
+      | 3 | $$81 - 72 + 3 = 12$$ |
+
+      O máximo é 12, em $$x = 3$$, e o mínimo é $$-13$$, em $$x = 2$$. O ponto 0 é máximo local, mas não global.
+  - id: cercado-junto-ao-muro
+    title: Cercado junto ao muro
+    prompt: |
+      Com 200 m de cerca, deseja-se fechar um terreno retangular encostado em um muro. O lado do muro não precisa de cerca. Quais dimensões dão a maior área?
+    hints:
+      - "Chame de $$x$$ cada um dos lados perpendiculares ao muro. Quanto sobra para o lado paralelo?"
+      - "A área é $$A(x) = x(200 - 2x)$$. Qual é o intervalo possível para $$x$$?"
+    solution: |
+      Dois lados medem $$x$$, e o lado paralelo ao muro mede $$200 - 2x$$. Para que nenhuma medida seja negativa, $$0 \le x \le 100$$.
+
+      $$
+      A(x) = 200x - 2x^2, \qquad A'(x) = 200 - 4x
+      $$
+
+      $$A'(x) = 0$$ em $$x = 50$$. Comparando, $$A(0) = 0$$, $$A(50) = 5000$$ e $$A(100) = 0$$.
+
+      O terreno deve ter 50 m por 100 m, com área de 5.000 m². Note que o resultado não é um quadrado: o muro substitui parte da cerca, e compensa alongar o terreno junto a ele.
+  - id: raiz-unica
+    title: Uma raiz, e só uma
+    prompt: |
+      Mostre que a equação $$x^3 + 2x - 5 = 0$$ tem exatamente uma solução real.
+    hints:
+      - "Para a existência, use o Teorema do Valor Intermediário: calcule $$f(1)$$ e $$f(2)$$."
+      - "Para a unicidade, suponha que haja duas raízes e aplique o Teorema de Rolle."
+      - "A derivada $$3x^2 + 2$$ pode ser zero?"
+    solution: |
+      Seja $$f(x) = x^3 + 2x - 5$$, contínua e derivável em $$\mathbb{R}$$.
+
+      **Existe ao menos uma.** $$f(1) = -2 < 0$$ e $$f(2) = 7 > 0$$. Pelo Teorema do Valor Intermediário, há uma raiz entre 1 e 2.
+
+      **Não há duas.** Suponha que existam raízes $$a < b$$. Então $$f(a) = f(b) = 0$$, e pelo Teorema de Rolle haveria $$c$$ entre elas com $$f'(c) = 0$$. Mas $$f'(x) = 3x^2 + 2 \ge 2$$ nunca é zero. Isso é uma contradição.
+
+      Logo, há exatamente uma raiz real. Outra forma de concluir a segunda parte: como $$f' > 0$$, $$f$$ é estritamente crescente e só pode cruzar o zero uma vez.

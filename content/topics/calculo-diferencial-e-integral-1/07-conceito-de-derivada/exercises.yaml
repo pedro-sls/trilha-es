@@ -1,0 +1,111 @@
+quiz:
+  - id: derivada-de-polinomio
+    prompt: "Qual é a derivada de $$f(x) = 5x^3 - 2x + 7$$?"
+    options: ["$$15x^2 - 2x$$", "$$15x^2 - 2$$", "$$15x^2 + 5$$", "$$5x^2 - 2$$"]
+    answerIndex: 1
+    explanation: >-
+      $$(5x^3)' = 15x^2$$, $$(2x)' = 2$$ e a constante 7 tem derivada 0. Quem responde
+      $$15x^2 + 5$$ manteve o 7, e quem escreve $$-2x$$ não derivou esse termo.
+  - id: produto-em-um-ponto
+    prompt: "Sabe-se que $$f(1) = 2$$, $$f'(1) = 3$$, $$g(1) = 4$$ e $$g'(1) = -1$$. Quanto vale $$(fg)'(1)$$?"
+    options: ["$$-3$$", "14", "2", "10"]
+    answerIndex: 3
+    explanation: >-
+      $$f'(1)g(1) + f(1)g'(1) = 3 \cdot 4 + 2 \cdot (-1) = 10$$. A resposta $$-3$$ multiplica as
+      derivadas, o que não é a regra do produto, e 14 troca o sinal do segundo termo.
+  - id: derivada-da-raiz
+    prompt: 'Quanto vale $$f''(4)$$ para $$f(x) = \sqrt{x}$$?'
+    options: ['$$\frac{1}{4}$$', '$$\frac{1}{2}$$', "1", "0"]
+    answerIndex: 0
+    explanation: >-
+      $$f'(x) = \frac{1}{2\sqrt{x}}$$, e em 4 isso é $$\frac{1}{4}$$. A resposta 0 aparece quando se
+      calcula $$\sqrt{4} = 2$$ antes e se deriva a constante.
+  - id: modulo-em-zero
+    prompt: 'Em $$x = 0$$, a função $$f(x) = \lvert x \rvert$$ é:'
+    options:
+      - derivável, com derivada 0
+      - nem contínua nem derivável
+      - contínua, mas não derivável
+      - derivável, mas não contínua
+    answerIndex: 2
+    explanation: >-
+      O limite em 0 é 0, igual a $$f(0)$$, então ela é contínua. Mas a inclinação é $$-1$$ à esquerda
+      e 1 à direita. A derivada 0 seria a média entre os lados, o que não faz parte da definição.
+  - id: tangente-ao-cubo
+    prompt: "Qual é a reta tangente a $$y = x^3$$ em $$x = 1$$?"
+    options: ["$$y = 3x$$", "$$y = 3x - 2$$", "$$y = 3x^2 - 2$$", "$$y = x$$"]
+    answerIndex: 1
+    explanation: >-
+      $$f(1) = 1$$ e $$f'(1) = 3$$, então $$y = 1 + 3(x - 1) = 3x - 2$$. A reta $$y = 3x$$ tem a
+      inclinação correta, mas não passa por $$(1, 1)$$. E $$3x^2 - 2$$ nem é uma reta: faltou
+      calcular a derivada no ponto.
+code: []
+practice:
+  - id: derivada-pela-definicao
+    title: Derivada pela definição
+    prompt: |
+      Use o limite da definição para calcular a derivada de $$f(x) = 3x^2 - x$$. Depois, confira com as regras.
+    hints:
+      - "Calcule $$f(x + h)$$ trocando cada $$x$$ por $$(x + h)$$, com parênteses."
+      - "Na diferença $$f(x + h) - f(x)$$, os termos sem $$h$$ devem se cancelar."
+      - 'Ponha $$h$$ em evidência antes de fazer $$h \to 0$$.'
+    solution: |
+      $$
+      f(x + h) = 3(x + h)^2 - (x + h) = 3x^2 + 6xh + 3h^2 - x - h
+      $$
+
+      Subtraindo $$f(x) = 3x^2 - x$$, restam $$6xh + 3h^2 - h$$. Então
+
+      $$
+      \frac{f(x + h) - f(x)}{h} = \frac{h(6x + 3h - 1)}{h} = 6x + 3h - 1
+      $$
+
+      Com $$h \to 0$$, $$f'(x) = 6x - 1$$. Pelas regras, $$(3x^2)' = 6x$$ e $$(x)' = 1$$, o mesmo resultado.
+
+      Se sobrar um termo sem $$h$$ na diferença, há erro de álgebra: ele impediria o cancelamento.
+  - id: tangente-de-um-quociente
+    title: Quociente e reta tangente
+    prompt: |
+      Seja $$f(x) = \frac{2x + 1}{x - 3}$$.
+
+      1. Calcule $$f'(x)$$.
+      2. Escreva a equação da reta tangente ao gráfico em $$x = 4$$.
+    hints:
+      - "Na regra do quociente, $$f = 2x + 1$$ e $$g = x - 3$$, com derivadas 2 e 1."
+      - "Cuidado com os parênteses em $$-(2x + 1)$$."
+      - "A tangente é $$y = f(4) + f'(4)(x - 4)$$."
+    solution: |
+      1. Pela regra do quociente:
+
+         $$
+         f'(x) = \frac{2(x - 3) - (2x + 1) \cdot 1}{(x - 3)^2}
+         = \frac{2x - 6 - 2x - 1}{(x - 3)^2}
+         = \frac{-7}{(x - 3)^2}
+         $$
+
+      2. $$f(4) = \frac{9}{1} = 9$$ e $$f'(4) = -7$$. A tangente é $$y = 9 - 7(x - 4) = -7x + 37$$.
+
+      A derivada é negativa em todo o domínio: a função decresce em cada um dos dois trechos.
+  - id: tangentes-horizontais
+    title: Onde a tangente é horizontal
+    prompt: |
+      Encontre os pontos do gráfico de $$f(x) = x^3 - 3x^2 - 9x + 2$$ em que a reta tangente é horizontal.
+    hints:
+      - Uma reta horizontal tem coeficiente angular igual a zero.
+      - "Resolva $$f'(x) = 0$$. Dividir a equação por 3 facilita."
+      - A resposta pede pontos, com as duas coordenadas.
+    solution: |
+      $$f'(x) = 3x^2 - 6x - 9$$. Igualando a zero e dividindo por 3:
+
+      $$
+      x^2 - 2x - 3 = 0
+      \quad\Longrightarrow\quad
+      (x - 3)(x + 1) = 0
+      $$
+
+      Logo $$x = 3$$ ou $$x = -1$$. As alturas vêm da função original, e não da derivada:
+
+      - $$f(-1) = -1 - 3 + 9 + 2 = 7$$;
+      - $$f(3) = 27 - 27 - 27 + 2 = -25$$.
+
+      Os pontos são $$(-1, 7)$$ e $$(3, -25)$$.

@@ -1,0 +1,118 @@
+quiz:
+  - id: classificacao-do-quadrado
+    prompt: 'A função $$f: \mathbb{R} \to \mathbb{R}$$, $$f(x) = x^2$$, é:'
+    options:
+      [
+        "injetora, mas não sobrejetora",
+        "sobrejetora, mas não injetora",
+        "bijetora",
+        "nem injetora nem sobrejetora",
+      ]
+    answerIndex: 3
+    explanation: >-
+      $$f(-3) = f(3)$$, então não é injetora, e nenhum $$x$$ real produz $$-1$$, então não é
+      sobrejetora. Ela seria sobrejetora se o contradomínio fosse $$[0, \infty)$$, mas o enunciado
+      declara $$\mathbb{R}$$.
+  - id: inversa-da-afim
+    prompt: "Qual é a inversa de $$f(x) = 2x - 6$$?"
+    options:
+      [
+        '$$\frac{x}{2} + 3$$',
+        '$$\frac{1}{2x - 6}$$',
+        '$$\frac{x}{2} + 6$$',
+        "$$-2x + 6$$",
+      ]
+    answerIndex: 0
+    explanation: >-
+      De $$y = 2x - 6$$ vem $$x = \frac{y + 6}{2} = \frac{y}{2} + 3$$. A opção
+      $$\frac{x}{2} + 6$$ esquece de dividir o 6 por 2, e $$\frac{1}{2x - 6}$$ confunde inversa com
+      um sobre a função.
+  - id: valor-da-inversa
+    prompt: "Sabe-se que $$f$$ é invertível, $$f(2) = 7$$ e $$f(7) = 1$$. Quanto vale $$f^{-1}(7)$$?"
+    options: ["1", "2", '$$\frac{1}{7}$$', "Falta a fórmula de $$f$$"]
+    answerIndex: 1
+    explanation: >-
+      $$f^{-1}(7)$$ é a entrada que produz 7, ou seja, 2. A fórmula não é necessária. Quem responde
+      1 calculou $$f(7)$$, sem desfazer nada.
+  - id: hash-e-injetividade
+    prompt: >-
+      Uma função leva qualquer texto a um resumo de 256 bits. Por que ela não pode ser injetora?
+    options:
+      - Porque dois textos iguais têm o mesmo resumo
+      - Porque é impossível calcular o texto a partir do resumo
+      - Porque há mais textos possíveis do que resumos
+      - Porque alguns resumos podem nunca aparecer
+    answerIndex: 2
+    explanation: >-
+      Há infinitos textos e uma quantidade finita de resumos, logo alguns textos diferentes têm o
+      mesmo resumo. Ser difícil recuperar o texto é outra propriedade: uma função injetora também pode
+      ser difícil de inverter na prática. Textos iguais com resumos iguais é o que se espera de toda
+      função, e resumos que nunca aparecem tratam de sobrejetividade.
+  - id: dominio-da-inversa
+    prompt: 'Qual é a inversa de $$f(x) = \sqrt{x - 1}$$, definida em $$[1, \infty)$$ com a imagem como contradomínio?'
+    options:
+      - "$$x^2 + 1$$, com $$x$$ real"
+      - '$$x^2 + 1$$, com $$x \ge 0$$'
+      - '$$x^2 + 1$$, com $$x \ge 1$$'
+      - '$$x^2 - 1$$, com $$x \ge 0$$'
+    answerIndex: 1
+    explanation: >-
+      De $$y = \sqrt{x - 1}$$ vem $$x = y^2 + 1$$. O domínio da inversa é a imagem de $$f$$, que é
+      $$[0, \infty)$$. A opção com $$x \ge 1$$ repete o domínio de $$f$$ em vez de usar a imagem.
+code: []
+practice:
+  - id: bijetora-com-prova
+    title: Provar que é bijetora
+    prompt: |
+      Mostre que $$g: \mathbb{R} \to \mathbb{R}$$, $$g(x) = x^3 + 2$$, é bijetora e determine $$g^{-1}$$.
+    hints:
+      - "Para a injetividade, suponha $$g(a) = g(b)$$ e conclua que $$a = b$$."
+      - "Para a sobrejetividade, tome um $$y$$ real qualquer e encontre $$x$$ com $$g(x) = y$$."
+    solution: |
+      **Injetora.** Se $$a^3 + 2 = b^3 + 2$$, então $$a^3 = b^3$$. A raiz cúbica de um real é única, inclusive para negativos, então $$a = b$$.
+
+      **Sobrejetora.** Dado $$y$$ real, queremos $$x^3 + 2 = y$$. Basta tomar $$x = \sqrt[3]{y - 2}$$, que existe para todo $$y$$ real. De fato, $$g(\sqrt[3]{y - 2}) = (y - 2) + 2 = y$$.
+
+      Sendo injetora e sobrejetora, $$g$$ é bijetora, e $$g^{-1}(x) = \sqrt[3]{x - 2}$$.
+
+      O mesmo argumento não funciona com $$x^2$$, porque $$a^2 = b^2$$ também permite $$a = -b$$.
+  - id: inversa-de-exponencial
+    title: Inversa com exponencial
+    prompt: |
+      Determine a inversa de $$f(x) = 5e^{2x} - 3$$ e o domínio dela.
+    hints:
+      - "Isole a exponencial antes de usar o logaritmo: some 3 e divida por 5."
+      - 'Aplique $$\ln$$ dos dois lados. Lembre que $$\ln(e^{2x}) = 2x$$.'
+      - O logaritmando precisa ser positivo.
+    solution: |
+      Desfazemos as operações na ordem contrária:
+
+      $$
+      y + 3 = 5e^{2x}
+      \quad\Longrightarrow\quad
+      e^{2x} = \frac{y + 3}{5}
+      \quad\Longrightarrow\quad
+      2x = \ln\frac{y + 3}{5}
+      $$
+
+      Logo $$f^{-1}(x) = \frac{1}{2} \ln\frac{x + 3}{5}$$. O logaritmo exige $$x + 3 > 0$$, então o domínio é $$(-3, \infty)$$.
+
+      Confere com a imagem de $$f$$: como $$e^{2x} > 0$$ assume todos os valores positivos, $$5e^{2x} - 3$$ assume todos os valores maiores que $$-3$$.
+  - id: outro-ramo-da-parabola
+    title: O outro lado da parábola
+    prompt: |
+      No Exemplo 4, invertemos $$f(x) = x^2 - 6x + 10$$ em $$[3, \infty)$$. Agora considere a mesma fórmula com domínio $$(-\infty, 3]$$ e contradomínio $$[1, \infty)$$.
+
+      1. Determine a inversa.
+      2. Confira calculando $$f(1)$$ e voltando com a inversa.
+    hints:
+      - 'O início é igual: $$\lvert x - 3 \rvert = \sqrt{y - 1}$$.'
+      - 'Agora $$x - 3 \le 0$$. O que isso muda ao retirar o módulo?'
+    solution: |
+      1. De $$y = (x - 3)^2 + 1$$ vem $$\lvert x - 3 \rvert = \sqrt{y - 1}$$. Como $$x \le 3$$, $$\lvert x - 3 \rvert = -(x - 3) = 3 - x$$. Então $$x = 3 - \sqrt{y - 1}$$, e
+
+         $$
+         f^{-1}(x) = 3 - \sqrt{x - 1}, \quad x \ge 1
+         $$
+
+      2. $$f(1) = 1 - 6 + 10 = 5$$ e $$f^{-1}(5) = 3 - \sqrt{4} = 1$$. Voltamos ao valor inicial. A inversa do Exemplo 4 daria $$3 + 2 = 5$$, que está no outro ramo.

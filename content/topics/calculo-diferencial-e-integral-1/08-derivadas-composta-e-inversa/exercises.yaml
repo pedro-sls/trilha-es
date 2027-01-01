@@ -1,0 +1,133 @@
+quiz:
+  - id: cosseno-de-tres-x
+    prompt: 'Qual é a derivada de $$\cos(3x)$$?'
+    options:
+      [
+        '$$-3\operatorname{sen}(3x)$$',
+        '$$-\operatorname{sen}(3x)$$',
+        '$$3\operatorname{sen}(3x)$$',
+        '$$-3\operatorname{sen}(x)$$',
+      ]
+    answerIndex: 0
+    explanation: >-
+      A de fora dá $$-\operatorname{sen}(3x)$$, com o interior intacto, e a de dentro dá 3. A resposta
+      $$-\operatorname{sen}(3x)$$ esquece esse fator, o engano mais comum com a regra da cadeia.
+  - id: log-de-cinco-x
+    prompt: 'Para $$x > 0$$, qual é a derivada de $$\ln(5x)$$?'
+    options:
+      ['$$\frac{5}{x}$$', '$$\frac{1}{5x}$$', '$$\frac{1}{x}$$', '$$\frac{\ln 5}{x}$$']
+    answerIndex: 2
+    explanation: >-
+      $$\frac{1}{5x} \cdot 5 = \frac{1}{x}$$. Outra forma de ver: $$\ln(5x) = \ln 5 + \ln x$$, e
+      $$\ln 5$$ é constante. A opção $$\frac{1}{5x}$$ esquece a derivada de dentro.
+  - id: cadeia-com-valores
+    prompt: "Seja $$h(x) = f(g(x))$$, com $$g(1) = 2$$, $$g'(1) = 3$$, $$f'(1) = 7$$ e $$f'(2) = 5$$. Quanto vale $$h'(1)$$?"
+    options: ["21", "15", "8", "35"]
+    answerIndex: 1
+    explanation: >-
+      $$h'(1) = f'(g(1)) \cdot g'(1) = f'(2) \cdot 3 = 15$$. O valor 21 usa $$f'(1)$$, mas $$f$$
+      recebe a saída de $$g$$, que é 2.
+  - id: derivada-da-inversa
+    prompt: "Seja $$f(x) = x^3 + x$$, com $$f(1) = 2$$. Quanto vale $$(f^{-1})'(2)$$?"
+    options: ['$$\frac{1}{13}$$', "4", "13", '$$\frac{1}{4}$$']
+    answerIndex: 3
+    explanation: >-
+      A entrada que produz 2 é 1, e $$f'(1) = 3 + 1 = 4$$. A derivada da inversa é
+      $$\frac{1}{4}$$. O valor $$\frac{1}{13}$$ usa $$f'(2) = 13$$, tratando a saída 2 como se fosse
+      entrada.
+  - id: arco-tangente-de-dois-x
+    prompt: 'Qual é a derivada de $$\operatorname{arctg}(2x)$$?'
+    options:
+      - '$$\frac{1}{1 + 4x^2}$$'
+      - '$$\frac{2}{1 + 2x^2}$$'
+      - '$$\frac{2}{1 + 4x^2}$$'
+      - '$$\frac{2}{1 + x^2}$$'
+    answerIndex: 2
+    explanation: >-
+      A de fora dá $$\frac{1}{1 + (2x)^2} = \frac{1}{1 + 4x^2}$$, e a de dentro contribui com o
+      fator 2. A opção com $$2x^2$$ elevou ao quadrado só o $$x$$, esquecendo que o 2 também está
+      dentro do parêntese.
+code: []
+practice:
+  - id: tres-derivadas
+    title: Escolher a regra
+    prompt: |
+      Derive as funções, dizendo qual regra é aplicada primeiro em cada caso.
+
+      1. $$y = \sqrt{x^2 + 9}$$
+      2. $$y = x^2 \ln x$$
+      3. $$y = \frac{e^{2x}}{x}$$
+    hints:
+      - "No item 1, escreva a raiz como $$(x^2 + 9)^{1/2}$$."
+      - Pergunte qual é a última operação feita ao calcular a função. É ela que define a primeira regra.
+      - "No item 3, a derivada de $$e^{2x}$$ é $$2e^{2x}$$."
+    solution: |
+      1. A última operação é a raiz: **cadeia**.
+
+         $$
+         y' = \frac{1}{2}(x^2 + 9)^{-1/2} \cdot 2x = \frac{x}{\sqrt{x^2 + 9}}
+         $$
+
+      2. A última operação é a multiplicação: **produto**.
+
+         $$
+         y' = 2x \ln x + x^2 \cdot \frac{1}{x} = 2x \ln x + x
+         $$
+
+      3. A última operação é a divisão: **quociente**, com cadeia no numerador.
+
+         $$
+         y' = \frac{2e^{2x} \cdot x - e^{2x} \cdot 1}{x^2} = \frac{e^{2x}(2x - 1)}{x^2}
+         $$
+  - id: implicita-com-cubos
+    title: Tangente a uma curva implícita
+    prompt: |
+      A curva $$x^3 + y^3 = 9$$ passa por $$(1, 2)$$. Determine $$y'$$ por derivação implícita e escreva a equação da reta tangente nesse ponto.
+    hints:
+      - 'Pela regra da cadeia, $$(y^3)'' = 3y^2 \cdot y''$$.'
+      - "Isole $$y'$$ e só depois substitua as coordenadas."
+    solution: |
+      Derivando os dois lados em relação a $$x$$:
+
+      $$
+      3x^2 + 3y^2 y' = 0
+      \quad\Longrightarrow\quad
+      y' = -\frac{x^2}{y^2}
+      $$
+
+      Em $$(1, 2)$$, $$y' = -\frac{1}{4}$$. A tangente é
+
+      $$
+      y = 2 - \frac{1}{4}(x - 1) = -\frac{x}{4} + \frac{9}{4}
+      $$
+
+      O lado direito, 9, é constante, e sua derivada é 0. Esquecer de derivá-lo é um engano frequente.
+  - id: derivada-da-sigmoide
+    title: A derivada da sigmoide
+    prompt: |
+      Seja $$\sigma(x) = \frac{1}{1 + e^{-x}}$$.
+
+      1. Mostre que $$\sigma'(x) = \sigma(x)(1 - \sigma(x))$$.
+      2. Calcule $$\sigma'(0)$$.
+    hints:
+      - 'Escreva $$\sigma(x) = (1 + e^{-x})^{-1}$$ e use a regra da cadeia duas vezes.'
+      - "A derivada de $$e^{-x}$$ é $$-e^{-x}$$, e os dois sinais negativos se cancelam."
+      - 'Calcule $$1 - \sigma(x)$$ com denominador comum e compare.'
+    solution: |
+      1. Pela cadeia:
+
+         $$
+         \sigma'(x) = -(1 + e^{-x})^{-2} \cdot (-e^{-x}) = \frac{e^{-x}}{(1 + e^{-x})^2}
+         $$
+
+         Por outro lado,
+
+         $$
+         1 - \sigma(x) = \frac{1 + e^{-x} - 1}{1 + e^{-x}} = \frac{e^{-x}}{1 + e^{-x}}
+         $$
+
+         Então $$\sigma(x)(1 - \sigma(x)) = \frac{1}{1 + e^{-x}} \cdot \frac{e^{-x}}{1 + e^{-x}}$$, que é exatamente $$\sigma'(x)$$.
+
+      2. $$\sigma(0) = \frac{1}{1 + 1} = \frac{1}{2}$$, logo $$\sigma'(0) = \frac{1}{2} \cdot \frac{1}{2} = \frac{1}{4}$$.
+
+      A identidade é útil no computador: quem já calculou $$\sigma(x)$$ obtém a derivada com uma subtração e uma multiplicação.

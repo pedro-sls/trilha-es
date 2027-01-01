@@ -1,0 +1,131 @@
+quiz:
+  - id: paridade-de-cubica-deslocada
+    prompt: "A função $$f(x) = x^3 + 1$$ é:"
+    options:
+      [
+        "ímpar, pois o grau é 3",
+        "par, pois 1 é constante",
+        "nem par nem ímpar",
+        "par e ímpar ao mesmo tempo",
+      ]
+    answerIndex: 2
+    explanation: >-
+      $$f(-x) = -x^3 + 1$$, que é diferente de $$f(x)$$ e de $$-f(x) = -x^3 - 1$$. O grau ímpar não
+      basta: a constante 1 desloca o gráfico e quebra a simetria em relação à origem.
+  - id: log-do-produto
+    prompt: 'Para $$x > 0$$, a expressão $$\log_2(8x)$$ é igual a:'
+    options:
+      ['$$8 \log_2 x$$', '$$3 + \log_2 x$$', '$$3 \log_2 x$$', '$$8 + \log_2 x$$']
+    answerIndex: 1
+    explanation: >-
+      O logaritmo do produto é a soma dos logaritmos, e $$\log_2 8 = 3$$. A resposta
+      $$3 \log_2 x$$ multiplica onde deveria somar; ela é igual a $$\log_2(x^3)$$.
+  - id: deslocamento-da-parabola
+    prompt: "O gráfico de $$y = (x - 3)^2 + 2$$ é o de $$y = x^2$$ deslocado:"
+    options:
+      - 3 para a direita e 2 para cima
+      - 3 para a esquerda e 2 para cima
+      - 3 para a direita e 2 para baixo
+      - 2 para a direita e 3 para cima
+    answerIndex: 0
+    explanation: >-
+      O quadrado zera em $$x = 3$$, então o vértice passa para $$(3, 2)$$. O sinal de menos leva
+      muita gente a responder "esquerda", mas basta ver onde está o novo vértice.
+  - id: seno-no-segundo-quadrante
+    prompt: 'Quanto vale $$\operatorname{sen}\left(\frac{5\pi}{6}\right)$$?'
+    options:
+      [
+        '$$-\frac{1}{2}$$',
+        '$$\frac{\sqrt{3}}{2}$$',
+        '$$-\frac{\sqrt{3}}{2}$$',
+        '$$\frac{1}{2}$$',
+      ]
+    answerIndex: 3
+    explanation: >-
+      O ângulo $$\frac{5\pi}{6}$$ é $$\pi - \frac{\pi}{6}$$, no segundo quadrante, à mesma altura de
+      $$\frac{\pi}{6}$$. Nesse quadrante o seno é positivo; negativo é o cosseno, que vale
+      $$-\frac{\sqrt{3}}{2}$$.
+  - id: reta-por-dois-pontos
+    prompt: "Qual função afim passa por $$(1, 5)$$ e $$(3, 1)$$?"
+    options:
+      [
+        "$$y = 2x + 3$$",
+        "$$y = -2x + 5$$",
+        "$$y = -2x + 7$$",
+        '$$y = -\frac{1}{2}x + \frac{11}{2}$$',
+      ]
+    answerIndex: 2
+    explanation: >-
+      O coeficiente angular é $$\frac{1 - 5}{3 - 1} = -2$$, e $$5 = -2 + b$$ dá $$b = 7$$. A opção
+      com $$-\frac{1}{2}$$ inverte a razão, dividindo a variação de $$x$$ pela de $$y$$, e a opção
+      com $$b = 5$$ toma a altura em $$x = 1$$ como se fosse a altura em $$x = 0$$.
+code: []
+practice:
+  - id: parabola-completa
+    title: Estudo de uma parábola
+    prompt: |
+      Para $$f(x) = 2x^2 - 8x + 5$$, determine o vértice, as raízes e a imagem. Depois, descreva o gráfico a partir de $$y = x^2$$.
+    hints:
+      - "Coloque o 2 em evidência nos dois primeiros termos: $$2(x^2 - 4x) + 5$$."
+      - "Complete o quadrado: $$x^2 - 4x = (x - 2)^2 - 4$$."
+      - "Para as raízes, resolva $$2(x - 2)^2 = 3$$."
+    solution: |
+      Completando o quadrado:
+
+      $$
+      f(x) = 2\left[(x - 2)^2 - 4\right] + 5 = 2(x - 2)^2 - 3
+      $$
+
+      O $$-4$$ foi multiplicado por 2 ao sair do colchete: $$-8 + 5 = -3$$.
+
+      - **Vértice:** $$(2, -3)$$.
+      - **Raízes:** $$(x - 2)^2 = \frac{3}{2}$$, então $$x = 2 \pm \sqrt{\frac{3}{2}} = 2 \pm \frac{\sqrt{6}}{2}$$, cerca de $$0{,}78$$ e $$3{,}22$$.
+      - **Imagem:** a parábola abre para cima, então a imagem é $$[-3, \infty)$$.
+      - **Gráfico:** as alturas de $$y = x^2$$ são multiplicadas por 2, e o resultado é deslocado 2 para a direita e 3 para baixo.
+  - id: decaimento-da-fila
+    title: Quantidade que cai pela metade
+    prompt: |
+      Uma fila tem 800 tarefas e, sem novas entradas, cai pela metade a cada 6 horas. O modelo é $$Q(t) = 800 \cdot \left(\frac{1}{2}\right)^{t/6}$$, com $$t$$ em horas.
+
+      1. Quando restarão 100 tarefas?
+      2. Quando restarão 300? Dê a resposta exata e uma aproximação.
+    hints:
+      - 'No item 1, divida por 800 e escreva o resultado como potência de $$\frac{1}{2}$$.'
+      - 'No item 2, aplique $$\ln$$ dos dois lados e use $$\ln(a^r) = r \ln a$$.'
+    solution: |
+      1. $$\left(\frac{1}{2}\right)^{t/6} = \frac{100}{800} = \frac{1}{8} = \left(\frac{1}{2}\right)^3$$. Então $$\frac{t}{6} = 3$$ e $$t = 18$$ horas.
+
+      2. $$\left(\frac{1}{2}\right)^{t/6} = \frac{3}{8}$$. Invertendo os dois lados, $$2^{t/6} = \frac{8}{3}$$. Com o logaritmo:
+
+         $$
+         \frac{t}{6} \ln 2 = \ln\frac{8}{3}
+         \quad\Longrightarrow\quad
+         t = \frac{6 \ln(8/3)}{\ln 2} \approx 8{,}49 \text{ horas}
+         $$
+
+      O resultado faz sentido: 400 tarefas restam em 6 horas e 200, em 12 horas. O valor 300 deve ocorrer entre esses instantes.
+  - id: formula-de-bisseccao
+    title: Cosseno do ângulo metade
+    prompt: |
+      1. A partir de $$\cos(2x) = \cos^2 x - \operatorname{sen}^2 x$$, mostre que $$\cos^2 x = \frac{1 + \cos(2x)}{2}$$.
+      2. Use o resultado para calcular o valor exato de $$\cos\frac{\pi}{8}$$.
+    hints:
+      - 'Troque $$\operatorname{sen}^2 x$$ por $$1 - \cos^2 x$$.'
+      - 'No item 2, use $$x = \frac{\pi}{8}$$, de modo que $$2x = \frac{\pi}{4}$$.'
+      - Decida o sinal da raiz pelo quadrante do ângulo.
+    solution: |
+      1. Da relação fundamental, $$\operatorname{sen}^2 x = 1 - \cos^2 x$$. Substituindo:
+
+         $$
+         \cos(2x) = \cos^2 x - (1 - \cos^2 x) = 2\cos^2 x - 1
+         $$
+
+         Somando 1 e dividindo por 2, $$\cos^2 x = \frac{1 + \cos(2x)}{2}$$.
+
+      2. Com $$x = \frac{\pi}{8}$$:
+
+         $$
+         \cos^2\frac{\pi}{8} = \frac{1 + \frac{\sqrt{2}}{2}}{2} = \frac{2 + \sqrt{2}}{4}
+         $$
+
+         O ângulo está no primeiro quadrante, onde o cosseno é positivo. Logo $$\cos\frac{\pi}{8} = \frac{\sqrt{2 + \sqrt{2}}}{2} \approx 0{,}924$$.

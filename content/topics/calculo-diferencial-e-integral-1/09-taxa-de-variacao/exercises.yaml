@@ -1,0 +1,108 @@
+quiz:
+  - id: lado-do-quadrado
+    prompt: "O lado de um quadrado cresce a 3 cm/s. Quão depressa cresce a área quando o lado mede 10 cm?"
+    options: ["9 cm²/s", "20 cm²/s", "30 cm²/s", "60 cm²/s"]
+    answerIndex: 3
+    explanation: >-
+      De $$A = l^2$$ vem $$\frac{dA}{dt} = 2l \frac{dl}{dt} = 2 \cdot 10 \cdot 3 = 60$$. O valor 20
+      esquece o fator $$\frac{dl}{dt}$$, e 9 eleva a taxa ao quadrado.
+  - id: sentido-do-custo-marginal
+    prompt: "O custo de produzir $$x$$ peças é $$C(x)$$, em reais, e $$C'(100) = 5$$. O que isso indica?"
+    options:
+      - Cada uma das 100 peças custou R$ 5,00
+      - A 101ª peça acrescenta cerca de R$ 5,00 ao custo
+      - Produzir 100 peças custa R$ 5,00 no total
+      - O custo médio com 100 peças é R$ 5,00
+    answerIndex: 1
+    explanation: >-
+      A derivada é a taxa de variação do custo naquele ponto, próxima do custo de mais uma peça. O
+      custo médio é $$\frac{C(100)}{100}$$, que inclui também as despesas fixas.
+  - id: instante-de-repouso
+    prompt: 'Um objeto tem posição $$s(t) = t^2 - 4t$$, com $$t \ge 0$$. Em que instante sua velocidade é zero?'
+    options: ["$$t = 2$$", "$$t = 4$$", "$$t = 0$$", "Em nenhum instante"]
+    answerIndex: 0
+    explanation: >-
+      $$v(t) = 2t - 4 = 0$$ dá $$t = 2$$. Em $$t = 4$$, o que vale zero é a posição: o objeto
+      voltou ao ponto de partida, com velocidade 4.
+  - id: momento-de-substituir
+    prompt: "No problema da escada, por que não se pode trocar $$x$$ por 3 antes de derivar?"
+    options:
+      - Porque o valor 3 só é exato em metros
+      - Porque a derivada de 3 em relação ao tempo é 3
+      - "Porque isso trataria $$x$$ como constante, com taxa zero"
+      - Porque o teorema de Pitágoras exige letras
+    answerIndex: 2
+    explanation: >-
+      A equação precisa descrever todos os instantes para que a derivada capture a mudança. Com
+      $$x = 3$$ fixo, o termo $$2x \frac{dx}{dt}$$ desaparece e o resultado diz que nada se move.
+  - id: taxa-media-do-quadrado
+    prompt: "Qual é a taxa média de variação de $$f(x) = x^2$$ no intervalo $$[1, 4]$$?"
+    options: ["8", "5", "15", "2"]
+    answerIndex: 1
+    explanation: >-
+      $$\frac{f(4) - f(1)}{4 - 1} = \frac{15}{3} = 5$$. O valor 15 é só a variação, sem dividir pelo
+      comprimento do intervalo, e 8 é a taxa instantânea em 4.
+code: []
+practice:
+  - id: balao-esferico
+    title: Balão enchendo
+    prompt: |
+      Um balão esférico recebe 100 cm³ de ar por segundo. Com que velocidade o raio cresce quando mede 5 cm? O volume da esfera é $$V = \frac{4}{3}\pi r^3$$.
+    hints:
+      - 'A taxa conhecida é $$\frac{dV}{dt} = 100$$, e a procurada é $$\frac{dr}{dt}$$.'
+      - 'Derive o volume em relação ao tempo: $$\frac{dV}{dt} = 4\pi r^2 \frac{dr}{dt}$$.'
+    solution: |
+      Derivando $$V = \frac{4}{3}\pi r^3$$ em relação a $$t$$, o 3 do expoente cancela o denominador:
+
+      $$
+      \frac{dV}{dt} = 4\pi r^2 \frac{dr}{dt}
+      $$
+
+      Agora substituímos os valores do instante:
+
+      $$
+      100 = 4\pi \cdot 25 \cdot \frac{dr}{dt}
+      \quad\Longrightarrow\quad
+      \frac{dr}{dt} = \frac{100}{100\pi} = \frac{1}{\pi} \approx 0{,}32 \text{ cm/s}
+      $$
+
+      Com o balão maior, o mesmo volume de ar se espalha por uma superfície maior, e o raio cresce mais devagar. A fórmula mostra isso: $$r^2$$ fica no denominador.
+  - id: dois-carros
+    title: Dois carros e um cruzamento
+    prompt: |
+      Dois carros se afastam de um cruzamento, por ruas perpendiculares. Em certo instante, o carro A está a 0,3 km do cruzamento, indo para o norte a 60 km/h, e o carro B está a 0,4 km, indo para o leste a 80 km/h. Com que velocidade cresce a distância entre eles?
+    hints:
+      - "Se $$x$$ e $$y$$ são as distâncias ao cruzamento e $$z$$ é a distância entre os carros, $$z^2 = x^2 + y^2$$."
+      - "Derive em relação ao tempo e divida tudo por 2."
+      - 'Calcule $$z$$ no instante dado antes de isolar $$\frac{dz}{dt}$$.'
+    solution: |
+      Sejam $$y$$ a distância de A e $$x$$ a de B. De $$z^2 = x^2 + y^2$$:
+
+      $$
+      2z \frac{dz}{dt} = 2x \frac{dx}{dt} + 2y \frac{dy}{dt}
+      \quad\Longrightarrow\quad
+      \frac{dz}{dt} = \frac{x \frac{dx}{dt} + y \frac{dy}{dt}}{z}
+      $$
+
+      No instante, $$z = \sqrt{0{,}4^2 + 0{,}3^2} = 0{,}5$$ km. Então
+
+      $$
+      \frac{dz}{dt} = \frac{0{,}4 \cdot 80 + 0{,}3 \cdot 60}{0{,}5} = \frac{32 + 18}{0{,}5} = 100 \text{ km/h}
+      $$
+
+      A resposta não é $$60 + 80 = 140$$, porque os carros não andam em sentidos opostos na mesma reta.
+  - id: mensagens-na-fila
+    title: Mensagens em uma fila
+    prompt: |
+      Um modelo para o tamanho de uma fila é $$N(t) = 200 + 60t - 5t^2$$, com $$t$$ em minutos e $$0 \le t \le 10$$.
+
+      1. Calcule a taxa média de variação em $$[0, 4]$$.
+      2. Calcule a taxa instantânea em $$t = 4$$.
+      3. Quando a fila para de crescer, e qual é seu tamanho nesse momento?
+    hints:
+      - "A taxa média usa $$N(4)$$ e $$N(0)$$. A instantânea usa $$N'(t)$$."
+      - "A fila cresce enquanto $$N'(t) > 0$$."
+    solution: |
+      1. $$N(0) = 200$$ e $$N(4) = 200 + 240 - 80 = 360$$. A taxa média é $$\frac{360 - 200}{4} = 40$$ mensagens por minuto.
+      2. $$N'(t) = 60 - 10t$$, então $$N'(4) = 20$$ mensagens por minuto. É menor que a média porque o crescimento está perdendo força.
+      3. $$N'(t) > 0$$ quando $$t < 6$$. A fila para de crescer em $$t = 6$$ min, com $$N(6) = 200 + 360 - 180 = 380$$ mensagens. Depois disso, a derivada é negativa e a fila diminui.

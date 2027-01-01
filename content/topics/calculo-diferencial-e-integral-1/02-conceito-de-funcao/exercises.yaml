@@ -1,0 +1,112 @@
+quiz:
+  - id: raiz-no-denominador
+    prompt: 'Qual é o domínio natural de $$f(x) = \frac{1}{\sqrt{x - 2}}$$?'
+    options:
+      [
+        '$$[2, \infty)$$',
+        '$$(2, \infty)$$',
+        '$$\mathbb{R}$$ sem o 2',
+        '$$(-\infty, 2)$$',
+      ]
+    answerIndex: 1
+    explanation: >-
+      O radicando não pode ser negativo e, por estar no denominador, a raiz também não pode ser
+      zero. Logo, $$x - 2 > 0$$. A opção $$[2, \infty)$$ considera só a raiz e permite a divisão por
+      zero em $$x = 2$$.
+  - id: imagem-da-parabola
+    prompt: 'Qual é a imagem de $$f: \mathbb{R} \to \mathbb{R}$$, $$f(x) = x^2 + 1$$?'
+    options: ['$$\mathbb{R}$$', '$$[0, \infty)$$', '$$(1, \infty)$$', '$$[1, \infty)$$']
+    answerIndex: 3
+    explanation: >-
+      Como $$x^2 \ge 0$$, temos $$f(x) \ge 1$$, e o valor 1 ocorre em $$x = 0$$. $$\mathbb{R}$$ é o
+      contradomínio, que foi declarado, e não o conjunto das saídas que ocorrem.
+  - id: diferenca-de-valores
+    prompt: "Se $$f(x) = x^2$$, quanto vale $$f(a + h) - f(a)$$?"
+    options: ["$$2ah + h^2$$", "$$h^2$$", "$$h$$", "$$a^2 + h^2$$"]
+    answerIndex: 0
+    explanation: >-
+      $$(a + h)^2 - a^2 = a^2 + 2ah + h^2 - a^2 = 2ah + h^2$$. Quem responde $$h^2$$ escreveu
+      $$(a + h)^2$$ como $$a^2 + h^2$$ e perdeu o termo $$2ah$$.
+  - id: ordem-da-composicao
+    prompt: 'Com $$f(x) = 2x + 1$$ e $$g(x) = x^2$$, quanto vale $$(f \circ g)(3)$$?'
+    options: ["49", "63", "19", "16"]
+    answerIndex: 2
+    explanation: >-
+      Primeiro age $$g$$: $$g(3) = 9$$. Depois, $$f(9) = 19$$. O valor 49 vem da ordem trocada,
+      $$g(f(3)) = 7^2$$, e 63 é o produto $$f(3) \cdot g(3)$$.
+  - id: teste-da-reta-vertical
+    prompt: "Qual destas equações NÃO descreve $$y$$ como função de $$x$$?"
+    options:
+      ['$$y = \lvert x \rvert$$', "$$x^2 + y^2 = 4$$", "$$y = x^2$$", "$$y = x^3 - x$$"]
+    answerIndex: 1
+    explanation: >-
+      Na circunferência, $$x = 0$$ corresponde a $$y = 2$$ e a $$y = -2$$, duas saídas para uma
+      entrada. Em $$y = x^2$$, duas entradas podem ter a mesma saída, e isso é permitido.
+code: []
+practice:
+  - id: dominio-com-duas-condicoes
+    title: Domínio com raiz e denominador
+    prompt: |
+      Determine o domínio natural de $$f(x) = \frac{\sqrt{x^2 - 4}}{x - 5}$$ e escreva-o com intervalos.
+    hints:
+      - Escreva uma condição para a raiz e outra para o denominador.
+      - "Fatore: $$x^2 - 4 = (x - 2)(x + 2)$$. Estude o sinal do produto."
+      - Retire da solução da raiz o valor que zera o denominador.
+    solution: |
+      **Raiz:** $$x^2 - 4 \ge 0$$, isto é, $$(x - 2)(x + 2) \ge 0$$. O produto é positivo à esquerda de $$-2$$ e à direita de 2, e zero nesses dois pontos: $$x \le -2$$ ou $$x \ge 2$$.
+
+      **Denominador:** $$x \ne 5$$.
+
+      Como 5 está no trecho $$x \ge 2$$, ele precisa ser retirado:
+
+      $$
+      (-\infty, -2] \cup [2, 5) \cup (5, \infty)
+      $$
+  - id: imagem-de-racional
+    title: Imagem de uma função racional
+    prompt: |
+      Considere $$f(x) = \frac{2x + 1}{x - 3}$$, com domínio $$\mathbb{R}$$ sem o 3. Determine a imagem de $$f$$.
+    hints:
+      - 'Escreva $$y = \frac{2x + 1}{x - 3}$$ e tente isolar $$x$$.'
+      - "Multiplique os dois lados por $$x - 3$$, que não é zero no domínio, e junte os termos com $$x$$."
+      - "Para qual valor de $$y$$ a expressão encontrada para $$x$$ não existe?"
+    solution: |
+      Partimos de $$y(x - 3) = 2x + 1$$. Aqui a multiplicação por $$x - 3$$ é segura, pois se trata de uma equação e $$x \ne 3$$.
+
+      $$
+      yx - 3y = 2x + 1
+      \quad\Longrightarrow\quad
+      x(y - 2) = 3y + 1
+      \quad\Longrightarrow\quad
+      x = \frac{3y + 1}{y - 2}
+      $$
+
+      Para $$y \ne 2$$, existe um $$x$$. Ele está no domínio, porque $$\frac{3y + 1}{y - 2} = 3$$ exigiria $$3y + 1 = 3y - 6$$, o que é impossível. Para $$y = 2$$, a equação vira $$0 = 7$$, sem solução.
+
+      A imagem é o conjunto dos reais diferentes de 2.
+  - id: plano-de-dados
+    title: Plano com franquia
+    prompt: |
+      Um plano custa R$ 40,00 por mês e inclui 10 GB. Cada GB acima disso custa R$ 3,00, cobrado proporcionalmente.
+
+      1. Escreva o preço $$p(x)$$ em função do consumo $$x$$, em GB.
+      2. Calcule $$p(6)$$ e $$p(14)$$.
+      3. Que consumo gera uma conta de R$ 70,00?
+      4. Qual é a imagem de $$p$$?
+    hints:
+      - São duas regras, uma até 10 GB e outra acima de 10 GB.
+      - "No segundo trecho, só o excedente $$x - 10$$ é cobrado."
+    solution: |
+      1. A função é
+
+         $$
+         p(x) =
+         \begin{cases}
+         40, & \text{se } 0 \le x \le 10 \\
+         40 + 3(x - 10), & \text{se } x > 10
+         \end{cases}
+         $$
+
+      2. Como $$6 \le 10$$, $$p(6) = 40$$. Como $$14 > 10$$, $$p(14) = 40 + 3 \cdot 4 = 52$$.
+      3. O valor 70 é maior que 40, então vale a segunda regra: $$40 + 3(x - 10) = 70$$, logo $$x - 10 = 10$$ e $$x = 20$$ GB.
+      4. No primeiro trecho a saída é sempre 40. No segundo, ela assume todos os valores acima de 40. A imagem é $$[40, \infty)$$.

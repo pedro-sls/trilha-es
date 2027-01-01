@@ -1,0 +1,102 @@
+quiz:
+  - id: divisao-por-negativo
+    prompt: "Qual é a solução de $$-2x < 6$$?"
+    options: ["$$x < -3$$", "$$x > 3$$", "$$x > -3$$", "$$x < 3$$"]
+    answerIndex: 2
+    explanation: >-
+      Ao dividir os dois lados por $$-2$$, o sinal da desigualdade se inverte: $$x > -3$$. Quem
+      responde $$x < -3$$ fez a divisão e esqueceu a inversão. O teste com $$x = 0$$ mostra o
+      engano, pois $$0 < 6$$ é verdadeiro.
+  - id: raiz-do-quadrado
+    prompt: 'Para todo número real $$x$$, a expressão $$\sqrt{x^2}$$ é igual a:'
+    options: ['$$\lvert x \rvert$$', "$$x$$", "$$-x$$", '$$\pm x$$']
+    answerIndex: 0
+    explanation: >-
+      A raiz quadrada de um número é única e nunca é negativa. Com $$x = -5$$, temos
+      $$\sqrt{25} = 5$$, que é $$\lvert -5 \rvert$$. Responder $$x$$ só funciona quando $$x$$ não é
+      negativo.
+  - id: modulo-como-distancia
+    prompt: 'Que conjunto é descrito por $$\lvert x - 4 \rvert < 3$$?'
+    options:
+      ["$$(-3, 3)$$", "$$(1, 7)$$", "$$(-7, -1)$$", '$$(-\infty, 1) \cup (7, \infty)$$']
+    answerIndex: 1
+    explanation: >-
+      São os números a menos de 3 unidades do 4: de $$4 - 3$$ a $$4 + 3$$. O intervalo $$(-3, 3)$$
+      seria a resposta para $$\lvert x \rvert < 3$$, cujo centro é zero.
+  - id: quadrado-menor-que-nove
+    prompt: "Qual é a solução de $$x^2 < 9$$?"
+    options: ["$$x < 3$$", "$$x < -3$$ ou $$x > 3$$", '$$x < \pm 3$$', "$$-3 < x < 3$$"]
+    answerIndex: 3
+    explanation: >-
+      A desigualdade equivale a $$\lvert x \rvert < 3$$, ou seja, distância até zero menor que 3.
+      A resposta $$x < 3$$ inclui $$-10$$, cujo quadrado é 100.
+  - id: sinal-do-quociente
+    prompt: 'Qual é a solução de $$\frac{x - 1}{x + 2} \ge 0$$?'
+    options:
+      - '$$x \ge 1$$'
+      - '$$x \le -2$$ ou $$x \ge 1$$'
+      - '$$x < -2$$ ou $$x \ge 1$$'
+      - '$$-2 < x \le 1$$'
+    answerIndex: 2
+    explanation: >-
+      O quociente é positivo quando numerador e denominador têm o mesmo sinal: à direita de 1 ou à
+      esquerda de $$-2$$. O 1 entra porque zera o numerador, e o $$-2$$ fica fora porque zera o
+      denominador. Responder só $$x \ge 1$$ é o que acontece quando se multiplica por $$x + 2$$
+      supondo que ele é positivo.
+code: []
+practice:
+  - id: inverso-menor-que-dois
+    title: Desigualdade com x no denominador
+    prompt: |
+      Resolva $$\frac{1}{x} < 2$$ e escreva a solução como união de intervalos. Confira a resposta testando um número de cada trecho.
+    hints:
+      - "Não multiplique por $$x$$, pois o sinal dele é desconhecido. Subtraia 2 dos dois lados."
+      - 'Junte tudo em uma fração: $$\frac{1 - 2x}{x} < 0$$.'
+      - 'O numerador muda de sinal em $$\frac{1}{2}$$ e o denominador, em 0. Monte a tabela com três trechos.'
+    solution: |
+      Deixamos zero de um lado e reduzimos ao mesmo denominador:
+
+      $$
+      \frac{1}{x} - 2 < 0
+      \quad\Longrightarrow\quad
+      \frac{1 - 2x}{x} < 0
+      $$
+
+      | Trecho | $$1 - 2x$$ | $$x$$ | Quociente |
+      | --- | --- | --- | --- |
+      | $$x < 0$$ | + | - | - |
+      | $$0 < x < \frac{1}{2}$$ | + | + | + |
+      | $$x > \frac{1}{2}$$ | - | + | - |
+
+      Queremos quociente negativo. A solução é $$(-\infty, 0) \cup \left(\frac{1}{2}, \infty\right)$$.
+
+      Teste: com $$x = -1$$, $$-1 < 2$$ é verdadeiro. Com $$x = \frac{1}{4}$$, $$4 < 2$$ é falso. Com $$x = 1$$, $$1 < 2$$ é verdadeiro.
+  - id: modulo-maior-ou-igual
+    title: Módulo maior ou igual
+    prompt: |
+      Resolva $$\lvert 3x - 6 \rvert \ge 9$$. Depois, explique a resposta como uma distância na reta.
+    hints:
+      - "Módulo maior ou igual a 9 significa que $$3x - 6$$ está longe de zero, de um lado ou do outro."
+      - 'Resolva separadamente $$3x - 6 \le -9$$ e $$3x - 6 \ge 9$$.'
+    solution: |
+      Separamos em dois casos:
+
+      - $$3x - 6 \le -9$$, então $$3x \le -3$$ e $$x \le -1$$;
+      - $$3x - 6 \ge 9$$, então $$3x \ge 15$$ e $$x \ge 5$$.
+
+      A solução é $$(-\infty, -1] \cup [5, \infty)$$.
+
+      **Como distância:** $$\lvert 3x - 6 \rvert = 3\lvert x - 2 \rvert$$. A desigualdade equivale a $$\lvert x - 2 \rvert \ge 3$$, ou seja, números a 3 unidades ou mais do ponto 2. As fronteiras são $$2 - 3 = -1$$ e $$2 + 3 = 5$$.
+  - id: faixa-aceitavel
+    title: Da faixa para o módulo
+    prompt: |
+      Um serviço é considerado normal quando seu tempo de resposta $$t$$, em milissegundos, fica entre 180 e 240, incluindo os extremos.
+
+      1. Escreva essa condição com uma única desigualdade com módulo.
+      2. Escreva a condição que descreve o serviço fora do normal.
+    hints:
+      - O centro da faixa é a média entre os extremos.
+      - O raio é a distância do centro até qualquer um dos extremos.
+    solution: |
+      1. O centro é $$\frac{180 + 240}{2} = 210$$ e o raio é $$240 - 210 = 30$$. A condição é $$\lvert t - 210 \rvert \le 30$$. Conferindo: $$-30 \le t - 210 \le 30$$ equivale a $$180 \le t \le 240$$.
+      2. A negação de "menor ou igual" é "maior": $$\lvert t - 210 \rvert > 30$$, isto é, $$t < 180$$ ou $$t > 240$$. Os extremos não entram, pois já pertencem à faixa normal.
