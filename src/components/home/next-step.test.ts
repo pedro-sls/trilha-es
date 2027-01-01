@@ -21,6 +21,15 @@ describe("nextStep", () => {
     });
   });
 
+  it("stays in the discipline studied last", () => {
+    const other = { ...topic("c"), id: "web/c" as const, disciplineName: "Web" };
+    const more = { ...topic("d"), id: "web/d" as const, disciplineName: "Web" };
+
+    const step = nextStep([...topics, other, more], { "topic:web/c": at });
+
+    expect(step).toEqual({ kind: "continue", topic: more });
+  });
+
   it("knows when everything published was studied", () => {
     const all = { "topic:intro/a": at, "topic:intro/b": at };
 
