@@ -1,0 +1,108 @@
+quiz:
+  - id: coercao-do-fato-social
+    prompt: >-
+      Uma pessoa vai de chinelo a uma cerimônia formal e recebe olhares de reprovação. Que
+      característica do fato social, em Durkheim, os olhares revelam?
+    options:
+      - A coercitividade
+      - A racionalidade com relação a fins
+      - A mais-valia
+      - O carisma da autoridade
+    answerIndex: 0
+    explanation: >-
+      A pressão da norma aparece quando alguém a contraria. As outras opções são conceitos de Weber ou
+      de Marx, que respondem a perguntas diferentes.
+  - id: acao-social
+    prompt: Qual situação é uma ação social no sentido de Weber?
+    options:
+      - Tropeçar em um degrau que estava solto
+      - Espirrar por causa da poeira acumulada na sala
+      - Falar baixo na biblioteca para não atrapalhar os outros
+      - Fechar os olhos por reflexo diante de uma luz forte
+    answerIndex: 2
+    explanation: >-
+      A pessoa dá um sentido à conduta e a orienta pelos outros. Reflexos e acidentes acontecem sem
+      esse sentido, mesmo quando há gente por perto.
+  - id: solidariedade-organica
+    prompt: >-
+      Em uma cidade grande, quem programa depende de quem planta, transporta, ensina e cuida da saúde.
+      Que conceito descreve essa união pela interdependência?
+    options:
+      - Anomia, pela falta de regras comuns entre as profissões
+      - Solidariedade mecânica, pela semelhança entre as pessoas
+      - Dominação tradicional, pelo respeito aos costumes
+      - Solidariedade orgânica, pela divisão do trabalho
+    answerIndex: 3
+    explanation: >-
+      Na solidariedade orgânica, a coesão vem das diferenças complementares da divisão do trabalho. A
+      mecânica se apoia na semelhança, apesar de o nome sugerir máquinas.
+  - id: classe-em-marx
+    prompt: Para Marx, o que define principalmente a classe social de uma pessoa?
+    options:
+      - O nível de escolaridade e o prestígio da profissão
+      - A posição em relação aos meios de produção
+      - O bairro em que mora e os bens que consome
+      - A quantidade de amigos em posições de poder
+    answerIndex: 1
+    explanation: >-
+      Importa se a pessoa possui os meios de produção ou vende sua força de trabalho. Renda, consumo e
+      prestígio são relevantes em outras análises, mas não são o critério central dele.
+  - id: burocracia-em-weber
+    prompt: Como Weber usa o conceito de burocracia?
+    options:
+      - Como crítica à lentidão de repartições públicas mal administradas
+      - Como forma de autoridade baseada na admiração por um líder
+      - Como organização por regras escritas e cargos definidos
+      - Como conjunto de costumes transmitidos entre as gerações
+    answerIndex: 2
+    explanation: >-
+      A burocracia é o tipo ligado à dominação racional-legal e também existe em empresas. Associá-la
+      apenas à lentidão é o sentido comum da palavra, e não o conceito.
+code: []
+practice:
+  - id: tres-olhares
+    title: Um caso, três olhares
+    prompt: |
+      Em um curso, circula a ideia de que "quem usa a monitoria é fraco". A sala de monitoria fica vazia, embora muitos tenham dificuldade.
+
+      Analise o caso em três parágrafos curtos, um com cada autor: Durkheim, Weber e Marx. Use ao menos um conceito de cada um. Termine dizendo que dado você coletaria para verificar uma das explicações.
+    hints:
+      - Com Durkheim, procure a norma do grupo e a sanção a quem a contraria.
+      - Com Weber, pergunte que sentidos diferentes levam alguém a evitar a sala.
+      - Com Marx, pense em trabalho, tempo disponível e condições materiais.
+    solution: |
+      **Critérios:** os conceitos são usados para explicar o caso, e não só definidos. Cada autor traz uma pergunta diferente, e o dado proposto pode confirmar ou contrariar a explicação.
+
+      **Exemplo de resposta**
+
+      *Durkheim.* A ideia funciona como fato social: existia antes de cada estudante chegar e exerce coerção pela piada. Mesmo quem discorda se sente pressionado.
+
+      *Weber.* Evitar a sala pode ter sentidos diversos. Um estudante calcula que perderá prestígio, o que é ação racional com relação a fins. Outro repete o costume da turma, o que é ação tradicional.
+
+      *Marx.* Quem trabalha o dia todo pode não ter tempo de ir à monitoria. A ideia de que basta esforço esconde condições desiguais e apresenta como mérito individual algo que depende também do tempo e do dinheiro disponíveis.
+
+      *Dado.* Um questionário anônimo com o motivo de não ir e a jornada de trabalho. Se a maioria apontar o horário, a explicação baseada na vergonha perde força.
+
+      Outras leituras são válidas se forem fiéis aos conceitos.
+  - id: desnaturalizar-uma-regra
+    title: Desnaturalizar uma regra
+    prompt: |
+      Escolha uma regra não escrita do seu cotidiano, como o lugar que cada um ocupa na sala ou o uso do celular à mesa. Responda:
+
+      1. Qual é a regra e como se aprende?
+      2. O que acontece com quem a descumpre?
+      3. Ela existe da mesma forma em outro grupo ou época?
+      4. Quem se beneficia dela e como poderia mudar?
+    hints:
+      - Uma boa regra para analisar é a que ninguém explica, mas todos percebem quando é quebrada.
+      - Compare com outra família, geração, cidade ou profissão.
+      - Evite julgar antes de descrever.
+    solution: |
+      **Exemplo de resposta**
+
+      1. Nas reuniões, câmeras ficam ligadas. Ninguém anuncia a regra, e quem chega aprende observando.
+      2. Quem deixa a câmera desligada recebe perguntas ou parece desinteressado.
+      3. Em outra equipe, com pessoas de conexão instável, o comum é ligá-la só ao falar.
+      4. A regra favorece quem conduz a reunião e quer ver reações. Pode pesar para quem divide o quarto ou cuida de filhos. Mudaria se a equipe combinasse que a participação será medida pelas contribuições.
+
+      **Critérios:** a regra é social, a sanção está descrita, há comparação real e a análise identifica efeitos diferentes sobre as pessoas. O objetivo é compreender a regra, e não provar que toda regra é ruim.

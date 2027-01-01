@@ -1,0 +1,108 @@
+quiz:
+  - id: alcance-da-lei
+    prompt: Qual mudança a Lei nº 11.645/2008 fez em relação à Lei nº 10.639/2003?
+    options:
+      - Retirou a história da África do ensino médio
+      - Limitou o tema às escolas públicas
+      - Incluiu a história e a cultura indígenas
+      - Criou uma disciplina única e separada para o tema
+    answerIndex: 2
+    explanation: >-
+      A lei de 2003 tratava da temática afro-brasileira, e a de 2008 incluiu a indígena. O conteúdo deve
+      percorrer o currículo, e a obrigação vale também para escolas privadas.
+  - id: identidade-e-tecnologia
+    prompt: >-
+      Alguém diz que uma estudante potiguara "deixou de ser indígena" porque mora na cidade e programa
+      computadores. Que ideia do texto contraria essa afirmação?
+    options:
+      - A identidade é construída e se transforma
+      - A identidade depende das roupas usadas no cotidiano
+      - A cultura é determinada pelo clima da região
+      - A tecnologia pertence somente aos povos europeus
+    answerIndex: 0
+    explanation: >-
+      Identidades mudam sem deixar de existir, como mostra Hall. A cobrança de viver como no passado
+      costuma ser feita só a alguns grupos.
+  - id: pessoa-escravizada
+    prompt: Por que muitos autores preferem dizer "pessoa escravizada" em vez de "escravo"?
+    options:
+      - Porque a palavra "escravo" só surgiu depois da abolição
+      - Porque a expressão se refere apenas a quem conseguiu fugir
+      - Porque ela evita mencionar a violência da escravidão
+      - Porque indica uma condição imposta por outros
+    answerIndex: 3
+    explanation: >-
+      A expressão separa a pessoa da condição a que foi submetida. Ela torna a violência mais visível,
+      e não menos, pois lembra que alguém escravizou.
+  - id: narrativa-da-abolicao
+    prompt: Qual narrativa da abolição é mais completa?
+    options:
+      - Uma decisão pessoal da princesa, sem relação com pressões sociais
+      - Um processo com lutas, pressões e efeitos incompletos
+      - Uma consequência automática da chegada das indústrias
+      - Um acordo que distribuiu terras a todos os libertos
+    answerIndex: 1
+    explanation: >-
+      A lei de 1888 resultou de várias pressões, entre elas a resistência das pessoas escravizadas, e não
+      garantiu terra nem educação. Explicá-la só pela assinatura apaga esses sujeitos.
+  - id: representacao-em-aplicativo
+    prompt: Qual escolha melhora a representação de povos indígenas em um material educativo?
+    options:
+      - Usar um único personagem para simbolizar todos os povos
+      - Mostrar apenas o período anterior à colonização
+      - Identificar o povo e consultar seus representantes
+      - Evitar o assunto para não correr o risco de errar
+    answerIndex: 2
+    explanation: >-
+      Nomear e consultar reconhece a diversidade e o presente. O silêncio pode parecer prudente, mas
+      mantém a ausência que a lei procura corrigir.
+code: []
+practice:
+  - id: revisar-um-texto
+    title: Revisar um texto escolar
+    prompt: |
+      Reescreva o trecho e explique ao menos quatro mudanças:
+
+      > "Os índios viviam no Brasil e não tinham cultura. Depois vieram os escravos da África, um país pobre, que ajudaram os portugueses. Em 1888, a princesa deu a liberdade a eles e o problema acabou."
+    hints:
+      - Procure generalizações, palavras imprecisas e pessoas sem ação própria.
+      - Verifique o que é um continente e o que aconteceu depois de 1888.
+      - Seu texto pode ter um pouco mais de linhas, desde que continue claro.
+    solution: |
+      **Exemplo de resposta**
+
+      "Muitos povos indígenas, com línguas, saberes e formas de organização próprias, viviam no território que hoje é o Brasil, e seus descendentes continuam aqui. Entre os séculos XVI e XIX, pessoas de diferentes povos africanos foram trazidas à força e escravizadas. Seu trabalho e seus conhecimentos foram fundamentais na formação do país, e elas resistiram de muitas maneiras. A escravidão foi abolida por lei em 1888, depois de lutas e pressões, mas sem garantir terra, moradia ou educação aos libertos."
+
+      **Mudanças**
+
+      1. "Os índios" virou "povos indígenas", no plural e também no presente.
+      2. Saiu a ideia de povo sem cultura, pois todo grupo humano tem cultura.
+      3. A África deixou de ser tratada como país.
+      4. "Ajudaram" foi trocado por uma descrição do trabalho forçado.
+      5. A abolição aparece como processo, com efeitos incompletos.
+
+      Outras versões são boas se corrigirem os fatos e reconhecerem os sujeitos.
+  - id: roteiro-de-pesquisa
+    title: Roteiro para um projeto digital
+    prompt: |
+      Sua equipe fará uma página sobre uma comunidade quilombola ou um povo indígena da Paraíba. Planeje a pesquisa:
+
+      1. duas perguntas que vão além de comida e festa;
+      2. três tipos de fonte;
+      3. como pedir participação e autorização;
+      4. o que será devolvido à comunidade;
+      5. um cuidado com dados ou imagens.
+    hints:
+      - Pense em território, trabalho, educação, língua, saúde e organização política.
+      - Inclua fontes produzidas pela própria comunidade.
+      - Combinar o retorno antes de começar evita uma relação só de extração.
+    solution: |
+      **Exemplo de resposta**
+
+      1. Como a comunidade conta a história de seu território? Que projetos de educação e trabalho são prioridade hoje?
+      2. Entrevistas autorizadas e materiais da associação local, dados do IBGE e pesquisas acadêmicas, com atenção a autores da comunidade.
+      3. Procurar primeiro a associação ou liderança, explicar objetivo e uso, aceitar recusa e registrar o que foi autorizado. Mostrar o texto antes da publicação.
+      4. Uma versão que a comunidade possa editar, cópia das fotos e das gravações e uma oficina de uso da página.
+      5. Não publicar a localização de lugares sagrados nem fotos de crianças sem autorização dos responsáveis.
+
+      **Critérios:** a comunidade participa das decisões, as fontes são variadas e o retorno é concreto. Outras perguntas e formatos são possíveis.

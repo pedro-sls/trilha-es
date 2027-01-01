@@ -1,0 +1,118 @@
+quiz:
+  - id: determinismo
+    prompt: Qual frase expressa determinismo tecnológico?
+    options:
+      - A escola escolheu o programa depois de ouvir os professores
+      - O aplicativo mudou porque os usuários protestaram
+      - O efeito da ferramenta depende das regras de uso
+      - A automação avança sozinha, e só nos resta a adaptação
+    answerIndex: 3
+    explanation: >-
+      A frase trata a técnica como força independente da sociedade. As demais mostram decisões e
+      condições sociais influenciando a tecnologia e seus efeitos.
+  - id: retroalimentacao
+    prompt: >-
+      Um sistema envia mais fiscais ao bairro A, onde então se registram mais infrações. Com os novos
+      dados, ele envia ainda mais fiscais. Qual é o problema?
+    options:
+      - O sistema tem poucos dados e basta coletar mais do bairro A
+      - O registro reflete também onde se procurou
+      - O bairro A tem, com certeza, mais infrações que os outros
+      - O sistema erra porque os fiscais desobedecem às ordens
+    answerIndex: 1
+    explanation: >-
+      Procurar mais em um lugar aumenta o número de achados nele. Coletar mais do mesmo modo reforça o
+      ciclo, e não permite comparar os bairros.
+  - id: camada-da-exclusao
+    prompt: >-
+      Uma pessoa tem celular e internet, mas não consegue distinguir a página do banco de uma
+      falsificação. Que camada da exclusão digital está em destaque?
+    options:
+      - Habilidade
+      - Acesso
+      - Preço do aparelho
+      - Cobertura da rede
+    answerIndex: 0
+    explanation: >-
+      O acesso existe, e falta a capacidade de avaliar a informação. Entregar outro aparelho não
+      resolveria a dificuldade.
+  - id: automacao-de-tarefas
+    prompt: >-
+      Um estudo diz que 40% das tarefas de uma ocupação podem ser automatizadas. O que se conclui?
+    options:
+      - Que 40% das pessoas da ocupação serão demitidas
+      - Que a ocupação desaparecerá em poucos anos
+      - Que parte do trabalho pode mudar
+      - Que nenhuma vaga será afetada
+    answerIndex: 2
+    explanation: >-
+      O dado trata de tarefas e de possibilidade técnica. O efeito no emprego depende de custo, regras,
+      demanda e organização. Converter tarefas em demissões é o engano mais comum.
+  - id: necessidade-na-lgpd
+    prompt: >-
+      Um aplicativo de lanterna pede acesso aos contatos "para melhorias futuras". Que princípios da
+      LGPD ele contraria mais diretamente?
+    options:
+      - Segurança e portabilidade
+      - Finalidade e necessidade
+      - Livre acesso e qualidade dos dados
+      - Nenhum, desde que a pessoa toque em aceitar
+    answerIndex: 1
+    explanation: >-
+      A finalidade é vaga, e os contatos não são necessários para acender a luz. O consentimento não
+      autoriza qualquer coleta, pois os princípios continuam valendo.
+code: []
+practice:
+  - id: avaliar-um-sistema
+    title: Avaliar o impacto de um sistema
+    prompt: |
+      Uma faculdade quer usar um modelo que prevê quem vai abandonar o curso, com base em notas, faltas, bairro e acesso à biblioteca. Os estudantes com risco alto seriam chamados para uma conversa.
+
+      Use as sete perguntas do texto para avaliar a proposta. Termine com uma recomendação e duas mudanças.
+    hints:
+      - A mesma previsão pode servir para apoiar ou para excluir.
+      - Pense no que o bairro pode representar.
+      - Considere o erro nos dois sentidos, que são não chamar quem precisa e rotular quem não precisa.
+    solution: |
+      **Exemplo de resposta**
+
+      1. **Problema:** a evasão é real. Antes do modelo, dá para agir com base em faltas e pedidos de ajuda.
+      2. **Pessoas:** estudantes, assistência estudantil e docentes devem participar da decisão.
+      3. **Distribuição:** a faculdade ganha se a evasão cair. O estudante corre o risco de ser rotulado.
+      4. **Dados:** notas e faltas têm relação com o objetivo. Bairro pode atuar como substituto de renda e raça. É preciso definir prazo e acesso.
+      5. **Falha:** um erro pode deixar alguém sem apoio ou causar constrangimento. O estudante deve poder ver e corrigir os dados.
+      6. **Saída:** a conversa deve ser voluntária, sem punição pela recusa.
+      7. **Acompanhamento:** medir quantos receberam apoio, quantos permaneceram e os erros por grupo.
+
+      Recomendação: fazer um piloto apenas para oferecer apoio. Mudanças: retirar o bairro, a menos que se comprove a necessidade e a ausência de discriminação, e proibir o uso da previsão em bolsas, notas ou matrículas.
+
+      **Critérios:** as sete perguntas são respondidas, benefícios e riscos aparecem e as mudanças decorrem da análise. Recusar o modelo com boa justificativa também é uma resposta adequada.
+  - id: previsao-sobre-empregos
+    title: Ler uma manchete sobre empregos
+    prompt: |
+      Leia a manchete fictícia: "Inteligência artificial vai acabar com 60% dos empregos de atendimento até 2030, prova estudo." No corpo do texto, o estudo afirma que "60% das tarefas de atendimento têm potencial técnico de automação".
+
+      1. Aponte três diferenças entre a manchete e o estudo.
+      2. Escreva uma manchete correta.
+      3. Que políticas ou decisões poderiam mudar o resultado? Cite duas, com responsáveis.
+    hints:
+      - Compare "empregos" com "tarefas" e "vai" com "tem potencial".
+      - A data e a palavra "prova" aparecem no estudo citado?
+      - Pense em empresas, governos, sindicatos e instituições de ensino.
+    solution: |
+      **1. Diferenças**
+
+      - O estudo fala de tarefas, e a manchete, de empregos.
+      - Potencial técnico não é previsão certa.
+      - O ano de 2030 não aparece no trecho citado.
+      - Um estudo estima, sob certas hipóteses, e não "prova" o futuro.
+
+      **2. Exemplo:** "Estudo estima que 60% das tarefas de atendimento têm potencial técnico de automação".
+
+      **3. Exemplos**
+
+      - Empresas podem reorganizar funções e oferecer formação durante a jornada, antes de cortar vagas.
+      - Governo e instituições de ensino podem criar requalificação e proteção de renda na transição.
+      - Sindicatos e empresas podem negociar aviso prévio e divisão dos ganhos.
+
+      **Critério:** a resposta mostra que o efeito depende de escolhas, sem negar que a tecnologia possa eliminar postos de trabalho. Outras medidas são válidas se tiverem responsável definido.

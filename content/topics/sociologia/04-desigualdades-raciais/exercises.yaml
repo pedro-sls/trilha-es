@@ -1,0 +1,118 @@
+quiz:
+  - id: construcao-social
+    prompt: O que significa dizer que raça é uma construção social?
+    options:
+      - Que ela é uma ilusão sem nenhum efeito na vida das pessoas
+      - Que ela é definida pelos genes de cada população
+      - Que seus significados surgiram na história e têm efeitos reais
+      - Que cada pessoa pode ignorá-la apenas por decisão própria
+    answerIndex: 2
+    explanation: >-
+      Os significados foram criados socialmente e influenciam oportunidades. Construção social não quer
+      dizer algo irreal, como mostra o exemplo do dinheiro.
+  - id: sistema-que-nao-le-cor
+    prompt: >-
+      Um sistema de crédito não usa a cor, mas usa o bairro e recusa mais pessoas negras com a mesma
+      situação financeira. O que melhor descreve o caso?
+    options:
+      - O bairro pode atuar como variável substituta
+      - Não há o que investigar, pois a cor não foi usada
+      - O erro está em medir os resultados por grupo
+      - A diferença prova que alguém programou o preconceito
+    answerIndex: 0
+    explanation: >-
+      O bairro pode carregar informação racial e produzir desvantagem. Não usar a cor não encerra a
+      análise, e o resultado também não prova sozinho uma intenção.
+  - id: hasenbalg
+    prompt: O que Carlos Hasenbalg acrescenta à explicação da desigualdade racial pela herança da escravidão?
+    options:
+      - Que a desigualdade deixou de existir com a industrialização
+      - Que a discriminação do presente também a reproduz
+      - Que as diferenças entre os grupos têm origem genética
+      - Que a escravidão não teve nenhum efeito depois de 1888
+    answerIndex: 1
+    explanation: >-
+      Para ele, a discriminação atua a cada geração, e por isso o tempo sozinho não resolve. Isso não
+      nega os efeitos históricos da escravidão.
+  - id: igualdade-material
+    prompt: Qual medida busca promover igualdade material?
+    options:
+      - Aplicar a mesma prova a todos, sem outras providências
+      - Proibir a coleta de dados sobre os candidatos
+      - Declarar em um cartaz que a empresa não discrimina
+      - Dar bolsa e apoio a quem teve menos oportunidades
+    answerIndex: 3
+    explanation: >-
+      A igualdade material atua sobre as condições reais. A prova igual realiza a igualdade formal, que é
+      importante, mas pode não corrigir pontos de partida diferentes.
+  - id: leitura-da-media
+    prompt: >-
+      O rendimento médio por hora de um grupo é 64% maior que o de outro. Qual conclusão os dados
+      permitem, sem análise adicional?
+    options:
+      - Existe diferença entre as médias dos grupos
+      - Toda pessoa do primeiro grupo ganha mais que as do segundo
+      - A diferença é causada só pela escolaridade
+      - A diferença é causada só por decisões de contratação
+    answerIndex: 0
+    explanation: >-
+      A média mostra a desigualdade entre os grupos, e não a situação de cada pessoa. Para saber as
+      causas, é preciso comparar pessoas semelhantes e examinar os processos.
+code: []
+practice:
+  - id: auditar-uma-selecao
+    title: Auditar uma seleção
+    prompt: |
+      Os dados de um processo seletivo são fictícios:
+
+      | Etapa                 | Candidatos brancos | Candidatos negros |
+      | --------------------- | ------------------ | ----------------- |
+      | Inscritos             | 200                | 200               |
+      | Passaram no currículo | 100                | 60                |
+      | Aprovados no final    | 60                 | 36                |
+
+      1. Calcule a taxa de aprovação final de cada grupo e a razão entre elas.
+      2. Calcule a taxa de passagem em cada etapa. Onde surge a diferença?
+      3. O que você investigaria e o que mudaria?
+    hints:
+      - A taxa final usa os inscritos como base, e a taxa da segunda etapa usa quem passou na primeira.
+      - Se as taxas de uma etapa são iguais, procure a diferença na outra.
+      - Pense em critérios como nome da faculdade, endereço e intervalos sem emprego.
+    solution: |
+      **1.** Brancos: $$60/200 = 30\%$$. Negros: $$36/200 = 18\%$$. Razão: $$18/30 = 0{,}6$$.
+
+      **2.**
+
+      | Etapa         | Brancos            | Negros            |
+      | ------------- | ------------------ | ----------------- |
+      | Currículo     | 100/200 = 50%      | 60/200 = 30%      |
+      | Etapa final   | 60/100 = 60%       | 36/60 = 60%       |
+
+      A diferença surge na análise de currículo. Depois dela, as taxas são iguais.
+
+      **3. Exemplo de resposta:** eu levantaria os critérios usados no currículo e testaria quais eliminam mais candidatos negros e se têm relação com o desempenho no cargo. Ocultaria nome, foto e endereço na primeira leitura, usaria critérios escritos e repetiria a medição.
+
+      O resultado indica onde investigar, mas não prova sozinho a causa. Números pequenos também exigem cuidado, pois variam mais por acaso.
+  - id: debate-sobre-acoes-afirmativas
+    title: Reconstruir um debate
+    prompt: |
+      Escreva um texto de 12 a 18 linhas sobre a pergunta: "Uma empresa de tecnologia deve reservar parte das vagas de estágio para candidatos negros?"
+
+      Inclua o melhor argumento a favor, o melhor argumento contra ou de ressalva, uma informação que ajudaria a decidir e a sua posição, com uma resposta à objeção mais forte.
+    hints:
+      - Apresente a posição contrária de um modo que seus defensores reconheceriam.
+      - Separe a pergunta sobre justiça da pergunta sobre resultados.
+      - Sua posição pode ser condicional, desde que as condições sejam claras.
+    solution: |
+      **Critérios**
+
+      - Os dois lados aparecem com argumentos fortes.
+      - Conceitos como igualdade formal e material são usados corretamente.
+      - Há uma evidência que poderia mudar a decisão.
+      - A posição responde à objeção, sem atacar pessoas.
+
+      **Esboço de uma resposta**
+
+      A favor: divulgar a vaga nos mesmos lugares tende a repetir o perfil atual, e a reserva corrige um acesso desigual. Ressalva: um critério só racial pode deixar de fora pessoas pobres de outros grupos e não resolve a permanência. Informação útil: em que etapa os candidatos negros são eliminados e quantos estagiários são efetivados. Posição possível: apoiar a reserva por período definido, com apoio à formação e avaliação anual, e somar critérios de renda. À ressalva, responde-se que raça e renda produzem barreiras que se cruzam, mas não são idênticas.
+
+      Um texto com posição contrária, que proponha outra forma de enfrentar a desigualdade, também pode cumprir todos os critérios. Antes de criar uma regra real, a empresa deve verificar a legislação.

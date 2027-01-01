@@ -1,0 +1,117 @@
+quiz:
+  - id: carater-historico
+    prompt: Por que Bobbio considera os direitos humanos históricos?
+    options:
+      - Porque perderam a importância depois do século XX
+      - Porque surgem e se ampliam conforme lutas e condições
+      - Porque foram todos escritos ao mesmo tempo, em 1948
+      - Porque só valem nos países que participaram da guerra
+    answerIndex: 1
+    explanation: >-
+      Novos poderes e ameaças levam a novas reivindicações, como ocorre com dados pessoais. Ser
+      histórico não significa pertencer ao passado nem ter nascido em uma única data.
+  - id: indivisibilidade
+    prompt: >-
+      Um governo afirma que garantirá saúde, mas proibirá críticas, pois "um direito compensa o outro".
+      Que característica ele ignora?
+    options:
+      - A territorialidade
+      - A tradição
+      - A eficiência
+      - A indivisibilidade
+    answerIndex: 3
+    explanation: >-
+      Direitos civis e sociais formam um conjunto e não são moeda de troca. Entregar um serviço público
+      não autoriza suprimir uma liberdade.
+  - id: declaracao-e-pactos
+    prompt: Qual é a relação entre a Declaração de 1948 e os Pactos de 1966?
+    options:
+      - Os Pactos criaram obrigações em tratados a partir do conteúdo da Declaração
+      - Os Pactos cancelaram a Declaração e reduziram seus direitos
+      - A Declaração regulamentou os Pactos, que já estavam em vigor
+      - Os dois tratam apenas de regras para tempos de guerra
+    answerIndex: 0
+    explanation: >-
+      A Declaração veio primeiro, sem a forma de tratado. Os Pactos obrigam os países que os aceitam,
+      sem cancelar o documento anterior.
+  - id: teste-de-necessidade
+    prompt: >-
+      Uma empresa quer gravar a tela dos funcionários o dia todo para saber se cumprem prazos. O
+      acompanhamento das entregas já daria essa informação. Em que ponto da proporcionalidade a medida
+      falha com mais clareza?
+    options:
+      - No objetivo, pois acompanhar prazos é ilegítimo
+      - Na adequação, pois a gravação não mostra nada
+      - Na necessidade, pois há um meio menos invasivo
+      - Em nenhum, pois o equipamento é da empresa
+    answerIndex: 2
+    explanation: >-
+      Existe um meio menos invasivo para o mesmo fim. O objetivo pode ser legítimo, e a gravação até
+      ajudaria, mas isso não basta. Ser dona do equipamento não elimina a privacidade.
+  - id: deveres-do-estado
+    prompt: >-
+      O Estado fiscaliza uma empresa para impedir que ela discrimine clientes. Que dever está
+      cumprindo principalmente?
+    options:
+      - Respeitar, pois deixa de agir contra a pessoa
+      - Proteger, pois impede a violação por terceiros
+      - Promover, pois constrói um serviço público novo
+      - Julgar, pois toda fiscalização é uma sentença
+    answerIndex: 1
+    explanation: >-
+      Proteger é impedir a violação por terceiros. Respeitar é o próprio Estado não violar, e promover é
+      criar condições para o exercício do direito.
+code: []
+practice:
+  - id: camera-com-reconhecimento
+    title: Reconhecimento facial na praça
+    prompt: |
+      Uma prefeitura quer instalar câmeras com reconhecimento facial em uma praça para localizar pessoas procuradas. Aplique o roteiro do texto:
+
+      1. direitos e pessoas envolvidos;
+      2. objetivo e base legal;
+      3. adequação;
+      4. necessidade;
+      5. equilíbrio entre benefício e dano.
+
+      Conclua com uma recomendação e duas condições.
+    hints:
+      - Pense em quem passa pela praça sem ser procurado.
+      - Um sistema com poucos erros percentuais pode gerar muitos alertas falsos em uma multidão.
+      - Compare com meios menos invasivos, como iluminação e policiamento.
+    solution: |
+      **Exemplo de resposta**
+
+      1. Segurança dos frequentadores, privacidade, liberdade de reunião e igualdade, sobretudo de grupos em que o sistema erre mais.
+      2. O objetivo é legítimo. É preciso verificar se há lei que autorize a coleta e seus limites.
+      3. Pode ajudar, mas depende da qualidade das imagens e da lista de procurados.
+      4. A prefeitura deve mostrar por que iluminação, presença de agentes e investigação comum não bastam.
+      5. Todos seriam analisados para achar poucos. Se passam 10.000 pessoas por dia e o sistema gera 0,1% de alertas falsos, são cerca de 10 abordagens indevidas por dia.
+
+      Recomendação: não instalar nas condições atuais. Reavaliar com teste independente de erros por grupo e com regra que impeça a abordagem baseada só no alerta.
+
+      **Critérios:** o roteiro é aplicado por inteiro, a segurança é levada a sério e as condições são verificáveis. Uma recomendação favorável, com limites fortes e justificativa, também é aceitável.
+  - id: servico-so-pelo-aplicativo
+    title: Melhorar um serviço digital
+    prompt: |
+      Volte ao caso das consultas marcadas só por aplicativo. A prefeitura quer manter o ganho de eficiência.
+
+      1. Aponte três grupos que podem ser excluídos e a barreira de cada um.
+      2. Proponha uma mudança para cada barreira.
+      3. Defina dois indicadores que mostrem se o acesso melhorou.
+    hints:
+      - Considere aparelho, internet, leitura, deficiência e idioma.
+      - Nem toda solução precisa ser digital.
+      - Um indicador só da média pode esconder a exclusão.
+    solution: |
+      **Exemplo de resposta**
+
+      | Grupo                         | Barreira                               | Mudança                                          |
+      | ----------------------------- | -------------------------------------- | ------------------------------------------------ |
+      | Pessoas sem celular           | Não têm o meio exigido                 | Marcação por telefone e no posto                 |
+      | Pessoas cegas                 | Botões sem descrição                   | Correção e teste com usuários de leitor de tela  |
+      | Pessoas com pouca escolaridade | Texto longo e termos técnicos         | Linguagem simples e ajuda presencial             |
+
+      Indicadores: percentual de consultas marcadas por canal e por faixa de idade, e taxa de desistência durante a marcação, separada para quem usa recursos de acessibilidade, sem identificar as pessoas.
+
+      **Critérios:** cada barreira tem uma solução correspondente, há canal alternativo e os indicadores mostram diferenças entre grupos. Outras barreiras também são válidas.

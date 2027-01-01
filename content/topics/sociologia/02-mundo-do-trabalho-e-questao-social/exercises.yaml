@@ -1,0 +1,115 @@
+quiz:
+  - id: modelo-taylorista
+    prompt: >-
+      Um atendimento cronometra cada chamada, impõe um roteiro e deixa as decisões para outro setor. De
+      que modelo essas características são típicas?
+    options:
+      - Do toyotismo, por reunir equipes com várias funções
+      - Do taylorismo, por medir tempos e separar decisões
+      - Da economia solidária, por dividir as decisões
+      - Do artesanato, por exigir domínio de todo o processo
+    answerIndex: 1
+    explanation: >-
+      Medir tempos e separar planejamento de execução são marcas do taylorismo. O fato de o serviço ser
+      digital não o torna automaticamente flexível.
+  - id: classe-heterogenea
+    prompt: Qual é a posição de Ricardo Antunes sobre a classe trabalhadora?
+    options:
+      - Desapareceu com a automação das fábricas
+      - Reúne apenas operários com carteira assinada
+      - Foi substituída por uma classe de empreendedores
+      - Continua existindo, mais heterogênea
+    answerIndex: 3
+    explanation: >-
+      Ele critica a tese do fim do trabalho e inclui assalariados de vários setores, terceirizados e
+      desempregados. Limitar a classe aos operários é justamente o que ele evita.
+  - id: gestao-algoritmica
+    prompt: Qual situação é um exemplo de gestão algorítmica?
+    options:
+      - Um programa define quem recebe cada corrida conforme as avaliações
+      - Uma equipe usa planilha para anotar as próprias férias
+      - Uma pessoa aprende a programar com um curso em vídeo
+      - Uma loja troca o caderno de vendas por um computador
+    answerIndex: 0
+    explanation: >-
+      O programa toma decisões que distribuem trabalho e afetam a renda. O simples uso de computador ou
+      planilha não significa que um sistema esteja gerindo pessoas.
+  - id: nova-questao-social
+    prompt: O que está em discussão quando se critica o adjetivo "nova" em "nova questão social"?
+    options:
+      - Se a pobreza existe também fora das grandes cidades
+      - Se o problema deve ser estudado pela sociologia ou pela economia
+      - Se há um problema inédito ou novas formas de um antigo
+      - Se os direitos trabalhistas surgiram antes da industrialização
+    answerIndex: 2
+    explanation: >-
+      Parte dos autores vê uma ruptura, e parte vê continuidade com a questão social do capitalismo. A
+      divergência não nega a existência do desemprego e da insegurança.
+  - id: nome-do-contrato
+    prompt: >-
+      Uma pessoa emite nota como empresa, mas cumpre horário, recebe ordens diárias e não pode mandar
+      substituto. O que é mais adequado para analisar o vínculo?
+    options:
+      - Considerar apenas o título do contrato assinado
+      - Observar como o trabalho acontece
+      - Verificar somente se o pagamento é mensal
+      - Perguntar se a pessoa se considera empreendedora
+    answerIndex: 1
+    explanation: >-
+      A prática pode revelar uma relação diferente da escrita. Título, forma de pagamento e percepção da
+      pessoa são informações úteis, mas isoladas não bastam.
+code: []
+practice:
+  - id: comparar-propostas
+    title: Comparar duas propostas de trabalho
+    prompt: |
+      Uma pessoa desenvolvedora recebeu duas propostas. Os valores são fictícios e já descontam impostos e contribuições.
+
+      | Item                       | A: empregada        | B: prestadora com empresa |
+      | -------------------------- | ------------------- | ------------------------- |
+      | Líquido por mês            | R$ 6.000            | R$ 8.000                  |
+      | Meses pagos por ano        | 13                  | 11                        |
+      | Plano de saúde             | Incluído            | R$ 600 por mês, o ano todo |
+      | Contabilidade              | Não há              | R$ 300 por mês, o ano todo |
+      | Equipamento                | Da empresa          | R$ 3.600 por ano          |
+
+      1. Calcule o valor anual de cada proposta depois desses custos.
+      2. Cite três fatores não monetários.
+      3. Qual você escolheria e por quê?
+    hints:
+      - Multiplique cada valor mensal pelo número correto de meses.
+      - Saúde e contabilidade são pagas nos 12 meses, mesmo sem projeto.
+      - Pense em estabilidade, autonomia, aprendizado e proteção.
+    solution: |
+      **1.**
+
+      - A: $$6.000 \times 13 = 78.000$$ reais.
+      - B: receita de $$8.000 \times 11 = 88.000$$. Custos de $$600 \times 12 + 300 \times 12 + 3.600 = 14.400$$. Resultado de 73.600 reais.
+
+      B paga R$ 2.000 a mais por mês, mas termina o ano com R$ 4.400 a menos nessas condições.
+
+      **2. Exemplos:** proteção em caso de doença, liberdade para atender outros clientes e possibilidade de recusar tarefas.
+
+      **3. Exemplo de resposta:** "Escolho A porque tenho pouca reserva financeira e valorizo a proteção. Mudaria para B se o contrato permitisse outros clientes e se o valor cobrisse os meses sem trabalho."
+
+      A escolha oposta é válida com outra situação e bons argumentos. Se B exigir horário e subordinação, vale buscar orientação sobre a natureza do vínculo.
+  - id: regra-de-bloqueio
+    title: Debater uma regra de bloqueio
+    prompt: |
+      Um aplicativo bloqueia por sete dias, sem análise humana, quem recebe três avaliações ruins em um mês.
+
+      1. Escreva o melhor argumento a favor da regra e o melhor argumento contra.
+      2. Relacione o caso a um conceito do texto.
+      3. Proponha uma regra melhor, com três elementos verificáveis.
+    hints:
+      - A favor, considere a segurança e a qualidade para quem usa.
+      - Contra, considere discriminação, erro e perda de renda.
+      - Uma alternativa pode incluir aviso, contestação e prazo de resposta.
+    solution: |
+      **Exemplo de resposta**
+
+      1. A favor: uma resposta rápida protege usuários quando há mau atendimento repetido. Contra: as notas podem refletir trânsito, preço ou preconceito, e o bloqueio retira a renda antes de verificar os fatos.
+      2. É gestão algorítmica, porque o programa avalia e pune. Também se relaciona à precarização, já que a pessoa assume o risco sem proteção.
+      3. Nova regra: informar o motivo de cada avaliação sem expor quem avaliou, analisar por uma pessoa em até 24 horas e suspender de imediato apenas em denúncia de risco grave. Publicar todo mês o número de bloqueios revertidos.
+
+      **Critérios:** os dois argumentos são fortes, o conceito está bem aplicado e a proposta pode ser auditada. Outras soluções equilibradas são aceitas.

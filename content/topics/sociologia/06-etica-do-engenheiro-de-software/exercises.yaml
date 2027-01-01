@@ -1,0 +1,109 @@
+quiz:
+  - id: legal-e-etico
+    prompt: >-
+      Uma prática que confunde o usuário não é proibida por uma regra específica. O que se pode concluir?
+    options:
+      - Que ela é ética, pois tudo que não é proibido é correto
+      - Que ela é ilegal, pois toda prática antiética é crime
+      - Que a questão ética continua aberta
+      - Que só o cliente pode avaliar a questão
+    answerIndex: 2
+    explanation: >-
+      Lei e ética se cruzam, mas não são iguais. A ausência de proibição não prova que a conduta seja
+      correta, e uma conduta ruim também não é automaticamente crime.
+  - id: raciocinio-deontologico
+    prompt: Qual frase expressa um raciocínio deontológico?
+    options:
+      - O cliente tem direito de saber do risco, mesmo que isso nos custe o contrato
+      - Avisar é melhor porque o prejuízo total de todos os envolvidos será menor
+      - Vamos avisar porque os concorrentes também avisam
+      - Avisar melhora a imagem da empresa e aumenta as vendas
+    answerIndex: 0
+    explanation: >-
+      A frase se apoia em um dever e em um direito, independentemente do resultado financeiro. Calcular
+      o menor prejuízo é um raciocínio consequencialista.
+  - id: erro-raro-e-grave
+    prompt: >-
+      Um defeito raro pode desligar um equipamento de saúde. Outro, frequente, desalinha um ícone. Por
+      que o primeiro tem prioridade?
+    options:
+      - Porque defeitos raros são sempre mais fáceis de corrigir
+      - Porque a frequência não deve entrar na análise de risco
+      - Porque o segundo não é percebido por nenhum usuário
+      - Porque a gravidade também compõe o risco
+    answerIndex: 3
+    explanation: >-
+      O risco combina probabilidade e gravidade, e a segunda é muito maior no primeiro caso. A
+      frequência continua importante, mas não é o único fator.
+  - id: conflito-de-interesses
+    prompt: >-
+      Você recomenda ao cliente um serviço que lhe paga comissão. Qual é a conduta mais adequada?
+    options:
+      - Omitir a comissão se o serviço for realmente bom
+      - Informar a comissão e comparar as alternativas
+      - Aumentar o preço para compensar o risco
+      - Recomendar sem comentar, já que o cliente pode pesquisar
+    answerIndex: 1
+    explanation: >-
+      O interesse pode afetar seu julgamento, e o cliente precisa saber para decidir. A qualidade do
+      serviço não elimina a necessidade de transparência.
+  - id: primeira-acao
+    prompt: >-
+      Você encontra uma falha grave de segurança no produto da empresa, sem sinal de que alguém a
+      esteja explorando. Qual é o primeiro passo mais adequado?
+    options:
+      - Publicar os detalhes em uma rede social para pressionar
+      - Explorá-la em contas de clientes para medir o alcance
+      - Comunicar com evidências ao responsável interno
+      - Esperar que outra pessoa da equipe a perceba
+    answerIndex: 2
+    explanation: >-
+      O aviso interno permite corrigir sem expor usuários. Publicar logo pode ajudar atacantes, e testar
+      em contas reais viola a privacidade. O silêncio mantém o risco.
+code: []
+practice:
+  - id: decisao-com-metodo
+    title: Decidir com o método
+    prompt: |
+      Você trabalha em um aplicativo de crédito. O gestor pede que o botão "Recusar" do seguro opcional fique cinza e pequeno e que a opção "Aceitar" venha marcada. "Todo mundo faz, e a meta é aumentar as adesões", diz ele.
+
+      Aplique os seis passos do método e escreva a mensagem que você enviaria.
+    hints:
+      - O usuário que contrata sem perceber está de fato escolhendo?
+      - Procure alternativas que atendam ao objetivo legítimo de vender o seguro.
+      - A mensagem deve trazer uma proposta, e não só uma recusa.
+    solution: |
+      **Exemplo de resposta**
+
+      1. **Fatos:** o seguro é opcional, e o desenho induz à contratação. Não sei quantas pessoas cancelam depois nem o que diz o jurídico.
+      2. **Afetados:** clientes, em especial os com pouca renda ou dificuldade de leitura, a empresa, a equipe de atendimento.
+      3. **Deveres:** honestidade, evitar danos e respeitar a escolha do consumidor.
+      4. **Alternativas:** manter o pedido, usar botões equivalentes sem opção marcada, oferecer o seguro depois do crédito, explicar melhor custo e cobertura.
+      5. **Testes:** eu não explicaria a proposta original ao cliente com tranquilidade nem gostaria de contratar assim.
+      6. **Ação:** propor botões equivalentes, consultar o jurídico e medir adesões e cancelamentos.
+
+      *Mensagem:* "Entendo a meta de adesões. A opção marcada pode levar pessoas a contratar sem querer, com reclamações e risco legal. Proponho dois botões com o mesmo destaque e uma explicação curta de preço e cobertura. Entrego amanhã e podemos comparar adesões e cancelamentos por duas semanas. Podemos validar com o jurídico?"
+
+      **Critérios:** o método é usado para decidir, há alternativa real e o tom permite o diálogo. Outras propostas honestas servem.
+  - id: confidencialidade-e-dano
+    title: Sigilo ou aviso
+    prompt: |
+      Em um projeto sob contrato de sigilo, você descobre que um sensor industrial informa "seguro" quando perde a conexão. O cliente responde: "É só um detalhe. E você assinou sigilo."
+
+      1. Que deveres estão em conflito?
+      2. Que fatos você precisa confirmar?
+      3. Proponha uma sequência de ações, do canal mais próximo ao mais externo.
+      4. O que faria você acelerar essa sequência?
+    hints:
+      - O sigilo protege informações legítimas, mas isso não encerra a análise de um perigo.
+      - Verifique a gravidade, a probabilidade e se há outra proteção no local.
+      - Lembre-se de registrar e de buscar orientação.
+    solution: |
+      **Exemplo de resposta**
+
+      1. Confidencialidade e lealdade ao contrato, de um lado. Evitar danos e proteger o público, do outro.
+      2. Se a falha se repete, em quais versões, se há alarme independente, se o equipamento está em uso e quem pode se ferir.
+      3. Primeiro, relatar por escrito à liderança técnica, com teste e proposta de mostrar "sem sinal". Depois, levar à gestão e à área de segurança das duas empresas. Se nada mudar e o risco for sério, procurar orientação jurídica e a autoridade competente, com o mínimo de informação necessária.
+      4. O uso atual do sensor em local com pessoas, sem outra proteção. Risco imediato à vida justifica pedir a parada logo e acionar quem possa protegê-las.
+
+      **Critérios:** o conflito é reconhecido, os fatos vêm antes da acusação, a escalada é gradual e há exceção para urgência. A ordem dos canais pode variar com o caso.
