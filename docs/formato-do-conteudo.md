@@ -51,7 +51,8 @@ references:
 ```
 
 As três seções são obrigatórias, com esses títulos e nessa ordem. Dentro delas, use `###` ou
-níveis menores. HTML embutido é descartado. `requires` recebe `<matéria>/<tópico>`, sem o número.
+níveis menores. HTML embutido e imagens são descartados. `requires` recebe `<matéria>/<tópico>`, sem
+o número.
 
 ## Fórmulas
 

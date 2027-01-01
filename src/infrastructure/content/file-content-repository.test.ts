@@ -172,6 +172,14 @@ describe("FileContentRepository", () => {
     expect(html).toContain('<a href="https://example.com">b</a>');
   });
 
+  it("drops images, which could come from other sites", async () => {
+    const html = await renderExplanation(
+      "antes ![x](https://example.com/x.png) depois",
+    );
+
+    expect(html).not.toContain("example.com");
+  });
+
   it("highlights code with CSS variables for both themes", async () => {
     const html = await renderExplanation('```python\nprint("oi")\n```');
 

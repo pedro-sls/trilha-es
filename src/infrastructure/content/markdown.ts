@@ -7,7 +7,7 @@ import type {
   RootContent as HtmlContent,
 } from "hast";
 import type { Root } from "mdast";
-import rehypeSanitize from "rehype-sanitize";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -23,6 +23,12 @@ const parser = unified()
   // A single dollar stays text, as in "R$ 10".
   .use(remarkMath, { singleDollarTextMath: false });
 
+/** Images are left out: loading them would tell other sites who reads the page. */
+const SCHEMA = {
+  ...defaultSchema,
+  tagNames: defaultSchema.tagNames?.filter((name) => name !== "img"),
+};
+
 /*
  * Raw HTML is dropped by remark-rehype and unsafe URLs by the sanitizer.
  * Formulas and highlighting run afterwards so their markup survives: it is
@@ -31,7 +37,7 @@ const parser = unified()
  */
 const renderer = unified()
   .use(remarkRehype)
-  .use(rehypeSanitize)
+  .use(rehypeSanitize, SCHEMA)
   .use(rehypeScrollableTables)
   .use(rehypeFormulas)
   .use(rehypeShiki, {
