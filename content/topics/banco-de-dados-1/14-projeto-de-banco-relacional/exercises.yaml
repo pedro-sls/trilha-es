@@ -1,0 +1,223 @@
+quiz:
+  - id: atributo-calculado
+    prompt: >-
+      Em uma academia, o plano do aluno tem `inicio` e `fim`. O sistema precisa mostrar se o plano está
+      vigente. Qual é a melhor escolha no projeto?
+    options:
+      - Criar a coluna vigente e atualizá-la toda noite
+      - Comparar as datas com o dia atual na consulta
+      - Criar as tabelas plano_vigente e plano_vencido
+      - Pedir que a recepção marque os planos vencidos
+    answerIndex: 1
+    explanation: >-
+      A vigência depende apenas das datas e do dia de hoje, então pode ser deduzida e está sempre
+      certa. A coluna atualizada por rotina fica errada se a rotina falhar ou atrasar.
+  - id: tipo-da-matricula
+    prompt: Por que guardar uma matrícula como `0101` em uma coluna de texto?
+    options:
+      - Porque chaves primárias precisam ser do tipo texto
+      - Porque o tipo inteiro não aceita a restrição UNIQUE
+      - Porque textos são sempre comparados mais depressa
+      - Porque como inteiro ela viraria 101
+    answerIndex: 3
+    explanation: >-
+      O zero à esquerda não existe em um número inteiro. A matrícula é um código, não uma quantidade, e
+      ninguém soma matrículas. Inteiros aceitam `UNIQUE` e podem ser chave primária sem problemas.
+  - id: limite-do-check
+    prompt: >-
+      Qual regra uma restrição `CHECK` comum do PostgreSQL consegue garantir na tabela `reserva`?
+    options:
+      - O fim da reserva não vem antes do início
+      - Um cliente tem no máximo três reservas ativas
+      - Uma sala não tem reservas que se sobrepõem
+      - A sala reservada não está em reforma
+    answerIndex: 0
+    explanation: >-
+      O `CHECK` compara colunas da mesma linha. Contar reservas ou detectar sobreposição envolve outras
+      linhas, e a reforma está na tabela da sala. Essas regras pedem outros recursos.
+  - id: teste-do-projeto
+    prompt: Qual teste diz mais sobre a qualidade das restrições de um banco recém-criado?
+    options:
+      - Incluir mil linhas válidas e contar o total
+      - Medir o tempo de uma consulta simples
+      - Tentar incluir dados inválidos e ver se são recusados
+      - Conferir se os nomes das tabelas estão no singular
+    answerIndex: 2
+    explanation: >-
+      Restrições existem para recusar o que é errado, e só casos inválidos as exercitam. Mil linhas
+      válidas passariam até em um banco sem nenhuma restrição.
+  - id: indice-parcial
+    prompt: >-
+      Um equipamento pode ter vários empréstimos ao longo do tempo, mas só um sem devolução. Por que
+      `UNIQUE (patrimonio)` em `emprestimo` não serve?
+    options:
+      - Porque UNIQUE não pode ser usado em chave estrangeira
+      - Porque proibiria também o histórico de empréstimos
+      - Porque UNIQUE aceita valores repetidos quando há datas
+      - Porque só a chave primária pode impedir repetição
+    answerIndex: 1
+    explanation: >-
+      A restrição valeria para todas as linhas, e o segundo empréstimo do equipamento seria recusado
+      mesmo após a devolução. O índice único parcial aplica a regra só às linhas em aberto.
+code:
+  - id: implementar-estacionamento
+    title: Regra das vagas ocupadas
+    language: sql
+    prompt: >-
+      Em um estacionamento, `vaga (id, setor)` já existe. Crie a tabela `estadia` com `id` inteiro e
+      chave primária, `vaga_id` inteiro, obrigatório e chave estrangeira para `vaga`, `placa` texto
+      obrigatório, `entrada` texto obrigatório e `saida` texto opcional, nessa ordem. Depois, crie um
+      índice único chamado `vaga_ocupada`, em `vaga_id`, que valha só para as estadias com `saida`
+      nula. Exemplo: a vaga 1 pode ter dez estadias encerradas, mas uma única aberta.
+    setup: |
+      CREATE TABLE vaga (id INTEGER PRIMARY KEY, setor TEXT NOT NULL);
+      INSERT INTO vaga VALUES (1, 'A'), (2, 'A'), (3, 'B');
+    starterCode: |
+      CREATE TABLE estadia (
+        id integer PRIMARY KEY,
+        vaga_id integer NOT NULL UNIQUE,
+        placa text NOT NULL,
+        entrada text NOT NULL,
+        saida text NOT NULL
+      );
+    hints:
+      - Com UNIQUE em vaga_id, a vaga só poderia ser usada uma vez em toda a história.
+      - A saída é desconhecida enquanto o carro está lá, então a coluna deve aceitar nulo.
+      - O índice parcial tem a forma CREATE UNIQUE INDEX nome ON tabela (coluna) WHERE condição.
+    solution: |
+      CREATE TABLE estadia (
+        id integer PRIMARY KEY,
+        vaga_id integer NOT NULL REFERENCES vaga (id),
+        placa text NOT NULL,
+        entrada text NOT NULL,
+        saida text
+      );
+
+      CREATE UNIQUE INDEX vaga_ocupada
+      ON estadia (vaga_id)
+      WHERE saida IS NULL;
+    solutionExplanation: >-
+      A unicidade sai da coluna e vai para o índice parcial, que ignora as estadias encerradas. Assim, a
+      própria base impede dois carros na mesma vaga, mesmo que dois atendentes registrem a entrada ao
+      mesmo tempo. O mesmo comando funciona no PostgreSQL, onde `entrada` e `saida` deveriam ser
+      `timestamp with time zone`.
+    tests:
+      - kind: output
+        name: colunas da tabela
+        query: >-
+          SELECT name, "notnull" OR pk, pk FROM pragma_table_info('estadia') ORDER BY cid;
+        expectedOutput: |
+          id|1|1
+          vaga_id|1|0
+          placa|1|0
+          entrada|1|0
+          saida|0|0
+      - kind: output
+        name: ligação com a vaga
+        query: SELECT "from", "table" FROM pragma_foreign_key_list('estadia');
+        expectedOutput: vaga_id|vaga
+      - kind: output
+        name: índice único e parcial
+        query: >-
+          SELECT l.name, l."unique", l.partial, i.name FROM pragma_index_list('estadia') AS l JOIN
+          pragma_index_info(l.name) AS i WHERE l.origin <> 'pk';
+        expectedOutput: vaga_ocupada|1|1|vaga_id
+      - kind: output
+        name: várias estadias encerradas e só uma aberta por vaga
+        query: |
+          DELETE FROM estadia;
+          INSERT OR IGNORE INTO estadia (id, vaga_id, placa, entrada, saida) VALUES
+            (1, 1, 'AAA1A11', '2026-05-01 08:00', '2026-05-01 09:00'),
+            (2, 1, 'BBB2B22', '2026-05-01 10:00', '2026-05-01 11:00'),
+            (3, 1, 'CCC3C33', '2026-05-01 12:00', NULL),
+            (4, 1, 'DDD4D44', '2026-05-01 13:00', NULL);
+          SELECT placa, saida FROM estadia ORDER BY id;
+        expectedOutput: |
+          AAA1A11|2026-05-01 09:00
+          BBB2B22|2026-05-01 11:00
+          CCC3C33|NULL
+practice:
+  - id: projeto-das-oficinas
+    title: Projeto completo de um sistema de oficinas
+    prompt: |
+      Uma associação de bairro descreve:
+
+      > "Oferecemos oficinas, como violão e costura. Cada oficina pode ter várias turmas no ano, e cada
+      > turma tem um professor, dia da semana, horário e limite de vagas. As pessoas se inscrevem nas
+      > turmas, e uma pessoa pode fazer várias. No fim, marcamos quem concluiu. Queremos saber quais turmas
+      > ainda têm vaga."
+
+      1. Escreva três perguntas que você faria à associação.
+      2. Assuma respostas razoáveis e faça o modelo conceitual.
+      3. Escreva os comandos `CREATE TABLE`.
+      4. Escreva a consulta das turmas com vagas livres.
+      5. Diga qual regra as restrições não garantem.
+    hints:
+      - Oficina e turma são coisas diferentes. O horário é de qual delas?
+      - A marca de conclusão é da pessoa, da turma ou do par?
+      - Para as vagas livres, uma turma sem inscritos também deve aparecer, e a junção interna a descarta. No WHERE, compare as vagas com uma consulta entre parênteses que conta os inscritos da turma.
+    solution: |
+      **1. Perguntas possíveis**
+
+      - O professor também pode se inscrever como aluno em outra turma?
+      - Quem desiste deve sair da lista ou ficar registrado?
+      - Uma turma pode ter encontros em mais de um dia da semana?
+
+      **2. Modelo**, supondo que cada turma tem um só dia, que quem desiste é retirado da lista e que
+      professores e alunos estão em um cadastro único de pessoas:
+
+      ```text
+      [OFICINA] (1,1) ---- <abre>        ---- (0,n) [TURMA]
+      [PESSOA]  (1,1) ---- <ensina>      ---- (0,n) [TURMA]
+      [PESSOA]  (0,n) ---- <inscreve-se> ---- (0,n) [TURMA]   concluiu
+      ```
+
+      **3. Tabelas**
+
+      ```sql
+      CREATE TABLE oficina (
+        id   integer PRIMARY KEY,
+        nome text NOT NULL UNIQUE
+      );
+
+      CREATE TABLE pessoa (
+        id       integer PRIMARY KEY,
+        nome     text NOT NULL,
+        telefone text NOT NULL
+      );
+
+      CREATE TABLE turma (
+        id           integer PRIMARY KEY,
+        oficina_id   integer NOT NULL REFERENCES oficina (id),
+        professor_id integer NOT NULL REFERENCES pessoa (id),
+        dia_semana   integer NOT NULL CHECK (dia_semana BETWEEN 1 AND 7),
+        horario      time NOT NULL,
+        vagas        integer NOT NULL CHECK (vagas > 0)
+      );
+
+      CREATE TABLE inscricao (
+        pessoa_id integer REFERENCES pessoa (id),
+        turma_id  integer REFERENCES turma (id),
+        concluiu  boolean NOT NULL DEFAULT false,
+        PRIMARY KEY (pessoa_id, turma_id)
+      );
+      ```
+
+      **4. Turmas com vaga**
+
+      ```sql
+      SELECT t.id, o.nome, t.vagas
+      FROM turma AS t
+      JOIN oficina AS o ON o.id = t.oficina_id
+      WHERE t.vagas > (
+        SELECT COUNT(*) FROM inscricao AS i WHERE i.turma_id = t.id
+      );
+      ```
+
+      A consulta entre parênteses conta os inscritos de cada turma e devolve 0 para turmas vazias. Com uma
+      junção interna entre `turma` e `inscricao`, as turmas sem inscritos sumiriam, justamente as que mais
+      têm vaga. Subconsultas são assunto de Banco de Dados II.
+
+      **5.** O limite de vagas não é garantido: nada impede a inscrição de número 21 em uma turma de 20. Também
+      não há nada que impeça a pessoa de se inscrever na turma que ela mesma ensina. As duas regras envolvem
+      outras linhas ou tabelas e precisam ficar na aplicação, dentro de uma transação, ou em um gatilho.

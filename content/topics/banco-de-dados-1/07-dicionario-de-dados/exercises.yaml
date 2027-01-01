@@ -1,0 +1,141 @@
+quiz:
+  - id: limite-do-catalogo
+    prompt: Qual informação sobre a coluna `peso` o catálogo do SGBD não consegue fornecer sozinho?
+    options:
+      - O tipo de dado usado na coluna
+      - Se a coluna aceita valores nulos
+      - A tabela à qual a coluna pertence
+      - Se o valor está em gramas ou em quilos
+    answerIndex: 3
+    explanation: >-
+      A unidade é significado e precisa ser escrita por alguém. Tipo, obrigatoriedade e tabela são
+      metadados que o SGBD usa para funcionar e por isso mantém no catálogo.
+  - id: melhor-descricao
+    prompt: Qual é a melhor descrição para a coluna `prazo` de uma tabela de tarefas?
+    options:
+      - Prazo da tarefa, preenchido pelo sistema
+      - Coluna do tipo inteiro que guarda o prazo
+      - Dias úteis para concluir, contados da criação
+      - Informação importante sobre o prazo da tarefa
+    answerIndex: 2
+    explanation: >-
+      Ela diz a unidade e o ponto de partida da contagem, o que evita interpretações diferentes. As
+      outras repetem o nome ou informam só o tipo, que o catálogo já mostra.
+  - id: grao-da-tabela
+    prompt: >-
+      A tabela `venda` tem as colunas `numero`, `produto`, `quantidade` e `frete`. Um analista soma
+      `frete` e obtém um valor alto demais. Que informação do dicionário evitaria o erro?
+    options:
+      - A de que a tabela tem uma linha por item vendido
+      - A de que a coluna frete tem duas casas decimais
+      - A de que a coluna frete não aceita valores nulos
+      - A de que a coluna numero não é chave primária
+    answerIndex: 0
+    explanation: >-
+      Se há uma linha por item, o frete da venda se repete em cada item e é somado várias vezes. Saber
+      que `numero` não é chave dá uma pista, mas não diz o que cada linha representa.
+  - id: momento-de-atualizar
+    prompt: Qual prática mantém o dicionário confiável por mais tempo?
+    options:
+      - Revisar todo o dicionário uma vez por ano
+      - Atualizá-lo na mesma entrega que altera a tabela
+      - Deixar cada pessoa anotar as mudanças que notar
+      - Escrever o dicionário só quando o sistema estiver pronto
+    answerIndex: 1
+    explanation: >-
+      Junto com a mudança, quem altera ainda sabe o motivo, e a revisão pode cobrar o texto. A revisão
+      anual deixa meses de informação errada, em que as pessoas confiam.
+  - id: exemplo-de-valor
+    prompt: Que valor usar na coluna "Exemplo" para documentar o e-mail do cliente?
+    options:
+      - O e-mail de um cliente antigo, que já saiu
+      - O e-mail de um colega, com o conhecimento dele
+      - Um e-mail inventado, como ana@exemplo.com
+      - Um e-mail real com o domínio trocado
+    answerIndex: 2
+    explanation: >-
+      O exemplo só precisa mostrar o formato. Dados de quem já foi cliente continuam sendo pessoais, e
+      trocar só o domínio ainda pode permitir reconhecer a pessoa.
+code: []
+practice:
+  - id: escrever-dicionario
+    title: Dicionário de uma tabela de locações
+    prompt: |
+      Uma locadora de bicicletas usa a tabela `loc`:
+
+      | id  | cli | dt_i             | dt_f             | vl    | sit |
+      | --- | --- | ---------------- | ---------------- | ----- | --- |
+      | 1   | 44  | 2026-05-02 09:00 | 2026-05-02 11:30 | 25.00 | F   |
+      | 2   | 51  | 2026-05-02 10:00 |                  |       | A   |
+      | 3   | 44  | 2026-05-03 08:15 | 2026-05-03 08:20 | 0.00  | C   |
+
+      Em conversa com a equipe, você apurou o seguinte: `F` é finalizada, `A` é em andamento e `C` é
+      cancelada. O valor é cobrado em reais, calculado na devolução, sem incluir multas. Locação cancelada
+      tem valor zero. Os horários são os de Brasília.
+
+      1. Proponha nomes melhores para a tabela e as colunas.
+      2. Escreva o dicionário: o que é uma linha e, para cada coluna, tipo, obrigatoriedade, descrição e
+         domínio.
+      3. Escreva duas regras que ligam uma coluna à outra.
+    hints:
+      - Observe em qual situação o fim e o valor aparecem vazios e explique esse nulo.
+      - Registre a unidade do valor, o que ele não inclui e o fuso dos horários.
+      - Para o item 3, compare a coluna de situação com a de fim.
+    solution: |
+      **1.** `locacao (id, cliente_id, inicio, fim, valor, situacao)`.
+
+      **2.** Tabela `locacao`: uma linha para cada retirada de bicicleta por um cliente, inclusive as
+      canceladas.
+
+      | Coluna       | Tipo          | Obrig. | Descrição e domínio                                                           |
+      | ------------ | ------------- | ------ | ----------------------------------------------------------------------------- |
+      | `id`         | integer       | sim    | Identificador artificial. Chave primária.                                     |
+      | `cliente_id` | integer       | sim    | Quem alugou. Chave estrangeira para `cliente`.                                |
+      | `inicio`     | timestamp     | sim    | Momento da retirada, no horário de Brasília.                                  |
+      | `fim`        | timestamp     | não    | Momento da devolução ou do cancelamento, no horário de Brasília. Nulo enquanto a locação está em andamento. |
+      | `valor`      | numeric(8, 2) | não    | Em reais, sem multas, calculado na devolução. Zero se cancelada. Nulo enquanto está em andamento. |
+      | `situacao`   | text          | sim    | `em_andamento`, `finalizada` ou `cancelada`.                                  |
+
+      **3.**
+
+      - `fim` e `valor` são nulos se, e somente se, `situacao` é `em_andamento`.
+      - Quando preenchido, `fim` é maior ou igual a `inicio`.
+
+      Uma dúvida para levar à equipe: na linha 3, `dt_f` guarda o momento do cancelamento? A tabela sugere
+      que sim, mas a conversa não confirmou. O dicionário não deve registrar suposição como fato.
+  - id: completar-lacunas
+    title: Perguntas antes de documentar
+    prompt: |
+      Você recebeu este rascunho de dicionário para a tabela `assinatura`:
+
+      | Coluna       | Tipo    | Descrição             |
+      | ------------ | ------- | --------------------- |
+      | `id`         | integer | Id                    |
+      | `plano`      | integer | Plano                 |
+      | `preco`      | integer | Preço                 |
+      | `inicio`     | date    | Data de início        |
+      | `renovacao`  | date    | Data de renovação     |
+      | `cancelada`  | boolean | Se está cancelada     |
+
+      1. Escreva, para cada coluna exceto `id`, a pergunta mais importante que o rascunho não responde.
+      2. Explique que erro concreto a falta da resposta sobre `preco` pode causar.
+      3. Diga quais informações deste dicionário poderiam ser obtidas do catálogo do SGBD.
+    hints:
+      - Preço com tipo inteiro é uma pista de que a unidade pode não ser a que você imagina.
+      - Renovação pode olhar para o passado ou para o futuro.
+      - Pense em um cliente que cancelou, mas pagou até o fim do mês.
+    solution: |
+      **1.** Exemplos de boas perguntas:
+
+      - `plano`: o número é chave estrangeira de qual tabela? Se não for, o que cada código significa?
+      - `preco`: está em reais ou em centavos? É mensal ou do período contratado?
+      - `inicio`: é o dia da contratação ou o dia em que o acesso foi liberado, após um período de teste?
+      - `renovacao`: é a última que ocorreu ou a próxima prevista? O que o nulo significa?
+      - `cancelada`: fica verdadeira no pedido de cancelamento ou só quando o acesso termina?
+
+      **2.** Com tipo inteiro, é provável que `preco` esteja em centavos. Quem supuser reais vai mostrar
+      R$ 4.990 no lugar de R$ 49,90. Se o valor for anual e alguém o somar como mensal, a receita do mês
+      ficará doze vezes maior.
+
+      **3.** Nome, tipo, obrigatoriedade, chave primária e, se tiver sido declarada, a chave estrangeira de
+      `plano`. Tudo o que envolve significado precisa ser perguntado às pessoas e escrito.

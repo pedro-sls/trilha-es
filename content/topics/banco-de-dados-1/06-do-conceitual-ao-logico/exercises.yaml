@@ -1,0 +1,180 @@
+quiz:
+  - id: lado-da-estrangeira
+    prompt: >-
+      Um departamento tem vários funcionários, e cada funcionário é de um só departamento. Como
+      representar isso?
+    options:
+      - Coluna codigo_funcionario em departamento
+      - Tabela com os pares de códigos e chave composta
+      - Uma única tabela com os dados dos dois
+      - Coluna codigo_departamento em funcionario
+    answerIndex: 3
+    explanation: >-
+      A chave estrangeira fica no lado n, em que cada linha aponta para no máximo um departamento. Em
+      `departamento`, a coluna só permitiria um funcionário. A tabela de pares com chave composta
+      ainda deixaria um funcionário em vários departamentos.
+  - id: minima-zero
+    prompt: >-
+      No relacionamento `[MESA] (0,1) ---- <acomoda> ---- (0,n) [RESERVA]`, uma reserva pode ainda não
+      ter mesa. O que muda no modelo lógico?
+    options:
+      - A coluna codigo_mesa em reserva aceita nulo
+      - A coluna codigo_reserva em mesa aceita nulo
+      - A coluna codigo_mesa em reserva deve ser única
+      - É obrigatório criar uma tabela para a ligação
+    answerIndex: 0
+    explanation: >-
+      O mínimo 0 ao lado de MESA torna a ligação opcional para a reserva. Declarar a coluna como única
+      faria cada mesa receber uma só reserva, o que contraria o `(0,n)`.
+  - id: chave-do-n-n
+    prompt: >-
+      `inscricao (codigo_aluno, codigo_evento, data)` representa um n:n, e um aluno se inscreve no
+      máximo uma vez em cada evento. Qual chave primária é adequada?
+    options:
+      - Só codigo_aluno
+      - Só codigo_evento
+      - O par codigo_aluno e codigo_evento
+      - O trio com aluno, evento e data
+    answerIndex: 2
+    explanation: >-
+      O par identifica a inscrição e impede a repetição. Com o trio, o mesmo aluno poderia se
+      inscrever duas vezes no evento em datas diferentes, e a regra seria perdida.
+  - id: um-para-um
+    prompt: >-
+      Todo crachá pertence a um funcionário, e um funcionário tem no máximo um crachá, mas pode não
+      ter. Qual solução garante isso?
+    options:
+      - codigo_funcionario em cracha, obrigatória
+      - codigo_funcionario em cracha, obrigatória e única
+      - codigo_funcionario em cracha, opcional e única
+      - codigo_cracha em funcionario, obrigatória e única
+    answerIndex: 1
+    explanation: >-
+      Obrigatória, porque todo crachá tem dono. Única, para que dois crachás não apontem para a mesma
+      pessoa. Sem a unicidade, o relacionamento viraria 1:n. A última opção exigiria um crachá de
+      todo funcionário.
+  - id: atributo-multivalorado
+    prompt: Um candidato pode informar qualquer quantidade de idiomas. Qual solução é adequada?
+    options:
+      - Colunas idioma1, idioma2 e idioma3
+      - Uma coluna com os idiomas separados por vírgula
+      - Tabela com codigo_candidato e idioma como chave
+      - Uma linha de candidato repetida para cada idioma
+    answerIndex: 2
+    explanation: >-
+      O atributo multivalorado vira tabela, com uma linha por idioma. Colunas numeradas impõem um
+      limite e complicam a busca. O texto com vírgulas não permite que o SGBD valide nem procure um
+      idioma com segurança.
+code: []
+practice:
+  - id: derivar-biblioteca
+    title: Tabelas de uma biblioteca
+    prompt: |
+      Derive o modelo lógico, com colunas, chaves primárias, chaves estrangeiras e indicação de colunas
+      que aceitam nulo (`?`) e de colunas únicas:
+
+      ```text
+      LIVRO      (isbn, título)
+      AUTOR      (código, nome)
+      EXEMPLAR   (número, estado)    entidade fraca: a numeração recomeça em cada livro
+      LEITOR     (matrícula, nome, e-mails [multivalorado])
+      EMPRÉSTIMO (código, retirada, devolução [opcional])
+
+      [AUTOR]    (1,n) ---- <escreve> ---- (0,n) [LIVRO]        ordem de autoria
+      [LIVRO]    (1,1) ---- <possui>  ---- (0,n) [EXEMPLAR]
+      [EXEMPLAR] (1,1) ---- <sai em>  ---- (0,n) [EMPRÉSTIMO]
+      [LEITOR]   (1,1) ---- <faz>     ---- (0,n) [EMPRÉSTIMO]
+      ```
+
+      Diga também qual regra do modelo as chaves não conseguem garantir.
+    hints:
+      - Classifique cada relacionamento em 1:n ou n:n antes de escrever as tabelas.
+      - A chave de EXEMPLAR precisa incluir a chave do livro. O que isso causa em EMPRÉSTIMO?
+      - Procure uma cardinalidade mínima 1 no lado que não recebe a chave estrangeira.
+    solution: |
+      ```text
+      livro (isbn, titulo)
+        PK: isbn
+
+      autor (codigo, nome)
+        PK: codigo
+
+      autoria (isbn, codigo_autor, ordem)
+        PK: isbn, codigo_autor
+        FK: isbn referencia livro
+        FK: codigo_autor referencia autor
+        única: isbn, ordem
+
+      exemplar (isbn, numero, estado)
+        PK: isbn, numero
+        FK: isbn referencia livro
+
+      leitor (matricula, nome)
+        PK: matricula
+
+      email_leitor (matricula, email)
+        PK: matricula, email
+        FK: matricula referencia leitor
+
+      emprestimo (codigo, retirada, devolucao?, isbn, numero, matricula)
+        PK: codigo
+        FK: isbn, numero referencia exemplar
+        FK: matricula referencia leitor
+      ```
+
+      **Comentários**
+
+      - A chave estrangeira para `exemplar` é composta, porque a chave dele é composta. Se isso incomodar,
+        dê a `exemplar` um código próprio e mantenha `(isbn, numero)` como única.
+      - `ordem` é atributo do relacionamento. A unicidade de `(isbn, ordem)` é uma melhoria: impede dois
+        primeiros autores no mesmo livro.
+      - **Regra não garantida:** todo livro tem ao menos um autor, o `(1,n)` ao lado de AUTOR. Nada nas
+        chaves impede um livro sem linhas em `autoria`.
+  - id: escolher-generalizacao
+    title: Qual estratégia de generalização
+    prompt: |
+      Uma plataforma tem PAGAMENTO (código, valor, data), especializado em:
+
+      - PIX (identificador da transação)
+      - CARTÃO (bandeira, parcelas, código de autorização)
+      - BOLETO (linha digitável, vencimento)
+
+      Todo pagamento é de exatamente um dos três tipos. A tabela `pedido` se relaciona com PAGAMENTO, sem
+      se importar com o tipo, e o relatório mais usado soma valores por data.
+
+      1. Escreva as tabelas nas estratégias "uma tabela para tudo" e "uma tabela para cada entidade".
+      2. Por que "só uma tabela para cada especializada" atrapalha aqui?
+      3. Recomende uma estratégia e justifique.
+    hints:
+      - Na segunda estratégia, a chave primária da especializada é também chave estrangeira.
+      - Para o item 2, pense em como pedido apontaria para um pagamento que pode estar em três tabelas.
+    solution: |
+      **1. Uma tabela para tudo**
+
+      ```text
+      pagamento (codigo, valor, data, tipo, id_pix?, bandeira?, parcelas?, autorizacao?,
+                 linha_digitavel?, vencimento?)
+        PK: codigo
+      ```
+
+      **Uma tabela para cada entidade**
+
+      ```text
+      pagamento (codigo, valor, data, tipo)                              PK: codigo
+      pix       (codigo_pagamento, id_pix)                               PK e FK: codigo_pagamento
+      cartao    (codigo_pagamento, bandeira, parcelas, autorizacao)      PK e FK: codigo_pagamento
+      boleto    (codigo_pagamento, linha_digitavel, vencimento)          PK e FK: codigo_pagamento
+      ```
+
+      **2.** Não haveria uma tabela `pagamento` para `pedido` referenciar. Uma chave estrangeira aponta
+      para uma tabela só, então seriam necessárias três colunas opcionais. O relatório também teria de
+      unir três tabelas.
+
+      **3.** As duas primeiras atendem ao pedido e ao relatório, pois `valor` e `data` ficam em
+      `pagamento`. Uma recomendação razoável é **uma tabela para cada entidade**: os dados específicos são
+      vários, podem ser obrigatórios em suas tabelas, e um tipo novo não mexe nas existentes. A tabela
+      única também é defensável por ser mais simples de consultar, desde que haja regras de verificação
+      que exijam as colunas certas para cada tipo.
+
+      Em nenhuma das duas as chaves garantem sozinhas que um pagamento do tipo "pix" tenha linha em `pix`
+      e em mais nenhuma. Essa regra precisa ser cuidada à parte.

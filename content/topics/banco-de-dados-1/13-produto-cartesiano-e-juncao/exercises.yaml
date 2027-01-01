@@ -1,0 +1,179 @@
+quiz:
+  - id: condicao-esquecida
+    prompt: >-
+      `cliente` tem 50 linhas, `pedido` tem 200, e todo pedido tem um cliente. Quantas linhas retornam
+      `FROM cliente, pedido` sem `WHERE` e a junção interna por `pedido.cliente_id = cliente.id`?
+    options:
+      - 250 e 200
+      - 10.000 e 50
+      - 200 e 200
+      - 10.000 e 200
+    answerIndex: 3
+    explanation: >-
+      O produto tem 50 vezes 200 linhas. Na junção, cada pedido encontra exatamente um cliente, então há
+      uma linha por pedido. Responder 50 supõe uma linha por cliente, mas o cliente se repete a cada
+      pedido.
+  - id: linhas-sem-par
+    prompt: >-
+      Uma junção interna entre `autor` e `livro` traz 30 autores diferentes, mas a tabela `autor` tem
+      35. Qual é a explicação mais provável?
+    options:
+      - Cinco autores não têm nenhum livro cadastrado
+      - Cinco autores têm o mesmo nome de outros
+      - O SGBD limitou a quantidade de linhas
+      - Faltou usar DISTINCT na consulta
+    answerIndex: 0
+    explanation: >-
+      A junção interna descarta quem não encontra par. `DISTINCT` só retira linhas do resultado e nunca
+      traria autores de volta.
+  - id: numero-de-condicoes
+    prompt: >-
+      Para listar aluno, disciplina e professor, a consulta usa as tabelas `aluno`, `matricula`,
+      `turma`, `disciplina` e `professor`, ligadas em sequência por chaves simples. Quantas condições
+      de ligação são esperadas?
+    options: ["5", "3", "4", "10"]
+    answerIndex: 2
+    explanation: >-
+      Cada tabela além da primeira precisa de uma ligação: 5 menos 1. Com 3, uma delas entraria como
+      produto cartesiano. O 10 é o número de pares possíveis entre cinco tabelas, que não precisam ser
+      todos ligados.
+  - id: soma-multiplicada
+    prompt: >-
+      Um pedido de frete 20 tem 3 itens. A consulta junta `pedido` e `item` e calcula
+      `SUM(pedido.frete)`. Que valor esse pedido acrescenta à soma?
+    options: ["20", "60", "23", "0"]
+    answerIndex: 1
+    explanation: >-
+      A linha do pedido se repete para cada item, e o frete é somado três vezes. Para somar fretes, use
+      apenas `pedido`. `SUM(DISTINCT frete)` também não resolve, pois juntaria pedidos diferentes com
+      fretes iguais.
+  - id: papel-dos-apelidos
+    prompt: >-
+      Em `FROM funcionario AS f JOIN funcionario AS ch ON ch.id = f.chefe_id`, o que representa
+      `ch.nome`?
+    options:
+      - O nome do funcionário que tem um chefe
+      - O nome de todos os que não têm chefe
+      - O nome do subordinado de cada chefe
+      - O nome do chefe do funcionário f
+    answerIndex: 3
+    explanation: >-
+      A linha `ch` é aquela cujo `id` é igual ao `chefe_id` de `f`, ou seja, o chefe. Se a condição
+      fosse `ch.chefe_id = f.id`, os papéis se inverteriam.
+code:
+  - id: consultas-do-dia
+    title: Agenda da clínica
+    language: sql
+    prompt: >-
+      As tabelas são `tutor (id, nome)`, `animal (id, nome, tutor_id)` e
+      `consulta (id, animal_id, dia, hora)`. Mostre a agenda do dia `2026-05-04` com três colunas:
+      hora, nome do animal e nome do tutor, em ordem de hora. Exemplo de linha: `08:30|Rex|João`.
+    setup: |
+      CREATE TABLE tutor (id INTEGER PRIMARY KEY, nome TEXT NOT NULL);
+      CREATE TABLE animal (
+        id INTEGER PRIMARY KEY,
+        nome TEXT NOT NULL,
+        tutor_id INTEGER NOT NULL REFERENCES tutor (id)
+      );
+      CREATE TABLE consulta (
+        id INTEGER PRIMARY KEY,
+        animal_id INTEGER NOT NULL REFERENCES animal (id),
+        dia TEXT NOT NULL,
+        hora TEXT NOT NULL
+      );
+      INSERT INTO tutor VALUES (1, 'Marta'), (2, 'João'), (3, 'Nina');
+      INSERT INTO animal VALUES (1, 'Miau', 1), (2, 'Rex', 2), (3, 'Mel', 1), (4, 'Bolt', 3);
+      INSERT INTO consulta VALUES
+        (1, 3, '2026-05-04', '10:00'),
+        (2, 2, '2026-05-04', '08:30'),
+        (3, 1, '2026-05-05', '09:00'),
+        (4, 1, '2026-05-04', '14:15');
+    starterCode: |
+      SELECT c.hora, a.nome, t.nome
+      FROM consulta AS c
+      JOIN animal AS a ON a.id = c.animal_id
+      JOIN tutor AS t ON t.id = a.id
+      WHERE c.dia = '2026-05-04'
+      ORDER BY c.hora;
+    hints:
+      - A consulta inicial roda, mas os tutores estão trocados. Confira cada condição de ligação.
+      - Qual coluna de animal guarda o código do tutor?
+    solution: |
+      SELECT c.hora, a.nome AS animal, t.nome AS tutor
+      FROM consulta AS c
+      JOIN animal AS a ON a.id = c.animal_id
+      JOIN tutor AS t ON t.id = a.tutor_id
+      WHERE c.dia = '2026-05-04'
+      ORDER BY c.hora;
+    solutionExplanation: >-
+      A ligação correta segue a chave estrangeira `animal.tutor_id`. Comparar `t.id` com `a.id` não gera
+      erro, porque os dois são números, e por isso o resultado errado passa despercebido. Bolt não
+      aparece por não ter consulta no dia.
+    tests:
+      - kind: output
+        name: agenda em ordem de hora
+        expectedOutput: |
+          08:30|Rex|João
+          10:00|Mel|Marta
+          14:15|Miau|Marta
+  - id: faturamento-por-categoria
+    title: Faturamento por categoria
+    language: sql
+    prompt: >-
+      As tabelas são `categoria (id, nome)`, `produto (id, nome, categoria_id)`,
+      `pedido (id, situacao)` e `item (pedido_id, produto_id, quantidade, preco)`. Mostre o nome da
+      categoria e o faturamento, que é a soma de quantidade vezes preço, contando só os pedidos de
+      situação `pago`. Categoria sem item em pedido pago não aparece. Ordene do maior faturamento para o
+      menor. Exemplo de linha: `Papelaria|70`.
+    setup: |
+      CREATE TABLE categoria (id INTEGER PRIMARY KEY, nome TEXT NOT NULL);
+      CREATE TABLE produto (
+        id INTEGER PRIMARY KEY,
+        nome TEXT NOT NULL,
+        categoria_id INTEGER NOT NULL REFERENCES categoria (id)
+      );
+      CREATE TABLE pedido (id INTEGER PRIMARY KEY, situacao TEXT NOT NULL);
+      CREATE TABLE item (
+        pedido_id INTEGER NOT NULL REFERENCES pedido (id),
+        produto_id INTEGER NOT NULL REFERENCES produto (id),
+        quantidade INTEGER NOT NULL,
+        preco INTEGER NOT NULL,
+        PRIMARY KEY (pedido_id, produto_id)
+      );
+      INSERT INTO categoria VALUES (1, 'Papelaria'), (2, 'Eletrônicos'), (3, 'Livros');
+      INSERT INTO produto VALUES
+        (1, 'Caderno', 1), (2, 'Caneta', 1), (3, 'Mouse', 2), (4, 'Romance', 3);
+      INSERT INTO pedido VALUES (100, 'pago'), (101, 'cancelado'), (102, 'pago');
+      INSERT INTO item VALUES
+        (100, 1, 2, 20), (100, 3, 1, 90),
+        (101, 4, 3, 40), (101, 1, 1, 20),
+        (102, 2, 10, 3);
+    starterCode: |
+      SELECT c.nome, SUM(i.quantidade * i.preco) AS faturamento
+      FROM categoria AS c
+      JOIN produto AS p ON p.categoria_id = c.id
+      JOIN item AS i ON i.produto_id = p.id
+      GROUP BY c.id, c.nome
+      ORDER BY faturamento DESC;
+    hints:
+      - O código inicial soma também os itens do pedido cancelado. Em qual tabela está a situação?
+      - Acrescente a junção com pedido e o filtro no WHERE, antes do GROUP BY.
+    solution: |
+      SELECT c.nome, SUM(i.quantidade * i.preco) AS faturamento
+      FROM categoria AS c
+      JOIN produto AS p ON p.categoria_id = c.id
+      JOIN item AS i ON i.produto_id = p.id
+      JOIN pedido AS pe ON pe.id = i.pedido_id
+      WHERE pe.situacao = 'pago'
+      GROUP BY c.id, c.nome
+      ORDER BY faturamento DESC;
+    solutionExplanation: >-
+      Cada linha da junção corresponde a um item, pois todas as ligações vão do item para um único
+      produto, pedido e categoria. Por isso nada é somado em dobro. Livros não aparece, já que seu
+      único item é de um pedido cancelado.
+    tests:
+      - kind: output
+        name: faturamento dos pedidos pagos
+        expectedOutput: |
+          Eletrônicos|90
+          Papelaria|70

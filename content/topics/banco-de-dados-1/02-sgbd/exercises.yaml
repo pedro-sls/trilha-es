@@ -1,0 +1,121 @@
+quiz:
+  - id: independencia-fisica
+    prompt: Qual situação ilustra a independência física de dados?
+    options:
+      - Um usuário vê só as colunas de que precisa
+      - Uma coluna nova não afeta as telas antigas
+      - Um índice é criado e as consultas não mudam
+      - Dois programas usam o mesmo banco sem conflito
+    answerIndex: 2
+    explanation: >-
+      O índice pertence ao nível interno, e as consultas continuam iguais. A coluna nova que não
+      afeta telas antigas é independência lógica, porque quem mudou foi o esquema.
+  - id: papel-do-catalogo
+    prompt: O que o SGBD guarda no catálogo?
+    options:
+      - As consultas mais usadas pelos programas
+      - A descrição das tabelas e das permissões
+      - Uma cópia de segurança das linhas alteradas
+      - As linhas lidas do disco há pouco tempo
+    answerIndex: 1
+    explanation: >-
+      O catálogo contém metadados, ou seja, dados sobre a estrutura. Linhas lidas há pouco ficam na
+      área de memória do gerenciador de armazenamento, que é outra parte do SGBD.
+  - id: queda-no-meio
+    prompt: >-
+      Uma transferência, feita em uma única transação, tirou R$ 100 da conta A. O servidor caiu antes
+      do depósito na conta B. O que se espera quando o SGBD voltar?
+    options:
+      - A retirada é desfeita, como se não existisse
+      - O depósito em B é concluído automaticamente
+      - A fica sem os R$ 100 até alguém corrigir
+      - As duas contas ficam bloqueadas para uso
+    answerIndex: 0
+    explanation: >-
+      A transação não foi confirmada, então seus efeitos são desfeitos. O SGBD não completa o
+      depósito porque não sabe o que o programa faria em seguida. Ele só garante que nada fique pela
+      metade.
+  - id: linguagem-declarativa
+    prompt: O que significa dizer que a SQL é uma linguagem declarativa?
+    options:
+      - As variáveis precisam ser declaradas antes do uso
+      - Os comandos executam na ordem em que são declarados
+      - As tabelas precisam ter seus tipos bem declarados
+      - Você descreve o resultado e o SGBD escolhe como obtê-lo
+    answerIndex: 3
+    explanation: >-
+      Em SQL, você descreve o resultado, e o otimizador decide o caminho. A palavra não tem relação
+      com declarar variáveis, engano comum de quem vem de linguagens de programação.
+  - id: escolha-do-sgbd
+    prompt: Para qual destes casos um SGBD embutido, como o SQLite, é a escolha mais natural?
+    options:
+      - Sistema de caixa com 200 lojas gravando no mesmo banco
+      - Portal em que cada setor tem um usuário no banco
+      - Aplicativo de celular com anotações guardadas no aparelho
+      - Loja virtual com vários servidores gravando pedidos
+    answerIndex: 2
+    explanation: >-
+      No aparelho há um só programa usando o banco, sem necessidade de servidor. Nos outros casos,
+      várias máquinas gravam ao mesmo tempo ou é preciso ter usuários com permissões, recursos típicos
+      de um SGBD cliente-servidor.
+code: []
+practice:
+  - id: qual-servico-do-sgbd
+    title: Qual serviço do SGBD resolve
+    prompt: |
+      Para cada situação de uma loja virtual, diga qual serviço do SGBD ajuda (definição da estrutura,
+      integridade, concorrência, recuperação, segurança ou linguagem de consulta) e explique em uma ou
+      duas frases.
+
+      1. Restava uma unidade de um produto, e dois clientes a compraram no mesmo segundo.
+      2. Um defeito no programa tentou gravar um item de pedido com quantidade -3.
+      3. A pessoa do marketing precisa da lista de cidades com mais compradores.
+      4. O servidor reiniciou enquanto um pedido com cinco itens era gravado.
+      5. Um estagiário deve consultar pedidos, mas não pode apagá-los.
+
+      Exemplo: "Impedir dois clientes com o mesmo CPF" é integridade, pois é uma regra que o SGBD
+      confere a cada gravação.
+    hints:
+      - Separe os problemas de acesso simultâneo dos problemas de interrupção.
+      - Pergunte se a situação trata de um valor proibido ou de uma pessoa sem permissão.
+    solution: |
+      1. **Concorrência.** O SGBD coordena as duas transações para que uma enxergue o efeito da outra.
+         O programa precisa fazer a parte dele, conferindo e baixando o estoque dentro da transação.
+      2. **Integridade.** Uma regra "quantidade maior que zero" faz o SGBD recusar a gravação, mesmo com
+         o defeito no programa.
+      3. **Linguagem de consulta.** Basta uma consulta que conte compradores por cidade, sem escrever um
+         programa para isso.
+      4. **Recuperação.** Se os cinco itens estiverem na mesma transação, o pedido incompleto é desfeito
+         quando o SGBD volta.
+      5. **Segurança.** O usuário do estagiário recebe permissão de leitura, e não de exclusão.
+
+      Nos itens 1 e 4, o SGBD só protege o que você colocou na mesma transação. Ele não adivinha quais
+      comandos formam uma operação do negócio.
+  - id: niveis-e-mudancas
+    title: Quem precisa mudar
+    prompt: |
+      Uma clínica tem a tabela `consulta (codigo, data, valor, codigo_animal)`. Dois programas a usam:
+
+      - **Agenda**: lê `data` e `codigo_animal`.
+      - **Financeiro**: lê `data` e `valor`.
+
+      Para cada mudança, diga em que nível ela ocorre (interno ou conceitual), quais programas
+      precisam ser alterados e se houve independência física, lógica ou nenhuma.
+
+      1. Os arquivos do banco foram movidos para um disco mais rápido.
+      2. Foi criada a coluna `observacao`, com valor opcional.
+      3. A coluna `valor` foi substituída por `valor_bruto` e `desconto`.
+    hints:
+      - O nível interno trata de como os dados são guardados. O conceitual, de quais tabelas e colunas existem.
+      - No item 3, verifique quais colunas cada programa lê.
+      - Uma mudança pode preservar a independência para um programa e quebrar outro.
+    solution: |
+      1. Nível **interno**. Nenhum programa muda. É independência **física**.
+      2. Nível **conceitual**. Nenhum programa muda, desde que cada um cite as colunas que lê, em vez de
+         depender da quantidade ou da ordem delas. É independência **lógica**.
+      3. Nível **conceitual**. A Agenda continua funcionando, então para ela houve independência
+         **lógica**. O Financeiro lia `valor`, que deixou de existir, e precisa ser alterado.
+
+      No item 3, uma saída é oferecer ao Financeiro uma **visão**, uma consulta com nome que se comporta
+      como tabela e que calcula `valor` a partir das colunas novas. É o nível externo absorvendo a
+      mudança do nível conceitual.

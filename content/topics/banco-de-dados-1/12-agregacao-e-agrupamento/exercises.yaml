@@ -1,0 +1,159 @@
+quiz:
+  - id: media-com-nulos
+    prompt: >-
+      A coluna `nota` tem os valores 6, 10, NULL e NULL. Qual é o resultado de `AVG(nota)`?
+    options: ["4", "NULL", "8", "16"]
+    answerIndex: 2
+    explanation: >-
+      Os nulos são ignorados: 16 dividido por 2. O resultado 4 trataria os nulos como zero, o que exige
+      `AVG(COALESCE(nota, 0))`. Um único nulo não anula a média, ao contrário do que ocorre em uma
+      expressão como `6 + NULL`.
+  - id: where-ou-having
+    prompt: >-
+      Você quer as cidades com mais de 100 clientes ativos. Onde ficam as condições sobre `ativo` e
+      sobre a quantidade?
+    options:
+      - As duas no WHERE
+      - A de ativo no WHERE e a de quantidade no HAVING
+      - A de ativo no HAVING e a de quantidade no WHERE
+      - As duas no GROUP BY
+    answerIndex: 1
+    explanation: >-
+      `ativo` é testado em cada cliente, antes do agrupamento. A quantidade só existe depois de formar
+      os grupos. No `WHERE`, `COUNT(*) > 100` causa erro.
+  - id: linhas-do-resultado
+    prompt: >-
+      `pedido` tem 1.000 linhas, com 4 situações e 12 meses diferentes. Qual é o número máximo de
+      linhas de uma consulta com `GROUP BY situacao, mes`?
+    options: ["48", "16", "1.000", "12"]
+    answerIndex: 0
+    explanation: >-
+      Cada combinação existente vira uma linha, e há no máximo 4 vezes 12. Somar 4 e 12 é o engano
+      comum. O resultado pode ter menos linhas, se alguma combinação não ocorrer nos dados.
+  - id: soma-sem-linhas
+    prompt: >-
+      Nenhuma linha atende ao filtro. O que retorna
+      `SELECT COUNT(*), SUM(valor) FROM venda WHERE loja = 'Lua'`?
+    options:
+      - Nenhuma linha no resultado
+      - Uma linha com 0 e 0
+      - Uma linha com NULL e NULL
+      - Uma linha com 0 e NULL
+    answerIndex: 3
+    explanation: >-
+      Sem `GROUP BY`, a agregação sempre devolve uma linha. A contagem de nada é 0, mas a soma de nada
+      é nula. Use `COALESCE` se o programa espera um número.
+  - id: coluna-solta
+    prompt: >-
+      No PostgreSQL, `SELECT curso, aluno, AVG(nota) FROM prova GROUP BY curso` é recusada. Qual é o
+      motivo?
+    options:
+      - AVG exige que a coluna nota apareça sozinha
+      - Falta uma cláusula HAVING para usar AVG
+      - Cada grupo tem uma linha, mas vários alunos
+      - A coluna aluno precisa vir antes de curso
+    answerIndex: 2
+    explanation: >-
+      O SGBD não sabe qual aluno do curso mostrar. Incluir `aluno` no `GROUP BY` elimina o erro, mas
+      muda a pergunta: a média passa a ser por aluno em cada curso.
+code:
+  - id: resumo-por-categoria
+    title: Resumo por categoria
+    language: sql
+    prompt: >-
+      A tabela é `chamado (id, categoria, horas, resolvido)`, em que `resolvido` vale 1 ou 0 e `horas`
+      é nula nos chamados não resolvidos. Mostre, para cada categoria, o nome, a quantidade de
+      chamados e a quantidade de resolvidos. Ordene da categoria com mais chamados para a com menos e,
+      em caso de empate, pelo nome. Exemplo de linha: `rede|3|2`.
+    setup: |
+      CREATE TABLE chamado (
+        id INTEGER PRIMARY KEY,
+        categoria TEXT NOT NULL,
+        horas INTEGER,
+        resolvido INTEGER NOT NULL
+      );
+      INSERT INTO chamado VALUES
+        (1, 'rede', 4, 1),
+        (2, 'rede', NULL, 0),
+        (3, 'senha', 1, 1),
+        (4, 'impressora', NULL, 0),
+        (5, 'rede', 6, 1),
+        (6, 'senha', 1, 1),
+        (7, 'senha', 2, 1),
+        (8, 'impressora', NULL, 0);
+    starterCode: |
+      SELECT categoria, COUNT(*), COUNT(resolvido)
+      FROM chamado
+      GROUP BY categoria;
+    hints:
+      - COUNT(resolvido) conta valores não nulos, e 0 não é nulo.
+      - Como resolvido vale 0 ou 1, que função dá a quantidade de uns?
+      - O ORDER BY aceita uma função de agregação ou o apelido dela, seguido de DESC.
+    solution: |
+      SELECT categoria,
+             COUNT(*) AS chamados,
+             SUM(resolvido) AS resolvidos
+      FROM chamado
+      GROUP BY categoria
+      ORDER BY chamados DESC, categoria;
+    solutionExplanation: >-
+      Somar uma coluna de zeros e uns conta os uns. `COUNT(horas)` daria o mesmo aqui, mas dependeria
+      de as horas estarem sempre preenchidas nos resolvidos. No PostgreSQL, com uma coluna `boolean`,
+      use `COUNT(*) FILTER (WHERE resolvido)`.
+    tests:
+      - kind: output
+        name: categorias na ordem pedida
+        expectedOutput: |
+          rede|3|2
+          senha|3|3
+          impressora|2|0
+  - id: clientes-frequentes
+    title: Clientes frequentes
+    language: sql
+    prompt: >-
+      A tabela é `compra (id, cliente, dia, valor, situacao)`. Mostre os clientes com pelo menos duas
+      compras de situação `paga`, com três colunas: o nome, a quantidade de compras pagas e o total
+      pago. Ordene pelo total, do maior para o menor. Exemplo de linha: `Cida|2|100`.
+    setup: |
+      CREATE TABLE compra (
+        id INTEGER PRIMARY KEY,
+        cliente TEXT NOT NULL,
+        dia TEXT NOT NULL,
+        valor INTEGER NOT NULL,
+        situacao TEXT NOT NULL
+      );
+      INSERT INTO compra VALUES
+        (1, 'Ana', '2026-05-01', 50, 'paga'),
+        (2, 'Bento', '2026-05-01', 90, 'paga'),
+        (3, 'Ana', '2026-05-02', 30, 'paga'),
+        (4, 'Bento', '2026-05-03', 70, 'cancelada'),
+        (5, 'Cida', '2026-05-03', 60, 'paga'),
+        (6, 'Cida', '2026-05-04', 40, 'paga'),
+        (7, 'Ana', '2026-05-05', 200, 'cancelada'),
+        (8, 'Davi', '2026-05-05', 300, 'paga');
+    starterCode: |
+      SELECT cliente, COUNT(*), SUM(valor)
+      FROM compra
+      GROUP BY cliente
+      HAVING COUNT(*) >= 2
+      ORDER BY SUM(valor) DESC;
+    hints:
+      - Bento tem duas compras, mas só uma paga. Em que momento as canceladas devem sair?
+      - A condição sobre a situação pode ser testada linha por linha.
+    solution: |
+      SELECT cliente, COUNT(*) AS compras, SUM(valor) AS total
+      FROM compra
+      WHERE situacao = 'paga'
+      GROUP BY cliente
+      HAVING COUNT(*) >= 2
+      ORDER BY total DESC;
+    solutionExplanation: >-
+      O `WHERE` retira as canceladas antes de contar e somar. Assim, Bento fica com uma compra e sai no
+      `HAVING`, e o total de Ana não inclui os 200 cancelados. Davi gastou mais que todos, mas só tem
+      uma compra.
+    tests:
+      - kind: output
+        name: clientes com duas compras pagas ou mais
+        expectedOutput: |
+          Cida|2|100
+          Ana|2|80

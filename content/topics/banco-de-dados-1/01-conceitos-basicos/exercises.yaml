@@ -1,0 +1,127 @@
+quiz:
+  - id: redundancia-e-inconsistencia
+    prompt: >-
+      O endereço de um cliente está em dois arquivos, e os dois mostram o mesmo endereço, que está
+      correto. O que se pode afirmar?
+    options:
+      - Há inconsistência, pois o dado está repetido
+      - Há redundância, mas não há inconsistência agora
+      - Não há redundância, pois os valores são iguais
+      - Há redundância e também inconsistência
+    answerIndex: 1
+    explanation: >-
+      O fato está repetido, portanto há redundância. Só haveria inconsistência se as cópias se
+      contradissessem. A repetição cria o risco, mas não é a contradição em si.
+  - id: esquema-ou-instancia
+    prompt: Qual destas ações altera o esquema do banco de uma clínica?
+    options:
+      - Corrigir o nome de um animal cadastrado errado
+      - Apagar as consultas de dez anos atrás
+      - Cadastrar o primeiro coelho da clínica
+      - Passar a guardar o peso em cada consulta
+    answerIndex: 3
+    explanation: >-
+      Guardar um novo tipo de dado exige uma nova coluna, e isso muda a estrutura. As outras ações
+      só incluem, alteram ou apagam conteúdo. O primeiro coelho parece novidade, mas é apenas um
+      valor novo em uma coluna que já existe.
+  - id: nivel-conceitual
+    prompt: Qual afirmação pertence ao modelo conceitual?
+    options:
+      - Todo pedido é feito por exatamente um cliente
+      - A tabela pedido tem a coluna codigo_cliente
+      - A coluna total usa o tipo numeric(10, 2)
+      - Há um índice na coluna de data do pedido
+    answerIndex: 0
+    explanation: >-
+      A primeira frase descreve uma regra do minimundo sem falar de tabelas. A coluna que liga
+      pedido a cliente já é uma decisão do modelo lógico, e tipo exato e índice são do modelo
+      físico.
+  - id: banco-e-sgbd
+    prompt: >-
+      Uma equipe instala o PostgreSQL em um servidor e cria nele os bancos `vendas` e `estoque`.
+      Quantos SGBDs e quantos bancos criados pela equipe existem ali?
+    options:
+      - Dois SGBDs e dois bancos
+      - Dois SGBDs e um banco
+      - Um SGBD e dois bancos
+      - Um SGBD e um banco
+    answerIndex: 2
+    explanation: >-
+      O PostgreSQL é o software que gerencia, então há um SGBD. Ele mantém dois bancos criados pela
+      equipe. Contar dois SGBDs é confundir o programa com os conjuntos de dados que ele administra.
+  - id: ligacao-no-relacional
+    prompt: No modelo relacional, como se registra que o animal Miau pertence à tutora Marta?
+    options:
+      - Com um ponteiro para a posição da linha no disco
+      - Com um valor em comum entre as duas tabelas
+      - Colocando Miau dentro do registro de Marta
+      - Com uma tabela separada para cada tutor
+    answerIndex: 1
+    explanation: >-
+      A linha do animal guarda o código de Marta, e a igualdade dos valores faz a ligação. Ponteiros
+      entre registros são típicos do modelo em rede, e aninhar o animal no tutor é o que faz um banco
+      de documentos.
+code: []
+practice:
+  - id: problemas-da-planilha
+    title: O que está errado nesta planilha
+    prompt: |
+      Uma escola de idiomas controla matrículas nesta planilha:
+
+      | aluno | telefone  | curso  | professor | sala_professor |
+      | ----- | --------- | ------ | --------- | -------------- |
+      | Bia   | 9111-1111 | Inglês | Otávio    | 12             |
+      | Bia   | 9222-2222 | Libras | Rosa      | 7              |
+      | Caio  | 9333-3333 | Inglês | Otávio    | 14             |
+
+      1. Quais fatos aparecem repetidos?
+      2. Quais repetições já viraram inconsistência?
+      3. A escola quer cadastrar o professor Davi, da sala 3, que ainda não tem turma. Que dificuldade
+         aparece?
+      4. Liste os tipos de coisa do minimundo que mereceriam um cadastro próprio.
+    hints:
+      - Procure valores que deveriam ser sempre iguais para a mesma pessoa.
+      - Cada linha representa uma matrícula. O que fica vazio quando ainda não há matrícula?
+      - Para o item 4, pergunte de que ou de quem cada coluna fala.
+    solution: |
+      1. O telefone de Bia aparece em duas linhas. A sala de Otávio e o fato de Otávio dar aula de
+         Inglês também aparecem em duas linhas.
+      2. O telefone de Bia tem dois valores, e a sala de Otávio também (12 e 14). Pela planilha, não dá
+         para saber se há um engano ou se Bia tem dois telefones. O fato "Otávio ensina Inglês" está
+         repetido, mas sem contradição.
+      3. Não existe lugar para um professor sem matrícula. Seria preciso criar uma linha com aluno,
+         telefone e curso vazios, e essa linha deixaria de representar uma matrícula.
+      4. Aluno, professor e curso. Há também a **matrícula**, que liga aluno e curso. Com um cadastro
+         para cada um, o telefone de Bia e a sala de Otávio ficariam guardados uma única vez.
+
+      O item 3 mostra que a redundância não é o único problema: quando assuntos diferentes dividem a
+      mesma linha, um deles não pode existir sem o outro.
+  - id: classificar-decisoes
+    title: Em que nível está cada decisão
+    prompt: |
+      Um time projeta o banco de uma locadora de bicicletas. Classifique cada decisão como do modelo
+      **conceitual**, **lógico** (relacional) ou **físico** e justifique em uma frase.
+
+      1. Uma locação envolve uma ou mais bicicletas.
+      2. A tabela `locacao` terá a coluna `codigo_cliente`, que aponta para `cliente`.
+      3. A coluna `inicio` será do tipo `timestamp with time zone` do PostgreSQL.
+      4. Um cliente é identificado pelo CPF.
+      5. Será criado um índice para acelerar a busca de locações por data.
+      6. A ligação entre locações e bicicletas ficará em uma tabela própria, `item_locacao`.
+
+      Exemplo: "Toda bicicleta pertence a uma categoria" é conceitual, porque descreve o negócio sem
+      citar tabelas.
+    hints:
+      - Pergunte se a pessoa da locadora entenderia e poderia confirmar a frase.
+      - Se a decisão continua valendo ao trocar um SGBD relacional por outro, ela não é física.
+    solution: |
+      1. **Conceitual.** É uma regra do negócio.
+      2. **Lógico.** Fala de tabela e coluna, mas vale em qualquer SGBD relacional.
+      3. **Físico.** Usa um tipo de um SGBD específico.
+      4. **Conceitual.** Diz como o negócio distingue um cliente do outro. No modelo lógico, essa
+         decisão vai aparecer como uma chave.
+      5. **Físico.** O índice muda o desempenho, não o significado dos dados.
+      6. **Lógico.** É a forma relacional de representar a regra do item 1.
+
+      Os itens 1 e 6 falam do mesmo fato em níveis diferentes. O primeiro diz o que acontece na
+      locadora, e o segundo, como as tabelas registram isso.

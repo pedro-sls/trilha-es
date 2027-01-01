@@ -1,0 +1,155 @@
+quiz:
+  - id: precedencia-and-or
+    prompt: >-
+      Qual pedido corresponde a
+      `WHERE cidade = 'Patos' OR cidade = 'Sousa' AND ativo = 1`?
+    options:
+      - Todos de Patos e só os ativos de Sousa
+      - Só os ativos de Patos e só os ativos de Sousa
+      - Só os ativos de Patos e todos de Sousa
+      - Todos de Patos e todos de Sousa
+    answerIndex: 0
+    explanation: >-
+      O `AND` é avaliado antes do `OR`, então o filtro de ativo só se aplica a Sousa. Para aplicá-lo
+      às duas cidades, coloque o `OR` entre parênteses ou use `IN`.
+  - id: nulo-no-diferente
+    prompt: >-
+      `cliente` tem 10 linhas: 4 com `uf` igual a 'PB', 3 com 'PE' e 3 com `uf` nula. Quantas linhas
+      traz `WHERE uf <> 'PB'`?
+    options: ["6", "3", "4", "10"]
+    answerIndex: 1
+    explanation: >-
+      Só as 3 de 'PE'. Comparar nulo com 'PB' dá desconhecido, e o `WHERE` descarta essas linhas. A
+      resposta 6 supõe que nulo é diferente de 'PB', mas o SGBD não sabe qual é o valor.
+  - id: extremos-do-between
+    prompt: Quais valores inteiros de `idade` satisfazem `idade BETWEEN 18 AND 21`?
+    options: ["19 e 20", "18, 19 e 20", "19, 20 e 21", "18, 19, 20 e 21"]
+    answerIndex: 3
+    explanation: >-
+      `BETWEEN` inclui os dois extremos, diferente do `range` do Python, que exclui o último. A
+      condição equivale a `idade >= 18 AND idade <= 21`.
+  - id: apelido-no-where
+    prompt: >-
+      No PostgreSQL, `SELECT preco * 0.9 AS final FROM produto WHERE final < 50;` falha. Por quê?
+    options:
+      - O WHERE só aceita comparações com texto
+      - A palavra AS não pode ser usada com cálculos
+      - O WHERE é avaliado antes de o apelido existir
+      - Falta incluir a coluna preco no SELECT
+    answerIndex: 2
+    explanation: >-
+      O filtro vem antes do `SELECT` na ordem lógica. Repita a expressão, com
+      `WHERE preco * 0.9 < 50`. Uma coluna pode ser usada no `WHERE` mesmo sem aparecer no `SELECT`.
+  - id: distinct-em-duas-colunas
+    prompt: >-
+      `venda` tem os pares (cidade, produto): (Patos, A), (Patos, B), (Patos, A) e (Sousa, A).
+      Quantas linhas retorna `SELECT DISTINCT cidade, produto FROM venda`?
+    options: ["2", "3", "4", "1"]
+    answerIndex: 1
+    explanation: >-
+      `DISTINCT` compara a linha inteira, e só (Patos, A) se repete. A resposta 2 seria a de
+      `SELECT DISTINCT cidade`, que olha uma coluna apenas.
+code:
+  - id: filmes-da-sessao
+    title: Filmes para a sessão
+    language: sql
+    prompt: >-
+      A tabela é `filme (id, titulo, genero, ano, minutos)`. Mostre `titulo` e `minutos` dos filmes de
+      gênero `Drama` ou `Comédia` lançados a partir de 2010, do mais curto para o mais longo. Em caso
+      de empate na duração, ordene pelo título. Exemplo de linha do resultado: `Vento Sul|95`.
+    setup: |
+      CREATE TABLE filme (
+        id INTEGER PRIMARY KEY,
+        titulo TEXT NOT NULL,
+        genero TEXT NOT NULL,
+        ano INTEGER NOT NULL,
+        minutos INTEGER NOT NULL
+      );
+      INSERT INTO filme VALUES
+        (1, 'O Farol Antigo', 'Drama', 2010, 118),
+        (2, 'Vento Sul', 'Comédia', 2019, 95),
+        (3, 'Órbita Final', 'Ficção', 2021, 130),
+        (4, 'Casa Cheia', 'Comédia', 2004, 88),
+        (5, 'Margem do Rio', 'Drama', 2016, 95),
+        (6, 'Última Safra', 'Drama', 1998, 102);
+    starterCode: |
+      SELECT titulo, minutos
+      FROM filme
+      WHERE genero = 'Drama' OR genero = 'Comédia' AND ano >= 2010
+      ORDER BY minutos;
+    hints:
+      - O código inicial traz um drama de 1998. Em que ordem o AND e o OR são avaliados?
+      - Use parênteses em volta do OR ou troque as duas comparações por IN.
+      - Para desempatar, acrescente outra coluna ao ORDER BY.
+    solution: |
+      SELECT titulo, minutos
+      FROM filme
+      WHERE genero IN ('Drama', 'Comédia') AND ano >= 2010
+      ORDER BY minutos, titulo;
+    solutionExplanation: >-
+      Com `IN`, a condição de gênero vira uma só e não há dúvida sobre a precedência. `ano >= 2010`
+      inclui o próprio 2010. O título só decide a ordem entre filmes com a mesma duração.
+    tests:
+      - kind: output
+        name: filmes na ordem pedida
+        expectedOutput: |
+          Margem do Rio|95
+          Vento Sul|95
+          O Farol Antigo|118
+  - id: situacao-das-tarefas
+    title: Situação das tarefas
+    language: sql
+    prompt: >-
+      A tabela é `tarefa (id, titulo, responsavel, prioridade, concluida_em)`. Mostre as tarefas ainda
+      não concluídas, isto é, com `concluida_em` nula, em três colunas: `titulo`, o responsável, ou
+      `sem responsável` quando ele for nulo, e o nível, que é `alta` para prioridade 1, `média` para 2
+      e `baixa` para as demais. Ordene pela prioridade e depois pelo título. Exemplo de linha:
+      `Atualizar servidor|sem responsável|alta`.
+    setup: |
+      CREATE TABLE tarefa (
+        id INTEGER PRIMARY KEY,
+        titulo TEXT NOT NULL,
+        responsavel TEXT,
+        prioridade INTEGER NOT NULL,
+        concluida_em TEXT
+      );
+      INSERT INTO tarefa VALUES
+        (1, 'Corrigir login', 'Rui', 1, NULL),
+        (2, 'Escrever manual', 'Bia', 3, NULL),
+        (3, 'Trocar logotipo', NULL, 2, '2026-04-10'),
+        (4, 'Atualizar servidor', NULL, 1, NULL),
+        (5, 'Revisar textos', 'Bia', 2, NULL),
+        (6, 'Limpar rascunhos', NULL, 4, NULL);
+    starterCode: |
+      SELECT titulo, responsavel, prioridade
+      FROM tarefa
+      WHERE concluida_em = NULL
+      ORDER BY prioridade;
+    hints:
+      - O código inicial não traz nenhuma linha. Como se testa se um valor é nulo?
+      - COALESCE devolve o primeiro argumento que não for nulo.
+      - Use CASE prioridade WHEN 1 THEN ... ELSE ... END para trocar o número pelo nome do nível.
+    solution: |
+      SELECT titulo,
+             COALESCE(responsavel, 'sem responsável') AS responsavel,
+             CASE prioridade
+               WHEN 1 THEN 'alta'
+               WHEN 2 THEN 'média'
+               ELSE 'baixa'
+             END AS nivel
+      FROM tarefa
+      WHERE concluida_em IS NULL
+      ORDER BY prioridade, titulo;
+    solutionExplanation: >-
+      `= NULL` nunca é verdadeiro, por isso o teste usa `IS NULL`. O `ORDER BY` usa a coluna numérica
+      `prioridade`, que não precisa aparecer no resultado. Ordenar pelo texto do nível colocaria
+      `baixa` antes de `média`.
+    tests:
+      - kind: output
+        name: tarefas abertas
+        expectedOutput: |
+          Atualizar servidor|sem responsável|alta
+          Corrigir login|Rui|alta
+          Revisar textos|Bia|média
+          Escrever manual|Bia|baixa
+          Limpar rascunhos|sem responsável|baixa

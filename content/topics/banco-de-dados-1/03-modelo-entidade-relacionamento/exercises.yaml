@@ -1,0 +1,148 @@
+quiz:
+  - id: leitura-da-cardinalidade
+    prompt: >-
+      Na convenção deste tópico, `[AUTOR] (1,n) -- <escreve> -- (0,n) [LIVRO]`. O que o par `(1,n)`
+      afirma?
+    options:
+      - Todo livro tem ao menos um autor e pode ter vários
+      - Todo autor escreveu ao menos um livro e pode ter vários
+      - Todo autor escreveu exatamente um livro
+      - Todo livro pode existir sem nenhum autor
+    answerIndex: 0
+    explanation: >-
+      O par ao lado de AUTOR conta quantos autores se ligam a um livro. O número de livros de um autor
+      está no outro par, `(0,n)`, que permite autor sem livro. Ler o par como se falasse da entidade
+      vizinha é o engano mais comum.
+  - id: atributo-do-relacionamento
+    prompt: >-
+      Alunos se matriculam em várias disciplinas, e cada disciplina tem vários alunos. Onde fica a
+      nota final?
+    options:
+      - Em ALUNO, pois a nota é do aluno
+      - Em DISCIPLINA, pois é ela que avalia
+      - Em ALUNO e em DISCIPLINA, por segurança
+      - No relacionamento entre ALUNO e DISCIPLINA
+    answerIndex: 3
+    explanation: >-
+      A nota só faz sentido para o par aluno e disciplina. Em ALUNO, não daria para saber a qual das
+      disciplinas ela se refere, já que ele cursa várias.
+  - id: entidade-ou-atributo
+    prompt: Em qual situação "marca" deve ser uma entidade, e não um atributo de PRODUTO?
+    options:
+      - Quando existem produtos de marcas diferentes
+      - Quando o nome da marca é um texto comprido
+      - Quando é preciso guardar o contato de cada marca
+      - Quando todo produto precisa ter uma marca
+    answerIndex: 2
+    explanation: >-
+      A marca passa a ter dados próprios, e isso pede uma entidade. Haver várias marcas ou a marca ser
+      obrigatória não basta, pois um atributo também pode variar e ser obrigatório.
+  - id: entidade-fraca
+    prompt: Qual destas é uma entidade fraca típica?
+    options:
+      - CLIENTE de uma loja, identificado pelo CPF
+      - PARCELA de um financiamento, numerada de 1 em diante
+      - PRODUTO fora de linha, identificado pelo código
+      - FUNCIONÁRIO sem departamento definido no momento
+    answerIndex: 1
+    explanation: >-
+      A parcela 3 só é identificada junto com o financiamento a que pertence. CLIENTE e PRODUTO têm
+      identificador próprio. Participar de forma opcional de um relacionamento não torna uma entidade
+      fraca.
+  - id: classe-do-relacionamento
+    prompt: >-
+      Um motorista pode dirigir vários ônibus ao longo do mês, e um ônibus é dirigido por vários
+      motoristas. Qual é a classe do relacionamento "dirige"?
+    options: ["1:1", "1:n, com n em ÔNIBUS", "1:n, com n em MOTORISTA", "n:n"]
+    answerIndex: 3
+    explanation: >-
+      Os dois lados têm máximo n, então o relacionamento é n:n. Quem responde 1:n costuma pensar em um
+      único instante, em que cada ônibus tem um motorista. O enunciado fala do mês inteiro.
+code: []
+practice:
+  - id: modelo-da-biblioteca
+    title: Modelo de uma biblioteca
+    prompt: |
+      Faça o modelo ER, em texto ou desenho, para esta descrição:
+
+      > A biblioteca tem livros, cada um com título e ISBN. De um mesmo livro podem existir vários
+      > exemplares, cada um com um número de patrimônio, e só guardamos livros que tenham ao menos um
+      > exemplar. Leitores, com nome e matrícula, pegam exemplares emprestados. Cada empréstimo é de um
+      > único exemplar para um único leitor e tem data de retirada e data de devolução, que fica vazia
+      > enquanto o exemplar não volta. Queremos manter o histórico de empréstimos.
+
+      Indique entidades, atributos, identificadores, relacionamentos e cardinalidades. Use a notação
+      `[A] (1,1) ---- <relaciona> ---- (0,n) [B]`.
+    hints:
+      - O leitor leva para casa o livro ou o exemplar? Só um dos dois pode estar emprestado.
+      - Com histórico, o mesmo leitor pode pegar o mesmo exemplar duas vezes. O que distingue os dois casos?
+      - Para as cardinalidades mínimas, pergunte se pode haver leitor que nunca pegou nada.
+    solution: |
+      **Entidades, com o identificador primeiro**
+
+      - LIVRO (isbn, título)
+      - EXEMPLAR (patrimônio)
+      - LEITOR (matrícula, nome)
+      - EMPRÉSTIMO (código, data de retirada, data de devolução)
+
+      **Relacionamentos**
+
+      ```text
+      [LIVRO]    (1,1) ---- <possui> ---- (1,n) [EXEMPLAR]
+      [EXEMPLAR] (1,1) ---- <sai em> ---- (0,n) [EMPRÉSTIMO]
+      [LEITOR]   (1,1) ---- <faz>    ---- (0,n) [EMPRÉSTIMO]
+      ```
+
+      **Comentários**
+
+      - Livro e exemplar são entidades diferentes. O título é da obra, e o empréstimo é da cópia física.
+      - `(1,n)` ao lado de EXEMPLAR vem da frase "ao menos um exemplar".
+      - EMPRÉSTIMO é uma entidade porque o mesmo leitor pode levar o mesmo exemplar mais de uma vez. Com
+        um relacionamento n:n entre LEITOR e EXEMPLAR, cada par só apareceria uma vez, a menos que a data
+        de retirada fizesse parte da identificação.
+      - O código do empréstimo não está no texto. Foi criado porque não havia identificador simples.
+      - "Está emprestado" não é atributo: é derivado, pois basta haver um empréstimo sem devolução.
+  - id: corrigir-modelo
+    title: Encontre os problemas do modelo
+    prompt: |
+      Um colega modelou um aplicativo de caronas assim:
+
+      ```text
+      Entidades:
+        USUÁRIO (cpf, nome, idade, telefones)
+        CARONA  (código, origem, destino, horário, cpf_motorista, nota)
+
+      [USUÁRIO] (1,1) ---- <participa como passageiro> ---- (0,n) [CARONA]
+      ```
+
+      As regras são estas: cada carona tem um motorista, que é um usuário; uma carona leva de zero a
+      vários passageiros; um usuário pode participar de várias caronas; cada passageiro dá uma nota à
+      carona.
+
+      Aponte quatro problemas e apresente o modelo corrigido.
+    hints:
+      - Leia o relacionamento em voz alta partindo de uma carona. Quantos passageiros ela permite?
+      - Se três passageiros avaliam a carona, cabe tudo no atributo nota?
+      - Verifique se há ligação entre entidades escondida em um atributo e se há valor que muda sozinho com o tempo.
+    solution: |
+      1. **Cardinalidade errada.** O `(1,1)` ao lado de USUÁRIO diz que cada carona tem exatamente um
+         passageiro. Pela regra, é `(0,n)`.
+      2. **Relacionamento escondido.** `cpf_motorista` é uma ligação entre CARONA e USUÁRIO e deve
+         aparecer como relacionamento.
+      3. **Nota no lugar errado.** Há uma nota por passageiro em cada carona. Ela é atributo do
+         relacionamento de passageiro.
+      4. **Idade é derivada.** Ela muda sozinha. O atributo adequado é a data de nascimento.
+
+      Modelo corrigido:
+
+      ```text
+      USUÁRIO (cpf, nome, nascimento, telefones [multivalorado])
+      CARONA  (código, origem, destino, horário)
+
+      [USUÁRIO] (1,1) ---- <dirige>    ---- (0,n) [CARONA]
+      [USUÁRIO] (0,n) ---- <embarca em> ---- (0,n) [CARONA]   nota
+      ```
+
+      Há dois relacionamentos entre as mesmas entidades, e isso é normal: eles têm significados
+      diferentes. A regra "o motorista não pode ser passageiro da própria carona" não aparece no
+      diagrama. Anote-a em texto, junto do modelo.

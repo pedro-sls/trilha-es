@@ -1,0 +1,175 @@
+quiz:
+  - id: dados-e-dependencia
+    prompt: >-
+      Em uma tabela com mil linhas, sempre que `cep` se repete, `cidade` também é a mesma. O que essa
+      observação permite concluir?
+    options:
+      - Que cep determina cidade, pois mil linhas bastam
+      - Que cidade determina cep, por simetria
+      - Que cep é chave candidata da tabela
+      - Que os dados não contradizem a dependência
+    answerIndex: 3
+    explanation: >-
+      Os dados podem desmentir uma dependência, mas não prová-la: ela é uma regra que vale também para
+      as linhas futuras. Se `cep` se repete, ele com certeza não é chave.
+  - id: calculo-do-fecho
+    prompt: >-
+      Em $$R(A, B, C, D, E)$$ valem $$A \to B$$, $$B \to C$$ e $$D \to E$$. Qual é o fecho de {A}?
+    options: ["{A, B, C}", "{A, B}", "{A, B, C, D, E}", "{B, C}"]
+    answerIndex: 0
+    explanation: >-
+      A determina B, e B determina C. D não é alcançado, então E também não. O conjunto {A, B} para
+      cedo demais, e {B, C} esquece que todo conjunto determina a si mesmo.
+  - id: violacao-da-2fn
+    prompt: >-
+      `alocacao (cpf, projeto, nome_projeto, horas)` tem chave {cpf, projeto}. As horas dependem do
+      par, e `nome_projeto` depende só de `projeto`. Qual é a situação?
+    options:
+      - Está na 3FN, pois não há dependência transitiva
+      - Está na 2FN, mas não está na 3FN
+      - Está na 1FN, mas não está na 2FN
+      - Não está na 1FN, pois a chave é composta
+    answerIndex: 2
+    explanation: >-
+      `nome_projeto` depende de parte da chave, o que viola a 2FN. Para estar na 3FN é preciso estar
+      antes na 2FN. Chave composta não tem relação com a 1FN, que trata de valores únicos por célula.
+  - id: dependencia-transitiva
+    prompt: >-
+      `funcionario (matricula, nome, cargo, piso_salarial)` tem chave `matricula`, e cada cargo tem um
+      piso. Qual decomposição leva à 3FN sem perda e guarda cada piso uma só vez?
+    options:
+      - (matricula, nome) e (cargo, piso_salarial)
+      - (matricula, nome, cargo) e (cargo, piso_salarial)
+      - (matricula, nome, cargo) e (matricula, piso_salarial)
+      - (matricula, cargo) e (nome, piso_salarial)
+    answerIndex: 1
+    explanation: >-
+      O cargo determina o piso, então vira chave de outra tabela e continua em `funcionario` para
+      fazer a ligação. A primeira opção perde o cargo de cada pessoa. A terceira também está em formas
+      normais e não perde linhas, mas mantém o piso repetido por pessoa em vez de uma vez por cargo, e
+      deixa de garantir que cada cargo tem um só piso.
+  - id: id-artificial
+    prompt: >-
+      Para "resolver" a 2FN, um colega acrescentou `id` como chave primária em
+      `venda_item (pedido, produto, descricao, qtd)`. O que aconteceu?
+    options:
+      - Resolveu, pois a chave agora tem uma só coluna
+      - Resolveu a 2FN, mas a tabela deixou a 1FN
+      - "Nada mudou: descricao ainda se repete por produto"
+      - Piorou, pois id cria uma dependência parcial
+    answerIndex: 2
+    explanation: >-
+      O par pedido e produto continua sendo chave candidata, e a descrição continua dependendo só do
+      produto. As formas normais consideram todas as chaves candidatas, não só a primária escolhida.
+code: []
+practice:
+  - id: normalizar-clinica
+    title: Normalize a tabela da clínica
+    prompt: |
+      Uma clínica usa esta tabela, em que cada linha é um exame pedido em uma consulta:
+
+      ```text
+      exame_pedido (consulta, data, crm, nome_medico, especialidade, sala_especialidade,
+                    cod_exame, nome_exame, urgente)
+      ```
+
+      Regras:
+
+      - cada consulta tem uma data e um médico;
+      - o CRM identifica o médico, que tem um nome e uma especialidade;
+      - cada especialidade atende em uma única sala;
+      - cada exame tem um código e um nome;
+      - em uma consulta, cada exame é pedido no máximo uma vez, com ou sem urgência.
+
+      1. Escreva as dependências funcionais.
+      2. Encontre a chave.
+      3. Leve a tabela à 2FN e depois à 3FN, explicando cada separação.
+    hints:
+      - Traduza cada regra em uma dependência com seta.
+      - Calcule o fecho de consulta e o de cod_exame separadamente. O que falta em cada um?
+      - Na 3FN, há uma corrente com mais de um intermediário entre consulta e sala.
+    solution: |
+      **1. Dependências**
+
+      - consulta → data, crm
+      - crm → nome_medico, especialidade
+      - especialidade → sala_especialidade
+      - cod_exame → nome_exame
+      - consulta, cod_exame → urgente
+
+      **2. Chave**
+
+      O fecho de {consulta} é {consulta, data, crm, nome_medico, especialidade, sala_especialidade}. Faltam
+      os dados do exame. O fecho de {cod_exame} é {cod_exame, nome_exame}. Juntos, alcançam todas as
+      colunas, inclusive `urgente`. A chave é **{consulta, cod_exame}**.
+
+      **3. 2FN: retirar o que depende de parte da chave**
+
+      ```text
+      consulta     (consulta, data, crm, nome_medico, especialidade, sala_especialidade)  PK: consulta
+      exame        (cod_exame, nome_exame)                                                PK: cod_exame
+      exame_pedido (consulta, cod_exame, urgente)                                         PK: consulta, cod_exame
+      ```
+
+      **3FN: retirar as dependências transitivas**
+
+      Em `consulta`, existe a corrente consulta → crm → especialidade → sala. Cada intermediário vira chave
+      de uma tabela:
+
+      ```text
+      especialidade (especialidade, sala)                       PK: especialidade
+      medico        (crm, nome_medico, especialidade)           PK: crm        FK: especialidade
+      consulta      (consulta, data, crm)                       PK: consulta   FK: crm
+      exame         (cod_exame, nome_exame)                     PK: cod_exame
+      exame_pedido  (consulta, cod_exame, urgente)              PK: consulta, cod_exame
+                                                                FK: consulta; FK: cod_exame
+      ```
+
+      Separar só o médico, deixando a sala em `medico`, ainda violaria a 3FN: a sala se repetiria para cada
+      médico da mesma especialidade.
+  - id: decomposicao-com-perda
+    title: Esta decomposição perde informação?
+    prompt: |
+      `entrega (motorista, veiculo, dia)` registra qual veículo cada motorista usou em cada dia. Um
+      motorista usa um só veículo por dia, e um veículo é usado por um só motorista por dia.
+
+      | motorista | veiculo | dia |
+      | --------- | ------- | --- |
+      | Lia       | V1      | 1   |
+      | Lia       | V2      | 2   |
+      | Raí       | V1      | 2   |
+
+      Alguém propõe trocar a tabela por `R1 (motorista, veiculo)` e `R2 (veiculo, dia)`.
+
+      1. Escreva o conteúdo de R1 e R2.
+      2. Calcule a junção de R1 e R2 por `veiculo`.
+      3. Compare com a original e explique o que houve, usando a regra das colunas em comum.
+      4. A tabela original precisa mesmo ser decomposta?
+    hints:
+      - Na junção, combine cada linha de R1 com todas as linhas de R2 que tenham o mesmo veículo.
+      - Verifique se veiculo é chave de R1 ou de R2.
+      - No item 4, liste as dependências e veja se o lado esquerdo de cada uma é uma chave.
+    solution: |
+      **1.**
+
+      R1 = {(Lia, V1), (Lia, V2), (Raí, V1)}
+
+      R2 = {(V1, 1), (V2, 2), (V1, 2)}
+
+      **2.** Junção:
+
+      | motorista | veiculo | dia |                     |
+      | --------- | ------- | --- | ------------------- |
+      | Lia       | V1      | 1   | existia             |
+      | Lia       | V1      | 2   | **não existia**     |
+      | Lia       | V2      | 2   | existia             |
+      | Raí       | V1      | 1   | **não existia**     |
+      | Raí       | V1      | 2   | existia             |
+
+      **3.** Surgiram duas linhas falsas. A coluna em comum, `veiculo`, não é chave de R1 (V1 aparece com
+      Lia e com Raí) nem de R2 (V1 aparece nos dias 1 e 2). Ao separar, perdeu-se a informação de quem usou
+      V1 em cada dia. É uma decomposição **com perda**, embora a junção tenha linhas a mais.
+
+      **4.** Não. As dependências são {motorista, dia} → veiculo e {veiculo, dia} → motorista. Os dois lados
+      esquerdos são chaves candidatas, então a tabela já está na 3FN e também na FNBC. Os valores se
+      repetem, mas cada linha registra um fato diferente.

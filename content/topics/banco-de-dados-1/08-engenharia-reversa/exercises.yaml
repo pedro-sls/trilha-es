@@ -1,0 +1,178 @@
+quiz:
+  - id: pista-da-chave
+    prompt: >-
+      Em um banco sem documentação, `habilidade_func (id_func, id_hab, nivel)` tem chave primária
+      `(id_func, id_hab)`, e cada parte é chave estrangeira. O que ela provavelmente representa?
+    options:
+      - Uma entidade independente chamada habilidade
+      - Um relacionamento n:n com o atributo nivel
+      - Uma especialização da entidade funcionário
+      - Um relacionamento 1:n entre as duas tabelas
+    answerIndex: 1
+    explanation: >-
+      A chave formada só por duas chaves estrangeiras é o sinal típico de n:n, e `nivel` pertence ao
+      par. Em um 1:n, a chave primária seria apenas a do lado n, e em uma especialização, uma única
+      chave estrangeira.
+  - id: minima-pela-obrigatoriedade
+    prompt: >-
+      `chamado.id_tecnico` é chave estrangeira e aceita nulo. O que se conclui sobre a cardinalidade
+      ao lado de TÉCNICO?
+    options:
+      - É (0,1), pois um chamado pode não ter técnico
+      - É (1,1), pois a chave estrangeira existe
+      - É (0,n), pois um técnico tem vários chamados
+      - Nada se conclui sem ler os dados da tabela
+    answerIndex: 0
+    explanation: >-
+      Cada chamado tem no máximo um técnico, porque há uma só coluna, e o nulo permite nenhum. O
+      `(0,n)` fica do outro lado, ao lado de CHAMADO.
+  - id: teste-sem-orfaos
+    prompt: >-
+      Você supõe que `venda.vend` aponta para `funcionario.id`. Uma consulta mostra que todos os
+      valores de `vend` existem em `funcionario.id`. O que isso permite afirmar?
+    options:
+      - A ligação está provada e pode ser declarada já
+      - A ligação está descartada, pois não há exceções
+      - A hipótese ficou mais forte, mas pede confirmação
+      - A consulta é inútil, pois só o catálogo informa isso
+    answerIndex: 2
+    explanation: >-
+      Códigos pequenos coincidem com facilidade: `vend` poderia apontar para outra tabela com os
+      mesmos números. O código do programa e as pessoas confirmam. Os dados sozinhos podem reforçar
+      uma hipótese, mas não provam a intenção.
+  - id: preco-no-item
+    prompt: >-
+      Ao derivar tabelas de notas de venda, por que manter o preço também no item, e não só em
+      `produto`?
+    options:
+      - Para que a consulta não precise de nenhuma junção
+      - Porque todo atributo numérico deve ficar no item
+      - Porque o produto não pode ter atributo de preço
+      - Para que um reajuste não altere vendas passadas
+    answerIndex: 3
+    explanation: >-
+      O preço cobrado naquele dia é um fato da venda, diferente do preço atual do produto. São duas
+      informações, não uma repetição. Economizar junções pode ser um efeito, mas não é a razão.
+  - id: limite-da-ferramenta
+    prompt: >-
+      Uma ferramenta gerou o diagrama de um banco antigo, e quase nenhuma tabela aparece ligada a
+      outra. Qual é a explicação mais provável?
+    options:
+      - As tabelas guardam assuntos sem relação entre si
+      - As chaves estrangeiras não foram declaradas no banco
+      - A ferramenta só reconhece ligações do tipo n:n
+      - O banco não tem linhas suficientes para a análise
+    answerIndex: 1
+    explanation: >-
+      A ferramenta lê o catálogo, e lá só constam as ligações declaradas. Em sistemas antigos, muitas
+      existem apenas nas consultas do programa. O número de linhas não interfere no diagrama.
+code: []
+practice:
+  - id: reverter-oficina
+    title: Do esquema ao modelo ER
+    prompt: |
+      Reconstrua o modelo conceitual deste banco de uma oficina:
+
+      ```text
+      cliente (id, nome)                         PK: id
+      veiculo (placa, modelo, id_cliente)        PK: placa
+                                                 FK: id_cliente -> cliente
+      ordem   (num, abertura, placa, id_mec?)    PK: num
+                                                 FK: placa -> veiculo   FK: id_mec -> mecanico
+      mecanico (id, nome, id_chefe?)             PK: id
+                                                 FK: id_chefe -> mecanico
+      peca    (cod, descricao)                   PK: cod
+      uso     (num, cod, qtd)                    PK: num, cod
+                                                 FK: num -> ordem   FK: cod -> peca
+      foto    (num, seq, arquivo)                PK: num, seq
+                                                 FK: num -> ordem
+      ```
+
+      Apresente entidades, relacionamentos, cardinalidades e atributos. Depois, escreva duas perguntas
+      para a equipe da oficina sobre pontos que o esquema não esclarece.
+    hints:
+      - Comece classificando cada tabela pela composição da chave primária.
+      - Mecânico aponta para a própria tabela. Dê nome aos dois papéis.
+      - Do lado n, use mínimo 0 e transforme a dúvida em pergunta.
+    solution: |
+      **Classificação**
+
+      - Entidades: CLIENTE, VEÍCULO, ORDEM, MECÂNICO, PEÇA.
+      - `uso`: relacionamento n:n entre ORDEM e PEÇA, com o atributo quantidade.
+      - `foto`: entidade fraca, que depende de ORDEM. A sequência só identifica dentro da ordem.
+
+      **Modelo**
+
+      ```text
+      [CLIENTE]  (1,1) ---- <possui>    ---- (0,n) [VEÍCULO]
+      [VEÍCULO]  (1,1) ---- <recebe>    ---- (0,n) [ORDEM]
+      [MECÂNICO] (0,1) ---- <executa>   ---- (0,n) [ORDEM]
+      [ORDEM]    (0,n) ---- <usa>       ---- (0,n) [PEÇA]      quantidade
+      [ORDEM]    (1,1) ---- <registra>  ---- (0,n) [FOTO]
+      [MECÂNICO: chefe] (0,1) ---- <chefia> ---- (0,n) [MECÂNICO: subordinado]
+      ```
+
+      Atributos: CLIENTE (id, nome), VEÍCULO (placa, modelo), ORDEM (número, abertura), MECÂNICO (id,
+      nome), PEÇA (código, descrição), FOTO (sequência, arquivo).
+
+      O `(0,1)` ao lado de MECÂNICO em "executa" vem de `id_mec` aceitar nulo: a ordem pode ainda não ter
+      mecânico.
+
+      **Perguntas possíveis**
+
+      - Se o veículo é vendido a outro cliente, as ordens antigas devem continuar ligadas ao dono antigo? No
+        esquema atual, elas passam a apontar para o novo.
+      - Uma ordem pode ter mais de um mecânico? O esquema permite um só, mas isso pode ser limitação.
+      - Onde ficam o preço das peças e a data de encerramento? Não há coluna para eles.
+  - id: reverter-documento
+    title: De um documento para tabelas
+    prompt: |
+      Uma academia usa esta ficha em papel:
+
+      ```text
+      FICHA DE TREINO nº 310      Emissão: 02/02/2026    Validade: 02/04/2026
+      Aluno: 77 - Rita Lopes      Nascimento: 10/08/1998
+      Instrutor: 5 - Caio
+
+      Treino A
+        Agachamento (E12)    3 séries de 10    40 kg
+        Remada      (E30)    4 séries de 12    25 kg
+      Treino B
+        Agachamento (E12)    5 séries de 5     55 kg
+      ```
+
+      1. Escreva a ficha na forma não normalizada, com parênteses nos grupos que se repetem.
+      2. Derive as tabelas, com chaves primárias e estrangeiras.
+      3. Explique por que `(ficha, exercicio)` não serve como chave primária da tabela de itens.
+    hints:
+      - Há dois níveis de repetição, um dentro do outro.
+      - Pergunte de quem é cada dado. A carga é do exercício ou do exercício naquele treino?
+      - Para o item 3, procure o exercício E12 na ficha.
+    solution: |
+      **1.**
+
+      ```text
+      ficha (numero, emissao, validade, cod_aluno, nome_aluno, nascimento, cod_instrutor, nome_instrutor,
+             (treino, (cod_exercicio, nome_exercicio, series, repeticoes, carga)))
+      ```
+
+      **2.**
+
+      ```text
+      aluno     (codigo, nome, nascimento)      PK: codigo
+      instrutor (codigo, nome)                  PK: codigo
+      exercicio (codigo, nome)                  PK: codigo
+      ficha     (numero, emissao, validade, cod_aluno, cod_instrutor)
+                PK: numero   FK: cod_aluno -> aluno   FK: cod_instrutor -> instrutor
+      item      (num_ficha, treino, cod_exercicio, series, repeticoes, carga)
+                PK: num_ficha, treino, cod_exercicio
+                FK: num_ficha -> ficha   FK: cod_exercicio -> exercicio
+      ```
+
+      O treino (A, B) não tem dados próprios na ficha, só a letra. Por isso não ganhou tabela. Se houvesse
+      um objetivo por treino, seria criada `treino (num_ficha, letra, objetivo)`.
+
+      **3.** O agachamento (E12) aparece duas vezes na ficha 310, nos treinos A e B, com cargas diferentes.
+      Com a chave `(num_ficha, cod_exercicio)`, a segunda linha seria recusada. Incluir `treino` resolve,
+      desde que o mesmo exercício não apareça duas vezes no mesmo treino, o que deve ser confirmado com a
+      academia.

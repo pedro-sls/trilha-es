@@ -1,0 +1,161 @@
+quiz:
+  - id: chave-candidata
+    prompt: >-
+      Em `livro (codigo, isbn, titulo)`, não há dois livros com o mesmo código nem com o mesmo ISBN.
+      Títulos podem se repetir. Quais são as chaves candidatas?
+    options:
+      - Só o conjunto com codigo e isbn juntos
+      - Só codigo, pois uma tabela tem uma única chave
+      - O codigo e o isbn, cada um sozinho
+      - O codigo, o isbn e também codigo com titulo
+    answerIndex: 2
+    explanation: >-
+      Cada um identifica o livro sozinho e é mínimo. Os conjuntos com duas colunas são superchaves,
+      mas não candidatas, porque sobra uma coluna. Única é a chave primária, escolhida entre as
+      candidatas.
+  - id: repeticao-na-estrangeira
+    prompt: >-
+      Em `animal`, a coluna `codigo_tutor` é chave estrangeira e tem o valor 10 em quatro linhas. O
+      que isso indica?
+    options:
+      - O tutor 10 possui quatro animais cadastrados
+      - Um erro, pois uma chave não pode se repetir
+      - O tutor 10 foi cadastrado quatro vezes
+      - Um erro de integridade referencial em três linhas
+    answerIndex: 0
+    explanation: >-
+      A chave estrangeira pode se repetir no lado n. A restrição referencial só exige que o tutor 10
+      exista. A regra de não repetir vale para a chave primária de `tutor`.
+  - id: operacoes-que-violam
+    prompt: >-
+      `pedido.codigo_cliente` referencia `cliente`, e exclusões não se propagam. Qual operação nunca
+      viola a integridade referencial?
+    options:
+      - Excluir um cliente
+      - Incluir um pedido
+      - Mudar o código de um cliente
+      - Excluir um pedido
+    answerIndex: 3
+    explanation: >-
+      Nenhuma tabela aponta para `pedido` no enunciado, então excluí-lo não deixa referência solta.
+      Excluir ou recodificar um cliente pode deixar pedidos sem dono, e incluir um pedido pode citar
+      um cliente inexistente.
+  - id: significado-do-nulo
+    prompt: Uma coluna `desconto` está nula em um pedido. Qual interpretação é a mais fiel ao modelo?
+    options:
+      - O pedido teve desconto igual a zero
+      - O valor do desconto não está registrado
+      - O desconto é um texto sem caracteres
+      - O pedido é inválido e deve ser apagado
+    answerIndex: 1
+    explanation: >-
+      Nulo é ausência de valor. Tratar como zero é um engano comum: zero é um valor conhecido, que
+      afirma que não houve desconto. O significado exato do nulo em cada coluna deve ser documentado.
+  - id: ordem-das-linhas
+    prompt: >-
+      Um programa precisa mostrar as mensagens de um chat na ordem em que foram enviadas. Segundo o
+      modelo relacional, o que garante isso?
+    options:
+      - A ordem em que as linhas foram inseridas
+      - A posição de cada linha dentro da tabela
+      - A chave primária, que mantém as linhas em ordem
+      - Ordenar por uma coluna com o momento do envio
+    answerIndex: 3
+    explanation: >-
+      Uma relação é um conjunto, sem ordem entre as tuplas. A informação precisa estar em uma coluna. A
+      ordem de inserção às vezes parece funcionar, mas o SGBD não a garante, e a chave primária
+      identifica, não ordena.
+code: []
+practice:
+  - id: encontrar-violacoes
+    title: Encontre as violações
+    prompt: |
+      Considere o esquema:
+
+      ```text
+      curso (codigo, nome)
+        PK: codigo      alternativa: nome
+
+      aluno (matricula, nome, email?, codigo_curso)
+        PK: matricula   alternativa: email
+        FK: codigo_curso referencia curso
+      ```
+
+      curso:
+
+      | codigo | nome       |
+      | ------ | ---------- |
+      | 1      | Redes      |
+      | 2      | Engenharia |
+      | 3      | Redes      |
+
+      aluno:
+
+      | matricula | nome  | email          | codigo_curso |
+      | --------- | ----- | -------------- | ------------ |
+      | 101       | Lia   | lia@exemplo.br | 1            |
+      | 102       | Lia   | nulo           | 2            |
+      | nulo      | Téo   | teo@exemplo.br | 2            |
+      | 104       | Nina  | nulo           | 5            |
+      | 105       | Breno | lia@exemplo.br | nulo         |
+
+      Liste cada violação, com a restrição desrespeitada. Diga também quais situações parecem erradas,
+      mas são permitidas.
+    hints:
+      - Confira uma restrição por vez, primeiro em curso e depois em aluno.
+      - Só email tem a marca de coluna que aceita nulo.
+      - Dois nulos em uma chave alternativa são iguais? Lembre que nulo significa desconhecido.
+    solution: |
+      **Violações**
+
+      1. `curso`: "Redes" aparece nos códigos 1 e 3. Viola a **chave** alternativa `nome`.
+      2. `aluno`, Téo: matrícula nula. Viola a **integridade de entidade**.
+      3. `aluno`, 104: o curso 5 não existe. Viola a **integridade referencial**.
+      4. `aluno`, 105: e-mail igual ao de 101. Viola a **chave** alternativa `email`.
+      5. `aluno`, 105: `codigo_curso` nulo, mas a coluna não aceita nulo. Viola a **restrição de vazio**.
+         Não é violação referencial, pois um nulo não aponta para lugar nenhum.
+
+      **Permitido, embora pareça estranho**
+
+      - Duas alunas chamadas Lia. `nome` não é chave em `aluno`.
+      - Dois e-mails nulos. Um valor desconhecido não é considerado igual a outro, e a maioria dos SGBDs,
+        como o PostgreSQL por padrão, aceita vários nulos em uma coluna de valores únicos. O SQL Server é
+        uma exceção conhecida: uma restrição de unicidade comum aceita só um nulo.
+      - O código de curso 2 repetido em `aluno`. É a chave estrangeira do lado n.
+  - id: escolher-chaves
+    title: Chaves de um sistema de estacionamento
+    prompt: |
+      Um estacionamento guarda:
+
+      ```text
+      veiculo (placa, modelo, cor)
+      vaga (andar, numero, tipo)
+      estadia (placa, andar, numero, entrada, saida)
+      ```
+
+      Em cada andar, a numeração das vagas recomeça do 1. Um veículo pode voltar várias vezes. A saída
+      fica sem valor enquanto o veículo está estacionado.
+
+      1. Dê a chave primária de `veiculo` e de `vaga`.
+      2. Dê as chaves candidatas de `estadia`, supondo que nem o veículo nem a vaga iniciem duas estadias
+         no mesmo instante.
+      3. Indique as chaves estrangeiras de `estadia`.
+      4. A regra "uma vaga não pode ter duas estadias abertas" é garantida por essas chaves?
+    hints:
+      - Para cada conjunto de colunas, tente imaginar duas linhas diferentes com os mesmos valores.
+      - A chave estrangeira precisa ter as mesmas colunas da chave que ela referencia.
+      - No item 4, imagine duas estadias na mesma vaga com entradas diferentes e nenhuma saída.
+    solution: |
+      1. `veiculo`: PK `placa`. `vaga`: PK composta `(andar, numero)`, pois o número sozinho se repete em
+         cada andar.
+      2. `{placa, entrada}`, já que o mesmo veículo não entra duas vezes no mesmo instante, e
+         `{andar, numero, entrada}`, já que a vaga não recebe dois veículos no mesmo instante. Só `placa`
+         não serve, porque o veículo volta. `saida` não serve, porque pode ser nula.
+      3. `placa` referencia `veiculo`, e o par `(andar, numero)` referencia `vaga`. É **uma** chave
+         estrangeira de duas colunas, e não duas chaves de uma coluna.
+      4. Não. As linhas (ABC1D23, 1, 5, 08:00, nulo) e (XYZ9K88, 1, 5, 09:00, nulo) respeitam todas as
+         chaves e deixam a vaga 5 do andar 1 com dois veículos. Essa regra precisa de outro recurso, como um
+         índice único que considere só as estadias abertas.
+
+      Uma alternativa é criar `codigo` como chave artificial de `estadia`. Nesse caso, mantenha as
+      candidatas do item 2 como chaves alternativas, para não perder as regras.
