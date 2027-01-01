@@ -1,0 +1,262 @@
+quiz:
+  - id: lugar-da-regra
+    prompt: >-
+      A regra é "uma fatura paga não pode ter o valor alterado". Ela depende só dos dados da fatura.
+      Onde colocá-la para que nenhum caminho do sistema a ignore?
+    options:
+      - No controlador da tela de faturas
+      - Em cada serviço que altera faturas, antes de gravar
+      - Em um evento publicado após a alteração
+      - Na entidade, dentro do método que altera o valor
+    answerIndex: 3
+    explanation: >-
+      Se o valor só pode mudar por esse método, todo caminho passa pela verificação. Repeti-la em cada
+      serviço depende de ninguém esquecer, e um evento posterior chega depois do erro cometido.
+  - id: campo-compartilhado
+    prompt: >-
+      Um `@Service` do Spring, com o escopo padrão, guarda o usuário atual em um campo comum no início
+      de cada método. O que pode acontecer com muitos acessos?
+    options:
+      - Uma requisição usar o usuário gravado por outra
+      - O Spring criar uma instância por requisição e gastar memória
+      - A aplicação não iniciar, pois serviços não podem ter campos
+      - O campo ser reiniciado a cada chamada
+    answerIndex: 0
+    explanation: >-
+      O escopo padrão é uma instância única para todos. Duas requisições simultâneas disputam o mesmo
+      campo. Serviços podem ter campos, desde que guardem dependências ou valores que não mudam.
+  - id: motivo-da-porta
+    prompt: >-
+      Um serviço precisa consultar a cotação do dólar em um fornecedor externo. Qual é o principal
+      ganho de receber uma porta `Cotacoes` no construtor?
+    options:
+      - A consulta ao fornecedor deixa de poder falhar
+      - O serviço passa a rodar em uma única transação com o fornecedor
+      - A regra pode ser testada e mantida sem depender do fornecedor
+      - O fornecedor passa a ser chamado menos vezes
+    answerIndex: 2
+    explanation: >-
+      A regra conhece apenas a operação de que precisa, e a implementação pode ser trocada. A porta não
+      evita falhas de rede nem reduz chamadas. Para isso existem tratamento de erro e cache.
+  - id: evento-ou-chamada
+    prompt: >-
+      Ao concluir uma matrícula, é preciso reservar a vaga, atualizar um painel de estatísticas e
+      enviar um e-mail de boas-vindas. O que faz sentido?
+    options:
+      - Publicar um evento para as três ações
+      - Reservar a vaga na operação e publicar um evento para as outras duas
+      - Chamar as três diretamente, com o e-mail primeiro
+      - Reservar a vaga por evento e chamar as outras duas diretamente
+    answerIndex: 1
+    explanation: >-
+      A vaga faz parte da regra: sem ela não há matrícula. Painel e e-mail são consequências que podem
+      atrasar sem invalidar o resultado. Reservar por evento permitiria confirmar matrículas sem vaga.
+  - id: injecao-pelo-construtor
+    prompt: Qual é uma vantagem da injeção pelo construtor sobre a injeção direta em campos?
+    options:
+      - Permite que dois componentes dependam um do outro sem esforço
+      - Dispensa o uso de um contêiner em produção
+      - Torna os métodos do serviço mais rápidos
+      - Impede criar o objeto sem as dependências de que ele precisa
+    answerIndex: 3
+    explanation: >-
+      O construtor torna a dependência visível e obrigatória, e o teste usa `new`. Dependências
+      circulares ficam mais evidentes com o construtor, o que ajuda a perceber o problema de projeto.
+code:
+  - id: servico-de-inscricao
+    title: Serviço de inscrição em eventos
+    language: javascript
+    prompt: >-
+      Complete `inscrever(eventoId, email)`. As dependências são `eventos.buscar(id)`, que devolve
+      `{ id, vagas, encerraEm, inscritos }` ou `undefined`, `eventos.salvar(evento)`,
+      `notificador.avisar(email)` e `agora()`, que devolve um número. Lance `RegraViolada` com a
+      mensagem exata, verificando nesta ordem: `Evento não encontrado`, `Inscrições encerradas` (quando
+      `agora()` for maior ou igual a `encerraEm`), `E-mail já inscrito` e `Evento lotado` (quando os
+      inscritos já ocupam todas as `vagas`). Se tudo estiver certo, salve o evento com o novo inscrito e
+      só depois avise. Exemplo: com 1 vaga, a segunda pessoa recebe `Evento lotado`.
+    starterCode: |
+      class RegraViolada extends Error {}
+
+      class ServicoDeInscricao {
+        constructor({ eventos, notificador, agora }) {
+          this.eventos = eventos;
+          this.notificador = notificador;
+          this.agora = agora;
+        }
+
+        async inscrever(eventoId, email) {
+          const evento = await this.eventos.buscar(eventoId);
+          await this.notificador.avisar(email);
+          await this.eventos.salvar({ ...evento, inscritos: [...evento.inscritos, email] });
+        }
+      }
+    hints:
+      - Escreva as quatro verificações no começo do método, cada uma com seu `throw new RegraViolada(...)`.
+      - Use `includes` para achar o e-mail e compare `inscritos.length` com `vagas`.
+      - Troque a ordem de `avisar` e `salvar`. O que aconteceria se a gravação falhasse depois do aviso?
+    solution: |
+      class RegraViolada extends Error {}
+
+      class ServicoDeInscricao {
+        constructor({ eventos, notificador, agora }) {
+          this.eventos = eventos;
+          this.notificador = notificador;
+          this.agora = agora;
+        }
+
+        async inscrever(eventoId, email) {
+          const evento = await this.eventos.buscar(eventoId);
+          if (!evento) throw new RegraViolada("Evento não encontrado");
+          if (this.agora() >= evento.encerraEm) throw new RegraViolada("Inscrições encerradas");
+          if (evento.inscritos.includes(email)) throw new RegraViolada("E-mail já inscrito");
+          if (evento.inscritos.length >= evento.vagas) throw new RegraViolada("Evento lotado");
+
+          await this.eventos.salvar({ ...evento, inscritos: [...evento.inscritos, email] });
+          await this.notificador.avisar(email);
+        }
+      }
+    solutionExplanation: >-
+      Verificar tudo antes de agir evita efeitos pela metade, e avisar por último impede confirmar uma
+      inscrição que não foi gravada. O serviço não resolve sozinho duas inscrições simultâneas na
+      última vaga. Essa garantia vem da transação, vista no próximo tópico.
+    tests:
+      - kind: assertion
+        name: inscreve e avisa depois de salvar
+        code: |
+          const passos = [];
+          let salvo = null;
+          const s = new ServicoDeInscricao({
+            eventos: {
+              buscar: async () => ({ id: 1, vagas: 2, encerraEm: 100, inscritos: ["a@x"] }),
+              salvar: async (e) => { passos.push("salvar"); salvo = e; },
+            },
+            notificador: { avisar: async (email) => { passos.push(`avisar ${email}`); } },
+            agora: () => 50,
+          });
+          await s.inscrever(1, "b@x");
+          check(salvo !== null && salvo.inscritos.join() === "a@x,b@x", "O novo inscrito deveria ter sido salvo");
+          check(passos.join() === "salvar,avisar b@x", "Deveria salvar primeiro e avisar depois");
+      - kind: assertion
+        name: recusa pelas regras
+        code: |
+          const casos = [
+            [undefined, 0, "n@x", "Evento não encontrado"],
+            [{ vagas: 5, encerraEm: 100, inscritos: [] }, 100, "n@x", "Inscrições encerradas"],
+            [{ vagas: 1, encerraEm: 100, inscritos: ["n@x"] }, 0, "n@x", "E-mail já inscrito"],
+            [{ vagas: 1, encerraEm: 100, inscritos: ["a@x"] }, 0, "n@x", "Evento lotado"],
+          ];
+          for (const [evento, instante, email, esperado] of casos) {
+            let efeitos = 0, erro = null;
+            const s = new ServicoDeInscricao({
+              eventos: { buscar: async () => evento, salvar: async () => { efeitos += 1; } },
+              notificador: { avisar: async () => { efeitos += 1; } },
+              agora: () => instante,
+            });
+            try { await s.inscrever(1, email); } catch (e) { erro = e; }
+            check(erro instanceof RegraViolada && erro.message === esperado, `Esperava a mensagem: ${esperado}`);
+            check(efeitos === 0, `Nada deveria ser salvo nem avisado em: ${esperado}`);
+          }
+      - kind: assertion
+        name: não avisa se a gravação falhar
+        code: |
+          let avisos = 0;
+          const s = new ServicoDeInscricao({
+            eventos: {
+              buscar: async () => ({ vagas: 5, encerraEm: 100, inscritos: [] }),
+              salvar: async () => { throw new Error("falha ao gravar"); },
+            },
+            notificador: { avisar: async () => { avisos += 1; } },
+            agora: () => 0,
+          });
+          let mensagem = "";
+          try { await s.inscrever(1, "a@x"); } catch (e) { mensagem = e.message; }
+          check(mensagem === "falha ao gravar", "O erro da gravação deveria chegar a quem chamou");
+          check(avisos === 0, "Ninguém deveria ser avisado sem a gravação");
+practice:
+  - id: refatorar-servico-java
+    title: Refatorar um serviço em Java
+    prompt: |
+      ```java
+      @Service
+      public class ServicoDeFatura {
+          @Autowired
+          private FaturaRepository faturas;
+
+          private Fatura faturaAtual;
+
+          public void pagar(Long id) {
+              faturaAtual = faturas.findById(id).orElseThrow();
+              if (faturaAtual.getStatus().equals("PAGA")) {
+                  throw new IllegalStateException("Fatura já paga");
+              }
+              faturaAtual.setStatus("PAGA");
+              faturaAtual.setPagaEm(LocalDate.now());
+              new EmailSmtp("smtp.exemplo.com").enviar(faturaAtual.getEmail(), "Pagamento recebido");
+              faturas.save(faturaAtual);
+          }
+      }
+      ```
+
+      Liste os problemas e reescreva o serviço e a parte relevante da entidade. Mantenha o comportamento para quem chama `pagar`.
+    hints:
+      - Quantas instâncias do serviço existem e quantas requisições podem usá-lo ao mesmo tempo?
+      - Tente imaginar um teste de `pagar`. O que impediria executá-lo sem rede e com data fixa?
+      - Decida qual objeto deve saber que uma fatura paga não pode ser paga de novo.
+    solution: |
+      **Problemas**
+
+      1. `faturaAtual` é um campo de um componente compartilhado: duas requisições podem trocar de fatura entre si.
+      2. O e-mail é criado dentro do método, então todo teste tentaria enviar mensagem de verdade.
+      3. O e-mail sai antes da gravação. Se ela falhar, o cliente recebe uma confirmação falsa.
+      4. A regra está fora da entidade, e qualquer outro código pode chamar `setStatus("PAGA")`.
+      5. `LocalDate.now()` prende o resultado ao relógio da máquina, e o campo injetado esconde a dependência.
+
+      **Versão refatorada**
+
+      ```java
+      public enum Status { ABERTA, PAGA }
+
+      @Entity
+      public class Fatura {
+          // id, email e demais campos
+          @Enumerated(EnumType.STRING)
+          private Status status;
+          private LocalDate pagaEm;
+
+          public void pagar(LocalDate data) {
+              if (status == Status.PAGA) {
+                  throw new IllegalStateException("Fatura já paga");
+              }
+              status = Status.PAGA;
+              pagaEm = data;
+          }
+      }
+
+      public interface Avisos {
+          void pagamentoRecebido(String email);
+      }
+
+      @Service
+      public class ServicoDeFatura {
+          private final FaturaRepository faturas;
+          private final Avisos avisos;
+          private final Clock relogio;
+
+          public ServicoDeFatura(FaturaRepository faturas, Avisos avisos, Clock relogio) {
+              this.faturas = faturas;
+              this.avisos = avisos;
+              this.relogio = relogio;
+          }
+
+          public void pagar(Long id) {
+              Fatura fatura = faturas.findById(id).orElseThrow();
+              fatura.pagar(LocalDate.now(relogio));
+              faturas.save(fatura);
+              avisos.pagamentoRecebido(fatura.getEmail());
+          }
+      }
+      ```
+
+      `Clock` precisa ser declarado como _bean_ na configuração. Em um teste, use `Clock.fixed(...)`. Se você acrescentar `@Transactional` a `pagar`, o aviso passará a ocorrer antes do commit. Nesse caso, publique um evento e envie o e-mail depois da confirmação.
+
+      Se o envio do aviso falhar, a fatura já estará paga no banco. O adaptador de `Avisos` deve registrar a falha e tentar depois, em vez de lançar um erro para quem chamou `pagar`.

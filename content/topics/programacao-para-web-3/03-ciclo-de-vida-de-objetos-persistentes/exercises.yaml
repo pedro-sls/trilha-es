@@ -1,0 +1,239 @@
+quiz:
+  - id: mudanca-sem-salvar
+    prompt: >-
+      Dentro de uma transação, o código busca um cliente com `find`, muda o e-mail e termina, sem
+      chamar outro método. A transação é confirmada. O que acontece com o e-mail no banco?
+    options:
+      - Continua o antigo, porque faltou `persist`
+      - Continua o antigo, porque faltou `merge`
+      - É atualizado, porque o objeto estava gerenciado
+      - É atualizado apenas se `flush` for chamado antes
+    answerIndex: 2
+    explanation: >-
+      `find` devolve um objeto gerenciado, e a mudança é detectada no flush que ocorre antes do
+      commit. `persist` serve para objetos novos, e chamar `flush` à mão é opcional.
+  - id: retorno-do-merge
+    prompt: >-
+      `b = em.merge(a)`, com `a` desanexado. Em seguida, na mesma transação, o código faz
+      `a.setNome("X")` e `b.setIdade(30)`. O que é gravado por causa dessas duas linhas?
+    options:
+      - Somente a idade
+      - Somente o nome
+      - O nome e a idade
+      - Nenhum dos dois
+    answerIndex: 0
+    explanation: >-
+      `merge` copia o estado de `a` para um objeto gerenciado e devolve esse objeto, que é `b`. O
+      objeto `a` continua desanexado, então a mudança feita nele depois da cópia não é percebida.
+  - id: flush-e-commit
+    prompt: >-
+      Um código altera uma entidade, chama `em.flush()` e, em seguida, a transação é desfeita. Qual é
+      o resultado?
+    options:
+      - A alteração permanece, pois o flush já a tornou definitiva
+      - A alteração é desfeita, embora o `UPDATE` tenha sido enviado
+      - A alteração permanece só para quem consultar em outra transação
+      - O flush falha, porque só pode ocorrer junto do commit
+    answerIndex: 1
+    explanation: >-
+      O flush envia o SQL dentro da transação em curso. Quem torna a mudança definitiva é o commit.
+      Confundir os dois leva a achar que dados já enviados não podem mais ser desfeitos.
+  - id: duas-buscas
+    prompt: >-
+      No mesmo contexto de persistência, `em.find(Produto.class, 7)` é chamado duas vezes e o produto
+      existe. O que é verdade?
+    options:
+      - São feitas duas consultas e criados dois objetos
+      - É feita uma consulta e são criados dois objetos iguais
+      - São feitas duas consultas, e o segundo objeto substitui o primeiro
+      - As duas chamadas devolvem o mesmo objeto, e a segunda não vai ao banco
+    answerIndex: 3
+    explanation: >-
+      O contexto é um mapa de identidade: para cada chave, um único objeto. Como o produto já está
+      gerenciado, `find` o devolve direto. Dois objetos só apareceriam em contextos diferentes.
+  - id: estado-depois-da-requisicao
+    prompt: >-
+      Uma entidade foi carregada em uma requisição cujo contexto já terminou. O objeto continua em
+      uma variável. Em que estado ele está?
+    options:
+      - Novo, porque saiu do contexto
+      - Removido, porque o contexto foi encerrado
+      - Desanexado, porque tem identidade mas não é acompanhado
+      - Gerenciado, porque ainda corresponde a uma linha do banco
+    answerIndex: 2
+    explanation: >-
+      A linha existe no banco e o objeto tem sua chave, mas nenhum contexto o acompanha. Não é novo,
+      porque já foi persistido, nem removido, porque encerrar o contexto não apaga dados.
+code:
+  - id: contexto-em-miniatura
+    title: Um contexto de persistência em miniatura
+    language: javascript
+    prompt: >-
+      `Contexto` recebe `tabela`, um `Map` de id para linha. Complete `sincronizar()`, que percorre os
+      objetos gerenciados e devolve um array com os comandos, na ordem em que os objetos entraram no
+      contexto. Um objeto novo gera `INSERT <id>` e um objeto alterado gera `UPDATE <id>`. Quem não
+      mudou não gera comando. Os dois casos gravam na tabela uma cópia do objeto. Depois de
+      sincronizar, chamar de novo sem mudanças devolve `[]`. Cada registro em `gerenciados` tem
+      `objeto` e `original`, e `original` é `null` para objetos novos. Os campos são valores simples.
+    starterCode: |
+      class Contexto {
+        constructor(tabela) {
+          this.tabela = tabela;
+          this.gerenciados = new Map();
+        }
+
+        buscar(id) {
+          if (this.gerenciados.has(id)) return this.gerenciados.get(id).objeto;
+          const linha = this.tabela.get(id);
+          if (!linha) return null;
+          const objeto = { ...linha };
+          this.gerenciados.set(id, { objeto, original: { ...linha } });
+          return objeto;
+        }
+
+        persistir(objeto) {
+          this.gerenciados.set(objeto.id, { objeto, original: null });
+        }
+
+        sincronizar() {
+          const comandos = [];
+          for (const [id, registro] of this.gerenciados) {
+            comandos.push(`UPDATE ${id}`);
+          }
+          return comandos;
+        }
+      }
+    hints:
+      - Separe três casos para cada registro, conforme `original` seja nulo, diferente ou igual ao objeto.
+      - Para saber se mudou, compare cada campo de `objeto` com o mesmo campo de `original`.
+      - Depois de gravar, `original` precisa virar uma cópia do estado atual, senão o comando se repete.
+    solution: |
+      class Contexto {
+        constructor(tabela) {
+          this.tabela = tabela;
+          this.gerenciados = new Map();
+        }
+
+        buscar(id) {
+          if (this.gerenciados.has(id)) return this.gerenciados.get(id).objeto;
+          const linha = this.tabela.get(id);
+          if (!linha) return null;
+          const objeto = { ...linha };
+          this.gerenciados.set(id, { objeto, original: { ...linha } });
+          return objeto;
+        }
+
+        persistir(objeto) {
+          this.gerenciados.set(objeto.id, { objeto, original: null });
+        }
+
+        sincronizar() {
+          const comandos = [];
+          for (const [id, registro] of this.gerenciados) {
+            const { objeto, original } = registro;
+            const novo = original === null;
+            const mudou = !novo && Object.keys(objeto).some((c) => objeto[c] !== original[c]);
+            if (!novo && !mudou) continue;
+            comandos.push(`${novo ? "INSERT" : "UPDATE"} ${id}`);
+            this.tabela.set(id, { ...objeto });
+            registro.original = { ...objeto };
+          }
+          return comandos;
+        }
+      }
+    solutionExplanation: >-
+      A fotografia em `original` permite descobrir o que mudou sem que ninguém avise. Gravar uma cópia
+      na tabela também importa: se a tabela guardasse o próprio objeto, uma mudança posterior
+      apareceria nela antes da sincronização.
+    tests:
+      - kind: assertion
+        name: só o alterado gera UPDATE
+        code: |
+          const tabela = new Map([[1, { id: 1, preco: 2 }], [2, { id: 2, preco: 5 }]]);
+          const c = new Contexto(tabela);
+          c.buscar(1).preco = 3;
+          c.buscar(2);
+          const comandos = c.sincronizar();
+          check(comandos.join() === "UPDATE 1", `Esperava só UPDATE 1, mas veio: ${comandos.join()}`);
+          check(tabela.get(1).preco === 3, "O novo preço deveria estar na tabela");
+      - kind: assertion
+        name: objeto novo gera INSERT
+        code: |
+          const tabela = new Map();
+          const c = new Contexto(tabela);
+          c.persistir({ id: 9, preco: 1 });
+          check(!tabela.has(9), "Antes de sincronizar, a tabela não deveria mudar");
+          check(c.sincronizar().join() === "INSERT 9", "O objeto novo deveria gerar INSERT 9");
+          check(tabela.get(9).preco === 1, "O objeto novo deveria estar na tabela");
+      - kind: assertion
+        name: sincronizar de novo não repete comandos
+        code: |
+          const c = new Contexto(new Map([[1, { id: 1, preco: 2 }]]));
+          const produto = c.buscar(1);
+          produto.preco = 4;
+          c.sincronizar();
+          check(c.sincronizar().length === 0, "Sem novas mudanças, não deveria haver comandos");
+          produto.preco = 6;
+          check(c.sincronizar().join() === "UPDATE 1", "Uma nova mudança deveria gerar outro UPDATE");
+      - kind: assertion
+        name: a tabela recebe uma cópia
+        code: |
+          const tabela = new Map();
+          const c = new Contexto(tabela);
+          const produto = { id: 3, preco: 1 };
+          c.persistir(produto);
+          c.sincronizar();
+          produto.preco = 99;
+          check(tabela.get(3).preco === 1, "Mudar o objeto não deveria mudar a tabela antes de sincronizar");
+practice:
+  - id: acompanhar-os-estados
+    title: Acompanhar estados e comandos
+    prompt: |
+      O contexto dura o tempo da transação, e os identificadores vêm de uma sequência. O produto 1 existe, com nome "Caneta" e preço 2.
+
+      ```java
+      // Transação A
+      Produto p = em.find(Produto.class, 1L);   // linha 1
+      p.setPreco(new BigDecimal("3"));          // linha 2
+      Produto n = new Produto("Régua");         // linha 3
+      em.persist(n);                            // linha 4
+      // commit da transação A
+
+      p.setNome("Caneta azul");                 // linha 5
+
+      // Transação B
+      Produto m = em.merge(p);                  // linha 6
+      p.setPreco(new BigDecimal("10"));         // linha 7
+      em.remove(m);                             // linha 8
+      // commit da transação B
+      ```
+
+      1. Dê o estado de `p`, `n` e `m` depois de cada linha que os envolve.
+      2. Quais comandos de escrita são enviados em cada commit?
+      3. O que mudaria se a linha 8 fosse `em.remove(p)`?
+    hints:
+      - O commit da transação A encerra o contexto. O que acontece com os objetos que estavam nele?
+      - Na linha 6, separe o objeto recebido do objeto devolvido.
+      - Uma entidade alterada e depois removida na mesma transação precisa mesmo de um `UPDATE`?
+    solution: |
+      **1. Estados**
+
+      | Depois da linha | Estado |
+      | --- | --- |
+      | 1 e 2 | `p` gerenciado |
+      | 3 | `n` novo |
+      | 4 | `n` gerenciado |
+      | commit A | `p` e `n` desanexados |
+      | 5 | `p` continua desanexado, com o nome alterado só na memória |
+      | 6 | `m` gerenciado, com o nome "Caneta azul", e `p` ainda desanexado |
+      | 7 | `p` desanexado, mudança ignorada |
+      | 8 | `m` removido |
+
+      **2. Comandos de escrita**
+
+      - Commit A: um `UPDATE` do produto 1 (preço 3) e um `INSERT` da régua. A ordem entre eles é decidida pela biblioteca. O número da sequência é obtido no `persist`.
+      - Commit B: um `DELETE` do produto 1. O `UPDATE` do nome é desnecessário, já que a linha será excluída, e o Hibernate normalmente não o envia. O preço 10 nunca chega ao banco.
+
+      **3. Remover `p`**
+
+      `p` está desanexado, e `remove` exige uma entidade gerenciada. A especificação prevê `IllegalArgumentException` ou falha no commit. É preciso remover o objeto devolvido por `merge` ou por `find`.

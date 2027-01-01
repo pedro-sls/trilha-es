@@ -1,0 +1,236 @@
+quiz:
+  - id: status-de-conflito
+    prompt: >-
+      Um usuário autenticado e autorizado tenta cancelar um pedido que já foi despachado. O JSON
+      enviado está correto. Qual status descreve melhor o caso?
+    options:
+      - 401, porque a operação não foi autorizada pelo servidor
+      - 409, porque conflita com o estado atual do pedido
+      - 404, porque não há nada a cancelar
+      - 500, porque a operação não foi concluída
+    answerIndex: 1
+    explanation: >-
+      O pedido existe e o usuário pode agir sobre ele, mas o estado impede a ação. O 401 trata de
+      autenticação ausente ou inválida, e o 500 diria que o servidor falhou, o que não aconteceu.
+  - id: repeticao-segura
+    prompt: >-
+      A conexão cai antes de o cliente receber a resposta, e ele não sabe se o servidor processou a
+      requisição. Em qual caso repetir pode deixar um efeito diferente do de uma única execução?
+    options:
+      - "`GET /pedidos/7`"
+      - "`PUT /pedidos/7/endereco` com o endereço completo"
+      - "`DELETE /pedidos/7`"
+      - "`POST /pedidos` com os itens"
+    answerIndex: 3
+    explanation: >-
+      Repetir o `POST` pode criar dois pedidos, porque o método não é idempotente. O segundo `DELETE`
+      pode até responder 404, mas o efeito final é o mesmo, o pedido não existe.
+  - id: campos-a-mais
+    prompt: >-
+      A rota de cadastro chama `repositorio.criar(req.body)`. A tabela tem a coluna `admin`, falsa por
+      padrão. Qual é o risco?
+    options:
+      - O cliente enviar `admin` igual a verdadeiro e criar um administrador
+      - O banco recusar todo cadastro em que o cliente não informe a coluna `admin`
+      - O cadastro ficar mais lento por validar campos demais
+      - A resposta deixar de seguir o formato JSON
+    answerIndex: 0
+    explanation: >-
+      É a atribuição em massa: o cliente define campos que não deveria. O valor padrão só vale quando
+      o campo não é enviado. Escolha explicitamente os campos aceitos.
+  - id: mudanca-compativel
+    prompt: Qual mudança tende a ser compatível com os clientes atuais de uma API?
+    options:
+      - Trocar o campo `preco` de número para texto
+      - Renomear `cliente` para `comprador`
+      - Acrescentar à resposta o campo opcional `previsaoEntrega`
+      - Passar a exigir `telefone` no cadastro, com erro 400 se faltar
+    answerIndex: 2
+    explanation: >-
+      Clientes costumam ignorar campos que não conhecem. Mudar tipo ou nome quebra quem lê, e exigir
+      um novo dado quebra quem envia.
+  - id: papel-do-cors
+    prompt: >-
+      Uma API sem autenticação configura CORS para aceitar só `https://loja.exemplo`. Um colega diz
+      que agora só o site da loja acessa os dados. Qual é a avaliação correta?
+    options:
+      - Certa, porque o servidor recusa requisições de outras origens
+      - Certa, desde que a API use HTTPS
+      - Errada, porque um programa fora do navegador ignora o CORS
+      - Errada, porque o CORS só funciona com `POST`
+    answerIndex: 2
+    explanation: >-
+      O CORS é uma regra aplicada pelos navegadores para páginas de outras origens. Um script ou uma
+      ferramenta de linha de comando recebe os dados normalmente. A proteção exige autenticação.
+code:
+  - id: api-de-tarefas
+    title: API de tarefas em memória
+    language: javascript
+    prompt: >-
+      Complete `criarApi()`, que devolve uma função `tratar({ metodo, caminho, corpo })`. Ela responde
+      com `{ status, cabecalhos, corpo }`, em que os dois últimos só aparecem quando citados aqui.
+      `POST /tarefas` exige `titulo` em texto, tira os espaços das pontas com `trim` e recusa o que
+      ficar vazio. Cria com ids a partir de 1 e devolve 201, cabeçalho `Location` com `/tarefas/<id>` e
+      corpo `{ id, titulo }`, ignorando outros campos. Título inválido devolve 400. `GET /tarefas`
+      devolve 200 com a lista. Em `/tarefas/<id>`, `GET` devolve 200 com a tarefa e `DELETE` devolve
+      204. Se a tarefa não existir, 404. Outro método nesses caminhos devolve 405, exista ou não a
+      tarefa. Qualquer outro caminho devolve 404.
+    starterCode: |
+      function criarApi() {
+        const tarefas = new Map();
+        let proximoId = 1;
+
+        return ({ metodo, caminho, corpo }) => {
+          if (metodo === "GET" && caminho === "/tarefas") {
+            return { status: 200, corpo: [...tarefas.values()] };
+          }
+          return { status: 404 };
+        };
+      }
+    hints:
+      - Descubra primeiro o caminho e só depois olhe o método. Assim fica fácil separar 404 de 405.
+      - Para `/tarefas/<id>`, a expressão `/^\/tarefas\/(\d+)$/` com `exec` entrega o id como texto. Converta com `Number`.
+      - Monte a tarefa com `{ id, titulo }`, campo a campo, e use `corpo?.titulo` porque o corpo pode faltar.
+    solution: |
+      function criarApi() {
+        const tarefas = new Map();
+        let proximoId = 1;
+
+        function criar(corpo) {
+          const titulo = typeof corpo?.titulo === "string" ? corpo.titulo.trim() : "";
+          if (titulo === "") return { status: 400 };
+          const tarefa = { id: proximoId, titulo };
+          proximoId += 1;
+          tarefas.set(tarefa.id, tarefa);
+          return { status: 201, cabecalhos: { Location: `/tarefas/${tarefa.id}` }, corpo: tarefa };
+        }
+
+        function tratarColecao(metodo, corpo) {
+          if (metodo === "GET") return { status: 200, corpo: [...tarefas.values()] };
+          if (metodo === "POST") return criar(corpo);
+          return { status: 405 };
+        }
+
+        function tratarItem(metodo, id) {
+          if (metodo !== "GET" && metodo !== "DELETE") return { status: 405 };
+          if (!tarefas.has(id)) return { status: 404 };
+          if (metodo === "GET") return { status: 200, corpo: tarefas.get(id) };
+          tarefas.delete(id);
+          return { status: 204 };
+        }
+
+        return ({ metodo, caminho, corpo }) => {
+          if (caminho === "/tarefas") return tratarColecao(metodo, corpo);
+          const item = /^\/tarefas\/(\d+)$/.exec(caminho);
+          if (item) return tratarItem(metodo, Number(item[1]));
+          return { status: 404 };
+        };
+      }
+    solutionExplanation: >-
+      Separar coleção e item deixa cada função com poucos casos. Montar a tarefa campo a campo impede a
+      atribuição em massa. O contador nunca volta, então um id removido não é reutilizado por outra
+      tarefa. Um servidor real também enviaria o cabeçalho `Allow` no 405 e detalhes no corpo do erro.
+    tests:
+      - kind: assertion
+        name: cria e consulta
+        code: |
+          const api = criarApi();
+          const r = api({ metodo: "POST", caminho: "/tarefas", corpo: { titulo: "  Estudar  ", id: 99, admin: true } });
+          check(r.status === 201, "A criação deveria devolver 201");
+          check(r.cabecalhos?.Location === "/tarefas/1", "Location deveria ser /tarefas/1");
+          check(r.corpo.id === 1 && r.corpo.titulo === "Estudar", "O corpo deveria ter o id 1 e o título sem espaços nas pontas");
+          check(!("admin" in r.corpo), "Campos não previstos deveriam ser ignorados");
+          check(api({ metodo: "GET", caminho: "/tarefas/1" }).corpo?.titulo === "Estudar", "GET /tarefas/1 deveria devolver a tarefa");
+          check(api({ metodo: "GET", caminho: "/tarefas" }).corpo.length === 1, "A lista deveria ter 1 tarefa");
+      - kind: assertion
+        name: recusa título inválido
+        code: |
+          const api = criarApi();
+          for (const corpo of [undefined, null, {}, { titulo: "   " }, { titulo: 5 }]) {
+            check(api({ metodo: "POST", caminho: "/tarefas", corpo }).status === 400, "Título inválido deveria devolver 400");
+          }
+          check(api({ metodo: "GET", caminho: "/tarefas" }).corpo.length === 0, "Nada deveria ter sido criado");
+      - kind: assertion
+        name: remove uma tarefa
+        code: |
+          const api = criarApi();
+          api({ metodo: "POST", caminho: "/tarefas", corpo: { titulo: "A" } });
+          check(api({ metodo: "DELETE", caminho: "/tarefas/1" }).status === 204, "A remoção deveria devolver 204");
+          check(api({ metodo: "GET", caminho: "/tarefas/1" }).status === 404, "A tarefa removida deveria dar 404");
+          check(api({ metodo: "DELETE", caminho: "/tarefas/1" }).status === 404, "Remover de novo deveria dar 404");
+          const nova = api({ metodo: "POST", caminho: "/tarefas", corpo: { titulo: "B" } });
+          check(nova.corpo.id === 2, "O id de uma tarefa removida não deveria ser reutilizado");
+      - kind: assertion
+        name: métodos e caminhos desconhecidos
+        code: |
+          const api = criarApi();
+          check(api({ metodo: "DELETE", caminho: "/tarefas" }).status === 405, "DELETE em /tarefas deveria dar 405");
+          check(api({ metodo: "POST", caminho: "/tarefas/1" }).status === 405, "POST em /tarefas/1 deveria dar 405");
+          check(api({ metodo: "GET", caminho: "/usuarios" }).status === 404, "Um caminho desconhecido deveria dar 404");
+          check(api({ metodo: "GET", caminho: "/tarefas/abc" }).status === 404, "Um id que não é número deveria dar 404");
+practice:
+  - id: projetar-api-de-reservas
+    title: Projetar uma API de reservas de salas
+    prompt: |
+      Projete a API de um sistema de reserva de salas de estudo. Os usuários autenticados podem:
+
+      - listar salas e filtrar por capacidade mínima;
+      - ver as reservas de uma sala em um dia;
+      - reservar uma sala em um intervalo;
+      - cancelar a própria reserva, desde que ela não tenha começado.
+
+      Entregue:
+
+      1. Uma tabela com método, URL, status de sucesso e principais status de erro.
+      2. O corpo da requisição e da resposta da criação de uma reserva.
+      3. A resposta de erro para horário já ocupado, em _problem details_.
+      4. Como evitar reservas duplicadas quando o cliente repete a requisição após uma falha de rede.
+    hints:
+      - Os substantivos do enunciado são salas e reservas. Os verbos viram métodos.
+      - Quem é o dono da reserva deve vir do corpo da requisição ou da autenticação?
+      - Horário ocupado não é erro de formato. Releia os status que tratam do estado do recurso.
+    solution: |
+      Uma solução possível:
+
+      **1. Rotas**
+
+      | Requisição | Sucesso | Erros principais |
+      | --- | --- | --- |
+      | `GET /salas?capacidadeMinima=6&limite=20&cursor=...` | 200 | 400, 401 |
+      | `GET /salas/12/reservas?dia=2026-08-20` | 200 | 400, 401, 404 |
+      | `POST /salas/12/reservas` | 201 com `Location` | 400, 401, 404, 409 |
+      | `DELETE /reservas/345` | 204 | 401, 403 ou 404, 409 se já começou |
+
+      Para reserva de outra pessoa, 403 é direto, e 404 evita confirmar que ela existe. Escolha um e documente. Se o histórico importar, `POST /reservas/345/cancelamento` deixa claro que o registro não é apagado.
+
+      **2. Criação**
+
+      ```json
+      { "inicio": "2026-08-20T14:00:00-03:00", "fim": "2026-08-20T16:00:00-03:00" }
+      ```
+
+      ```json
+      {
+        "id": 345,
+        "salaId": 12,
+        "inicio": "2026-08-20T14:00:00-03:00",
+        "fim": "2026-08-20T16:00:00-03:00"
+      }
+      ```
+
+      O dono **não** vem no corpo. O servidor o obtém da autenticação, senão qualquer pessoa reservaria em nome de outra. As datas levam o deslocamento de fuso, para não haver dúvida sobre o instante. O servidor confere se `fim` é posterior a `inicio`.
+
+      **3. Conflito**, com status 409 e tipo `application/problem+json`:
+
+      ```json
+      {
+        "type": "https://api.exemplo.com/erros/horario-ocupado",
+        "title": "Horário ocupado",
+        "status": 409,
+        "detail": "A sala 12 já tem reserva entre 15:00 e 16:00."
+      }
+      ```
+
+      A resposta não diz quem fez a outra reserva.
+
+      **4. Repetição.** O cliente gera uma chave única por tentativa e a envia em um cabeçalho. O servidor guarda a chave, ligada ao usuário, na mesma transação da reserva, com restrição de unicidade. Ao receber a mesma chave, devolve a reserva já criada. Sem isso, a repetição receberia 409 por conflito com a própria reserva, e o cliente acharia que falhou.

@@ -1,0 +1,210 @@
+quiz:
+  - id: contar-consultas
+    prompt: >-
+      Uma consulta traz 50 pedidos com itens em carregamento preguiçoso. Um laço acessa a lista de
+      itens de cada pedido. Sem outra configuração, quantas consultas são feitas no total?
+    options: ["1", "50", "51", "100"]
+    answerIndex: 2
+    explanation: >-
+      É 1 consulta para os pedidos e mais 1 por pedido para os itens, ou seja, 51. Responder 50
+      esquece a consulta inicial, que dá o "+1" ao nome do problema N+1.
+  - id: lado-dono
+    prompt: >-
+      `Item` tem `@ManyToOne` com `@JoinColumn(name = "pedido_id")`, e `Pedido.itens` tem
+      `mappedBy = "pedido"`. O que define o valor gravado em `pedido_id`?
+    options:
+      - O campo `pedido` do objeto `Item`
+      - A presença do item na lista `itens` do pedido
+      - O campo que tiver sido alterado por último
+      - A ordem em que as duas classes foram declaradas
+    answerIndex: 0
+    explanation: >-
+      `Item` é o lado dono, porque sua tabela tem a chave estrangeira. A lista com `mappedBy` apenas
+      reflete a associação: adicionar o item só nela não preenche a coluna.
+  - id: heranca-com-restricoes
+    prompt: >-
+      `Pix` e `Boleto` herdam de `Pagamento` e têm vários campos próprios obrigatórios. A equipe quer
+      que o banco garanta `NOT NULL` nesses campos e que a parte comum fique em um lugar só. Qual
+      estratégia atende?
+    options:
+      - Tabela única, com uma coluna de tipo
+      - Tabela por classe concreta
+      - Uma coluna de texto com o objeto serializado
+      - Tabelas ligadas, uma comum e uma por subclasse
+    answerIndex: 3
+    explanation: >-
+      Nas tabelas ligadas, cada subclasse tem sua tabela, com restrições próprias. Na tabela única,
+      uma linha de Pix não tem valores para as colunas de Boleto, que precisam aceitar `NULL`. A
+      tabela por classe concreta repete as colunas comuns.
+  - id: correcao-do-n-mais-um
+    prompt: >-
+      Só a tela de detalhamento precisa dos itens junto dos pedidos. Outras dez telas não usam os
+      itens. Qual é a melhor correção para o N+1 dessa tela?
+    options:
+      - Mudar a associação para carregamento ansioso
+      - Usar uma consulta com `JOIN FETCH` nessa tela
+      - Aumentar o número de conexões com o banco
+      - Remover a associação e guardar os itens em texto
+    answerIndex: 1
+    explanation: >-
+      A consulta da tela pede o que ela precisa, e as outras continuam leves. O carregamento ansioso
+      valeria para todas as telas e ainda poderia gerar consultas adicionais em JPQL. Mais conexões
+      não diminuem a quantidade de consultas.
+  - id: quando-evitar-entidades
+    prompt: Em qual tarefa carregar entidades pelo ORM é a pior escolha?
+    options:
+      - Alterar o endereço de um cliente
+      - Cancelar um pedido e devolver o estoque dos seus itens
+      - Aplicar 5% de reajuste a 200 mil produtos
+      - Cadastrar um fornecedor com dois contatos
+    answerIndex: 2
+    explanation: >-
+      Um único `UPDATE` faz o reajuste no banco. Carregar 200 mil objetos gastaria memória e muitos
+      comandos. Nos outros casos, há poucos objetos e regras a aplicar, situação em que o ORM ajuda.
+code:
+  - id: linhas-em-autores
+    title: De linhas para objetos
+    language: javascript
+    prompt: >-
+      Complete `montarAutores(linhas)`. Cada linha vem de um `LEFT JOIN` e tem `autor_id`, `nome`,
+      `livro_id` e `titulo`. Devolva um array de autores `{ id, nome, livros }`, sem repetir autor, na
+      ordem em que aparecem. `livros` é um array de `{ id, titulo }`. Um autor sem livros vem em uma
+      linha com `livro_id` igual a `null` e deve ficar com a lista vazia. Exemplo: duas linhas do
+      autor 1 com livros diferentes viram um autor com dois livros.
+    starterCode: |
+      function montarAutores(linhas) {
+        return linhas.map((linha) => ({
+          id: linha.autor_id,
+          nome: linha.nome,
+          livros: [{ id: linha.livro_id, titulo: linha.titulo }],
+        }));
+      }
+    hints:
+      - O código inicial cria um autor por linha. Como lembrar que um autor já foi criado?
+      - Um `Map` com `autor_id` como chave guarda um objeto por autor e preserva a ordem de inserção.
+      - Só acrescente o livro quando `livro_id` não for `null`.
+    solution: |
+      function montarAutores(linhas) {
+        const autores = new Map();
+        for (const linha of linhas) {
+          if (!autores.has(linha.autor_id)) {
+            autores.set(linha.autor_id, { id: linha.autor_id, nome: linha.nome, livros: [] });
+          }
+          if (linha.livro_id !== null) {
+            autores.get(linha.autor_id).livros.push({ id: linha.livro_id, titulo: linha.titulo });
+          }
+        }
+        return [...autores.values()];
+      }
+    solutionExplanation: >-
+      O `Map` cumpre o papel de mapa de identidade: uma chave primária corresponde a um único objeto.
+      O teste de `null` trata a linha que o `LEFT JOIN` produz para quem não tem livros. Comparar
+      nomes em vez de `autor_id` juntaria duas pessoas homônimas.
+    tests:
+      - kind: assertion
+        name: agrupa os livros do mesmo autor
+        code: |
+          const r = montarAutores([
+            { autor_id: 1, nome: "Lia", livro_id: 7, titulo: "A" },
+            { autor_id: 1, nome: "Lia", livro_id: 8, titulo: "B" },
+          ]);
+          check(r.length === 1, "As duas linhas são do mesmo autor, então deveria haver 1 autor");
+          check(r[0].livros.length === 2, "O autor deveria ter 2 livros");
+          check(r[0].livros[1].id === 8 && r[0].livros[1].titulo === "B", "Os dados do livro estão incorretos");
+      - kind: assertion
+        name: autor sem livros
+        code: |
+          const r = montarAutores([{ autor_id: 2, nome: "Rui", livro_id: null, titulo: null }]);
+          check(r.length === 1, "O autor sem livros deveria aparecer");
+          check(r[0].livros.length === 0, "A lista de livros deveria estar vazia");
+      - kind: assertion
+        name: linhas intercaladas e homônimos
+        code: |
+          const r = montarAutores([
+            { autor_id: 5, nome: "Lia", livro_id: 1, titulo: "A" },
+            { autor_id: 3, nome: "Lia", livro_id: 2, titulo: "B" },
+            { autor_id: 5, nome: "Lia", livro_id: 3, titulo: "C" },
+          ]);
+          check(r.map((a) => a.id).join() === "5,3", "Esperava os autores 5 e 3, nessa ordem");
+          check(r[0].livros.length === 2 && r[1].livros.length === 1, "Use o id do autor, e não o nome, para agrupar");
+      - kind: assertion
+        name: nenhuma linha
+        code: |
+          check(montarAutores([]).length === 0, "Sem linhas, o resultado deveria ser vazio");
+practice:
+  - id: mapear-com-jpa
+    title: Mapear duas tabelas com JPA
+    prompt: |
+      O banco já existe:
+
+      ```sql
+      CREATE TABLE curso (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        nome VARCHAR(80) NOT NULL
+      );
+      CREATE TABLE aula (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        titulo VARCHAR(120) NOT NULL,
+        curso_id BIGINT NOT NULL REFERENCES curso (id)
+      );
+      ```
+
+      Uma aula não existe sem curso. Escreva as entidades `Curso` e `Aula`, com a associação nos dois sentidos, e um método para adicionar aulas. Explique:
+
+      1. Qual é o lado dono e por quê.
+      2. Por que a cascata é aceitável aqui.
+      3. Como listar todos os cursos com suas aulas em uma consulta só.
+    hints:
+      - Veja em qual das duas tabelas está a chave estrangeira.
+      - O lado inverso usa `mappedBy` com o nome do campo Java, e não com o nome da coluna.
+      - Para a listagem, lembre que um curso sem aulas também precisa aparecer.
+    solution: |
+      ```java
+      @Entity
+      public class Curso {
+          @Id
+          @GeneratedValue(strategy = GenerationType.IDENTITY)
+          private Long id;
+
+          @Column(nullable = false, length = 80)
+          private String nome;
+
+          @OneToMany(mappedBy = "curso", cascade = CascadeType.ALL, orphanRemoval = true)
+          private List<Aula> aulas = new ArrayList<>();
+
+          protected Curso() {}
+
+          public Curso(String nome) {
+              this.nome = nome;
+          }
+
+          public void adicionarAula(String titulo) {
+              aulas.add(new Aula(titulo, this));
+          }
+      }
+
+      @Entity
+      public class Aula {
+          @Id
+          @GeneratedValue(strategy = GenerationType.IDENTITY)
+          private Long id;
+
+          @Column(nullable = false, length = 120)
+          private String titulo;
+
+          @ManyToOne(fetch = FetchType.LAZY, optional = false)
+          @JoinColumn(name = "curso_id")
+          private Curso curso;
+
+          protected Aula() {}
+
+          Aula(String titulo, Curso curso) {
+              this.titulo = titulo;
+              this.curso = curso;
+          }
+      }
+      ```
+
+      1. O lado dono é `Aula.curso`, porque a tabela `aula` tem a coluna `curso_id`. O construtor de `Aula` já recebe o curso, então não há como criar uma aula com o lado dono vazio.
+      2. A aula é parte do curso e não é compartilhada. Gravar ou remover o curso deve atingir as aulas.
+      3. `SELECT DISTINCT c FROM Curso c LEFT JOIN FETCH c.aulas`. Com `JOIN FETCH` sem `LEFT`, cursos sem aulas sumiriam da lista.

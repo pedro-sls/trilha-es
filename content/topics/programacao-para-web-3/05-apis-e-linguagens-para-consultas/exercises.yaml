@@ -1,0 +1,181 @@
+quiz:
+  - id: ordenacao-por-parametro
+    prompt: >-
+      O usuário escolhe a coluna de ordenação de uma lista. Como incluí-la na consulta com segurança?
+    options:
+      - Passar o nome da coluna como parâmetro, em `ORDER BY $1`
+      - Remover aspas e ponto e vírgula do texto antes de concatenar
+      - Escolher um trecho fixo a partir de uma lista de opções permitidas
+      - Concatenar o texto, já que ordenação não altera dados
+    answerIndex: 2
+    explanation: >-
+      Parâmetros representam valores, então `ORDER BY $1` não ordena pela coluna de mesmo nome.
+      Filtrar caracteres deixa brechas. Com a lista, só trechos escritos por você chegam ao SQL.
+  - id: condicao-no-where
+    prompt: >-
+      Uma consulta usa `cliente LEFT JOIN pedido` e filtra com `WHERE pedido.status = 'pago'`. O que
+      acontece com clientes sem nenhum pedido?
+    options:
+      - Não aparecem no resultado
+      - Aparecem com as colunas do pedido nulas
+      - Aparecem uma vez para cada status possível
+      - Aparecem com status igual a `'pago'`
+    answerIndex: 0
+    explanation: >-
+      Para eles, `pedido.status` é nulo, a comparação não é verdadeira e o `WHERE` descarta a linha.
+      Para mantê-los com colunas nulas, a condição precisa estar no `ON`.
+  - id: jpql-e-tabelas
+    prompt: >-
+      A classe `Produto` está mapeada para `tb_prod`, e o campo `precoVenda`, para `pr_vda`. Qual
+      consulta JPQL está correta?
+    options:
+      - "`SELECT p FROM tb_prod p WHERE p.pr_vda > :min`"
+      - "`SELECT * FROM Produto WHERE pr_vda > :min`"
+      - "`SELECT p FROM tb_prod p WHERE p.precoVenda > :min`"
+      - "`SELECT p FROM Produto p WHERE p.precoVenda > :min`"
+    answerIndex: 3
+    explanation: >-
+      JPQL usa nomes de entidades e campos. Tabelas e colunas só aparecem no SQL gerado. Misturar os
+      dois mundos, como em `tb_prod` com `precoVenda`, também falha.
+  - id: paginas-instaveis
+    prompt: >-
+      Uma lista usa `ORDER BY data LIMIT 10 OFFSET n`, e muitos registros têm a mesma data. Mesmo sem
+      novos registros, alguns itens aparecem em duas páginas e outros em nenhuma. Qual é a correção?
+    options:
+      - Aumentar o tamanho da página para 50
+      - Ordenar por data e, em caso de empate, por `id`
+      - Trocar `LIMIT` por um filtro feito na aplicação
+      - Usar `SELECT DISTINCT` na consulta
+    answerIndex: 1
+    explanation: >-
+      Entre datas iguais, a ordem não é garantida e pode variar a cada consulta. O `id` torna a ordem
+      única. `DISTINCT` atua dentro de uma página e não vê o que saiu na anterior.
+  - id: escolher-projecao
+    prompt: >-
+      Uma tela somente de leitura mostra nome e preço de produtos cuja entidade tem 30 campos,
+      incluindo um texto longo. Qual abordagem é mais adequada?
+    options:
+      - Carregar as entidades e ignorar os campos que sobram
+      - Carregar as entidades e desanexá-las logo depois
+      - Consultar só os identificadores e buscar cada produto com `find`
+      - Consultar as duas colunas em um DTO
+    answerIndex: 3
+    explanation: >-
+      A projeção traz só o necessário e dispensa o acompanhamento do contexto. Desanexar não reduz o
+      que já foi transferido, e buscar um por um cria o problema N+1.
+code:
+  - id: total-pago-por-cliente
+    title: Total pago por cliente
+    language: sql
+    prompt: >-
+      Liste todos os clientes com a quantidade de pedidos pagos e a soma dos seus totais, em centavos.
+      Quem não tem pedido pago deve aparecer com 0 e 0. As colunas são nome, quantidade e total, nessa
+      ordem. Ordene do maior total para o menor e, em caso de empate, pelo nome. Atenção, pois dois
+      clientes diferentes podem ter o mesmo nome e devem aparecer em linhas separadas.
+    setup: |
+      CREATE TABLE cliente (id INTEGER PRIMARY KEY, nome TEXT NOT NULL);
+      CREATE TABLE pedido (
+        id INTEGER PRIMARY KEY,
+        cliente_id INTEGER NOT NULL REFERENCES cliente (id),
+        status TEXT NOT NULL,
+        total_centavos INTEGER NOT NULL
+      );
+      INSERT INTO cliente (id, nome) VALUES (1, 'Ana'), (2, 'Bruno'), (3, 'Carla'), (4, 'Ana'), (5, 'Beto');
+      INSERT INTO pedido (id, cliente_id, status, total_centavos) VALUES
+        (1, 1, 'pago', 5000),
+        (2, 1, 'pago', 2500),
+        (3, 1, 'cancelado', 9900),
+        (4, 2, 'aberto', 4000),
+        (5, 4, 'pago', 12000);
+    starterCode: |
+      SELECT c.nome, COUNT(*) AS quantidade, SUM(p.total_centavos) AS total
+      FROM cliente c
+      JOIN pedido p ON p.cliente_id = c.id
+      WHERE p.status = 'pago'
+      GROUP BY c.nome
+      ORDER BY total DESC, c.nome;
+    hints:
+      - Que tipo de junção mantém os clientes que não têm par na outra tabela?
+      - Com a junção externa, mova a condição do status para o `ON`. E o que `COUNT(*)` conta para quem não tem pedido?
+      - A soma de nenhuma linha é nula, e `COALESCE` a troca por 0. Para homônimos, agrupe também pelo `id`.
+    solution: |
+      SELECT c.nome, COUNT(p.id) AS quantidade, COALESCE(SUM(p.total_centavos), 0) AS total
+      FROM cliente c
+      LEFT JOIN pedido p ON p.cliente_id = c.id AND p.status = 'pago'
+      GROUP BY c.id, c.nome
+      ORDER BY total DESC, c.nome;
+    solutionExplanation: >-
+      O `LEFT JOIN` com a condição no `ON` preserva Bruno, cujo único pedido está aberto, e quem nunca
+      comprou. `COUNT(p.id)` ignora o nulo que a junção produz. Agrupar só por nome somaria os pedidos
+      das duas clientes chamadas Ana.
+    tests:
+      - kind: output
+        name: todos os clientes, com zeros
+        expectedOutput: |
+          Ana|1|12000
+          Ana|2|7500
+          Beto|0|0
+          Bruno|0|0
+          Carla|0|0
+practice:
+  - id: corrigir-busca-vulneravel
+    title: Corrigir uma busca vulnerável
+    prompt: |
+      Uma rota recebe `nome`, `ordem` e `pagina` da URL e monta a consulta assim:
+
+      ```javascript
+      const sql =
+        "SELECT * FROM produto WHERE nome LIKE '%" + q.nome + "%'" +
+        " ORDER BY " + q.ordem +
+        " LIMIT 20 OFFSET " + (q.pagina - 1) * 20;
+      const { rows } = await db.query(sql);
+      ```
+
+      1. Aponte os problemas de segurança e de projeto.
+      2. Reescreva a função para devolver `{ sql, valores }`, com `$1`, `$2` e assim por diante. Aceite as ordens `nome` e `preco`.
+      3. Escreva a mesma busca por nome em JPQL, com paginação.
+    hints:
+      - Separe o que é valor do que é estrutura da consulta. Cada grupo tem uma proteção diferente.
+      - Pense no que acontece quando `pagina` é `0`, `abc` ou não é enviada.
+      - Observe quais colunas são devolvidas e se a ordenação tem desempate.
+    solution: |
+      **1. Problemas**
+
+      - `nome` e `ordem` entram como texto na consulta, o que permite injeção de SQL.
+      - `pagina` inválida gera `NaN` ou deslocamento negativo, e o banco devolve erro.
+      - `SELECT *` traz colunas desnecessárias e expõe as que forem criadas depois.
+      - Sem desempate na ordenação, itens podem se repetir entre páginas.
+
+      **2. Função corrigida**
+
+      ```javascript
+      const ORDENS = new Map([
+        ["nome", "nome, id"],
+        ["preco", "preco, id"],
+      ]);
+
+      function montarBusca({ nome = "", ordem, pagina }) {
+        const numero = Number(pagina);
+        const paginaValida = Number.isSafeInteger(numero) && numero >= 1 ? numero : 1;
+        const sql =
+          "SELECT id, nome, preco FROM produto WHERE nome LIKE $1" +
+          ` ORDER BY ${ORDENS.get(ordem) ?? ORDENS.get("nome")}` +
+          " LIMIT 20 OFFSET $2";
+        return { sql, valores: [`%${nome}%`, (paginaValida - 1) * 20] };
+      }
+      ```
+
+      O sinal `%` faz parte do **valor**, e não do texto da consulta. Outra decisão válida é responder 400 quando a página ou a ordem forem inválidas, em vez de usar um padrão. Se `%` ou `_` digitados pelo usuário precisarem ser literais, é necessário escapá-los com `ESCAPE`.
+
+      **3. JPQL**
+
+      ```java
+      em.createQuery(
+              "SELECT p FROM Produto p WHERE p.nome LIKE :nome ORDER BY p.nome, p.id", Produto.class)
+          .setParameter("nome", "%" + nome + "%")
+          .setFirstResult((pagina - 1) * 20)
+          .setMaxResults(20)
+          .getResultList();
+      ```
+
+      A concatenação aqui forma o valor do parâmetro, por isso é segura.

@@ -1,0 +1,225 @@
+quiz:
+  - id: excecao-engolida
+    prompt: >-
+      Um método `@Transactional` debita uma conta e, para creditar a outra, chama um método comum da
+      entidade, que lança uma exceção. O método transacional captura a exceção, registra-a em log e
+      termina normalmente. O que acontece?
+    options:
+      - O débito é desfeito, porque houve uma exceção
+      - O débito é confirmado, porque o Spring não viu a falha
+      - Nada é gravado até alguém chamar o método de novo
+      - O crédito é repetido até dar certo
+    answerIndex: 1
+    explanation: >-
+      O proxy decide pelo modo como o método termina. Sem exceção saindo dele, faz commit. O engano
+      comum é achar que qualquer exceção, mesmo capturada, provoca o rollback.
+  - id: excecao-verificada
+    prompt: >-
+      Com a configuração padrão do Spring, um método `@Transactional` grava um registro e depois deixa
+      sair uma `IOException`, que é verificada. Qual é o resultado?
+    options:
+      - A transação é desfeita, como em qualquer exceção
+      - A transação fica aberta até o tempo limite
+      - A gravação é desfeita, mas a exceção não chega a quem chamou
+      - A transação é confirmada, apesar da exceção
+    answerIndex: 3
+    explanation: >-
+      Por padrão, só `RuntimeException` e `Error` provocam rollback. Para incluir a exceção
+      verificada, use `rollbackFor` ou lance uma exceção não verificada do negócio.
+  - id: venda-do-ultimo-ingresso
+    prompt: >-
+      Resta 1 ingresso e muitas pessoas compram ao mesmo tempo. Qual comando, sozinho, impede vender
+      mais do que existe?
+    options:
+      - "`UPDATE evento SET ingressos = ingressos - 1 WHERE id = 5 AND ingressos > 0`"
+      - "`UPDATE evento SET ingressos = ingressos - 1 WHERE id = 5 AND ingressos IS NOT NULL`"
+      - "`SELECT ingressos FROM evento WHERE id = 5`"
+      - "`UPDATE evento SET ingressos = ingressos - 1 WHERE id = 5`"
+    answerIndex: 0
+    explanation: >-
+      A condição é verificada junto com a alteração, e quem chegar depois altera zero linhas. A
+      aplicação deve conferir essa quantidade. Sem `ingressos > 0`, o valor ficaria negativo.
+  - id: escolher-otimista
+    prompt: >-
+      Uma tela permite editar um cadastro. A pessoa leva minutos entre abrir e salvar, e conflitos são
+      raros. Qual controle é mais adequado?
+    options:
+      - Manter a transação aberta enquanto a tela estiver aberta
+      - Bloquear a linha com `FOR UPDATE` ao abrir a tela
+      - Guardar uma versão e conferi-la ao salvar
+      - Usar `READ UNCOMMITTED` para ver as mudanças dos outros
+    answerIndex: 2
+    explanation: >-
+      O bloqueio otimista não faz ninguém esperar e detecta o conflito raro na hora de salvar. Manter
+      transação ou bloqueio por minutos prenderia outras pessoas e conexões.
+  - id: email-na-transacao
+    prompt: >-
+      Dentro da transação, o sistema grava o pedido, envia o e-mail de confirmação e então o commit
+      falha. Qual é a situação final?
+    options:
+      - Nem o pedido existe nem o e-mail foi enviado
+      - O pedido não existe, mas o cliente recebeu a confirmação
+      - O pedido existe, porque o e-mail já tinha sido enviado
+      - O pedido existe, mas sem a confirmação registrada
+    answerIndex: 1
+    explanation: >-
+      O rollback só alcança o que está no banco. O e-mail deve sair depois do commit, por exemplo com
+      uma caixa de saída gravada na mesma transação do pedido.
+code:
+  - id: transacao-em-memoria
+    title: Tudo ou nada em memória
+    language: javascript
+    prompt: >-
+      `banco.contas` é um `Map` de id para saldo em centavos. Complete `emTransacao(banco, trabalho)`,
+      que chama `trabalho(contas)` com uma cópia do `Map`. Se a função terminar, a cópia passa a ser
+      `banco.contas` e o resultado dela é devolvido. Se falhar, `banco.contas` fica como estava e o
+      erro sobe. Depois complete `transferir(banco, de, para, centavos)`, que usa `emTransacao` e lança
+      `Error` se o valor não for um inteiro positivo, se alguma conta não existir ou se faltar saldo.
+      Transferir para a própria conta é permitido e não muda o saldo. Exemplo: com saldos 500 e 100,
+      transferir 200 deixa 300 e 300.
+    starterCode: |
+      function emTransacao(banco, trabalho) {
+        return trabalho(banco.contas);
+      }
+
+      function transferir(banco, de, para, centavos) {
+        emTransacao(banco, (contas) => {
+          contas.set(de, contas.get(de) - centavos);
+          contas.set(para, contas.get(para) + centavos);
+        });
+      }
+    hints:
+      - Para copiar o `Map`, use `new Map(banco.contas)`. Ele só vira o oficial depois que `trabalho` termina.
+      - Se `trabalho` lançar um erro, a linha seguinte não executa. É preciso capturá-lo aqui?
+      - Em `transferir`, `Number.isInteger` e `has` ajudam nas verificações. Leia cada saldo do `Map` só na hora de usá-lo.
+    solution: |
+      function emTransacao(banco, trabalho) {
+        const copia = new Map(banco.contas);
+        const resultado = trabalho(copia);
+        banco.contas = copia;
+        return resultado;
+      }
+
+      function transferir(banco, de, para, centavos) {
+        emTransacao(banco, (contas) => {
+          if (!Number.isInteger(centavos) || centavos <= 0) throw new Error("Valor inválido");
+          if (!contas.has(de) || !contas.has(para)) throw new Error("Conta inexistente");
+          if (contas.get(de) < centavos) throw new Error("Saldo insuficiente");
+          contas.set(de, contas.get(de) - centavos);
+          contas.set(para, contas.get(para) + centavos);
+        });
+      }
+    solutionExplanation: >-
+      A troca de `banco.contas` é o commit. Se `trabalho` falhar, a execução nem chega a ela e a cópia é
+      descartada, o que equivale ao rollback. Recusar valores negativos importa: transferir -100 tiraria
+      dinheiro do destino. Bancos reais usam registros em disco e controle de concorrência, que este
+      modelo não tem.
+    tests:
+      - kind: assertion
+        name: transferência válida
+        code: |
+          const banco = { contas: new Map([[1, 500], [2, 100]]) };
+          transferir(banco, 1, 2, 200);
+          check(banco.contas.get(1) === 300 && banco.contas.get(2) === 300, "Os saldos deveriam ser 300 e 300");
+      - kind: assertion
+        name: falha no meio desfaz tudo
+        code: |
+          const banco = { contas: new Map([[1, 500]]) };
+          let mensagem = "";
+          try {
+            emTransacao(banco, (contas) => { contas.set(1, 0); contas.set(9, 7); throw new Error("queda"); });
+          } catch (e) { mensagem = e.message; }
+          check(mensagem === "queda", "O erro original deveria chegar a quem chamou");
+          check(banco.contas.get(1) === 500 && !banco.contas.has(9), "Nada deveria ter mudado depois da falha");
+      - kind: assertion
+        name: devolve o resultado e só confirma no fim
+        code: |
+          const banco = { contas: new Map([[1, 10]]) };
+          const r = emTransacao(banco, (contas) => {
+            contas.set(1, 20);
+            check(banco.contas.get(1) === 10, "Antes do fim, o banco deveria mostrar o valor antigo");
+            return "ok";
+          });
+          check(r === "ok", "emTransacao deveria devolver o resultado do trabalho");
+          check(banco.contas.get(1) === 20, "No fim, a mudança deveria valer");
+      - kind: assertion
+        name: recusa operações inválidas
+        code: |
+          for (const [de, para, valor] of [[1, 2, 501], [1, 9, 10], [9, 1, 10], [1, 2, -5], [1, 2, 0], [1, 2, 1.5]]) {
+            const banco = { contas: new Map([[1, 500], [2, 100]]) };
+            let falhou = false;
+            try { transferir(banco, de, para, valor); } catch { falhou = true; }
+            check(falhou, `transferir de ${de} para ${para} o valor ${valor} deveria falhar`);
+            check(banco.contas.size === 2 && banco.contas.get(1) === 500 && banco.contas.get(2) === 100, "Os saldos não deveriam mudar");
+          }
+      - kind: assertion
+        name: origem e destino iguais
+        code: |
+          const banco = { contas: new Map([[1, 500]]) };
+          transferir(banco, 1, 1, 100);
+          check(banco.contas.get(1) === 500, "Transferir para a própria conta não deveria criar nem apagar dinheiro");
+practice:
+  - id: corrigir-reserva-concorrente
+    title: Corrigir uma reserva com acessos simultâneos
+    prompt: |
+      ```java
+      @Service
+      public class ServicoDeReserva {
+          // construtor com eventos, reservas e pagamentos
+
+          public void reservarVarias(Long eventoId, List<Long> clientes) {
+              for (Long cliente : clientes) reservar(eventoId, cliente);
+          }
+
+          @Transactional
+          public void reservar(Long eventoId, Long clienteId) {
+              Evento evento = eventos.findById(eventoId).orElseThrow();
+              if (evento.getVagas() == 0) throw new EventoLotado();
+              evento.setVagas(evento.getVagas() - 1);
+              reservas.save(new Reserva(eventoId, clienteId));
+              pagamentos.cobrar(clienteId, evento.getPreco()); // serviço externo
+          }
+      }
+      ```
+
+      `EventoLotado` é uma `RuntimeException`, e `Evento` não tem campo de versão.
+
+      1. Monte uma sequência em que duas transações vendem a mesma última vaga.
+      2. O que há de errado em `reservarVarias`?
+      3. Que problemas a cobrança dentro da transação causa?
+      4. Proponha as correções, com o trecho de código do controle de concorrência.
+    hints:
+      - Coloque as leituras das duas transações antes de qualquer gravação.
+      - Lembre como o Spring intercepta as chamadas a métodos anotados.
+      - Considere dois casos, a cobrança dar certo e o commit falhar, e a cobrança demorar trinta segundos.
+    solution: |
+      **1. Sequência.** T1 lê 1 vaga. T2 lê 1 vaga. T1 grava 0 e confirma. T2, que ainda acredita haver 1 vaga, também grava 0 e confirma. São duas reservas para uma vaga, uma atualização perdida.
+
+      **2. Chamada interna.** `reservarVarias` chama `reservar` no próprio objeto, sem passar pelo proxy. O `@Transactional` é ignorado, e cada operação de repositório roda na sua própria transação. Além disso, se não houver um contexto aberto por fora, a entidade devolvida por `findById` fica desanexada, e a redução das vagas nem chega ao banco. Em uma requisição Web do Spring Boot, que por padrão mantém o contexto aberto, a redução é gravada junto com a reserva, mas uma falha na cobrança não desfaz mais nada.
+
+      **3. Cobrança.** Se o commit falhar depois da cobrança, o cliente paga sem ter reserva. Se o serviço demorar, a transação segura conexão e bloqueios.
+
+      **4. Correções.** Uma opção é o bloqueio otimista:
+
+      ```java
+      @Entity
+      public class Evento {
+          @Version
+          private long versao;
+          // demais campos
+      }
+      ```
+
+      A segunda transação passa a falhar com uma exceção de conflito, e o sistema pode tentar de novo ou avisar o cliente. Se a disputa for intensa, a atualização condicional gera menos repetições:
+
+      ```java
+      @Modifying
+      @Query("UPDATE Evento e SET e.vagas = e.vagas - 1 WHERE e.id = :id AND e.vagas > 0")
+      int ocuparVaga(@Param("id") Long id);
+      ```
+
+      Se o método devolver 0, lance `EventoLotado`. Escolha uma das duas: essa atualização direta não passa pelo contexto nem aumenta a versão sozinha.
+
+      Para o lote, mova `reservarVarias` para outra classe, que chama `reservar` pelo objeto injetado. Decida com o negócio se o lote é "tudo ou nada". Nesse caso, a transação deve cobrir o laço todo.
+
+      Para a cobrança, grave a reserva como "aguardando pagamento" e uma mensagem na caixa de saída, na mesma transação. Depois do commit, um processo faz a cobrança com um identificador único, para que uma repetição não cobre duas vezes. Se a cobrança for recusada, outra transação cancela a reserva e devolve a vaga.

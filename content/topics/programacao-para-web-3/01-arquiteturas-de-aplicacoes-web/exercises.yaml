@@ -1,0 +1,192 @@
+quiz:
+  - id: onde-fica-a-regra
+    prompt: >-
+      A regra "cliente com fatura vencida não pode fazer novo pedido" vale para o site, para o
+      aplicativo e para uma importação noturna que não usa HTTP. Onde ela deve ficar?
+    options:
+      - No controlador da rota que cria pedidos
+      - Na camada de serviço, chamada pelos três caminhos
+      - Na tela do site e na tela do aplicativo
+      - No repositório, junto do comando que grava o pedido
+    answerIndex: 1
+    explanation: >-
+      O serviço é o ponto comum aos três caminhos e não depende de HTTP. No controlador, a importação
+      noturna escaparia da regra. Nas telas, qualquer requisição feita fora delas também escaparia.
+  - id: validacao-no-cliente
+    prompt: >-
+      Uma SPA impede, por JavaScript, o envio de quantidade negativa. A equipe quer remover a mesma
+      verificação do servidor para evitar repetição. O que você responde?
+    options:
+      - Pode remover, porque a API só é chamada pela SPA
+      - Pode remover, desde que o site use HTTPS
+      - Pode remover, desde que o campo da tela só aceite números positivos
+      - Não pode, porque há como enviar sem a tela
+    answerIndex: 3
+    explanation: >-
+      O cliente está fora do controle do servidor, e qualquer ferramenta consegue enviar uma
+      requisição. HTTPS protege os dados no caminho, mas não garante que eles sejam válidos.
+  - id: sessao-em-memoria
+    prompt: >-
+      Uma aplicação guarda o carrinho em uma variável do processo. Com uma instância funciona. Com
+      duas, atrás de um balanceador, o carrinho às vezes aparece vazio. Qual é a causa?
+    options:
+      - Cada instância tem sua memória, e as requisições se dividem entre elas
+      - O balanceador apaga o corpo das requisições que redistribui
+      - O protocolo HTTP não permite que duas instâncias usem a mesma porta
+      - O banco de dados não aceita conexões de duas instâncias
+    answerIndex: 0
+    explanation: >-
+      O carrinho existe só na instância que o criou. A correção é guardar o estado em um lugar
+      compartilhado. O balanceador apenas escolhe o destino e não altera o conteúdo da requisição.
+  - id: motivo-para-microsservicos
+    prompt: Qual destas situações é o melhor argumento para separar um módulo em outro serviço?
+    options:
+      - O código está desorganizado e difícil de entender
+      - A equipe de três pessoas quer usar uma arquitetura moderna
+      - O módulo de vídeo exige muito mais máquinas que o resto
+      - Duas operações precisam ser gravadas na mesma transação
+    answerIndex: 2
+    explanation: >-
+      Uma parte com carga muito diferente ganha ao escalar sozinha. Código desorganizado continua
+      desorganizado depois de dividido, agora com rede no meio. Precisar da mesma transação é
+      argumento para manter as partes juntas.
+  - id: efeito-da-injecao
+    prompt: >-
+      Um serviço recebe o repositório como parâmetro em vez de criá-lo internamente. Qual é a
+      consequência direta?
+    options:
+      - As consultas ao banco ficam mais rápidas
+      - O serviço pode ser testado com um repositório em memória
+      - O serviço deixa de depender das operações do repositório
+      - O repositório passa a aplicar as regras de negócio
+    answerIndex: 1
+    explanation: >-
+      Quem monta o serviço escolhe a implementação, então um teste pode entregar um objeto simples.
+      O serviço continua dependendo das operações que chama, só não depende de como elas são feitas.
+code:
+  - id: camadas-de-emprestimo
+    title: Regra no serviço, HTTP no controlador
+    language: javascript
+    prompt: >-
+      O repositório `livros` tem `buscar(id)`, que devolve o livro ou `undefined`, e `salvar(livro)`.
+      Complete o serviço e o controlador. `servico.emprestar(id)` lança `LivroNaoEncontrado` se o livro
+      não existir e `LivroIndisponivel` se `exemplares` for 0. Caso contrário, salva o livro com um
+      exemplar a menos. `controlador({ parametros: { id } })` devolve `{ status: 204 }` no sucesso, 404
+      para livro inexistente e 409 para livro indisponível. Outros erros devem continuar subindo.
+      Exemplo: com 1 exemplar, a primeira chamada devolve 204 e a segunda, 409.
+    starterCode: |
+      class LivroNaoEncontrado extends Error {}
+      class LivroIndisponivel extends Error {}
+
+      function criarServico(livros) {
+        return {
+          emprestar(id) {
+            const livro = livros.buscar(id);
+            // Aplique as regras e salve o livro.
+          },
+        };
+      }
+
+      function criarControlador(servico) {
+        return (requisicao) => {
+          servico.emprestar(requisicao.parametros.id);
+          return { status: 204 };
+        };
+      }
+    hints:
+      - Comece pelo serviço. Ele não deve citar status nem requisição, apenas lançar os dois erros.
+      - No controlador, envolva a chamada em `try` e use `instanceof` para reconhecer cada erro.
+      - No fim do `catch`, use `throw erro` para não esconder falhas que você não previu.
+    solution: |
+      class LivroNaoEncontrado extends Error {}
+      class LivroIndisponivel extends Error {}
+
+      function criarServico(livros) {
+        return {
+          emprestar(id) {
+            const livro = livros.buscar(id);
+            if (!livro) throw new LivroNaoEncontrado();
+            if (livro.exemplares === 0) throw new LivroIndisponivel();
+            livros.salvar({ ...livro, exemplares: livro.exemplares - 1 });
+          },
+        };
+      }
+
+      function criarControlador(servico) {
+        return (requisicao) => {
+          try {
+            servico.emprestar(requisicao.parametros.id);
+            return { status: 204 };
+          } catch (erro) {
+            if (erro instanceof LivroNaoEncontrado) return { status: 404 };
+            if (erro instanceof LivroIndisponivel) return { status: 409 };
+            throw erro;
+          }
+        };
+      }
+    solutionExplanation: >-
+      O serviço fala a língua do negócio e o controlador traduz para HTTP. Relançar o erro
+      desconhecido importa: devolver 409 para qualquer falha faria um defeito no banco parecer falta
+      de exemplar.
+    tests:
+      - kind: assertion
+        name: empresta e baixa o estoque
+        code: |
+          const dados = new Map([[1, { id: 1, exemplares: 1 }]]);
+          const livros = { buscar: (id) => dados.get(id), salvar: (l) => dados.set(l.id, l) };
+          const rota = criarControlador(criarServico(livros));
+          check(rota({ parametros: { id: 1 } }).status === 204, "O primeiro empréstimo deveria devolver 204");
+          check(dados.get(1).exemplares === 0, "O livro deveria ter sido salvo com 0 exemplares");
+          check(rota({ parametros: { id: 1 } }).status === 409, "Sem exemplares, o status deveria ser 409");
+          check(dados.get(1).exemplares === 0, "O estoque não pode ficar negativo");
+      - kind: assertion
+        name: livro inexistente
+        code: |
+          const livros = { buscar: () => undefined, salvar: () => {} };
+          const rota = criarControlador(criarServico(livros));
+          check(rota({ parametros: { id: 9 } }).status === 404, "Livro inexistente deveria devolver 404");
+      - kind: assertion
+        name: o serviço funciona sem HTTP
+        code: |
+          const servico = criarServico({ buscar: () => ({ id: 1, exemplares: 0 }), salvar: () => {} });
+          let erro = null;
+          try { servico.emprestar(1); } catch (e) { erro = e; }
+          check(erro instanceof LivroIndisponivel, "O serviço deveria lançar LivroIndisponivel");
+      - kind: assertion
+        name: não esconde falhas inesperadas
+        code: |
+          const rota = criarControlador({ emprestar() { throw new Error("banco fora do ar"); } });
+          let mensagem = "";
+          try { rota({ parametros: { id: 1 } }); } catch (e) { mensagem = e.message; }
+          check(mensagem === "banco fora do ar", "Um erro desconhecido deveria continuar subindo");
+practice:
+  - id: escolher-a-arquitetura
+    title: Escolher e justificar uma arquitetura
+    prompt: |
+      Uma clínica contrata uma equipe de quatro pessoas para um sistema de agendamento.
+
+      - A secretaria usa um painel cheio de interações, como arrastar consultas na agenda.
+      - Os pacientes consultam horários em páginas públicas, muitas vezes no celular e com conexão lenta.
+      - Um lembrete é enviado aos pacientes toda noite.
+      - Marcar a consulta e reservar a sala precisam acontecer juntos ou não acontecer.
+      - A clínica pretende ter duas instâncias do servidor para continuar atendendo se uma cair.
+
+      Decida e justifique:
+
+      1. O estilo de cliente para o painel e para as páginas públicas.
+      2. Monólito, monólito modular ou microsserviços.
+      3. Onde ficam a regra de conflito de horários e a sessão da secretaria.
+      4. Um cuidado com o lembrete noturno quando há duas instâncias.
+    hints:
+      - As duas telas têm públicos e necessidades diferentes, então não precisam do mesmo estilo.
+      - Procure no enunciado o requisito que ficaria mais difícil se agenda e salas fossem serviços separados.
+      - Pense no que acontece se cada instância executar a própria tarefa agendada.
+    solution: |
+      Esta é uma resposta possível. O que importa é ligar cada escolha a um requisito.
+
+      1. **Painel como SPA** e **páginas públicas geradas no servidor**. O painel tem muita interação, e a secretaria passa o dia nele. As páginas públicas precisam aparecer rápido em conexão lenta e têm pouca interação.
+      2. **Monólito modular**, com módulos como agenda, pacientes e notificações. A equipe é pequena, e "consulta e sala juntas" se resolve com uma transação local. Em serviços separados, essa garantia exigiria coordenação pela rede.
+      3. A **regra de conflito** fica no serviço de agenda, porque o painel e as páginas públicas usam a mesma regra. O banco pode reforçá-la com uma restrição, para o caso de dois pedidos simultâneos. A **sessão** fica em armazenamento compartilhado, pois as requisições podem cair em qualquer instância.
+      4. Com duas instâncias, a tarefa pode rodar duas vezes e o paciente receberia **dois lembretes**. Uma saída é registrar no banco que o lembrete da consulta foi reservado para envio, com uma restrição de unicidade, e só enviar se o registro tiver sido criado por aquela instância.
+
+      Engano comum: propor microsserviços por causa das duas instâncias. Um monólito sem estado também roda em várias instâncias.

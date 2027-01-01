@@ -1,0 +1,172 @@
+quiz:
+  - id: tempo-medio-de-leitura
+    prompt: >-
+      Ler do cache leva 5 ms e consultar o banco leva 100 ms. Em uma falha, somam-se os dois tempos.
+      Com taxa de acerto de 80%, qual é o tempo médio?
+    options: ["24 ms", "20 ms", "25 ms", "84 ms"]
+    answerIndex: 2
+    explanation: >-
+      A conta é 0,8 × 5 + 0,2 × 105, que dá 4 + 21, ou 25 ms. Quem chega a 24 ms usou 100 no lugar
+      de 105 e esqueceu que a falha também paga a consulta ao cache.
+  - id: chave-incompleta
+    prompt: >-
+      O frete depende do produto e do CEP, mas a chave do cache é `frete:{produto}`. Qual é o sintoma?
+    options:
+      - O cache nunca encontra a entrada e sempre calcula o frete de novo
+      - Um cliente recebe o frete calculado para o CEP de outro
+      - A entrada expira antes do prazo
+      - O valor é recalculado a cada CEP diferente
+    answerIndex: 1
+    explanation: >-
+      Para o cache, dois CEPs são a mesma pergunta, e a primeira resposta vale para todos. O CEP
+      precisa fazer parte da chave. O valor só seria recalculado por CEP se ele já estivesse nela.
+  - id: cabecalho-do-extrato
+    prompt: >-
+      Uma API devolve o extrato bancário do usuário autenticado e não quer que nenhuma cópia seja
+      armazenada. Qual cabeçalho usar?
+    options:
+      - "`Cache-Control: no-store`"
+      - "`Cache-Control: no-cache`"
+      - "`Cache-Control: private, max-age=60`"
+      - "`Cache-Control: public, max-age=0`"
+    answerIndex: 0
+    explanation: >-
+      `no-store` proíbe guardar. Apesar do nome, `no-cache` permite armazenar e só exige revalidação
+      antes do uso, e `private` permite a cópia no navegador.
+  - id: ordem-da-invalidacao
+    prompt: >-
+      Para alterar um produto que está em cache, qual sequência deixa a menor chance de o valor antigo
+      voltar ao cache?
+    options:
+      - Apagar a entrada, gravar no banco e confirmar a transação
+      - Gravar no banco, apagar a entrada e então confirmar a transação
+      - Guardar o valor novo no cache e depois tentar gravar no banco
+      - Gravar no banco, confirmar a transação e então apagar a entrada
+    answerIndex: 3
+    explanation: >-
+      Se a entrada for apagada antes do commit, outra requisição ainda lê o valor antigo e o recoloca
+      no cache. Guardar o novo antes de gravar deixa no cache um valor falso se a gravação falhar.
+  - id: melhor-candidato
+    prompt: Qual destes dados é o melhor candidato a um cache compartilhado de dez minutos?
+    options:
+      - Assentos livres durante a compra de um ingresso
+      - Permissões que acabaram de ser revogadas de um usuário
+      - Lista de bairros atendidos, lida em toda visita
+      - Relatório personalizado, gerado uma vez por mês
+    answerIndex: 2
+    explanation: >-
+      A lista é muito lida, igual para todos e muda raramente. Assentos e permissões não toleram dez
+      minutos de atraso, e um relatório lido uma vez quase nunca geraria acertos.
+code:
+  - id: cache-com-validade
+    title: Cache com prazo de validade
+    language: javascript
+    prompt: >-
+      Complete `criarCache(ttl, agora)`. `agora()` devolve o instante atual em milissegundos.
+      `obter(chave, carregar)` devolve o valor guardado se a entrada existir e ainda não tiver
+      completado `ttl` milissegundos. Senão, espera `carregar()`, guarda e devolve o resultado. Valores
+      como `0` e `null` também devem ser guardados. Se `carregar` falhar, o erro sobe e nada é
+      guardado. `invalidar(chave)` apaga a entrada. Exemplo: com `ttl` 100 e carga no instante 0, a
+      leitura no instante 99 usa o cache e a do instante 100 carrega de novo.
+    starterCode: |
+      function criarCache(ttl, agora) {
+        const valores = new Map();
+        return {
+          async obter(chave, carregar) {
+            if (valores.get(chave)) return valores.get(chave);
+            const valor = await carregar();
+            valores.set(chave, valor);
+            return valor;
+          },
+          invalidar(chave) {},
+        };
+      }
+    hints:
+      - Além do valor, cada entrada precisa guardar até quando ela vale.
+      - Teste se a entrada existe, e não se o valor é verdadeiro. Um objeto com `valor` e `expiraEm` resolve isso.
+      - Só grave a entrada depois do `await`. Se a carga falhar, a linha seguinte não executa.
+    solution: |
+      function criarCache(ttl, agora) {
+        const entradas = new Map();
+        return {
+          async obter(chave, carregar) {
+            const entrada = entradas.get(chave);
+            if (entrada && agora() < entrada.expiraEm) return entrada.valor;
+            const valor = await carregar();
+            entradas.set(chave, { valor, expiraEm: agora() + ttl });
+            return valor;
+          },
+          invalidar(chave) {
+            entradas.delete(chave);
+          },
+        };
+      }
+    solutionExplanation: >-
+      Guardar um objeto por entrada separa "não existe" de "existe e vale 0". Receber o relógio como
+      função deixa o teste controlar o tempo. Esta versão ainda permite que duas chamadas simultâneas
+      carreguem o mesmo dado, situação tratada no texto como debandada.
+    tests:
+      - kind: assertion
+        name: reutiliza até o prazo
+        code: |
+          let t = 0, cargas = 0;
+          const c = criarCache(100, () => t);
+          const carregar = async () => { cargas += 1; return "valor " + cargas; };
+          await c.obter("a", carregar);
+          t = 99;
+          check((await c.obter("a", carregar)) === "valor 1", "No instante 99, deveria usar o valor guardado");
+          t = 100;
+          check((await c.obter("a", carregar)) === "valor 2", "No instante 100, a entrada já expirou");
+      - kind: assertion
+        name: guarda zero e nulo
+        code: |
+          let cargas = 0;
+          const c = criarCache(100, () => 0);
+          for (const [chave, valor] of [["zero", 0], ["nulo", null]]) {
+            await c.obter(chave, async () => { cargas += 1; return valor; });
+            check((await c.obter(chave, async () => { cargas += 1; return "outro"; })) === valor, `O valor ${valor} deveria ficar guardado`);
+          }
+          check(cargas === 2, "Cada chave deveria ser carregada uma vez só");
+      - kind: assertion
+        name: invalidar força nova carga
+        code: |
+          const c = criarCache(100, () => 0);
+          await c.obter("a", async () => 1);
+          await c.obter("b", async () => 5);
+          c.invalidar("a");
+          check((await c.obter("a", async () => 2)) === 2, "Depois de invalidar, deveria carregar de novo");
+          check((await c.obter("b", async () => 6)) === 5, "Invalidar uma chave não deveria afetar as outras");
+      - kind: assertion
+        name: falha não é guardada
+        code: |
+          const c = criarCache(100, () => 0);
+          let falhou = false;
+          try { await c.obter("a", async () => { throw new Error("fora do ar"); }); } catch { falhou = true; }
+          check(falhou, "O erro da carga deveria chegar a quem chamou");
+          check((await c.obter("a", async () => 7)) === 7, "Depois da falha, a próxima leitura deveria carregar");
+practice:
+  - id: decidir-politicas
+    title: Definir políticas de cache
+    prompt: |
+      Uma livraria on-line tem duas instâncias do servidor e uma CDN. Para cada recurso, decida se haverá cache, onde, por quanto tempo, qual será a chave e o que o invalida.
+
+      1. `/assets/app.8c1d2e.css`, cujo nome muda a cada versão.
+      2. `/livros/42`, página pública com descrição e preço. O preço muda poucas vezes por mês.
+      3. `/minha-conta/pedidos`, lista do usuário autenticado.
+      4. A quantidade em estoque usada para concluir a compra.
+    hints:
+      - Para cada item, pergunte quem pode ver a resposta e quanto atraso é tolerável.
+      - Quando o nome do arquivo muda com o conteúdo, a cópia antiga nunca fica errada.
+      - Mostrar o estoque e concluir a compra são usos diferentes do mesmo dado.
+    solution: |
+      Os prazos são exemplos. O negócio é que define o atraso aceitável.
+
+      | Recurso | Decisão | Chave e invalidação |
+      | --- | --- | --- |
+      | 1. CSS | `public, max-age=31536000, immutable`, na CDN e no navegador | A própria URL. Versão nova tem outro nome |
+      | 2. Livro | `public, max-age=60` na CDN e no navegador, com ETag. No servidor, cache compartilhado de 10 min | `livro:42`, apagada depois do commit de uma alteração |
+      | 3. Pedidos | Sem cache compartilhado. `private, no-cache` ou `no-store` | Se um dia houver cache no servidor, a chave inclui o usuário |
+      | 4. Estoque na compra | Sem cache. Ler e baixar o estoque no banco, em transação | Não se aplica |
+
+      - No item 2, um cache na memória de cada instância deixaria preços diferentes entre elas depois da invalidação, por isso ele é compartilhado. A cópia no navegador não pode ser apagada à distância, o que justifica o prazo curto. O preço cobrado é conferido no banco ao fechar o pedido.
+      - No item 4, a página pode exibir "disponível" com pequeno atraso, mas a decisão da compra precisa do valor atual.

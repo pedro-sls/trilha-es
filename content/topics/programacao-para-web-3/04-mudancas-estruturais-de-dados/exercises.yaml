@@ -1,0 +1,185 @@
+quiz:
+  - id: corrigir-migracao-aplicada
+    prompt: >-
+      A migração V5 criou a coluna `valor` como inteiro e já rodou em produção. Descobriu-se que
+      deveria ser decimal. O que fazer?
+    options:
+      - Editar V5 e publicar de novo, pois a ferramenta percebe a mudança
+      - Criar V6 com a alteração do tipo da coluna
+      - Apagar o registro de V5 em produção e executá-la outra vez
+      - Alterar a coluna à mão em produção e editar V5 para os demais
+    answerIndex: 1
+    explanation: >-
+      Uma nova migração leva todos os ambientes ao mesmo estado pelo mesmo caminho. V5 editada não
+      roda onde já foi aplicada, e reexecutá-la falharia porque a coluna já existe.
+  - id: coluna-obrigatoria
+    prompt: >-
+      Em um banco PostgreSQL, a tabela `pedido` tem 10 mil linhas. Uma migração adiciona
+      `canal TEXT NOT NULL`, sem valor padrão. O que se deve esperar?
+    options:
+      - As linhas antigas recebem texto vazio
+      - As linhas antigas ficam nulas e só as novas são verificadas
+      - As linhas antigas são removidas por violarem a regra
+      - O banco recusa a mudança por falta de valor
+    answerIndex: 3
+    explanation: >-
+      A restrição vale para todas as linhas, inclusive as antigas. Defina um valor padrão ou crie a
+      coluna aceitando nulo, preencha e depois imponha `NOT NULL`. O PostgreSQL não inventa um texto
+      vazio, como faz o MySQL.
+  - id: renomear-sem-parar
+    prompt: >-
+      Durante a publicação, versões antiga e nova da aplicação rodam juntas por alguns minutos. A
+      nova usa `telefone` no lugar de `fone`. Qual deve ser a primeira mudança no banco?
+    options:
+      - Criar `telefone` aceitando nulo e manter `fone`
+      - Renomear `fone` para `telefone`
+      - Remover `fone` e criar `telefone` na mesma transação
+      - Criar `telefone` como obrigatória e sem valor padrão
+    answerIndex: 0
+    explanation: >-
+      Acrescentar uma coluna opcional não afeta a versão antiga. Renomear ou remover quebra as
+      instâncias que ainda usam `fone`, e fazer isso em uma transação não muda esse efeito.
+  - id: limite-do-ddl-update
+    prompt: >-
+      Com `ddl-auto` em `update`, o campo mapeado para a coluna `nome` passa a ser mapeado para
+      `nome_completo`. O que tende a acontecer com o banco?
+    options:
+      - A coluna é renomeada e os dados são mantidos
+      - A aplicação se recusa a iniciar por diferença no esquema
+      - Surge uma coluna nova e vazia, ao lado da antiga
+      - A coluna antiga é removida, e os dados são perdidos
+    answerIndex: 2
+    explanation: >-
+      A ferramenta vê apenas que falta uma coluna e não sabe que se trata da mesma informação. Quem
+      recusa iniciar por diferença é o modo `validate`.
+  - id: migracao-de-volta
+    prompt: >-
+      A migração V8 removeu a coluna `observacao` e existe uma migração de volta que recria a coluna.
+      Depois de executar a volta, qual é a situação?
+    options:
+      - A coluna e os textos voltam, porque a operação foi revertida
+      - A coluna volta, mas os textos só podem vir de um backup
+      - Nem a coluna volta, porque remoções são irreversíveis
+      - A coluna volta com os textos das últimas transações
+    answerIndex: 1
+    explanation: >-
+      Recriar a estrutura não traz os dados de volta. Por isso a remoção fica para uma entrega
+      separada, depois de confirmar que ninguém usa a coluna, e com backup testado.
+code:
+  - id: separar-telefones
+    title: Separar telefones em outra tabela
+    language: sql
+    prompt: >-
+      A tabela `cliente` tem as colunas `telefone1` e `telefone2`, que podem ser nulas. Escreva a
+      migração de expansão. Crie `telefone` com `id` (inteiro, chave primária), `cliente_id` (inteiro,
+      obrigatório, com referência a `cliente`) e `numero` (texto, obrigatório). Depois copie todos os
+      números preenchidos, um por linha. Não apague as colunas antigas. Exemplo: um cliente com os
+      dois números gera duas linhas em `telefone`.
+    setup: |
+      CREATE TABLE cliente (
+        id INTEGER PRIMARY KEY,
+        nome TEXT NOT NULL,
+        telefone1 TEXT,
+        telefone2 TEXT
+      );
+      INSERT INTO cliente (id, nome, telefone1, telefone2) VALUES
+        (1, 'Ana', '83 1111', '83 2222'),
+        (2, 'Bruno', '83 3333', NULL),
+        (3, 'Carla', NULL, NULL),
+        (4, 'Davi', NULL, '83 4444');
+    starterCode: |
+      CREATE TABLE telefone (
+        id INTEGER PRIMARY KEY,
+        cliente_id INTEGER,
+        numero TEXT
+      );
+
+      INSERT INTO telefone (cliente_id, numero)
+      SELECT id, telefone1 FROM cliente;
+    hints:
+      - O código inicial aceita nulos. Que palavras tornam uma coluna obrigatória e ligada a outra tabela?
+      - Filtre as linhas em que o telefone é nulo com `IS NOT NULL`.
+      - Para `telefone2`, use um segundo `INSERT` ou una os dois `SELECT` com `UNION ALL`.
+    solution: |
+      CREATE TABLE telefone (
+        id INTEGER PRIMARY KEY,
+        cliente_id INTEGER NOT NULL REFERENCES cliente (id),
+        numero TEXT NOT NULL
+      );
+
+      INSERT INTO telefone (cliente_id, numero)
+      SELECT id, telefone1 FROM cliente WHERE telefone1 IS NOT NULL
+      UNION ALL
+      SELECT id, telefone2 FROM cliente WHERE telefone2 IS NOT NULL;
+    solutionExplanation: >-
+      `NOT NULL` impede que um telefone vazio entre no futuro, e o filtro evita que a cópia falhe por
+      causa dele. As colunas antigas ficam para a etapa de contração, quando nenhuma versão em uso
+      depender delas. Comparar com `= NULL` não funcionaria, pois o resultado nunca é verdadeiro.
+    tests:
+      - kind: output
+        name: todos os números foram copiados
+        query: SELECT cliente_id, numero FROM telefone ORDER BY cliente_id, numero
+        expectedOutput: |
+          1|83 1111
+          1|83 2222
+          2|83 3333
+          4|83 4444
+      - kind: output
+        name: colunas obrigatórias
+        query: >-
+          SELECT name FROM pragma_table_info('telefone')
+          WHERE name IN ('cliente_id', 'numero') AND "notnull" = 1 ORDER BY name
+        expectedOutput: |
+          cliente_id
+          numero
+      - kind: output
+        name: referência ao cliente
+        query: SELECT "table", "from" FROM pragma_foreign_key_list('telefone')
+        expectedOutput: cliente|cliente_id
+      - kind: output
+        name: dados antigos preservados
+        query: SELECT COUNT(telefone1), COUNT(telefone2) FROM cliente
+        expectedOutput: 2|2
+practice:
+  - id: plano-de-renomeacao
+    title: Planejar uma mudança sem parar o sistema
+    prompt: |
+      A tabela `produto` guarda o preço em `preco`, um texto como `"12,50"`. A equipe quer usar `preco_centavos`, um inteiro como `1250`. O sistema tem duas instâncias, atualizadas uma de cada vez, e não pode parar.
+
+      Descreva a sequência de migrações e de versões da aplicação. Para cada etapa, diga:
+
+      - o que muda no banco;
+      - de onde a aplicação lê e onde ela grava;
+      - como voltar atrás.
+
+      Inclua uma consulta de conferência a ser feita antes de trocar a leitura.
+    hints:
+      - Comece por uma mudança que a versão em uso nem perceba.
+      - Um produto alterado depois do preenchimento e antes da troca de leitura também precisa estar correto na coluna nova.
+      - Verifique o que acontece com textos fora do padrão, como "12,5" ou "a combinar".
+    solution: |
+      | Etapa | Banco | Aplicação | Como voltar |
+      | --- | --- | --- | --- |
+      | 1. Expandir | `ADD COLUMN preco_centavos INTEGER`, aceitando nulo | Sem mudança | Remover a coluna |
+      | 2. Gravar nos dois | Sem mudança | Lê `preco`, grava em ambas | Publicar a versão anterior |
+      | 3. Preencher | `UPDATE` de todas as linhas com texto válido, e não só das que têm `preco_centavos` nulo | Igual à etapa 2 | Limpar a coluna nova |
+      | 4. Trocar a leitura | Sem mudança | Lê `preco_centavos`, grava em ambas | Publicar a versão da etapa 2 |
+      | 5. Parar de gravar no texto | Antes da publicação, tornar `preco` opcional, se era obrigatória, e a nova coluna obrigatória | Usa só `preco_centavos` | Exige preencher `preco` antes de voltar |
+      | 6. Contrair | `DROP COLUMN preco` | Igual à etapa 5 | Só com backup |
+
+      A etapa 3 vem depois da 2 em **todas** as instâncias. Se viesse antes, um preço alterado pela versão antiga depois do preenchimento ficaria desatualizado na coluna nova. Pela mesma razão, ela refaz também as linhas já preenchidas: durante a publicação da etapa 2, a instância nova pode gravar nas duas colunas e a antiga, logo depois, mudar só o texto.
+
+      Conferência antes da etapa 4, em PostgreSQL:
+
+      ```sql
+      SELECT id, preco, preco_centavos
+      FROM produto
+      WHERE preco IS NOT NULL
+        AND (preco_centavos IS NULL
+          OR preco_centavos <> CASE
+            WHEN preco ~ '^[0-9]+(,[0-9]{1,2})?$'
+            THEN REPLACE(preco, ',', '.')::numeric * 100
+          END);
+      ```
+
+      O resultado precisa ser vazio. A consulta encontra textos que não foram convertidos, como "a combinar", que exigem uma decisão do negócio, e números que não correspondem ao texto: "12,5" deve virar 1250, e não 125.

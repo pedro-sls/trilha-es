@@ -1,0 +1,203 @@
+quiz:
+  - id: trocar-o-numero-na-url
+    prompt: >-
+      Um usuário autenticado troca `/faturas/50` por `/faturas/51` e vê a fatura de outro cliente. O
+      que corrige o problema?
+    options:
+      - Exigir uma senha mais longa no login
+      - Trocar os números por identificadores aleatórios
+      - Conferir no servidor se a fatura pertence ao usuário
+      - Esconder da tela os links de outras faturas
+    answerIndex: 2
+    explanation: >-
+      A falha é de autorização sobre o objeto. Identificadores aleatórios dificultam o palpite, mas
+      quem obtiver o endereço continua entrando. A autenticação já funcionava.
+  - id: hash-para-senhas
+    prompt: >-
+      Um colega propõe guardar o SHA-256 da senha com um sal aleatório por usuário. Qual é a principal
+      crítica?
+    options:
+      - A função é rápida, o que barateia testar muitos palpites
+      - O SHA-256 pode ser revertido por quem conhece o sal do usuário
+      - O sal deveria ser igual para todos os usuários
+      - O sal precisa ser secreto para ter utilidade
+    answerIndex: 0
+    explanation: >-
+      O sal impede tabelas prontas, mas não encarece cada palpite. Argon2id foi feito para ser caro em
+      tempo e memória. O SHA-256 não é revertido, é atacado por tentativa, e o sal não é segredo.
+  - id: conteudo-do-jwt
+    prompt: >-
+      Um JWT assinado, mas não cifrado, traz o CPF do usuário. O que uma pessoa que obtiver o token
+      consegue fazer com ele?
+    options:
+      - Nada, pois sem a chave o conteúdo é ilegível
+      - Alterar o CPF sem que o servidor perceba
+      - Descobrir a chave de assinatura comparando o CPF com o token
+      - Ler o CPF, mas não alterá-lo sem ser percebida
+    answerIndex: 3
+    explanation: >-
+      A assinatura protege a integridade, não o sigilo. O conteúdo está apenas codificado, e qualquer
+      pessoa o decodifica. Dados sigilosos não devem ir em um token assim.
+  - id: mensagem-de-login
+    prompt: Qual resposta a uma tentativa de login malsucedida segue a recomendação da OWASP?
+    options:
+      - '"E-mail não cadastrado" ou "Senha incorreta", conforme o caso'
+      - '"Usuário ou senha inválidos", sempre'
+      - '"Senha incorreta. Faltam 2 dos 15 caracteres"'
+      - '"Conta bloqueada", só quando a conta existe'
+    answerIndex: 1
+    explanation: >-
+      Mensagens diferentes permitem descobrir quem tem conta. A resposta deve ser a mesma, e o tempo
+      também deve ser parecido nos dois casos.
+  - id: rota-nova-sem-regra
+    prompt: >-
+      Uma rota nova é publicada sem que ninguém se lembre de configurar sua permissão. Em um sistema
+      que nega por padrão, o que acontece?
+    options:
+      - A rota fica pública até alguém notar
+      - A rota herda as permissões do administrador
+      - Os acessos são recusados até que uma regra os permita
+      - A rota aceita qualquer usuário, com registro em log
+    answerIndex: 2
+    explanation: >-
+      Sem permissão explícita, a resposta é não. O esquecimento vira um erro visível no primeiro teste,
+      e não uma brecha silenciosa, como ocorreria se o padrão fosse permitir.
+code:
+  - id: verificar-permissoes
+    title: Verificação de permissões
+    language: javascript
+    prompt: >-
+      Em `POLITICAS`, cada papel tem ações com alcance `proprio` ou `qualquer`. Complete
+      `pode(usuario, acao, trabalho)`, que devolve `true` só se a política permitir. Com `proprio`, o
+      `donoId` do trabalho deve ser igual ao `id` do usuário. Papel ou ação desconhecidos são negados.
+      Complete também `autorizar(usuario, acao, trabalho)`, que devolve o status, 401 se `usuario` for
+      `null`, 404 se `trabalho` for `undefined`, 403 se não puder e 200 se puder, nessa ordem. Exemplo:
+      um aluno que tenta editar o trabalho de outro recebe 403.
+    starterCode: |
+      const POLITICAS = new Map([
+        ["aluno", new Map([["ler", "proprio"], ["editar", "proprio"]])],
+        ["professor", new Map([["ler", "qualquer"], ["avaliar", "qualquer"]])],
+        ["coordenacao", new Map([["ler", "qualquer"], ["excluir", "qualquer"]])],
+      ]);
+
+      function pode(usuario, acao, trabalho) {
+        return POLITICAS.has(usuario.papel);
+      }
+
+      function autorizar(usuario, acao, trabalho) {
+        return pode(usuario, acao, trabalho) ? 200 : 403;
+      }
+    hints:
+      - Busque o alcance com `POLITICAS.get(papel)?.get(acao)`. O que ele vale se o papel não existir?
+      - Devolva `true` apenas nos dois casos conhecidos e termine com `return false`.
+      - Em `autorizar`, teste primeiro a ausência de usuário e depois a de trabalho, antes de chamar `pode`.
+    solution: |
+      const POLITICAS = new Map([
+        ["aluno", new Map([["ler", "proprio"], ["editar", "proprio"]])],
+        ["professor", new Map([["ler", "qualquer"], ["avaliar", "qualquer"]])],
+        ["coordenacao", new Map([["ler", "qualquer"], ["excluir", "qualquer"]])],
+      ]);
+
+      function pode(usuario, acao, trabalho) {
+        const alcance = POLITICAS.get(usuario.papel)?.get(acao);
+        if (alcance === "qualquer") return true;
+        if (alcance === "proprio") return trabalho.donoId === usuario.id;
+        return false;
+      }
+
+      function autorizar(usuario, acao, trabalho) {
+        if (usuario === null) return 401;
+        if (trabalho === undefined) return 404;
+        return pode(usuario, acao, trabalho) ? 200 : 403;
+      }
+    solutionExplanation: >-
+      O `return false` final aplica a negação por padrão: papel novo, ação com erro de digitação ou
+      alcance desconhecido não abrem acesso. Escrever ao contrário, listando o que é proibido, deixaria
+      passar o que ninguém previu. O papel do usuário deve vir da sessão, e não da requisição.
+    tests:
+      - kind: assertion
+        name: aluno só acessa o próprio trabalho
+        code: |
+          const aluno = { id: 1, papel: "aluno" };
+          check(autorizar(aluno, "editar", { donoId: 1 }) === 200, "O aluno deveria editar o próprio trabalho");
+          check(autorizar(aluno, "editar", { donoId: 2 }) === 403, "O aluno não deveria editar o trabalho de outro");
+          check(autorizar(aluno, "ler", { donoId: 2 }) === 403, "O aluno não deveria ler o trabalho de outro");
+      - kind: assertion
+        name: cada papel tem só as suas ações
+        code: |
+          const trabalho = { donoId: 1 };
+          check(autorizar({ id: 5, papel: "professor" }, "avaliar", trabalho) === 200, "O professor deveria avaliar");
+          check(autorizar({ id: 5, papel: "professor" }, "excluir", trabalho) === 403, "O professor não deveria excluir");
+          check(autorizar({ id: 6, papel: "coordenacao" }, "excluir", trabalho) === 200, "A coordenação deveria excluir");
+          check(autorizar({ id: 6, papel: "coordenacao" }, "avaliar", trabalho) === 403, "A coordenação não deveria avaliar");
+      - kind: assertion
+        name: nega o que não conhece
+        code: |
+          check(pode({ id: 1, papel: "visitante" }, "ler", { donoId: 1 }) === false, "Um papel desconhecido deveria ser negado");
+          check(pode({ id: 1, papel: "aluno" }, "exportar", { donoId: 1 }) === false, "Uma ação desconhecida deveria ser negada");
+          check(pode({ id: 1 }, "ler", { donoId: 1 }) === false, "Um usuário sem papel deveria ser negado");
+      - kind: assertion
+        name: sem usuário e sem recurso
+        code: |
+          check(autorizar(null, "ler", { donoId: 1 }) === 401, "Sem usuário, o status deveria ser 401");
+          check(autorizar(null, "ler", undefined) === 401, "Sem usuário, 401 vem antes de 404");
+          check(autorizar({ id: 1, papel: "aluno" }, "ler", undefined) === 404, "Sem o trabalho, o status deveria ser 404");
+practice:
+  - id: revisar-login-e-pedidos
+    title: Revisar a segurança de uma API
+    prompt: |
+      Revise o código. Liste pelo menos sete problemas, cada um com o risco e a correção. Em seguida, reescreva a rota de pedidos.
+
+      ```javascript
+      const CHAVE = "segredo123";
+
+      app.post("/login", async (req, res) => {
+        console.log("login", req.body);
+        const { rows } = await db.query(
+          `SELECT * FROM usuario WHERE email = '${req.body.email}'`,
+        );
+        if (rows.length === 0) return res.status(404).json({ erro: "E-mail não existe" });
+        if (rows[0].senha !== req.body.senha) return res.status(401).json({ erro: "Senha errada" });
+        const token = jwt.sign({ id: rows[0].id, papel: rows[0].papel }, CHAVE);
+        res.json({ token, usuario: rows[0] });
+      });
+
+      app.get("/pedidos/:id", async (req, res) => {
+        const { rows } = await db.query("SELECT * FROM pedido WHERE id = $1", [req.params.id]);
+        res.json(rows[0]);
+      });
+      ```
+    hints:
+      - Percorra o login linha a linha e pergunte o que um atacante aprende ou controla em cada uma.
+      - Observe o que vai para o log, para o token e para o corpo da resposta.
+      - Na segunda rota, procure as duas perguntas do começo do tópico, quem é e se pode.
+    solution: |
+      | Problema | Risco | Correção |
+      | --- | --- | --- |
+      | `CHAVE` no código | Quem lê o repositório forja tokens de qualquer usuário | Trocar a chave, gerar uma aleatória e longa e obtê-la de um gerenciador de segredos |
+      | Log de `req.body` | Senhas em texto puro nos registros | Registrar só o evento e o resultado |
+      | E-mail concatenado no SQL | Injeção de SQL | Parâmetro `$1` |
+      | Senha comparada em texto puro | Um vazamento do banco expõe todas as senhas | Argon2id com sal, usando a função de verificação da biblioteca |
+      | Mensagens e status diferentes | Descobrir quem tem conta | Mesma resposta 401 e trabalho equivalente nos dois casos |
+      | Token sem expiração | Um token roubado vale para sempre | Validade curta, com `iss`, `aud` e `exp`, ou uma sessão no servidor |
+      | `usuario: rows[0]` na resposta | Expõe a senha e os campos internos | Devolver só os campos necessários |
+      | Login sem limite de tentativas | Força bruta e reuso de senhas vazadas | Limite por conta e por origem, e MFA |
+      | Pedido sem autenticação | Qualquer pessoa lê | Exigir usuário autenticado |
+      | Pedido sem verificação do dono | Um usuário lê o pedido de outro | Incluir o dono na consulta |
+
+      **Rota de pedidos**
+
+      ```javascript
+      app.get("/pedidos/:id", exigirUsuario, async (req, res) => {
+        const id = Number(req.params.id);
+        if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647) return res.status(404).end();
+        const { rows } = await db.query(
+          "SELECT id, status, total_centavos FROM pedido WHERE id = $1 AND usuario_id = $2",
+          [id, req.usuario.id],
+        );
+        if (rows.length === 0) return res.status(404).end();
+        res.json(rows[0]);
+      });
+      ```
+
+      `exigirUsuario` é um middleware que valida a sessão ou o token, preenche `req.usuario` e responde 401 quando não há autenticação. A consulta trata "não existe" e "não é seu" da mesma forma, então a resposta não revela quais pedidos existem. O limite `2_147_483_647` é o maior `INTEGER` do PostgreSQL. Sem ele, um número acima disso causaria erro no banco e resposta 500. Ajuste-o ao tipo da sua coluna.
