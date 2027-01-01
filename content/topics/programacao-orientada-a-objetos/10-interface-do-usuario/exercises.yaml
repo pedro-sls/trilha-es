@@ -1,0 +1,267 @@
+quiz:
+  - id: dependencia-entre-camadas
+    prompt: >-
+      A classe `Emprestimo` calcula multas e, se houver atraso, abre uma janela de aviso. Qual é o principal
+      problema?
+    options:
+      - A janela deveria ser um texto no terminal
+      - O cálculo deveria ficar no ouvinte do botão
+      - A regra passa a depender da tela e não roda sem ela
+      - A classe deveria ser uma interface funcional
+    answerIndex: 2
+    explanation: >-
+      Um teste ou uma rotina noturna que calcule multas abriria janelas. O modelo deve devolver a informação, e
+      a tela decide como mostrá-la. Trocar a janela por texto no terminal mantém a mesma dependência, e levar o
+      cálculo ao ouvinte a tornaria pior.
+  - id: quem-chama-o-ouvinte
+    prompt: >-
+      Quando a lambda executa em `botao.addActionListener(e -> salvar());`?
+    options:
+      - A cada clique no botão, chamada pelo Swing
+      - Uma vez, no momento em que a linha é executada
+      - Quando a janela fica visível
+      - Quando o método `main` chega ao fim
+    answerIndex: 0
+    explanation: >-
+      A linha só entrega a função ao botão, que a guarda. Quem chama é o Swing, a cada evento. Pensar que
+      `salvar` executa no registro é confundir passar uma função com chamá-la.
+  - id: texto-pulado
+    prompt: >-
+      Um programa lê a idade com `nextInt()` e, em seguida, o nome com `nextLine()`. A pessoa digita `20`,
+      Enter, `Ana`, Enter. O que fica guardado no nome?
+    options: ["O texto `Ana`", "O texto `20`", "A referência `null`", "Um texto vazio"]
+    answerIndex: 3
+    explanation: >-
+      `nextInt` consome só o `20` e deixa a quebra de linha. O `nextLine` lê até essa quebra e devolve o que
+      havia antes dela, ou seja, nada. `Ana` continua na entrada, para a próxima leitura. Ler tudo com
+      `nextLine` e converter evita o problema.
+  - id: janela-congelada
+    prompt: >-
+      Ao clicar em "Importar", a janela para de responder por 20 segundos e depois volta. Qual é a causa mais
+      provável?
+    options:
+      - O botão recebeu dois ouvintes iguais
+      - A importação ocupa a linha de execução dos eventos
+      - Faltou chamar `pack` depois da importação
+      - A janela foi criada sem gerenciador de leiaute
+    answerIndex: 1
+    explanation: >-
+      O Swing atende um evento por vez, e o clique só termina quando a importação termina. Até lá, nada é
+      redesenhado. A tarefa deve ir para um `SwingWorker`. `pack` e leiaute afetam a aparência, e não a
+      resposta aos eventos.
+  - id: mensagem-de-erro
+    prompt: >-
+      A pessoa digita `12,5` em um campo que só aceita ponto. Qual é a melhor resposta da interface?
+    options:
+      - "Mostrar `NumberFormatException: 12,5`"
+      - Usar 0 no lugar e continuar o cálculo
+      - Aceitar a vírgula ou explicar o formato esperado
+      - Limpar o campo e aguardar outro valor
+    answerIndex: 2
+    explanation: >-
+      A vírgula é a escrita normal no Brasil, e o programa pode trocá-la pelo ponto ou dizer como digitar. Usar
+      0 produz um resultado errado sem aviso. Limpar o campo em silêncio não informa o que houve, e o nome da
+      exceção só interessa a quem programa.
+code:
+  - id: tarefas-no-terminal
+    title: Lista de tarefas no terminal
+    prompt: >-
+      Como em Java, a regra fica em uma classe sem leitura nem `print`, e só o laço final conversa com a pessoa.
+      Complete `ListaDeTarefas`: `criar(texto)` devolve o número da nova tarefa, a partir de 1;
+      `concluir(numero)` devolve `True` ou, se o número não existir, `False`; e `pendentes()` devolve quantas
+      tarefas não foram concluídas. Depois complete o laço, que aceita três comandos. `nova TEXTO` acrescenta a
+      tarefa e mostra `Tarefa 1 criada`, com o número dela. `feita N` conclui a tarefa N e mostra
+      `Tarefa N concluída`, ou `Tarefa não encontrada` se o número não existir. `sair` mostra a quantidade de
+      tarefas pendentes, como `Pendentes: 1`, e encerra. Qualquer outra entrada, inclusive `feita` seguida de
+      algo que não seja um número, mostra `Comando inválido`.
+    starterCode: |
+      class ListaDeTarefas:
+          def __init__(self):
+              self._tarefas = []
+
+          def criar(self, texto):
+              print("criada")
+
+          def concluir(self, numero):
+              pass
+
+          def pendentes(self):
+              return 0
+
+
+      lista = ListaDeTarefas()
+      while True:
+          comando, _, resto = input().partition(" ")
+          if comando == "sair":
+              break
+    hints:
+      - Guarde em `_tarefas` um valor por tarefa que diga se ela foi concluída. `criar` devolve o número da nova tarefa, que é o tamanho da lista.
+      - Em `concluir`, aceite só números de 1 até o tamanho da lista. O laço transforma a resposta do método em mensagem.
+      - "`resto.isdecimal()` diz se o texto só tem algarismos. Teste isso antes de usar `int(resto)`."
+    solution: |
+      class ListaDeTarefas:
+          def __init__(self):
+              self._tarefas = []
+
+          def criar(self, texto):
+              self._tarefas.append({"texto": texto, "feita": False})
+              return len(self._tarefas)
+
+          def concluir(self, numero):
+              if not 1 <= numero <= len(self._tarefas):
+                  return False
+              self._tarefas[numero - 1]["feita"] = True
+              return True
+
+          def pendentes(self):
+              return sum(1 for tarefa in self._tarefas if not tarefa["feita"])
+
+
+      lista = ListaDeTarefas()
+      while True:
+          comando, _, resto = input().partition(" ")
+          if comando == "sair":
+              print(f"Pendentes: {lista.pendentes()}")
+              break
+          elif comando == "nova" and resto:
+              print(f"Tarefa {lista.criar(resto)} criada")
+          elif comando == "feita" and resto.isdecimal():
+              if lista.concluir(int(resto)):
+                  print(f"Tarefa {resto} concluída")
+              else:
+                  print("Tarefa não encontrada")
+          else:
+              print("Comando inválido")
+    solutionExplanation: >-
+      A classe devolve valores e nunca mostra mensagens, então serviria sem mudanças a uma janela com botões. O
+      laço cuida do que é próprio do terminal: separar o comando, conferir o formato e escolher as palavras. A
+      conferência `1 <= numero` importa, pois o número 0 viraria a posição -1, que em Python é a última tarefa.
+    tests:
+      - kind: output
+        name: criar, concluir e sair
+        stdin: ["nova estudar Java", "nova lavar louça", "feita 1", "sair"]
+        expectedOutput: |
+          Tarefa 1 criada
+          Tarefa 2 criada
+          Tarefa 1 concluída
+          Pendentes: 1
+      - kind: output
+        name: número que não existe
+        stdin: ["nova estudar", "feita 2", "feita 0", "sair"]
+        expectedOutput: |
+          Tarefa 1 criada
+          Tarefa não encontrada
+          Tarefa não encontrada
+          Pendentes: 1
+      - kind: output
+        name: comandos inválidos
+        stdin: ["apagar 1", "feita um", "sair"]
+        expectedOutput: |
+          Comando inválido
+          Comando inválido
+          Pendentes: 0
+      - kind: assertion
+        name: regra separada da tela
+        stdin: ["sair"]
+        code: |
+          outra = ListaDeTarefas()
+          assert outra.criar("a") == 1, "criar deveria devolver o número da tarefa"
+          assert outra.concluir(1) is True, "concluir deveria devolver True"
+          assert outra.concluir(5) is False, "a tarefa 5 não existe"
+          assert outra.pendentes() == 0, "não deveria haver pendentes"
+practice:
+  - id: contador-de-publico
+    title: Contador de público com janela
+    prompt: |
+      Na entrada de um teatro, uma pessoa clica em um botão a cada espectador. Escreva em Java, com Swing:
+
+      1. A classe `Lotacao`, sem nada de Swing, criada com a capacidade. `boolean entrar()` soma um espectador
+         e devolve `true`, ou devolve `false` se o teatro estiver cheio. `boolean sair()` faz o inverso e
+         devolve `false` se já estiver vazio. `String resumo()` devolve um texto como `3 de 50`.
+      2. A janela `Portaria`, com um texto que mostra o resumo e os botões `Entrou` e `Saiu`. Se a operação for
+         recusada, o texto deve explicar: `Lotado: 50 de 50` ou `Vazio: 0 de 50`.
+
+      Use capacidade 3 para experimentar. Depois, descreva como você testaria `Lotacao` sem abrir a janela.
+    hints:
+      - Escreva e confira `Lotacao` primeiro. Ela não precisa de nenhum `import`.
+      - Cada botão recebe um ouvinte com `addActionListener`, que chama o modelo e atualiza o `JLabel`.
+      - O ouvinte usa o `boolean` devolvido para decidir entre mostrar só o resumo ou a explicação com o resumo.
+    solution: |
+      ```java
+      // Portaria.java
+      import java.awt.FlowLayout;
+      import javax.swing.JButton;
+      import javax.swing.JFrame;
+      import javax.swing.JLabel;
+      import javax.swing.SwingUtilities;
+
+      public class Portaria extends JFrame {
+          private final Lotacao lotacao;
+          private final JLabel texto = new JLabel();
+
+          Portaria(Lotacao lotacao) {
+              super("Portaria");
+              this.lotacao = lotacao;
+
+              JButton entrou = new JButton("Entrou");
+              JButton saiu = new JButton("Saiu");
+              // A tela só traduz o clique em chamada e a resposta em texto.
+              entrou.addActionListener(evento -> mostrar(lotacao.entrar(), "Lotado: "));
+              saiu.addActionListener(evento -> mostrar(lotacao.sair(), "Vazio: "));
+
+              setLayout(new FlowLayout());
+              add(entrou);
+              add(saiu);
+              add(texto);
+              mostrar(true, "");
+
+              setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+              pack();
+          }
+
+          private void mostrar(boolean aceito, String motivo) {
+              texto.setText(aceito ? lotacao.resumo() : motivo + lotacao.resumo());
+              pack();
+          }
+
+          public static void main(String[] args) {
+              SwingUtilities.invokeLater(() -> new Portaria(new Lotacao(3)).setVisible(true));
+          }
+      }
+
+      class Lotacao {
+          private final int capacidade;
+          private int presentes;
+
+          Lotacao(int capacidade) {
+              this.capacidade = capacidade;
+          }
+
+          boolean entrar() {
+              if (presentes == capacidade) {
+                  return false;
+              }
+              presentes++;
+              return true;
+          }
+
+          boolean sair() {
+              if (presentes == 0) {
+                  return false;
+              }
+              presentes--;
+              return true;
+          }
+
+          String resumo() {
+              return presentes + " de " + capacidade;
+          }
+      }
+      ```
+
+      Compile com `javac Portaria.java` e execute com `java Portaria`. A janela começa com `0 de 3`. Depois de
+      quatro cliques em `Entrou`, mostra `Lotado: 3 de 3`.
+
+      Para testar sem a janela, crie `new Lotacao(1)` e confira os resultados em sequência: `entrar()` devolve
+      `true`, outro `entrar()` devolve `false`, `sair()` devolve `true` e outro `sair()` devolve `false`. Esses
+      são os limites da regra. Tudo isso é possível porque `Lotacao` não conhece a tela.

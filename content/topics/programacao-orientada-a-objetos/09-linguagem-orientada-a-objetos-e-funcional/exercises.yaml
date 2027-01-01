@@ -1,0 +1,217 @@
+quiz:
+  - id: funcao-pura
+    prompt: Qual destes métodos é uma função pura?
+    options:
+      - Um que soma 1 a um contador da classe e o devolve
+      - Um que recebe dois inteiros e devolve o maior
+      - Um que recebe uma lista, ordena essa lista e a devolve
+      - Um que devolve quantos dias faltam para o fim do ano
+    answerIndex: 1
+    explanation: >-
+      O maior de dois inteiros depende só dos argumentos e nada muda fora do método. Ordenar a lista recebida
+      altera um objeto de quem chamou, mesmo que o resultado pareça certo. O contador muda de estado, e a
+      contagem de dias depende do relógio.
+  - id: registro-e-igualdade
+    prompt: >-
+      Com `record Ponto(int x, int y) {}`, `a = new Ponto(1, 2)` e `b = new Ponto(1, 2)`, o que devolvem
+      `a == b` e `a.equals(b)`?
+    options:
+      - "`false` e `true`"
+      - "`true` e `true`"
+      - "`false` e `false`"
+      - "`true` e `false`"
+    answerIndex: 0
+    explanation: >-
+      O registro recebe um `equals` que compara o conteúdo, mas `==` continua perguntando se é o mesmo objeto,
+      e houve dois `new`. Uma classe comum que não redefinisse `equals` daria `false` nos dois casos.
+  - id: lista-dentro-do-registro
+    prompt: >-
+      Em `record Equipe(List<String> nomes) {}`, uma equipe é criada com uma `ArrayList`. Depois, quem criou a
+      lista chama `lista.add("Rui")`. O que acontece com a equipe?
+    options:
+      - Nada, pois registros são imutáveis
+      - A chamada lança uma exceção
+      - Rui aparece na equipe, pois a lista é a mesma
+      - O código não compila, pois registros não guardam listas
+    answerIndex: 2
+    explanation: >-
+      O registro impede trocar a referência, e não alterar o objeto indicado por ela. As duas partes usam a
+      mesma `ArrayList`. Confiar que o registro protege tudo é o engano mais comum. Copiar com `List.copyOf` no
+      construtor compacto resolve.
+  - id: selada-ou-aberta
+    prompt: >-
+      Uma biblioteca permite que os programas que a usam criem os próprios formatos de exportação. A
+      interface `Formato` deve ser `sealed`?
+    options:
+      - Sim, pois assim o `switch` trata todos os formatos
+      - Sim, pois interfaces seladas executam mais rápido
+      - Não, pois interfaces seladas não aceitam implementações
+      - Não, pois os usuários precisam criar tipos desconhecidos
+    answerIndex: 3
+    explanation: >-
+      Selar limita as implementações à lista definida por quem escreveu a interface, e aqui a intenção é o
+      oposto. O `switch` completo só é vantagem quando as alternativas são fechadas. Interfaces seladas aceitam
+      implementações, desde que permitidas.
+  - id: papel-do-var
+    prompt: >-
+      Em Java, depois de `var idade = 20;`, o que acontece com a linha `idade = "vinte";`?
+    options:
+      - Funciona, pois `var` aceita qualquer tipo
+      - Não compila, pois o tipo deduzido é `int`
+      - Compila e lança uma exceção na execução
+      - Funciona, e `idade` passa a ser `Object`
+    answerIndex: 1
+    explanation: >-
+      `var` só dispensa escrever o tipo. O compilador o deduz pelo valor inicial e o mantém até o fim. Esperar
+      que a variável aceite outro tipo é confundir `var` com a tipagem dinâmica de Python.
+code:
+  - id: pedido-imutavel
+    title: Pedido imutável
+    prompt: >-
+      Em Java, você usaria um `record`; em Python, uma `dataclass` com `frozen=True`. Complete a classe
+      `Pedido`, em que `itens` é uma tupla (sequência escrita entre parênteses, que não pode ser alterada) de
+      pares `(nome, centavos)`. `com_item(nome, centavos)` devolve um novo pedido com o item no fim. `total()` devolve a soma dos preços. `com_desconto(por_cento)` devolve um
+      novo pedido com cada preço reduzido, usando `centavos - centavos * por_cento // 100`. Nenhum método
+      altera o pedido original. Exemplo: em um pedido vazio, `com_item("Livro", 5000).com_desconto(10).total()`
+      devolve 4500.
+    starterCode: |
+      from dataclasses import dataclass
+
+
+      @dataclass
+      class Pedido:
+          itens: tuple = ()
+
+          def com_item(self, nome, centavos):
+              self.itens += ((nome, centavos),)
+              return self
+
+          def total(self):
+              return 0
+
+          def com_desconto(self, por_cento):
+              return self
+    hints:
+      - "Com `@dataclass(frozen=True)`, atribuir a `self.itens` lança uma exceção. O que o método deve devolver, então?"
+      - "Somar tuplas cria outra tupla: `self.itens + ((nome, centavos),)`. A vírgula final forma uma tupla de um só elemento."
+      - "Em `com_desconto`, monte os novos pares com uma expressão dentro de `tuple(...)` e passe o resultado a `Pedido(...)`."
+    solution: |
+      from dataclasses import dataclass
+
+
+      @dataclass(frozen=True)
+      class Pedido:
+          itens: tuple = ()
+
+          def com_item(self, nome, centavos):
+              return Pedido(self.itens + ((nome, centavos),))
+
+          def total(self):
+              return sum(centavos for _, centavos in self.itens)
+
+          def com_desconto(self, por_cento):
+              return Pedido(tuple(
+                  (nome, centavos - centavos * por_cento // 100)
+                  for nome, centavos in self.itens
+              ))
+    solutionExplanation: >-
+      Cada operação cria um pedido, e por isso as chamadas podem ser encadeadas sem afetar o ponto de partida. A
+      tupla também importa: com uma lista, `frozen=True` impediria trocar o atributo, mas não impediria
+      acrescentar itens a ele.
+    tests:
+      - kind: assertion
+        name: exemplo do enunciado
+        code: |
+          assert Pedido().com_item("Livro", 5000).com_desconto(10).total() == 4500, "o total deveria ser 4500"
+      - kind: assertion
+        name: acrescentar não altera o original
+        code: |
+          vazio = Pedido()
+          um = vazio.com_item("Livro", 5000)
+          assert vazio.itens == (), "o pedido original deveria continuar vazio"
+          assert um.itens == (("Livro", 5000),), "o novo pedido deveria ter o livro"
+      - kind: assertion
+        name: desconto não altera o original
+        code: |
+          p = Pedido((("Livro", 5000), ("Caneta", 400)))
+          assert p.com_desconto(10).total() == 4860, "o total com desconto deveria ser 4860"
+          assert p.total() == 5400, "o pedido original deveria manter os preços"
+      - kind: assertion
+        name: atribuição recusada
+        code: |
+          p = Pedido()
+          try:
+              p.itens = (("Livro", 1),)
+              recusou = False
+          except AttributeError:
+              recusou = True
+          assert recusou, "a dataclass deveria ser congelada, com frozen=True"
+practice:
+  - id: periodo-imutavel
+    title: Um valor imutável em Java
+    prompt: |
+      Uma sala é reservada por períodos, com horas inteiras de 0 a 24. O fim não faz parte do período: de 8 a
+      10 ocupa as horas 8 e 9.
+
+      1. Escreva em Java o registro `Periodo(int inicio, int fim)`, que recusa com
+         `IllegalArgumentException` horas fora de 0 a 24 ou fim menor ou igual ao início.
+      2. Acrescente `boolean conflitaCom(Periodo outro)`, que diz se os dois têm alguma hora em comum.
+      3. Acrescente `Periodo adiado(int horas)`, que devolve um novo período.
+      4. Escreva a função pura `static boolean livre(List<Periodo> reservas, Periodo pedido)`, usando um
+         fluxo.
+
+      No `main`, com as reservas 8 a 10 e 14 a 16, consulte 10 a 12 e 9 a 11 e mostre também o pedido 9 a 11
+      adiado em 1 hora. A saída esperada é `true`, `false` e `Periodo[inicio=10, fim=12]`.
+    hints:
+      - A conferência fica no construtor compacto, `Periodo { ... }`, sem lista de parâmetros.
+      - Dois períodos têm horas em comum quando cada um começa antes de o outro terminar.
+      - Para `livre`, a operação `noneMatch` de um fluxo diz se nenhum elemento atende à condição.
+    solution: |
+      ```java
+      // Agenda.java
+      import java.util.List;
+
+      public class Agenda {
+          public static void main(String[] args) {
+              List<Periodo> reservas = List.of(new Periodo(8, 10), new Periodo(14, 16));
+              Periodo pedido = new Periodo(9, 11);
+
+              System.out.println(livre(reservas, new Periodo(10, 12)));
+              System.out.println(livre(reservas, pedido));
+              System.out.println(pedido.adiado(1));
+          }
+
+          // Pura: só usa os argumentos e não altera nenhum deles.
+          static boolean livre(List<Periodo> reservas, Periodo pedido) {
+              return reservas.stream().noneMatch(pedido::conflitaCom);
+          }
+      }
+
+      record Periodo(int inicio, int fim) {
+          Periodo {
+              if (inicio < 0 || fim > 24 || fim <= inicio) {
+                  throw new IllegalArgumentException("período inválido");
+              }
+          }
+
+          boolean conflitaCom(Periodo outro) {
+              return inicio < outro.fim && outro.inicio < fim;
+          }
+
+          Periodo adiado(int horas) {
+              return new Periodo(inicio + horas, fim + horas);
+          }
+      }
+      ```
+
+      Compile com `javac Agenda.java` e execute com `java Agenda`:
+
+      ```text
+      true
+      false
+      Periodo[inicio=10, fim=12]
+      ```
+
+      O período 10 a 12 é aceito porque a reserva anterior termina às 10, e o fim não conta. Já 9 a 11 divide a
+      hora 9 com a primeira reserva. `adiado` passa pelo construtor, e assim um adiamento para além das 24 horas
+      também é recusado: a regra vale para todo período que existir.

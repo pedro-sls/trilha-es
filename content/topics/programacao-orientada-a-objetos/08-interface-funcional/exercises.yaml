@@ -1,0 +1,201 @@
+quiz:
+  - id: interface-que-aceita-lambda
+    prompt: Qual destas interfaces pode ser o tipo de uma expressão lambda?
+    options:
+      - Uma com dois métodos abstratos
+      - Uma sem nenhum método
+      - Uma só com métodos `default`
+      - Uma com um método abstrato e um `default`
+    answerIndex: 3
+    explanation: >-
+      A lambda fornece o corpo do único método abstrato, e os métodos `default` já têm corpo e não contam.
+      Com dois abstratos, o compilador não saberia qual a lambda implementa. Sem nenhum abstrato, não há o
+      que implementar.
+  - id: resultado-do-fluxo
+    prompt: >-
+      Com `List<Integer> n = List.of(1, 2, 3, 4)`, qual é o resultado de
+      `n.stream().map(x -> x * x).filter(x -> x > 4).toList()`?
+    options: ["[3, 4]", "[9, 16]", "[4, 9, 16]", "[5, 6, 7, 8]"]
+    answerIndex: 1
+    explanation: >-
+      O `map` vem primeiro e produz 1, 4, 9 e 16. O filtro examina esses valores e mantém os maiores que 4.
+      Responder `[3, 4]` aplica o filtro, mas devolve os números originais, como se `map` não tivesse
+      trocado os elementos. O 4 fica fora porque não é maior que 4.
+  - id: fluxo-sem-terminal
+    prompt: >-
+      O que mostra `lista.stream().filter(x -> { System.out.println(x); return true; });`, com três
+      elementos na lista?
+    options:
+      - Nada, pois falta uma operação terminal
+      - Os três elementos, um por linha
+      - Só o primeiro elemento, pois o fluxo é preguiçoso
+      - Uma mensagem de erro durante a execução
+    answerIndex: 0
+    explanation: >-
+      Operações intermediárias só são executadas quando uma terminal pede resultados. Sem ela, a lambda
+      nunca é chamada. O código compila e não falha, por isso o engano costuma demorar a ser percebido.
+  - id: variavel-capturada
+    prompt: >-
+      Por que `int soma = 0; lista.forEach(x -> soma += x);` não compila, sendo `lista` uma
+      `List<Integer>`?
+    options:
+      - "`forEach` não aceita lambdas que fazem contas"
+      - "`soma` deveria ser declarada como `Integer`"
+      - A lambda só usa variáveis locais que não mudam de valor
+      - Uma lambda não enxerga variáveis declaradas fora dela
+    answerIndex: 2
+    explanation: >-
+      Variáveis locais capturadas precisam ser efetivamente finais, e `soma +=` atribui um novo valor. Ler a
+      variável seria permitido, portanto a lambda enxerga o que está fora. Trocar por `Integer` não ajuda. A
+      solução é `lista.stream().mapToInt(x -> x).sum()`.
+  - id: valor-inicial-do-reduce
+    prompt: >-
+      Qual é o valor de `List.of(2, 5).stream().reduce(0, (a, b) -> a * b)`?
+    options: ["10", "7", "Um `Optional` vazio", "0"]
+    answerIndex: 3
+    explanation: >-
+      O cálculo começa em 0 × 2, que é 0, e segue com 0 × 5. Para um produto, o valor inicial neutro é 1, e o
+      resultado seria 10. Com valor inicial informado, `reduce` devolve o valor direto, sem `Optional`.
+code:
+  - id: composicao-de-filtros
+    title: Funções que recebem e devolvem funções
+    prompt: >-
+      Em Java, estas funções usariam `Predicate` e `Function`; em Python, funções já são valores. Escreva
+      três funções. `todas(condicoes)` recebe uma lista de condições e devolve uma nova função, que recebe
+      um valor e devolve `True` só se todas valerem para ele. Com a lista de condições vazia, todo valor é
+      aceito. `selecionar(itens, condicao)` devolve a lista dos itens aceitos, sem alterar a original.
+      `resumir(itens, condicao, transformar)` devolve a soma dos valores transformados dos itens aceitos. Exemplo: com `pequeno_e_par = todas([lambda n: n < 10, lambda n: n % 2 == 0])`,
+      `selecionar([4, 7, 12], pequeno_e_par)` devolve `[4]`.
+    starterCode: |
+      def todas(condicoes):
+          return condicoes[0]
+
+
+      def selecionar(itens, condicao):
+          return itens
+
+
+      def resumir(itens, condicao, transformar):
+          return sum(itens)
+    hints:
+      - "`todas` precisa definir uma função interna e devolvê-la sem parênteses, pois quem recebe é que vai chamá-la."
+      - A função interna percorre `condicoes` e devolve `False` na primeira que não valer.
+      - Em `resumir`, reaproveite `selecionar` e aplique `transformar` a cada item antes de somar.
+    solution: |
+      def todas(condicoes):
+          def combinada(valor):
+              for condicao in condicoes:
+                  if not condicao(valor):
+                      return False
+              return True
+          return combinada
+
+
+      def selecionar(itens, condicao):
+          return [item for item in itens if condicao(item)]
+
+
+      def resumir(itens, condicao, transformar):
+          return sum(transformar(item) for item in selecionar(itens, condicao))
+    solutionExplanation: >-
+      `combinada` continua usando `condicoes` mesmo depois de `todas` terminar, como uma lambda de Java que
+      captura uma variável. Com a lista de condições vazia, nenhuma falha, e a resposta é `True`.
+      `resumir` é a sequência `filter`, `map` e `sum` de um fluxo.
+    tests:
+      - kind: assertion
+        name: combina condições
+        code: |
+          f = todas([lambda n: n < 10, lambda n: n % 2 == 0])
+          assert f(4) is True, "4 atende às duas condições"
+          assert f(12) is False, "12 não é menor que 10"
+          assert f(7) is False, "7 não é par"
+      - kind: assertion
+        name: sem condições aceita tudo
+        code: |
+          assert todas([])(99) is True, "sem condições, nada é recusado"
+      - kind: assertion
+        name: seleciona sem alterar a lista
+        code: |
+          numeros = [4, 7, 12]
+          assert selecionar(numeros, lambda n: n > 5) == [7, 12], "deveria manter 7 e 12"
+          assert numeros == [4, 7, 12], "a lista original não pode mudar"
+      - kind: assertion
+        name: resume valores transformados
+        code: |
+          vendas = [("Sul", 300), ("Norte", 150), ("Sul", 500)]
+          total = resumir(vendas, lambda v: v[0] == "Sul", lambda v: v[1])
+          assert total == 800, "o total do Sul deveria ser 800"
+practice:
+  - id: fluxo-de-livros
+    title: Consultas com fluxos em Java
+    prompt: |
+      Considere `record Livro(String titulo, String area, int paginas) {}` e esta lista:
+
+      | Título    | Área    | Páginas |
+      | --------- | ------- | ------- |
+      | Redes     | TI      | 420     |
+      | Grafos    | Exatas  | 180     |
+      | Java      | TI      | 600     |
+      | Cálculo   | Exatas  | 510     |
+
+      Escreva em Java, usando fluxos e nenhum `for`:
+
+      1. Os títulos dos livros com mais de 400 páginas, em ordem alfabética.
+      2. A média de páginas dos livros de TI, ou 0 se não houver nenhum.
+      3. Um mapa da área para a quantidade de livros, com as áreas em ordem.
+
+      A saída esperada é `[Cálculo, Java, Redes]`, `510.0` e `{Exatas=2, TI=2}`.
+    hints:
+      - No item 1, a ordem das etapas é filtrar, transformar em título, ordenar e juntar em lista.
+      - No item 2, `mapToInt(...).average()` devolve um opcional; `orElse(0)` dá o valor para o caso vazio.
+      - No item 3, `Collectors.groupingBy` aceita a chave, o tipo de mapa e `Collectors.counting()`.
+    solution: |
+      ```java
+      // Acervo.java
+      import java.util.List;
+      import java.util.Map;
+      import java.util.TreeMap;
+      import java.util.stream.Collectors;
+
+      public class Acervo {
+          public static void main(String[] args) {
+              List<Livro> livros = List.of(
+                      new Livro("Redes", "TI", 420),
+                      new Livro("Grafos", "Exatas", 180),
+                      new Livro("Java", "TI", 600),
+                      new Livro("Cálculo", "Exatas", 510));
+
+              List<String> longos = livros.stream()
+                      .filter(livro -> livro.paginas() > 400)
+                      .map(Livro::titulo)
+                      .sorted()
+                      .toList();
+              System.out.println(longos);
+
+              // average devolve um opcional, porque não existe média de zero elementos.
+              double media = livros.stream()
+                      .filter(livro -> livro.area().equals("TI"))
+                      .mapToInt(Livro::paginas)
+                      .average()
+                      .orElse(0);
+              System.out.println(media);
+
+              Map<String, Long> porArea = livros.stream()
+                      .collect(Collectors.groupingBy(Livro::area, TreeMap::new, Collectors.counting()));
+              System.out.println(porArea);
+          }
+      }
+
+      record Livro(String titulo, String area, int paginas) {}
+      ```
+
+      Compile com `javac Acervo.java` e execute com `java Acervo`:
+
+      ```text
+      [Cálculo, Java, Redes]
+      510.0
+      {Exatas=2, TI=2}
+      ```
+
+      A média é (420 + 600) ÷ 2 = 510. `counting()` produz `Long`, por isso o mapa é
+      `Map<String, Long>`. Comparar a área com `==` poderia falhar: textos se comparam com `equals`.

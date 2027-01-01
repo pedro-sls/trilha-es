@@ -1,0 +1,271 @@
+quiz:
+  - id: tipo-de-ligacao
+    prompt: >-
+      Um questionário cria as próprias perguntas, e elas são apagadas junto com ele. Nenhuma pergunta é
+      usada em outro questionário. Que relacionamento descreve melhor a situação?
+    options: ["Agregação", "Dependência", "Composição", "Herança"]
+    answerIndex: 2
+    explanation: >-
+      As perguntas são partes que só existem dentro do todo, o que caracteriza composição. Seria
+      agregação se elas viessem de um banco de perguntas compartilhado e continuassem existindo sem o
+      questionário.
+  - id: multiplicidade-no-codigo
+    prompt: >-
+      No diagrama, cada `Voo` tem `0..1` portão de embarque, e o voo conhece o portão. Como isso
+      costuma aparecer na classe `Voo`?
+    options:
+      - Um atributo do tipo `Portao`, que pode valer `null`
+      - Uma lista de `Portao` com no mínimo um elemento
+      - Dois atributos do tipo `Portao`, um para cada limite
+      - Um atributo do tipo `Voo` na classe `Portao`, e nada em `Voo`
+    answerIndex: 0
+    explanation: >-
+      `0..1` quer dizer nenhum ou um, então basta uma referência, que fica sem objeto enquanto o portão
+      não for definido. O código que a usa precisa tratar esse caso. Uma lista seria para `*` ou `1..*`,
+      e um atributo só em `Portao` inverteria a navegabilidade.
+  - id: lista-exposta
+    prompt: >-
+      A classe `Turma` tem `private final List<Aluno> alunos`, e `getAlunos()` contém só
+      `return alunos;`. Outra classe executa `turma.getAlunos().clear()`. O que acontece?
+    options:
+      - Não compila, pois a lista é privada
+      - Não compila, pois a lista é `final`
+      - A cópia é esvaziada e a turma fica igual
+      - A turma fica sem alunos
+    answerIndex: 3
+    explanation: >-
+      O método devolve a referência para a própria lista, e não uma cópia. `private` limita o acesso à
+      variável, e `final` impede trocar a lista por outra, mas nenhum dos dois impede alterar o objeto.
+      Devolver `List.copyOf(alunos)` resolve.
+  - id: preco-congelado
+    prompt: >-
+      Notas de compra antigas precisam mostrar o preço pago no dia, mas o preço do produto muda com o
+      tempo. O que a classe `ItemDaNota` deve guardar?
+    options:
+      - Só a referência ao produto, para evitar dados repetidos
+      - A referência ao produto e o preço copiado no momento da compra
+      - Só o nome do produto, e consultar o preço quando precisar
+      - A referência ao produto e uma lista com todos os itens da loja
+    answerIndex: 1
+    explanation: >-
+      O preço pago é um fato da compra, e não do produto atual, por isso precisa ser copiado. A
+      referência continua útil para chegar aos demais dados. Evitar repetição é uma boa regra, mas aqui
+      os dois preços têm significados diferentes.
+  - id: ligacao-dupla
+    prompt: >-
+      `Aluno` guarda sua `Turma`, e `Turma` guarda sua lista de alunos. Qual é a melhor forma de matricular
+      um aluno?
+    options:
+      - Chamar um método que atualize os dois lados de uma vez
+      - Atualizar a turma e deixar o aluno para quando for consultado
+      - Tornar os dois atributos públicos para facilitar a atualização
+      - Atualizar o aluno, pois a lista da turma muda sozinha
+    answerIndex: 0
+    explanation: >-
+      São duas referências independentes, e Java não mantém uma de acordo com a outra. Concentrar a
+      mudança em um método impede que alguém atualize só um lado. Contar que a lista mude sozinha é o
+      engano que deixa os dados em contradição.
+code:
+  - id: turma-com-vagas
+    title: Turma com vagas
+    prompt: >-
+      Em Java, `Turma` teria uma `List<Aluno>` e `Aluno` teria um atributo do tipo `Turma`; em Python, os
+      atributos guardam as mesmas referências. Complete `matricular(aluno)`, que liga os dois lados e
+      devolve `True`. Se a turma estiver cheia ou se o aluno já estiver nela, nada muda e o resultado é
+      `False`. Se o aluno estava em outra turma e há vaga na nova, ele deve sair da antiga. Exemplo: em
+      uma turma com 1 vaga, matricular Ana devolve `True` e depois matricular Rui devolve `False`.
+    starterCode: |
+      class Aluno:
+          def __init__(self, nome):
+              self.nome = nome
+              self.turma = None
+
+
+      class Turma:
+          def __init__(self, vagas):
+              self.vagas = vagas
+              self.alunos = []
+
+          def matricular(self, aluno):
+              self.alunos.append(aluno)
+              return True
+    hints:
+      - Trate primeiro os casos em que nada muda, devolvendo `False` logo no início.
+      - "Quando `aluno.turma` não é `None`, existe uma turma antiga: retire o aluno da lista dela com `remove`."
+      - Depois de acrescentar o aluno à lista, falta gravar a turma atual, `self`, no aluno.
+    solution: |
+      class Aluno:
+          def __init__(self, nome):
+              self.nome = nome
+              self.turma = None
+
+
+      class Turma:
+          def __init__(self, vagas):
+              self.vagas = vagas
+              self.alunos = []
+
+          def matricular(self, aluno):
+              if aluno in self.alunos or len(self.alunos) >= self.vagas:
+                  return False
+              if aluno.turma is not None:
+                  aluno.turma.alunos.remove(aluno)
+              self.alunos.append(aluno)
+              aluno.turma = self
+              return True
+    solutionExplanation: >-
+      As conferências vêm antes de qualquer alteração: se o aluno saísse da turma antiga antes de se
+      saber que a nova está cheia, ficaria sem turma. As duas referências são atualizadas no mesmo
+      método, e assim nunca discordam.
+    tests:
+      - kind: assertion
+        name: liga os dois lados
+        code: |
+          t = Turma(2)
+          ana = Aluno("Ana")
+          assert t.matricular(ana) is True, "havia vaga, deveria devolver True"
+          assert t.alunos == [ana], "a turma deveria ter a Ana"
+          assert ana.turma is t, "a Ana deveria conhecer a turma"
+      - kind: assertion
+        name: turma cheia
+        code: |
+          t = Turma(1)
+          t.matricular(Aluno("Ana"))
+          rui = Aluno("Rui")
+          assert t.matricular(rui) is False, "a turma está cheia"
+          assert len(t.alunos) == 1 and rui.turma is None, "nada deveria mudar"
+      - kind: assertion
+        name: matrícula repetida
+        code: |
+          t = Turma(3)
+          ana = Aluno("Ana")
+          t.matricular(ana)
+          assert t.matricular(ana) is False, "a Ana já estava na turma"
+          assert len(t.alunos) == 1, "a Ana não pode aparecer duas vezes"
+      - kind: assertion
+        name: troca de turma
+        code: |
+          a, b = Turma(2), Turma(2)
+          ana = Aluno("Ana")
+          a.matricular(ana)
+          b.matricular(ana)
+          assert a.alunos == [] and b.alunos == [ana], "a Ana deveria sair da turma antiga"
+          assert ana.turma is b, "a turma da Ana deveria ser a nova"
+      - kind: assertion
+        name: troca para turma cheia
+        code: |
+          a, b = Turma(1), Turma(1)
+          ana, rui = Aluno("Ana"), Aluno("Rui")
+          a.matricular(ana)
+          b.matricular(rui)
+          assert b.matricular(ana) is False, "a turma nova está cheia"
+          assert a.alunos == [ana] and ana.turma is a, "a Ana deveria continuar na turma antiga"
+practice:
+  - id: lista-de-reproducao
+    title: Do diagrama ao código Java
+    prompt: |
+      Implemente em Java este modelo:
+
+      ```text
+      Playlist  * <>-- *  Musica   (agregação)
+
+      Playlist                         Musica
+      - nome: String                   - titulo: String
+      + adicionar(musica: Musica)      - segundos: int
+      + duracao(): int                 + getSegundos(): int
+      + getMusicas(): List
+      ```
+
+      - `duracao` devolve a soma dos segundos das músicas.
+      - `getMusicas` não pode permitir que outra classe altere a lista da playlist.
+      - No `main`, crie as músicas `Aurora` (200 s) e `Maré` (180 s). Ponha as duas na playlist `Estudo` e
+        só `Maré` na playlist `Praia`. Mostre a duração de cada playlist: `380` e `180`.
+
+      Explique por que a relação é uma agregação, e não uma composição.
+    hints:
+      - A multiplicidade `*` do lado de `Musica` pede uma lista como atributo de `Playlist`.
+      - As músicas devem ser criadas no `main` e passadas prontas para `adicionar`.
+      - Para proteger a lista, devolva `List.copyOf(musicas)`.
+    solution: |
+      ```java
+      // Tocador.java
+      import java.util.ArrayList;
+      import java.util.List;
+
+      public class Tocador {
+          public static void main(String[] args) {
+              // As músicas nascem fora das playlists e podem estar em várias.
+              Musica aurora = new Musica("Aurora", 200);
+              Musica mare = new Musica("Maré", 180);
+
+              Playlist estudo = new Playlist("Estudo");
+              estudo.adicionar(aurora);
+              estudo.adicionar(mare);
+
+              Playlist praia = new Playlist("Praia");
+              praia.adicionar(mare);
+
+              System.out.println(estudo.duracao());
+              System.out.println(praia.duracao());
+          }
+      }
+
+      class Musica {
+          private final String titulo;
+          private final int segundos;
+
+          Musica(String titulo, int segundos) {
+              this.titulo = titulo;
+              this.segundos = segundos;
+          }
+
+          String getTitulo() {
+              return titulo;
+          }
+
+          int getSegundos() {
+              return segundos;
+          }
+      }
+
+      class Playlist {
+          private final String nome;
+          private final List<Musica> musicas = new ArrayList<>();
+
+          Playlist(String nome) {
+              this.nome = nome;
+          }
+
+          String getNome() {
+              return nome;
+          }
+
+          void adicionar(Musica musica) {
+              musicas.add(musica);
+          }
+
+          int duracao() {
+              int soma = 0;
+              for (Musica musica : musicas) {
+                  soma += musica.getSegundos();
+              }
+              return soma;
+          }
+
+          // A cópia recusa alterações, e a lista original fica protegida.
+          List<Musica> getMusicas() {
+              return List.copyOf(musicas);
+          }
+      }
+      ```
+
+      Compile com `javac Tocador.java` e execute com `java Tocador`:
+
+      ```text
+      380
+      180
+      ```
+
+      É agregação porque as músicas têm vida própria: `Maré` está em duas playlists ao mesmo tempo, e
+      apagar uma delas não apaga a música. Em uma composição, a playlist criaria as músicas
+      internamente, e nenhuma outra poderia usá-las.

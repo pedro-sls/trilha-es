@@ -1,0 +1,202 @@
+quiz:
+  - id: escolha-da-colecao
+    prompt: >-
+      Um sistema precisa descobrir rapidamente o nome de um produto a partir do código de barras. Qual
+      coleção é a mais adequada?
+    options:
+      - "`List<Produto>`, percorrida a cada consulta"
+      - "`Map<String, Produto>`, com o código como chave"
+      - "`Set<Produto>`, pois não há produtos repetidos"
+      - "`Deque<Produto>`, com o mais recente na frente"
+    answerIndex: 1
+    explanation: >-
+      A pergunta é "dado este código, qual é o produto?", e associar chave a valor é o papel do mapa. A
+      lista responderia certo, mas percorrendo os elementos um a um. O conjunto só informa se um elemento
+      está presente.
+  - id: equals-sem-hashcode
+    prompt: >-
+      `Cliente` redefine `equals` para comparar o CPF, mas não redefine `hashCode`. Dois objetos com o
+      mesmo CPF são colocados em um `HashSet`. Qual é o resultado mais provável?
+    options:
+      - O conjunto guarda um, pois `equals` devolve `true`
+      - O código não compila sem os dois métodos
+      - A segunda inclusão lança uma exceção
+      - O conjunto guarda os dois, como se fossem diferentes
+    answerIndex: 3
+    explanation: >-
+      O `hashCode` herdado de `Object` costuma ser diferente para cada objeto, e o conjunto procura no
+      grupo errado sem chegar a chamar `equals`. O compilador não exige o par de métodos, e por isso o
+      defeito passa despercebido.
+  - id: remover-da-lista
+    prompt: >-
+      A lista `List<Integer> n` contém `[1, 5, 7]`. Como ela fica depois de `n.remove(1)`?
+    options: ["[1, 7]", "[5, 7]", "[1, 5]", "[1, 5, 7]"]
+    answerIndex: 0
+    explanation: >-
+      Com um `int`, `remove` retira a posição 1, que guarda o valor 5. Quem responde `[5, 7]` supõe que
+      o argumento é o valor a remover. Para isso, use `remove(Integer.valueOf(1))`. Em uma lista como
+      `[5, 1, 7]`, os dois caminhos dão o mesmo resultado, e o engano passa nos testes.
+  - id: valor-ausente-no-mapa
+    prompt: >-
+      O mapa `Map<String, Integer> votos` está vazio. O que acontece em
+      `int total = votos.get("Ana") + 1;`?
+    options:
+      - "`total` recebe 1, pois a contagem começa em 0"
+      - O código não compila, pois a chave não existe
+      - O programa para com `NullPointerException`
+      - "`total` recebe 1, e a chave é criada"
+    answerIndex: 2
+    explanation: >-
+      Para uma chave ausente, `get` devolve `null`, e a conversão de `null` em `int` para fazer a soma
+      falha. O mapa não supõe que o valor inicial seja 0: quem diz isso é você, com
+      `getOrDefault("Ana", 0)`.
+  - id: remocao-no-percurso
+    prompt: >-
+      Qual é a forma correta de retirar de uma `ArrayList<String>` chamada `nomes` todos os textos vazios?
+    options:
+      - "`nomes.removeIf(n -> n.isEmpty())`"
+      - "`for (String n : nomes) if (n.isEmpty()) nomes.remove(n);`"
+      - '`nomes.remove("")`'
+      - '`List.copyOf(nomes).remove("")`'
+    answerIndex: 0
+    explanation: >-
+      `removeIf` percorre e remove com segurança. Remover dentro do `for` altera a lista durante o
+      percurso e costuma causar `ConcurrentModificationException`. `remove("")` retira só a primeira
+      ocorrência, e `List.copyOf` cria uma cópia que nem aceita remoções.
+code:
+  - id: ranking-de-palavras
+    title: Palavras mais usadas
+    prompt: >-
+      Em Java, você contaria com um `Map<String, Integer>`; em Python, com um `dict`. Leia uma linha de
+      texto e mostre cada palavra e a quantidade de vezes que ela aparece, no formato `palavra: 2`, uma
+      por linha. Maiúsculas e minúsculas contam como a mesma palavra, mostrada em minúsculas. Ordene da
+      mais frequente para a menos frequente e, no empate, em ordem alfabética. O texto não tem pontuação
+      nem acentos. Exemplo: para `sol mar Sol`, a saída é `sol: 2` e, na linha seguinte, `mar: 1`.
+    starterCode: |
+      palavras = input().split()
+      contagem = {}
+      for palavra in palavras:
+          contagem[palavra] = 1
+
+      for palavra in contagem:
+          print(f"{palavra}: {contagem[palavra]}")
+    hints:
+      - "Converta o texto com `lower()` antes de separar e some 1 ao valor atual, usando `contagem.get(palavra, 0)`."
+      - A função `sorted` aceita o parâmetro `key`, uma função que diz por qual valor ordenar cada item.
+      - Se a chave for uma tupla, o segundo valor desempata. Para ordenar a quantidade do maior para o menor, use o número com sinal trocado.
+    solution: |
+      palavras = input().lower().split()
+      contagem = {}
+      for palavra in palavras:
+          contagem[palavra] = contagem.get(palavra, 0) + 1
+
+      def criterio(palavra):
+          return (-contagem[palavra], palavra)
+
+      for palavra in sorted(contagem, key=criterio):
+          print(f"{palavra}: {contagem[palavra]}")
+    solutionExplanation: >-
+      O dicionário resolve a contagem em uma passada pelo texto. O mapa não serve para ordenar por valor,
+      então as chaves são ordenadas depois. A tupla compara primeiro a quantidade negativa, o que põe as
+      maiores na frente, e só depois a palavra.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["sol mar Sol"]
+        expectedOutput: |
+          sol: 2
+          mar: 1
+      - kind: output
+        name: empate em ordem alfabética
+        stdin: ["uva pera uva pera banana"]
+        expectedOutput: |
+          pera: 2
+          uva: 2
+          banana: 1
+      - kind: output
+        name: uma palavra
+        stdin: ["Java"]
+        expectedOutput: "java: 1"
+practice:
+  - id: apuracao-de-votos
+    title: Apuração de votos em Java
+    prompt: |
+      Os votos de uma turma chegam como uma lista de registros `Voto`, cada um com a matrícula do eleitor e
+      o nome do candidato:
+
+      | Matrícula | Candidato |
+      | --------- | --------- |
+      | 10        | Bia       |
+      | 11        | Ana       |
+      | 10        | Ana       |
+      | 12        | Bia       |
+
+      Cada matrícula vota uma vez: só vale o primeiro voto. Escreva em Java o método
+      `static Map<String, Integer> apurar(List<Voto> votos)`, que devolve a quantidade de votos válidos de
+      cada candidato, com os nomes em ordem alfabética. No `main`, apure os votos da tabela. A saída
+      esperada é `{Ana=1, Bia=2}`.
+    hints:
+      - São duas necessidades diferentes, lembrar quem já votou e contar por candidato. Cada uma pede uma coleção.
+      - "O método `add` de um `Set` devolve `false` quando o elemento já estava lá."
+      - Para as chaves saírem em ordem, escolha a implementação de `Map` que as mantém ordenadas.
+    solution: |
+      ```java
+      // Eleicao.java
+      import java.util.HashSet;
+      import java.util.List;
+      import java.util.Map;
+      import java.util.Set;
+      import java.util.TreeMap;
+
+      public class Eleicao {
+          public static void main(String[] args) {
+              List<Voto> votos = List.of(
+                      new Voto(10, "Bia"),
+                      new Voto(11, "Ana"),
+                      new Voto(10, "Ana"),
+                      new Voto(12, "Bia"));
+              System.out.println(apurar(votos));
+          }
+
+          static Map<String, Integer> apurar(List<Voto> votos) {
+              Set<Integer> jaVotaram = new HashSet<>();
+              Map<String, Integer> total = new TreeMap<>();
+              for (Voto voto : votos) {
+                  // add devolve false se a matrícula já estava no conjunto.
+                  if (jaVotaram.add(voto.getMatricula())) {
+                      String candidato = voto.getCandidato();
+                      total.put(candidato, total.getOrDefault(candidato, 0) + 1);
+                  }
+              }
+              return total;
+          }
+      }
+
+      class Voto {
+          private final int matricula;
+          private final String candidato;
+
+          Voto(int matricula, String candidato) {
+              this.matricula = matricula;
+              this.candidato = candidato;
+          }
+
+          int getMatricula() {
+              return matricula;
+          }
+
+          String getCandidato() {
+              return candidato;
+          }
+      }
+      ```
+
+      Compile com `javac Eleicao.java` e execute com `java Eleicao`:
+
+      ```text
+      {Ana=1, Bia=2}
+      ```
+
+      O terceiro voto é ignorado, porque a matrícula 10 já votou em Bia. O `HashSet` guarda `Integer`, que
+      já tem `equals` e `hashCode` corretos, por isso não foi preciso redefini-los. Se o conjunto guardasse
+      objetos `Voto`, seria.

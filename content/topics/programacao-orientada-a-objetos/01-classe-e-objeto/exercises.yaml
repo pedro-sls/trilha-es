@@ -1,0 +1,215 @@
+quiz:
+  - id: objetos-criados
+    prompt: >-
+      Um método executa `Livro a = new Livro("Duna", 2);`, depois `Livro b = a;` e depois
+      `Livro c = new Livro("Duna", 2);`. Quantos objetos `Livro` foram criados?
+    options:
+      - Um, pois os três têm os mesmos dados
+      - Dois, um para cada uso de `new`
+      - Três, um para cada variável
+      - Nenhum, até que um método seja chamado
+    answerIndex: 1
+    explanation: >-
+      Só `new` cria objetos, e ele aparece duas vezes. `b` recebe uma cópia da referência de `a`, sem
+      criar nada. Contar variáveis confunde a referência com o objeto. Ter dados iguais também não faz
+      de dois objetos um só.
+  - id: mudanca-por-outra-referencia
+    prompt: >-
+      As variáveis `x` e `y` guardam referências para o mesmo objeto `Contador`, cujo valor é 5. Depois
+      de `x.somar(); y.somar();`, o que `x.valor()` devolve?
+    options: ["5", "6", "10", "7"]
+    answerIndex: 3
+    explanation: >-
+      As duas chamadas chegam ao mesmo objeto, que passa de 5 para 6 e de 6 para 7. Responder 6 supõe
+      que cada variável tem o seu próprio contador, o que só ocorreria com dois `new`.
+  - id: papel-do-private
+    prompt: >-
+      Na classe `Conta`, o atributo `saldo` é `private`, e existe um método `setSaldo` que grava
+      qualquer valor recebido. O que se pode concluir?
+    options:
+      - O saldo ainda pode ficar inválido, pois o método aceita tudo
+      - O saldo está protegido, pois o atributo é privado
+      - O programa não compila, pois atributo privado não tem `set`
+      - Só a classe `Conta` consegue chamar `setSaldo`
+    answerIndex: 0
+    explanation: >-
+      `private` obriga os outros a passar pelos métodos, mas a proteção depende do que os métodos
+      conferem. Um `set` sem conferência deixa qualquer valor entrar. Marcar o atributo como privado é
+      só a metade do encapsulamento.
+  - id: construtor-sem-this
+    prompt: >-
+      Em `class Aluno`, o atributo é `private String nome;` e o construtor é
+      `Aluno(String nome) { nome = nome; }`. O que `getNome()` devolve depois de `new Aluno("Bia")`?
+    options:
+      - O texto `Bia`
+      - Um texto vazio
+      - A referência `null`
+      - Nada, pois o código não compila
+    answerIndex: 2
+    explanation: >-
+      Dentro do construtor, `nome` é o parâmetro, que recebe o próprio valor. O atributo nunca é
+      alterado e continua com o valor inicial das referências, `null`. O compilador aceita o código,
+      por isso o erro só aparece na execução. O certo é `this.nome = nome`.
+  - id: membro-static
+    prompt: >-
+      A classe `Senha` tem `private static int proxima = 1;` e o construtor faz
+      `this.numero = proxima; proxima++;`, em que `numero` é um atributo comum. Quais números têm as
+      três primeiras senhas criadas?
+    options: ["1, 1, 1", "1, 2, 3", "3, 3, 3", "2, 3, 4"]
+    answerIndex: 1
+    explanation: >-
+      `proxima` existe uma vez só, na classe, e cada construtor continua de onde o anterior parou. Já
+      `numero` é de cada objeto. Se `proxima` não fosse `static`, cada objeto teria o seu, começando em
+      1, e o resultado seria 1, 1, 1.
+code:
+  - id: garrafa-de-agua
+    title: Garrafa de água
+    prompt: >-
+      Em Python, `__init__` faz o papel do construtor de Java e `self` faz o papel de `this`. Complete a
+      classe `Garrafa`. Ela é criada com a capacidade em ml e começa vazia. `encher(ml)` acrescenta
+      água, sem passar da capacidade: o excesso é perdido. `beber(ml)` retira no máximo o que houver e
+      devolve quanto foi bebido. `volume()` devolve a quantidade atual. Exemplo: em uma garrafa de 500,
+      depois de `encher(300)`, a chamada `beber(400)` devolve 300 e o volume passa a ser 0.
+    starterCode: |
+      class Garrafa:
+          def __init__(self, capacidade):
+              self._capacidade = capacidade
+              self._volume = 0
+
+          def volume(self):
+              return self._volume
+
+          def encher(self, ml):
+              self._volume += ml
+
+          def beber(self, ml):
+              self._volume -= ml
+              return ml
+    hints:
+      - A invariante é que o volume fica sempre entre 0 e a capacidade. Quais métodos podem quebrá-la?
+      - A função `min` devolve o menor de dois valores. Ela serve para limitar o volume e a quantidade bebida.
+      - Em `beber`, calcule primeiro quanto será bebido, guarde em uma variável, desconte e devolva essa variável.
+    solution: |
+      class Garrafa:
+          def __init__(self, capacidade):
+              self._capacidade = capacidade
+              self._volume = 0
+
+          def volume(self):
+              return self._volume
+
+          def encher(self, ml):
+              self._volume = min(self._volume + ml, self._capacidade)
+
+          def beber(self, ml):
+              bebido = min(ml, self._volume)
+              self._volume -= bebido
+              return bebido
+    solutionExplanation: >-
+      Cada método que altera o volume garante a invariante antes de terminar, e quem usa a garrafa não
+      precisa conferir nada. Em `beber`, o valor devolvido precisa ser calculado antes do desconto, pois
+      depois dele `self._volume` já mudou.
+    tests:
+      - kind: assertion
+        name: encher e beber dentro do limite
+        code: |
+          g = Garrafa(500)
+          g.encher(300)
+          assert g.beber(100) == 100, "beber(100) deveria devolver 100"
+          assert g.volume() == 200, "deveriam restar 200 ml"
+      - kind: assertion
+        name: não passa da capacidade
+        code: |
+          g = Garrafa(500)
+          g.encher(300)
+          g.encher(300)
+          assert g.volume() == 500, "o volume não pode passar da capacidade"
+      - kind: assertion
+        name: não bebe mais do que há
+        code: |
+          g = Garrafa(500)
+          g.encher(300)
+          assert g.beber(400) == 300, "só havia 300 ml para beber"
+          assert g.volume() == 0, "a garrafa deveria ficar vazia"
+      - kind: assertion
+        name: objetos independentes
+        code: |
+          a = Garrafa(500)
+          b = Garrafa(1000)
+          a.encher(200)
+          assert b.volume() == 0, "encher uma garrafa não pode mudar a outra"
+practice:
+  - id: cartao-de-transporte
+    title: Cartão de transporte em Java
+    prompt: |
+      Escreva em Java a classe `Cartao`, que guarda um saldo em centavos (`int`). Usar centavos evita os
+      arredondamentos do tipo `double`.
+
+      - O cartão começa com saldo 0. A tarifa é uma constante da classe: 450 centavos.
+      - `recarregar(int centavos)` soma ao saldo. Valores menores ou iguais a zero são recusados com
+        `throw new IllegalArgumentException("valor inválido")`.
+      - `passar()` desconta a tarifa e devolve `true`. Sem saldo suficiente, não desconta nada e devolve
+        `false`.
+      - `getSaldo()` devolve o saldo.
+
+      Escreva também um `main` que recarregue 1000 centavos, passe o cartão três vezes mostrando cada
+      resultado e, no fim, mostre o saldo. A saída esperada é `true`, `true`, `false` e `100`, uma por
+      linha.
+    hints:
+      - "A tarifa é igual para todos os cartões e não muda: que palavras marcam um membro da classe e um valor que não recebe nova atribuição?"
+      - Em `passar`, confira o saldo antes de descontar e devolva `false` logo que ele for insuficiente.
+      - Coloque o `main` em uma classe pública `Catraca`, no arquivo `Catraca.java`, e a classe `Cartao`, sem `public`, no mesmo arquivo.
+    solution: |
+      ```java
+      // Catraca.java
+      public class Catraca {
+          public static void main(String[] args) {
+              Cartao cartao = new Cartao();
+              cartao.recarregar(1000);
+              System.out.println(cartao.passar());
+              System.out.println(cartao.passar());
+              System.out.println(cartao.passar());
+              System.out.println(cartao.getSaldo());
+          }
+      }
+
+      class Cartao {
+          // static: uma tarifa para todos os cartões; final: não muda.
+          private static final int TARIFA = 450;
+
+          // Atributo int começa em 0, então não é preciso escrever um construtor.
+          private int saldo;
+
+          void recarregar(int centavos) {
+              if (centavos <= 0) {
+                  throw new IllegalArgumentException("valor inválido");
+              }
+              saldo += centavos;
+          }
+
+          boolean passar() {
+              if (saldo < TARIFA) {
+                  return false;
+              }
+              saldo -= TARIFA;
+              return true;
+          }
+
+          int getSaldo() {
+              return saldo;
+          }
+      }
+      ```
+
+      Compile com `javac Catraca.java` e execute com `java Catraca`. A saída é:
+
+      ```text
+      true
+      true
+      false
+      100
+      ```
+
+      O saldo vai de 1000 para 550 e depois para 100. Na terceira passagem, 100 é menor que 450, e o
+      método termina sem alterar nada. Não há `setSaldo`: o saldo só muda por recarga ou por passagem, e
+      por isso nunca fica negativo.

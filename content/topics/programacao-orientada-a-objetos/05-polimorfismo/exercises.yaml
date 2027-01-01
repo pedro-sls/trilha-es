@@ -1,0 +1,273 @@
+quiz:
+  - id: metodo-executado
+    prompt: >-
+      `Gato` e `Cachorro` estendem `Animal` e redefinem `som()`. `Animal` tem o método `apresentar()`, não
+      redefinido, que chama `som()`. O que executa em `Animal a = new Gato(); a.apresentar();`?
+    options:
+      - "`apresentar` de `Animal`, que chama `som` de `Gato`"
+      - "`apresentar` de `Animal`, que chama `som` de `Animal`"
+      - Nada, pois `Gato` não tem o método `apresentar`
+      - Os métodos `som` de `Animal` e de `Gato`, nessa ordem
+    answerIndex: 0
+    explanation: >-
+      `apresentar` é herdado, e a chamada a `som()` dentro dele escolhe a versão pelo objeto, que é um
+      `Gato`. Supor que a superclasse só enxerga os próprios métodos é o engano mais comum. A versão de
+      `Animal` só executaria se `Gato` a chamasse com `super.som()`.
+  - id: tipo-que-limita
+    prompt: >-
+      `Expressa` implementa `Entrega` e tem um método `rastrear()`, ausente da interface. Com
+      `Entrega e = new Expressa();`, o que ocorre em `e.rastrear()`?
+    options:
+      - Executa, pois o objeto é da classe `Expressa`
+      - Lança `ClassCastException` durante a execução
+      - Não compila, pois `Entrega` não declara `rastrear`
+      - Compila, mas a chamada é ignorada
+    answerIndex: 2
+    explanation: >-
+      O tipo da variável decide o que pode ser chamado, e isso é conferido na compilação. O tipo do objeto
+      só decide qual versão executa, entre as chamadas permitidas. `ClassCastException` viria de uma
+      conversão explícita malsucedida, que não existe aqui.
+  - id: redefinir-ou-sobrecarregar
+    prompt: >-
+      A superclasse tem `void salvar(String nome)`, e a subclasse declara `void salvar(int codigo)`. O que
+      a subclasse passa a ter?
+    options:
+      - Só o método com `int`, que redefine o anterior
+      - Só o método com `String`, pois o outro é ignorado
+      - Um erro de compilação, pois os nomes são iguais
+      - Os dois métodos, que formam uma sobrecarga
+    answerIndex: 3
+    explanation: >-
+      Com parâmetros diferentes, não há redefinição: o método herdado continua disponível, e o novo se soma
+      a ele. O compilador escolhe entre os dois pelo tipo do argumento. Anotar com `@Override` revelaria o
+      engano de quem queria redefinir.
+  - id: escolha-da-sobrecarga
+    prompt: >-
+      Existem `mostrar(Object o)`, que devolve `A`, e `mostrar(Integer n)`, que devolve `B`. O que devolve
+      `mostrar(x)`, com `Object x = Integer.valueOf(7);`?
+    options:
+      - "`B`, pois o objeto é um `Integer`"
+      - "`A`, pois `x` foi declarada como `Object`"
+      - Não compila, pois a chamada é ambígua
+      - "`B`, pois a versão mais específica sempre vence"
+    answerIndex: 1
+    explanation: >-
+      A sobrecarga é resolvida na compilação, com o tipo declarado de `x`. Para `Object`, só a primeira
+      versão serve. A mais específica venceria se o argumento tivesse o tipo declarado `Integer`. Escolher
+      pelo objeto é o que ocorre na redefinição.
+  - id: quando-usar
+    prompt: Em qual situação o polimorfismo traz mais benefício?
+    options:
+      - Conferir se um número digitado é positivo
+      - Calcular a média de uma lista de notas
+      - Tratar tipos de contrato que mudam preço, prazo e texto
+      - Decidir se a pessoa tem idade para se cadastrar
+    answerIndex: 2
+    explanation: >-
+      Ali a mesma distinção por tipo se repete em três comportamentos, e novos contratos podem surgir. Com
+      uma classe por tipo, cada mudança fica em um lugar. Nos outros casos há uma decisão ou um cálculo
+      isolado, e criar classes só aumentaria o código.
+code:
+  - id: descontos-do-carrinho
+    title: Descontos do carrinho
+    prompt: >-
+      Em Java, os descontos teriam uma interface em comum; em Python, basta que todos tenham o método
+      `aplicar(total)`, que devolve o novo total. Escreva as classes `Percentual(por_cento)`,
+      `ValorFixo(centavos)` e `AcimaDe(minimo, desconto)`. `ValorFixo` nunca deixa o total abaixo de 0.
+      `AcimaDe` aplica outro desconto somente se o total for maior ou igual ao mínimo. Depois, reescreva
+      `total_final` sem nenhum `if`, aplicando os descontos em ordem. Os valores são inteiros, em
+      centavos; no percentual, use `//` para calcular o desconto. Exemplo: 10000 com `Percentual(10)` e
+      depois `ValorFixo(500)` resulta em 8500.
+    starterCode: |
+      class Percentual:
+          def __init__(self, por_cento):
+              self.por_cento = por_cento
+
+
+      class ValorFixo:
+          def __init__(self, centavos):
+              self.centavos = centavos
+
+
+      class AcimaDe:
+          def __init__(self, minimo, desconto):
+              self.minimo = minimo
+              self.desconto = desconto
+
+
+      def total_final(total, descontos):
+          for desconto in descontos:
+              if isinstance(desconto, Percentual):
+                  total -= total * desconto.por_cento // 100
+          return total
+    hints:
+      - Leve para o método `aplicar` de cada classe a conta que depende daquele desconto.
+      - "`max(0, valor)` impede que o resultado fique negativo."
+      - "Em `AcimaDe`, quando a condição vale, peça ao outro desconto: `self.desconto.aplicar(total)`."
+    solution: |
+      class Percentual:
+          def __init__(self, por_cento):
+              self.por_cento = por_cento
+
+          def aplicar(self, total):
+              return total - total * self.por_cento // 100
+
+
+      class ValorFixo:
+          def __init__(self, centavos):
+              self.centavos = centavos
+
+          def aplicar(self, total):
+              return max(0, total - self.centavos)
+
+
+      class AcimaDe:
+          def __init__(self, minimo, desconto):
+              self.minimo = minimo
+              self.desconto = desconto
+
+          def aplicar(self, total):
+              if total >= self.minimo:
+                  return self.desconto.aplicar(total)
+              return total
+
+
+      def total_final(total, descontos):
+          for desconto in descontos:
+              total = desconto.aplicar(total)
+          return total
+    solutionExplanation: >-
+      `total_final` não conhece nenhuma classe de desconto, e por isso aceita as que ainda serão criadas.
+      `AcimaDe` também não sabe qual desconto carrega: ela só acrescenta uma condição e delega o cálculo. O
+      `if` que sobrou é uma regra daquele desconto, e não uma decisão por tipo.
+    tests:
+      - kind: assertion
+        name: percentual e valor fixo em ordem
+        code: |
+          assert total_final(10000, [Percentual(10), ValorFixo(500)]) == 8500, "o resultado deveria ser 8500"
+          assert total_final(10000, [ValorFixo(500), Percentual(10)]) == 8550, "a ordem dos descontos importa"
+      - kind: assertion
+        name: valor fixo não deixa negativo
+        code: |
+          assert total_final(300, [ValorFixo(500)]) == 0, "o total não pode ficar abaixo de 0"
+      - kind: assertion
+        name: desconto com mínimo
+        code: |
+          d = AcimaDe(5000, Percentual(20))
+          assert total_final(5000, [d]) == 4000, "5000 atinge o mínimo"
+          assert total_final(4999, [d]) == 4999, "4999 não atinge o mínimo"
+      - kind: assertion
+        name: aceita um desconto novo
+        code: |
+          class Metade:
+              def aplicar(self, total):
+                  return total // 2
+          assert total_final(1000, [Metade()]) == 500, "total_final deveria aceitar qualquer desconto"
+      - kind: assertion
+        name: sem descontos
+        code: |
+          assert total_final(1234, []) == 1234, "sem descontos, o total não muda"
+practice:
+  - id: figuras-planas
+    title: Figuras em Java
+    prompt: |
+      Um programa de plantas baixas trabalha com figuras. Escreva em Java:
+
+      1. A classe abstrata `Figura`, com os métodos abstratos `double area()` e `String nome()` e um
+         `toString` que devolva, por exemplo, `Retângulo de área 12.0`.
+      2. As subclasses `Retangulo` (base e altura) e `TrianguloRetangulo` (dois catetos).
+      3. Um método `static Figura maior(List<Figura> figuras)`, que devolve a figura de maior área da
+         lista, sem usar `instanceof` nem perguntar o tipo. Considere que a lista não é vazia.
+
+      No `main`, use um retângulo 4 × 3 e um triângulo de catetos 5 e 6 e mostre a maior figura. A saída
+      esperada é `Triângulo de área 15.0`.
+
+      Por fim, explique o que precisa mudar em `maior` para aceitar círculos.
+    hints:
+      - A área do triângulo retângulo é o produto dos catetos dividido por 2.
+      - O `toString` da superclasse pode chamar `nome()` e `area()`, mesmo que elas só tenham corpo nas subclasses.
+      - Em `maior`, comece com `figuras.get(0)` e troque sempre que encontrar uma área maior.
+    solution: |
+      ```java
+      // Planta.java
+      import java.util.List;
+
+      public class Planta {
+          public static void main(String[] args) {
+              List<Figura> figuras = List.of(new Retangulo(4, 3), new TrianguloRetangulo(5, 6));
+              System.out.println(maior(figuras));
+          }
+
+          // Só conhece Figura: a área certa é escolhida pelo objeto.
+          static Figura maior(List<Figura> figuras) {
+              Figura maior = figuras.get(0);
+              for (Figura figura : figuras) {
+                  if (figura.area() > maior.area()) {
+                      maior = figura;
+                  }
+              }
+              return maior;
+          }
+      }
+
+      abstract class Figura {
+          abstract double area();
+
+          abstract String nome();
+
+          @Override
+          public String toString() {
+              return nome() + " de área " + area();
+          }
+      }
+
+      class Retangulo extends Figura {
+          private final double base;
+          private final double altura;
+
+          Retangulo(double base, double altura) {
+              this.base = base;
+              this.altura = altura;
+          }
+
+          @Override
+          double area() {
+              return base * altura;
+          }
+
+          @Override
+          String nome() {
+              return "Retângulo";
+          }
+      }
+
+      class TrianguloRetangulo extends Figura {
+          private final double catetoA;
+          private final double catetoB;
+
+          TrianguloRetangulo(double catetoA, double catetoB) {
+              this.catetoA = catetoA;
+              this.catetoB = catetoB;
+          }
+
+          @Override
+          double area() {
+              return catetoA * catetoB / 2;
+          }
+
+          @Override
+          String nome() {
+              return "Triângulo";
+          }
+      }
+      ```
+
+      Compile com `javac Planta.java` e execute com `java Planta`:
+
+      ```text
+      Triângulo de área 15.0
+      ```
+
+      As áreas são 4 × 3 = 12 e 5 × 6 ÷ 2 = 15. Para aceitar círculos, nada muda em `maior`: basta criar
+      `class Circulo extends Figura`, com `area` devolvendo `Math.PI * raio * raio`. É esse o ganho do
+      polimorfismo: o código que usa as figuras fica pronto antes de todas elas existirem.

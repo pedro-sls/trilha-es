@@ -1,0 +1,276 @@
+quiz:
+  - id: identidade-apos-carregar
+    prompt: >-
+      Um programa salva o objeto `Contato` de id 7 em um arquivo e, em seguida, o carrega em outra variável. O
+      que se pode dizer dos dois objetos?
+    options:
+      - São objetos distintos que representam o mesmo contato
+      - São o mesmo objeto, pois têm o mesmo id
+      - São contatos diferentes, pois houve outro `new`
+      - São o mesmo objeto até o programa ser fechado
+    answerIndex: 0
+    explanation: >-
+      Carregar cria um objeto a partir dos valores gravados, e por isso `==` daria `false`. Quem diz que os dois
+      representam o mesmo contato é o id, que faz parte dos dados. Pensar que é o mesmo objeto confunde a
+      identidade na memória com a identidade no negócio.
+  - id: injecao-de-sql
+    prompt: >-
+      Por que usar `PreparedStatement` com `?` em vez de juntar o texto digitado ao comando SQL?
+    options:
+      - Porque o comando fica mais curto e fácil de ler
+      - Porque o banco recusa comandos com aspas simples
+      - Porque o valor digitado nunca é tratado como comando
+      - Porque dispensa conferir os dados antes de gravar
+    answerIndex: 2
+    explanation: >-
+      O comando e os valores seguem separados, e um texto malicioso continua sendo só um texto. As regras do
+      negócio ainda precisam ser conferidas: o parâmetro impede a injeção, mas aceita, por exemplo, um nome
+      vazio.
+  - id: relacionamento-em-tabelas
+    prompt: >-
+      Um `Pedido` tem uma lista de `Item`. Como isso costuma ser representado em um banco relacional?
+    options:
+      - Uma coluna em `pedido` com a referência de memória da lista
+      - Uma coluna em `item` com o identificador do pedido
+      - Uma tabela para cada pedido, com os seus itens
+      - Uma coluna em `pedido` para cada item possível
+    answerIndex: 1
+    explanation: >-
+      A chave estrangeira fica do lado "muitos": cada linha de item aponta para o seu pedido. Isso inverte o
+      sentido da lista em Java, e por isso causa estranheza. Referências de memória não valem fora da execução,
+      e colunas numeradas limitariam a quantidade.
+  - id: arquivo-ausente
+    prompt: >-
+      Na primeira execução, o arquivo de dados ainda não existe. O que `carregar()` deve fazer?
+    options:
+      - Encerrar o programa com uma mensagem de erro
+      - Devolver `null`, para indicar que não há dados
+      - Capturar toda `IOException` e devolver uma lista vazia
+      - Devolver uma lista vazia só no caso de arquivo ausente
+    answerIndex: 3
+    explanation: >-
+      A ausência é esperada no primeiro uso, e a lista vazia a representa bem. Capturar toda `IOException` faria
+      uma falha real de leitura parecer falta de dados, e o próximo `salvar` apagaria tudo. Com `null`, cada
+      chamada precisaria de uma conferência a mais.
+  - id: vantagem-do-repositorio
+    prompt: >-
+      As regras de cobrança usam a interface `RepositorioDeContas`. Qual benefício vem diretamente disso?
+    options:
+      - As regras podem ser testadas com um repositório em memória
+      - Os dados passam a ser gravados com mais rapidez
+      - O banco de dados deixa de precisar de transações
+      - As classes deixam de precisar de identificadores
+    answerIndex: 0
+    explanation: >-
+      Como as regras só conhecem o contrato, qualquer implementação serve, inclusive uma lista em memória para
+      os testes. A interface organiza as dependências, mas não altera a velocidade da gravação nem substitui o
+      que o banco oferece.
+code:
+  - id: repositorio-em-json
+    title: Repositório em JSON
+    prompt: >-
+      Em Java, `Contato` seria um `record` e o repositório usaria `Files`; em Python, o módulo `json` faz a
+      conversão. Complete `RepositorioDeContatos`, criado com o caminho do arquivo. `salvar(contatos)` grava a
+      lista de objetos `Contato` em JSON. `carregar()` devolve a lista de objetos `Contato`, ou uma lista vazia
+      se o arquivo não existir. `adicionar(nome)` cria um contato com o próximo id, grava e devolve o contato.
+      O próximo id é o maior existente mais 1, ou 1 se não houver contatos. Exemplo: em um repositório novo,
+      `adicionar("Ana").id` é 1 e `adicionar("Rui").id` é 2.
+    starterCode: |
+      import json
+
+
+      class Contato:
+          def __init__(self, id, nome):
+              self.id = id
+              self.nome = nome
+
+
+      class RepositorioDeContatos:
+          def __init__(self, caminho):
+              self._caminho = caminho
+
+          def salvar(self, contatos):
+              with open(self._caminho, "w", encoding="utf-8") as arquivo:
+                  json.dump(contatos, arquivo)
+
+          def carregar(self):
+              with open(self._caminho, encoding="utf-8") as arquivo:
+                  return json.load(arquivo)
+
+          def adicionar(self, nome):
+              return Contato(1, nome)
+    hints:
+      - O módulo `json` não conhece a classe `Contato`. Converta cada objeto em um dicionário com `id` e `nome` antes de gravar.
+      - Ao carregar, faça o caminho inverso e trate só `FileNotFoundError`, devolvendo uma lista vazia.
+      - "`max((c.id for c in contatos), default=0)` devolve 0 quando não há contatos."
+    solution: |
+      import json
+
+
+      class Contato:
+          def __init__(self, id, nome):
+              self.id = id
+              self.nome = nome
+
+
+      class RepositorioDeContatos:
+          def __init__(self, caminho):
+              self._caminho = caminho
+
+          def salvar(self, contatos):
+              dados = [{"id": c.id, "nome": c.nome} for c in contatos]
+              with open(self._caminho, "w", encoding="utf-8") as arquivo:
+                  json.dump(dados, arquivo, ensure_ascii=False)
+
+          def carregar(self):
+              try:
+                  with open(self._caminho, encoding="utf-8") as arquivo:
+                      dados = json.load(arquivo)
+              except FileNotFoundError:
+                  return []
+              return [Contato(d["id"], d["nome"]) for d in dados]
+
+          def adicionar(self, nome):
+              contatos = self.carregar()
+              proximo = max((c.id for c in contatos), default=0) + 1
+              novo = Contato(proximo, nome)
+              self.salvar(contatos + [novo])
+              return novo
+    solutionExplanation: >-
+      Só o repositório conhece o arquivo e o formato: quem o usa trabalha com objetos `Contato`. O próximo id
+      parte do maior existente, e não da quantidade. Depois de uma remoção, a quantidade poderia repetir um id
+      em uso.
+    tests:
+      - kind: assertion
+        name: arquivo ainda não existe
+        code: |
+          assert RepositorioDeContatos("nao-existe-1.json").carregar() == [], "deveria devolver uma lista vazia"
+      - kind: assertion
+        name: salva e reconstrói os objetos
+        code: |
+          RepositorioDeContatos("teste-2.json").salvar([Contato(3, "Ana; Lúcia"), Contato(5, "Rui")])
+          lidos = RepositorioDeContatos("teste-2.json").carregar()
+          assert [(c.id, c.nome) for c in lidos] == [(3, "Ana; Lúcia"), (5, "Rui")], "os dados deveriam voltar iguais"
+          assert isinstance(lidos[0], Contato), "carregar deveria devolver objetos Contato"
+      - kind: assertion
+        name: adicionar numera a partir de 1
+        code: |
+          r = RepositorioDeContatos("teste-3.json")
+          r.salvar([])
+          assert r.adicionar("Ana").id == 1, "o primeiro id deveria ser 1"
+          assert r.adicionar("Rui").id == 2, "o segundo id deveria ser 2"
+          assert [c.nome for c in r.carregar()] == ["Ana", "Rui"], "os dois deveriam estar gravados"
+      - kind: assertion
+        name: próximo id vem do maior
+        code: |
+          r = RepositorioDeContatos("teste-4.json")
+          r.salvar([Contato(9, "Ana"), Contato(2, "Rui")])
+          assert r.adicionar("Bia").id == 10, "o próximo id deveria ser 10"
+practice:
+  - id: repositorio-de-produtos
+    title: Repositório de produtos em Java
+    prompt: |
+      Escreva em Java um repositório que guarda produtos em um arquivo de texto, um por linha, no formato
+      `codigo;estoque;nome`. Exemplo: `7;12;Caderno`.
+
+      1. Declare `record Produto(int codigo, int estoque, String nome) {}`.
+      2. Declare a interface `RepositorioDeProdutos` com `void salvar(Produto produto)` e
+         `Optional<Produto> buscar(int codigo)`, ambos com `throws IOException`.
+      3. Implemente `ProdutosEmArquivo`. Salvar um código que já existe substitui o produto antigo; um código
+         novo é acrescentado.
+      4. No `main`, salve o produto 7 com estoque 12, salve o 8, salve de novo o 7 com estoque 10 e busque os
+         códigos 7 e 99.
+
+      A saída esperada é `Produto[codigo=7, estoque=10, nome=Caderno]` e `não encontrado`.
+    hints:
+      - Escreva um método privado que lê todos os produtos em um `Map` do código para o produto e devolve um mapa vazio se o arquivo não existir.
+      - Com o mapa, salvar é carregar, usar `put`, que substitui a chave repetida, e gravar tudo.
+      - "Em `buscar`, `Optional.ofNullable(mapa.get(codigo))` transforma um possível `null` em um opcional vazio."
+    solution: |
+      ```java
+      // Estoque.java
+      import java.io.IOException;
+      import java.nio.file.Files;
+      import java.nio.file.Path;
+      import java.util.LinkedHashMap;
+      import java.util.List;
+      import java.util.Map;
+      import java.util.Optional;
+
+      public class Estoque {
+          public static void main(String[] args) throws IOException {
+              RepositorioDeProdutos produtos = new ProdutosEmArquivo(Path.of("produtos.txt"));
+              produtos.salvar(new Produto(7, 12, "Caderno"));
+              produtos.salvar(new Produto(8, 40, "Caneta"));
+              produtos.salvar(new Produto(7, 10, "Caderno"));
+
+              mostrar(produtos.buscar(7));
+              mostrar(produtos.buscar(99));
+          }
+
+          static void mostrar(Optional<Produto> produto) {
+              System.out.println(produto.map(Produto::toString).orElse("não encontrado"));
+          }
+      }
+
+      record Produto(int codigo, int estoque, String nome) {}
+
+      interface RepositorioDeProdutos {
+          void salvar(Produto produto) throws IOException;
+
+          Optional<Produto> buscar(int codigo) throws IOException;
+      }
+
+      class ProdutosEmArquivo implements RepositorioDeProdutos {
+          private final Path arquivo;
+
+          ProdutosEmArquivo(Path arquivo) {
+              this.arquivo = arquivo;
+          }
+
+          @Override
+          public void salvar(Produto produto) throws IOException {
+              Map<Integer, Produto> todos = carregar();
+              todos.put(produto.codigo(), produto);
+              List<String> linhas = todos.values().stream()
+                      .map(p -> p.codigo() + ";" + p.estoque() + ";" + p.nome())
+                      .toList();
+              Files.write(arquivo, linhas);
+          }
+
+          @Override
+          public Optional<Produto> buscar(int codigo) throws IOException {
+              return Optional.ofNullable(carregar().get(codigo));
+          }
+
+          private Map<Integer, Produto> carregar() throws IOException {
+              // LinkedHashMap mantém no arquivo a ordem de cadastro.
+              Map<Integer, Produto> todos = new LinkedHashMap<>();
+              if (Files.notExists(arquivo)) {
+                  return todos;
+              }
+              for (String linha : Files.readAllLines(arquivo)) {
+                  // O nome é o último campo: com o limite 3, pode conter ";".
+                  String[] partes = linha.split(";", 3);
+                  int codigo = Integer.parseInt(partes[0]);
+                  int estoque = Integer.parseInt(partes[1]);
+                  todos.put(codigo, new Produto(codigo, estoque, partes[2]));
+              }
+              return todos;
+          }
+      }
+      ```
+
+      Compile com `javac Estoque.java` e execute com `java Estoque`:
+
+      ```text
+      Produto[codigo=7, estoque=10, nome=Caderno]
+      não encontrado
+      ```
+
+      O arquivo `produtos.txt` fica com duas linhas, `7;10;Caderno` e `8;40;Caneta`. Execute de novo: o resultado
+      é o mesmo, porque salvar um código existente substitui.
+
+      Reler e regravar tudo a cada operação é aceitável para poucos dados. Com muitos produtos ou vários
+      programas gravando ao mesmo tempo, o caminho é um banco de dados, com outra implementação da mesma
+      interface.

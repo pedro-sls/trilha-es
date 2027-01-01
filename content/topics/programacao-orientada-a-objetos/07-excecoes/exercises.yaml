@@ -1,0 +1,247 @@
+quiz:
+  - id: fluxo-do-try
+    prompt: >-
+      Um `try` tem três linhas: mostrar `A`, chamar um método que lança `IllegalStateException` e mostrar
+      `B`. O `catch` desse tipo mostra `C`. Depois do bloco, o programa mostra `D`. Qual é a saída?
+    options: ["A, C, D", "A, C, B, D", "A, C", "C, D"]
+    answerIndex: 0
+    explanation: >-
+      A exceção interrompe o `try` na segunda linha, e a execução vai para o `catch` e segue depois dele.
+      Ela não volta para mostrar `B`: imaginar essa volta é o engano mais comum. E, como a exceção foi
+      tratada, o programa continua até `D`.
+  - id: verificada-ou-nao
+    prompt: >-
+      O método `carregar()` declara `throws IOException`. Outro método o chama sem `try` e sem `throws`. O
+      que acontece?
+    options:
+      - Compila, e o erro só interessa se o arquivo faltar
+      - Compila com aviso, e a exceção é ignorada
+      - Não compila, pois `IOException` é verificada
+      - Não compila, pois todo método deve declarar `throws`
+    answerIndex: 2
+    explanation: >-
+      `IOException` é subclasse de `Exception`, mas não de `RuntimeException`, e o compilador exige capturar
+      ou declarar. Para exceções não verificadas, como `IllegalArgumentException`, não existe essa
+      exigência, portanto nem todo método precisa de `throws`.
+  - id: ordem-dos-catch
+    prompt: >-
+      `EstoqueException` é subclasse de `RuntimeException`. Um `try` tem, nesta ordem,
+      `catch (RuntimeException e)` e `catch (EstoqueException e)`. Qual é o resultado?
+    options:
+      - O segundo trata as `EstoqueException`, por ser mais específico
+      - Os dois blocos executam, do geral para o específico
+      - O primeiro trata tudo, e o segundo fica sem uso
+      - O compilador recusa, pois o segundo é inalcançável
+    answerIndex: 3
+    explanation: >-
+      Os `catch` são avaliados de cima para baixo, e o primeiro já captura as subclasses. O compilador
+      percebe que o segundo nunca executaria e trata isso como erro. Ele não procura o mais específico: a
+      ordem correta é responsabilidade de quem escreve.
+  - id: leitura-do-rastro
+    prompt: >-
+      O rastro mostra, de cima para baixo: `NullPointerException`, `at Texto.limpar(Texto.java:12)`,
+      `at Cadastro.salvar(Cadastro.java:40)` e `at App.main(App.java:8)`. Onde a exceção foi lançada?
+    options:
+      - Na linha 8 de `App.java`, onde o programa começou
+      - Na linha 12 de `Texto.java`, no método `limpar`
+      - Na linha 40 de `Cadastro.java`, no método `salvar`
+      - Nas três linhas, uma depois da outra
+    answerIndex: 1
+    explanation: >-
+      A primeira linha com `at` é o ponto do lançamento, e as seguintes mostram quem chamou quem. A última é
+      o início do programa. O defeito pode ter origem em `salvar`, que talvez tenha passado `null`, mas a
+      investigação começa na linha 12.
+  - id: onde-tratar
+    prompt: >-
+      O método `lerPrecos` lê um arquivo e é usado por uma tela e por uma rotina noturna. O arquivo pode
+      faltar. Qual é a melhor decisão para `lerPrecos`?
+    options:
+      - Capturar a exceção e mostrar uma janela de aviso
+      - Capturar a exceção e devolver uma lista vazia
+      - Deixar a exceção passar e declarar isso com `throws`
+      - Capturar a exceção e encerrar o programa
+    answerIndex: 2
+    explanation: >-
+      Só quem chama sabe reagir: a tela avisa a pessoa, e a rotina registra o erro. A lista vazia parece
+      inofensiva, mas esconde a falha, e o sistema passa a tratar "não consegui ler" como "não há preços".
+code:
+  - id: saque-com-excecao
+    title: Transferência segura
+    prompt: >-
+      Em Python, `raise` faz o papel do `throw` de Java. Complete a classe `Conta` e a função `transferir`.
+      `sacar(valor)` lança `ValueError` se o valor for menor ou igual a 0 e `SaldoInsuficiente` se faltar
+      saldo. Essa exceção guarda em `falta` quanto faltou. `transferir(origem, destino, valor)` devolve
+      `"ok"` ou, se faltar saldo, `"faltam 30"`, com o valor que faltou; nesse caso, nenhuma conta muda. Um
+      valor inválido não é tratado pela função: o `ValueError` segue para quem chamou. Exemplo: transferir
+      80 de uma conta com 50 devolve `"faltam 30"`.
+    starterCode: |
+      class SaldoInsuficiente(Exception):
+          def __init__(self, falta):
+              super().__init__("saldo insuficiente")
+              self.falta = falta
+
+
+      class Conta:
+          def __init__(self, saldo):
+              self.saldo = saldo
+
+          def depositar(self, valor):
+              self.saldo += valor
+
+          def sacar(self, valor):
+              self.saldo -= valor
+
+
+      def transferir(origem, destino, valor):
+          try:
+              destino.depositar(valor)
+              origem.sacar(valor)
+          except Exception:
+              return "erro"
+          return "ok"
+    hints:
+      - Em `sacar`, faça as duas conferências antes de alterar o saldo. O valor que falta é `valor - self.saldo`.
+      - Em `transferir`, qual das duas operações pode falhar? Ela precisa vir primeiro.
+      - Capture só `SaldoInsuficiente`, com `as erro`, e use `erro.falta` no texto devolvido.
+    solution: |
+      class SaldoInsuficiente(Exception):
+          def __init__(self, falta):
+              super().__init__("saldo insuficiente")
+              self.falta = falta
+
+
+      class Conta:
+          def __init__(self, saldo):
+              self.saldo = saldo
+
+          def depositar(self, valor):
+              self.saldo += valor
+
+          def sacar(self, valor):
+              if valor <= 0:
+                  raise ValueError("valor deve ser positivo")
+              if valor > self.saldo:
+                  raise SaldoInsuficiente(valor - self.saldo)
+              self.saldo -= valor
+
+
+      def transferir(origem, destino, valor):
+          try:
+              origem.sacar(valor)
+          except SaldoInsuficiente as erro:
+              return f"faltam {erro.falta}"
+          destino.depositar(valor)
+          return "ok"
+    solutionExplanation: >-
+      Sacar primeiro garante que, se houver recusa, o depósito nem começou. O `except` cita só o problema
+      que a função sabe tratar. Com `except Exception`, um valor inválido viraria uma resposta comum, e o
+      defeito em quem chamou ficaria escondido.
+    tests:
+      - kind: assertion
+        name: transferência feita
+        code: |
+          a, b = Conta(100), Conta(0)
+          assert transferir(a, b, 40) == "ok", "havia saldo para transferir"
+          assert (a.saldo, b.saldo) == (60, 40), "os saldos deveriam ser 60 e 40"
+      - kind: assertion
+        name: saldo insuficiente
+        code: |
+          a, b = Conta(50), Conta(10)
+          assert transferir(a, b, 80) == "faltam 30", "deveria informar quanto falta"
+          assert (a.saldo, b.saldo) == (50, 10), "nenhuma conta deveria mudar"
+      - kind: assertion
+        name: sacar lança a exceção certa
+        code: |
+          try:
+              Conta(5).sacar(8)
+              falta = None
+          except SaldoInsuficiente as erro:
+              falta = erro.falta
+          assert falta == 3, "sacar deveria lançar SaldoInsuficiente com falta igual a 3"
+      - kind: assertion
+        name: valor inválido segue adiante
+        code: |
+          a, b = Conta(50), Conta(10)
+          try:
+              transferir(a, b, -5)
+              lancou = False
+          except ValueError:
+              lancou = True
+          assert lancou, "o ValueError deveria chegar a quem chamou transferir"
+          assert (a.saldo, b.saldo) == (50, 10), "nenhuma conta deveria mudar"
+practice:
+  - id: leitura-de-configuracao
+    title: Leitura de configuração em Java
+    prompt: |
+      Um programa recebe a porta de rede como texto. O valor deve ser um inteiro de 1 a 65535. Escreva em
+      Java:
+
+      1. A exceção **verificada** `ConfiguracaoException`, com um construtor que recebe a mensagem e outro
+         que recebe a mensagem e a causa.
+      2. O método `static int lerPorta(String texto) throws ConfiguracaoException`. Se o texto não for um
+         número, `Integer.parseInt` lança `NumberFormatException`: troque-a pela sua exceção, preservando a
+         causa. Se o número estiver fora da faixa, lance a sua exceção também.
+      3. Um `main` que tente os textos `8080`, `abc` e `70000`, continuando depois de cada falha.
+
+      A saída esperada é:
+
+      | Texto   | Linha mostrada                    |
+      | ------- | --------------------------------- |
+      | `8080`  | `Porta 8080`                      |
+      | `abc`   | `Erro: porta não numérica: abc`   |
+      | `70000` | `Erro: porta fora da faixa: 70000` |
+    hints:
+      - Uma exceção verificada estende `Exception`, e o construtor repassa os dados com `super(...)`.
+      - Para continuar após uma falha, o `try` deve ficar dentro do laço, e não em volta dele.
+      - Deixe no `try` de `lerPorta` só a conversão e faça a conferência da faixa depois dele.
+    solution: |
+      ```java
+      // Configuracao.java
+      public class Configuracao {
+          public static void main(String[] args) {
+              for (String texto : new String[] {"8080", "abc", "70000"}) {
+                  try {
+                      System.out.println("Porta " + lerPorta(texto));
+                  } catch (ConfiguracaoException erro) {
+                      System.out.println("Erro: " + erro.getMessage());
+                  }
+              }
+          }
+
+          static int lerPorta(String texto) throws ConfiguracaoException {
+              int porta;
+              try {
+                  porta = Integer.parseInt(texto);
+              } catch (NumberFormatException causa) {
+                  // A causa aparece no rastro como "Caused by".
+                  throw new ConfiguracaoException("porta não numérica: " + texto, causa);
+              }
+              if (porta < 1 || porta > 65535) {
+                  throw new ConfiguracaoException("porta fora da faixa: " + porta);
+              }
+              return porta;
+          }
+      }
+
+      class ConfiguracaoException extends Exception {
+          ConfiguracaoException(String mensagem) {
+              super(mensagem);
+          }
+
+          ConfiguracaoException(String mensagem, Throwable causa) {
+              super(mensagem, causa);
+          }
+      }
+      ```
+
+      Compile com `javac Configuracao.java` e execute com `java Configuracao`:
+
+      ```text
+      Porta 8080
+      Erro: porta não numérica: abc
+      Erro: porta fora da faixa: 70000
+      ```
+
+      Quem chama `lerPorta` trata um único tipo de problema, com uma mensagem que fala de porta, e não de
+      conversão de texto. Com o `try` em volta do laço, a falha em `abc` encerraria o laço, e `70000` nunca
+      seria testado.

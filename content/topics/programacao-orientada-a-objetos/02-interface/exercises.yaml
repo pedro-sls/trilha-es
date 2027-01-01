@@ -1,0 +1,228 @@
+quiz:
+  - id: tipo-da-variavel
+    prompt: >-
+      A classe `Impressora` implementa `Dispositivo`, cujo único método é `ligar()`, e tem também o
+      método `imprimir()`. Com `Dispositivo d = new Impressora();`, o que ocorre em `d.imprimir()`?
+    options:
+      - Funciona, pois o objeto é uma impressora
+      - Funciona, mas o método não faz nada
+      - Compila e causa um erro na execução
+      - Não compila, pois `Dispositivo` não declara `imprimir`
+    answerIndex: 3
+    explanation: >-
+      O compilador só permite chamar o que o tipo da variável declara, e esse tipo é `Dispositivo`. O
+      objeto sabe imprimir, mas quem o vê pelo contrato `Dispositivo` não tem essa garantia. O erro
+      aparece antes da execução.
+  - id: novo-canal
+    prompt: >-
+      `Agenda` recebe um `Notificador` pelo construtor. A clínica quer passar a avisar por um aplicativo
+      de mensagens. Que mudança é necessária?
+    options:
+      - Criar uma classe que implemente `Notificador` e entregá-la à `Agenda`
+      - Acrescentar um `if` no método `lembrar` para o novo canal
+      - Acrescentar à interface um método para cada canal existente
+      - Criar uma cópia da classe `Agenda` para o novo canal
+    answerIndex: 0
+    explanation: >-
+      A `Agenda` só conhece o contrato, então qualquer implementação nova serve sem alterá-la. O `if` por
+      canal faria a agenda depender de todos os meios de envio, justamente o problema que a interface
+      evita.
+  - id: metodo-faltando
+    prompt: >-
+      Uma interface declara `abrir()` e `fechar()`, ambos sem corpo. A classe `Porta implements` essa
+      interface, mas só escreve `abrir()`. O que acontece?
+    options:
+      - "`fechar()` passa a existir com corpo vazio"
+      - O erro só surge quando alguém chamar `fechar()`
+      - O compilador recusa a classe `Porta`
+      - A classe compila, mas não pode ser criada com `new`
+    answerIndex: 2
+    explanation: >-
+      Uma classe comum precisa fornecer todos os métodos sem corpo da interface, e o compilador confere
+      isso. Descobrir a falta só na chamada é o que ocorre em linguagens sem essa verificação, como
+      Python.
+  - id: metodo-default
+    prompt: >-
+      Uma interface usada por 30 classes precisa de um novo método que pode ser escrito a partir dos já
+      existentes. Que recurso evita alterar as 30 classes?
+    options:
+      - Um construtor na interface
+      - Um método `default` na interface
+      - Um método sem corpo na interface
+      - Um atributo privado na interface
+    answerIndex: 1
+    explanation: >-
+      O método `default` traz um corpo pronto, que as classes recebem sem mudança. Um método sem corpo
+      faria as 30 classes pararem de compilar até escrevê-lo. Interfaces não têm construtor nem guardam o
+      estado de objetos.
+  - id: limite-do-compilador
+    prompt: >-
+      A classe `Produto` implementa `Comparable<Produto>` com um `compareTo` que devolve sempre 0. Os
+      produtos têm preços diferentes. O que se pode afirmar?
+    options:
+      - O compilador percebe que o resultado é constante e recusa
+      - A classe compila, mas todos os produtos contam como empatados
+      - A ordenação usa o preço, pois é o único atributo numérico
+      - A classe compila, e a ordenação lança uma exceção
+    answerIndex: 1
+    explanation: >-
+      O compilador confere nome, parâmetros e tipo de retorno, e não o significado. Como 0 quer dizer
+      empate, `Arrays.sort` não tem motivo para trocar ninguém de lugar. Java não adivinha qual atributo
+      usar: o critério é só o que `compareTo` diz.
+code:
+  - id: notificador-de-teste
+    title: Um notificador para testes
+    prompt: >-
+      Em Java, `Agenda` receberia um `Notificador`; em Python, basta que o objeto recebido tenha o método
+      `enviar(destino, texto)`. Escreva a classe `NotificadorDeTeste`, que não envia nada: guarda cada
+      envio na lista `enviados` como a tupla `(destino, texto)`, isto é, os dois valores juntos, entre
+      parênteses. Depois corrija `Agenda`, que hoje ignora o notificador recebido e escreve na tela.
+      `lembrar` deve pedir ao notificador que envie o texto `Consulta às 9h`, com o horário recebido.
+      Exemplo: após `lembrar("ana", "9h")`, a lista `enviados` vale `[("ana", "Consulta às 9h")]`.
+    starterCode: |
+      class NotificadorDeTeste:
+          pass
+
+
+      class Agenda:
+          def __init__(self, notificador):
+              self._notificador = notificador
+
+          def lembrar(self, contato, horario):
+              print(contato, f"Consulta às {horario}")
+    hints:
+      - A lista `enviados` precisa ser criada no `__init__`, para que cada notificador tenha a sua.
+      - O método `enviar` recebe `destino` e `texto` e acrescenta à lista uma tupla com os dois.
+      - Em `lembrar`, troque o `print` por uma chamada a `self._notificador.enviar(...)`.
+    solution: |
+      class NotificadorDeTeste:
+          def __init__(self):
+              self.enviados = []
+
+          def enviar(self, destino, texto):
+              self.enviados.append((destino, texto))
+
+
+      class Agenda:
+          def __init__(self, notificador):
+              self._notificador = notificador
+
+          def lembrar(self, contato, horario):
+              self._notificador.enviar(contato, f"Consulta às {horario}")
+    solutionExplanation: >-
+      `Agenda` depende apenas da existência de `enviar`, e por isso aceita tanto um notificador real
+      quanto o de teste. Os testes conferem a lista em vez de ler a tela ou enviar mensagens de verdade.
+    tests:
+      - kind: assertion
+        name: registra um envio
+        code: |
+          n = NotificadorDeTeste()
+          Agenda(n).lembrar("ana", "9h")
+          assert n.enviados == [("ana", "Consulta às 9h")], "a lista deveria ter o destino e o texto"
+      - kind: assertion
+        name: guarda a ordem dos envios
+        code: |
+          n = NotificadorDeTeste()
+          agenda = Agenda(n)
+          agenda.lembrar("ana", "9h")
+          agenda.lembrar("rui", "10h")
+          assert [d for d, _ in n.enviados] == ["ana", "rui"], "os envios deveriam ficar na ordem"
+      - kind: assertion
+        name: aceita outro notificador
+        code: |
+          class Contador:
+              total = 0
+              def enviar(self, destino, texto):
+                  self.total += 1
+          c = Contador()
+          Agenda(c).lembrar("ana", "9h")
+          assert c.total == 1, "a agenda deveria usar qualquer objeto com enviar"
+      - kind: assertion
+        name: listas independentes
+        code: |
+          a = NotificadorDeTeste()
+          b = NotificadorDeTeste()
+          a.enviar("ana", "oi")
+          assert b.enviados == [], "cada notificador deve ter a própria lista"
+practice:
+  - id: formas-de-pagamento
+    title: Formas de pagamento em Java
+    prompt: |
+      Uma loja cobra valores diferentes conforme a forma de pagamento. Todos os valores são `int`, em
+      centavos.
+
+      | Forma  | Valor cobrado                   |
+      | ------ | ------------------------------- |
+      | Pix    | 5% de desconto                  |
+      | Boleto | acréscimo fixo de 300 centavos  |
+
+      1. Declare a interface `FormaDePagamento` com o método `int valorFinal(int centavos)`.
+      2. Implemente `Pix` e `Boleto`.
+      3. Escreva a classe `Caixa`, que recebe uma `FormaDePagamento` pelo construtor. O método
+         `cobrar(int centavos)` mostra `Cobrado: ` seguido do valor final.
+      4. No `main`, cobre 10000 centavos com cada forma. A saída esperada é `Cobrado: 9500` e
+         `Cobrado: 10300`.
+
+      Depois responda: que partes mudam se a loja passar a aceitar cartão sem acréscimo?
+    hints:
+      - Os métodos que implementam a interface precisam da palavra `public`.
+      - "Para o desconto com inteiros, calcule `centavos - centavos * 5 / 100`: a multiplicação vem antes da divisão para não perder a parte fracionária."
+      - Em `Caixa`, o atributo deve ter o tipo da interface, e o método só chama `valorFinal`.
+    solution: |
+      ```java
+      // Loja.java
+      public class Loja {
+          public static void main(String[] args) {
+              new Caixa(new Pix()).cobrar(10000);
+              new Caixa(new Boleto()).cobrar(10000);
+          }
+      }
+
+      interface FormaDePagamento {
+          int valorFinal(int centavos);
+      }
+
+      class Pix implements FormaDePagamento {
+          private static final int DESCONTO_PERCENTUAL = 5;
+
+          @Override
+          public int valorFinal(int centavos) {
+              return centavos - centavos * DESCONTO_PERCENTUAL / 100;
+          }
+      }
+
+      class Boleto implements FormaDePagamento {
+          private static final int ACRESCIMO = 300;
+
+          @Override
+          public int valorFinal(int centavos) {
+              return centavos + ACRESCIMO;
+          }
+      }
+
+      class Caixa {
+          // O tipo é o contrato: Caixa não sabe qual classe está por trás.
+          private final FormaDePagamento forma;
+
+          Caixa(FormaDePagamento forma) {
+              this.forma = forma;
+          }
+
+          void cobrar(int centavos) {
+              System.out.println("Cobrado: " + forma.valorFinal(centavos));
+          }
+      }
+      ```
+
+      Compile com `javac Loja.java` e execute com `java Loja`:
+
+      ```text
+      Cobrado: 9500
+      Cobrado: 10300
+      ```
+
+      O desconto do Pix é 10000 × 5 ÷ 100 = 500 centavos. Para aceitar cartão, crie a classe
+      `Cartao implements FormaDePagamento`, com `valorFinal` devolvendo o próprio valor, e use-a no
+      `main`. `Caixa`, `Pix`, `Boleto` e a interface não mudam.
+
+      Escrever `centavos * (5 / 100)` daria desconto zero: entre inteiros, `5 / 100` é 0.

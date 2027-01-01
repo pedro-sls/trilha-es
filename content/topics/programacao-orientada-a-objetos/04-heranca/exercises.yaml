@@ -1,0 +1,250 @@
+quiz:
+  - id: construtor-obrigatorio
+    prompt: >-
+      A classe `Animal` tem apenas o construtor `Animal(String nome)`. A classe `Gato extends Animal`
+      tem o construtor `Gato() { }`, sem nada dentro. O que acontece?
+    options:
+      - O gato é criado com o nome `null`
+      - O gato é criado com o nome vazio
+      - A execução para ao criar o gato
+      - O código não compila
+    answerIndex: 3
+    explanation: >-
+      Sem uma chamada explícita, Java insere `super()`, mas `Animal` não tem construtor sem parâmetros, e
+      o compilador recusa. Um nome `null` só seria possível se alguém escrevesse `super(null)`. O certo é
+      algo como `super("Mia")` ou receber o nome.
+  - id: acesso-ao-privado
+    prompt: >-
+      `Conta` tem `private int saldo` e o método `getSaldo()`, acessível à subclasse. Dentro de
+      `ContaEspecial extends Conta`, como obter o saldo?
+    options:
+      - Com `saldo`, pois o atributo foi herdado
+      - Com `getSaldo()`, pois o atributo é privado
+      - Com `super.saldo`, que ignora o `private`
+      - Não é possível, pois a subclasse não tem saldo
+    answerIndex: 1
+    explanation: >-
+      O objeto da subclasse contém o saldo, mas `private` só libera o acesso ao código escrito em
+      `Conta`. O `super` escolhe a versão da superclasse, e não contorna a proteção. O método é o caminho
+      previsto.
+  - id: qual-heranca
+    prompt: Qual destes pares é um bom candidato a herança?
+    options:
+      - "`Casa` e `Porta`, pois toda casa tem portas"
+      - "`Turma` e `ArrayList`, pois a turma guarda uma lista"
+      - "`ContaPoupanca` e `Conta`, pois toda poupança é uma conta"
+      - "`Motorista` e `Carro`, pois o motorista usa o carro"
+    answerIndex: 2
+    explanation: >-
+      Só nesse par vale "é um" em todos os usos. Casa e porta é "tem", motorista e carro é "usa". Fazer
+      `Turma` herdar de `ArrayList` exporia todos os métodos da lista, até os que furam as regras da
+      turma: melhor ter a lista como atributo.
+  - id: classe-abstrata
+    prompt: >-
+      `Documento` é uma classe `abstract` com um construtor e um método `abstract String conteudo()`. Qual
+      afirmação está certa?
+    options:
+      - "`new Documento()` é proibido, mas o construtor é usado pelas subclasses"
+      - "`new Documento()` é permitido, desde que não se chame `conteudo()`"
+      - Uma classe abstrata não pode ter construtor nem atributos
+      - Uma subclasse pode herdar também de uma segunda classe abstrata
+    answerIndex: 0
+    explanation: >-
+      A classe abstrata não é criada diretamente, mas pode ter atributos, e o construtor os prepara
+      quando a subclasse chama `super(...)`. Não ter o estado dos objetos é uma limitação das interfaces.
+      Cada classe estende uma única superclasse, abstrata ou não.
+  - id: super-esquecido
+    prompt: >-
+      Em `Vendedor`, a redefinição foi escrita como `int pagamento() { return pagamento() + comissao; }`.
+      Qual é o efeito ao chamar `pagamento()` em um vendedor?
+    options:
+      - Soma a comissão ao salário, como esperado
+      - O método chama a si mesmo até a execução falhar
+      - Devolve só a comissão, pois o salário é privado
+      - O compilador acusa a falta de `super`
+    answerIndex: 1
+    explanation: >-
+      Sem `super.`, a chamada volta à versão de `Vendedor`, que chama a si mesma de novo, até a pilha de
+      chamadas se esgotar com `StackOverflowError`. O compilador aceita, porque um método pode chamar a
+      si mesmo. O certo é `super.pagamento() + comissao`.
+code:
+  - id: conta-especial
+    title: Conta especial
+    prompt: >-
+      Em Java, você escreveria `class ContaEspecial extends Conta`; em Python, a superclasse vai entre
+      parênteses. Complete `ContaEspecial`, criada com titular e limite. Ela saca como `Conta`, mas o
+      saldo pode ficar negativo até o limite. `sacar` devolve `True` se o saque foi feito e `False` se foi
+      recusado. Reaproveite a superclasse em vez de copiar o código dela. Exemplo: com limite 100 e
+      depósito de 50, `sacar(120)` devolve `True` e o saldo passa a -70.
+    starterCode: |
+      class Conta:
+          def __init__(self, titular):
+              self.titular = titular
+              self.saldo = 0
+
+          def disponivel(self):
+              return self.saldo
+
+          def depositar(self, valor):
+              self.saldo += valor
+
+          def sacar(self, valor):
+              if valor > self.disponivel():
+                  return False
+              self.saldo -= valor
+              return True
+
+
+      class ContaEspecial(Conta):
+          def __init__(self, titular, limite):
+              self.limite = limite
+    hints:
+      - "O `__init__` da subclasse não prepara o titular nem o saldo. Quem sabe fazer isso?"
+      - O método `sacar` da superclasse consulta `disponivel()`. O que muda na conta especial é só esse valor.
+      - Redefina `disponivel` para devolver o valor da superclasse, obtido com `super().disponivel()`, mais o limite.
+    solution: |
+      class Conta:
+          def __init__(self, titular):
+              self.titular = titular
+              self.saldo = 0
+
+          def disponivel(self):
+              return self.saldo
+
+          def depositar(self, valor):
+              self.saldo += valor
+
+          def sacar(self, valor):
+              if valor > self.disponivel():
+                  return False
+              self.saldo -= valor
+              return True
+
+
+      class ContaEspecial(Conta):
+          def __init__(self, titular, limite):
+              super().__init__(titular)
+              self.limite = limite
+
+          def disponivel(self):
+              return super().disponivel() + self.limite
+    solutionExplanation: >-
+      A subclasse contém só a diferença: quanto está disponível. O `sacar` herdado chama
+      `self.disponivel()`, que na conta especial é a versão redefinida. Sem `super().__init__`, os
+      atributos `titular` e `saldo` não existiriam, e o primeiro depósito falharia.
+    tests:
+      - kind: assertion
+        name: prepara a parte herdada
+        code: |
+          c = ContaEspecial("Ana", 100)
+          assert getattr(c, "titular", None) == "Ana", "o titular deveria ser preparado pela superclasse"
+          assert getattr(c, "saldo", None) == 0, "o saldo deveria começar em 0"
+      - kind: assertion
+        name: usa parte do limite
+        code: |
+          c = ContaEspecial("Ana", 100)
+          c.depositar(50)
+          assert c.sacar(120) is True, "há 150 disponíveis"
+          assert c.saldo == -70, "o saldo deveria ser -70"
+      - kind: assertion
+        name: recusa além do limite
+        code: |
+          c = ContaEspecial("Ana", 100)
+          assert c.sacar(100) is True, "o limite inteiro pode ser usado"
+          assert c.sacar(1) is False, "não há mais limite"
+          assert c.saldo == -100, "o saque recusado não pode mudar o saldo"
+      - kind: assertion
+        name: conta comum continua igual
+        code: |
+          c = Conta("Rui")
+          c.depositar(50)
+          assert c.sacar(60) is False, "a conta comum não tem limite"
+          assert issubclass(ContaEspecial, Conta), "ContaEspecial deve herdar de Conta"
+practice:
+  - id: ingressos-de-cinema
+    title: Ingressos em Java
+    prompt: |
+      Um cinema vende três tipos de ingresso. Os preços são `int`, em centavos.
+
+      - `Ingresso`: tem filme e preço. `getPreco()` devolve o preço, e `toString()` devolve, por exemplo,
+        `Maré Alta: 4000`.
+      - `MeiaEntrada`: custa metade do preço.
+      - `IngressoVip`: tem um acréscimo informado na criação.
+
+      Escreva as três classes em Java usando herança. `toString` deve ser escrito uma única vez. No
+      `main`, crie um ingresso de cada tipo para o filme `Maré Alta`, com preço 4000 e acréscimo VIP de
+      1500, e mostre os três. A saída esperada termina com 4000, 2000 e 5500.
+    hints:
+      - Comece pela superclasse, com atributos privados, construtor, `getPreco` e `toString`.
+      - Cada subclasse chama `super(...)` no construtor e redefine só `getPreco`, aproveitando `super.getPreco()`.
+      - Para que `toString` sirva a todos, ele deve chamar `getPreco()` em vez de ler o atributo `preco`.
+    solution: |
+      ```java
+      // Cinema.java
+      public class Cinema {
+          public static void main(String[] args) {
+              System.out.println(new Ingresso("Maré Alta", 4000));
+              System.out.println(new MeiaEntrada("Maré Alta", 4000));
+              System.out.println(new IngressoVip("Maré Alta", 4000, 1500));
+          }
+      }
+
+      class Ingresso {
+          private final String filme;
+          private final int preco;
+
+          Ingresso(String filme, int preco) {
+              this.filme = filme;
+              this.preco = preco;
+          }
+
+          int getPreco() {
+              return preco;
+          }
+
+          // Chama getPreco(), e não o atributo, para respeitar as redefinições.
+          @Override
+          public String toString() {
+              return filme + ": " + getPreco();
+          }
+      }
+
+      class MeiaEntrada extends Ingresso {
+          MeiaEntrada(String filme, int preco) {
+              super(filme, preco);
+          }
+
+          @Override
+          int getPreco() {
+              return super.getPreco() / 2;
+          }
+      }
+
+      class IngressoVip extends Ingresso {
+          private final int acrescimo;
+
+          IngressoVip(String filme, int preco, int acrescimo) {
+              super(filme, preco);
+              this.acrescimo = acrescimo;
+          }
+
+          @Override
+          int getPreco() {
+              return super.getPreco() + acrescimo;
+          }
+      }
+      ```
+
+      Compile com `javac Cinema.java` e execute com `java Cinema`:
+
+      ```text
+      Maré Alta: 4000
+      Maré Alta: 2000
+      Maré Alta: 5500
+      ```
+
+      Se `toString` usasse o atributo `preco`, os três mostrariam 4000: o atributo guarda o preço cheio, e
+      só `getPreco` conhece o desconto e o acréscimo.
+
+      Para pensar: e se existir meia-entrada VIP? A herança pediria mais uma classe. Um atributo com a
+      regra de preço, escolhida entre várias, combinaria melhor.
