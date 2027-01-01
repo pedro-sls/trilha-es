@@ -1,0 +1,109 @@
+quiz:
+  - id: relacao-entre-leis
+    prompt: Qual é a relação entre a Lei nº 13.243/2016 e a Lei nº 10.973/2004?
+    options:
+      - A de 2016 revogou por inteiro a de 2004, que serve só como registro histórico
+      - A de 2016 vale para empresas, e a de 2004 vale apenas para universidades
+      - A de 2016 alterou a de 2004, que deve ser lida em sua versão atualizada
+      - A de 2004 regulamenta a de 2016 e detalha os procedimentos dos contratos
+    answerIndex: 2
+    explanation: >-
+      A reforma mudou artigos da Lei de Inovação e de outras leis. Quem detalha procedimentos é o Decreto
+      nº 9.283/2018, e uma norma de 2004 não poderia regulamentar uma de 2016.
+  - id: desenvolvimento-conjunto
+    prompt: >-
+      Uma empresa e um instituto federal vão desenvolver juntos um algoritmo, com equipes e recursos dos
+      dois lados. Qual instrumento combina com o caso?
+    options:
+      - Acordo de parceria
+      - Prestação de serviço técnico
+      - Licenciamento de criação existente
+      - Cessão do uso do laboratório
+    answerIndex: 0
+    explanation: >-
+      A atividade conjunta é a marca da parceria. No serviço, a instituição executa para a empresa, e na
+      licença a criação já existe antes do contrato.
+  - id: papel-do-nit
+    prompt: Uma estudante quer levar a uma empresa o software criado em um projeto da instituição. Por que procurar o NIT primeiro?
+    options:
+      - Porque o NIT registra a empresa da estudante e lhe concede um CNPJ
+      - Porque o NIT precisa reescrever o código antes de qualquer reunião
+      - Porque toda criação de estudante pertence automaticamente ao NIT
+      - Porque o NIT orienta sobre titularidade, proteção e negociação
+    answerIndex: 3
+    explanation: >-
+      O núcleo apoia a gestão da política de inovação. A titularidade depende das normas, dos vínculos e
+      dos recursos usados, e não é automática nem pertence ao núcleo em si.
+  - id: risco-tecnologico
+    prompt: Qual situação envolve risco tecnológico, elemento da encomenda tecnológica?
+    options:
+      - Comprar cem computadores de um modelo que várias lojas vendem prontos
+      - Desenvolver um sensor sem saber se a precisão exigida é alcançável
+      - Contratar a manutenção mensal do site com funções já conhecidas
+      - Renovar licenças de um editor de texto usado há muitos anos no órgão
+    answerIndex: 1
+    explanation: >-
+      Há incerteza técnica sobre o resultado, mesmo com bom trabalho. Atraso de entrega ou preço alto são
+      riscos comuns de compras, mas não tornam a solução tecnicamente incerta.
+  - id: edital-com-problema
+    prompt: >-
+      No contrato público para solução inovadora, o que o edital pode fazer de diferente de uma compra
+      comum de software?
+    options:
+      - Dispensar qualquer licitação e escolher livremente a empresa preferida
+      - Garantir a compra definitiva, mesmo que o teste não atinja as metas
+      - Descrever o problema e os resultados, sem impor a solução técnica
+      - Impedir que mais de uma proposta seja selecionada para o teste
+    answerIndex: 2
+    explanation: >-
+      Assim, os participantes podem propor caminhos diferentes. Há licitação em modalidade especial, mais
+      de uma proposta pode ser escolhida, e o contrato inicial é de teste.
+code: []
+practice:
+  - id: escolher-instrumento
+    title: Escolher o instrumento
+    prompt: |
+      Indique o instrumento provável e **uma informação que falta** em cada caso.
+
+      1. Uma cooperativa quer usar o aplicativo que um grupo do campus já concluiu.
+      2. Uma empresa quer que o laboratório de redes teste a resistência de um equipamento.
+      3. Uma prefeitura quer testar soluções para reduzir filas, sem saber qual tecnologia usar.
+      4. Uma empresa e um grupo de pesquisa querem criar um modelo de previsão de demanda, com bolsas para estudantes.
+    hints:
+      - Pergunte se a criação já existe, se será feita em conjunto ou se é um serviço.
+      - Na prefeitura, o que está sendo contratado primeiro é um teste.
+      - Informações que faltam podem tratar de titularidade, prazos, dados ou recursos.
+    solution: |
+      1. **Licenciamento.** Falta saber quem é titular do software e se há componentes de terceiros com licenças próprias.
+      2. **Serviço técnico especializado**, ou uso do laboratório, se a própria empresa fizer os testes. Falta saber quem executa e quem responde por danos ao equipamento.
+      3. **CPSI**, após licitação especial. Falta definir as metas que mostrarão se o teste deu certo.
+      4. **Acordo de parceria**, com previsão de bolsas. Falta combinar a titularidade do modelo e as regras de uso dos dados.
+
+      A resposta final depende da política de inovação da instituição e da análise jurídica. O objetivo aqui é chegar à conversa com as perguntas certas.
+  - id: mapa-de-duvidas
+    title: Preparar a conversa com o NIT
+    prompt: |
+      Você e duas colegas criaram, em uma disciplina e depois em um projeto com bolsa, um sistema que uma empresa quer usar. Prepare uma página para a reunião com o NIT: resumo da criação, pessoas e contribuições, recursos usados, divulgação já feita, componentes de terceiros, interesse da empresa e **cinco perguntas**.
+    hints:
+      - Informe datas. Elas importam para vínculos e para divulgação.
+      - Liste as bibliotecas e as licenças de cada uma.
+      - Não afirme quem é titular. Transforme isso em pergunta.
+    solution: |
+      Exemplo resumido:
+
+      - **Criação:** sistema que prevê falta de estoque em pequenas lojas. Primeira versão em março, versão atual em novembro.
+      - **Pessoas:** Ana (modelo de previsão), Bruna (interface), Caio (banco). Uma professora orientou o projeto.
+      - **Recursos:** bolsa do edital a informar, computador do laboratório, hospedagem paga por Bruna.
+      - **Divulgação:** apresentação na mostra de outubro, sem mostrar o código. Repositório privado.
+      - **Terceiros:** quatro bibliotecas, com nome, versão e licença em anexo.
+      - **Empresa:** quer usar em três lojas por seis meses.
+
+      **Perguntas**
+
+      1. Quem é titular, considerando a disciplina, a bolsa e o uso do laboratório?
+      2. Podemos mostrar o sistema à empresa agora? Precisamos de um acordo de confidencialidade?
+      3. Vale registrar o programa antes?
+      4. Um teste gratuito exige contrato?
+      5. Se houver receita, como funciona a participação dos criadores?
+
+      Uma boa página separa fatos de interpretações. A frase "o software é nosso" deve virar a primeira pergunta.

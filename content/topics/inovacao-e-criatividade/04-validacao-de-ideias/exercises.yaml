@@ -1,0 +1,110 @@
+quiz:
+  - id: evidencia-mais-forte
+    prompt: Qual evidência sustenta melhor a adoção de um serviço de divisão de contas?
+    options:
+      - Trinta amigos responderam que com certeza usariam um aplicativo assim
+      - A publicação sobre a ideia recebeu quinhentas curtidas em dois dias
+      - Uma pesquisa mostrou que muitas pessoas acham o tema importante
+      - Cinco apartamentos enviaram os recibos por três semanas seguidas
+    answerIndex: 3
+    explanation: >-
+      Houve ação repetida, com esforço real. Curtidas e respostas favoráveis somam mais gente, mas são
+      sinais baratos, que não mostram se alguém mudaria a rotina.
+  - id: hipotese-testavel
+    prompt: Qual frase é uma hipótese que pode ser contrariada por um teste?
+    options:
+      - Nosso produto vai agradar às pessoas que valorizam a qualidade
+      - Ao menos 8 de 20 inscritos farão um pedido em 7 dias
+      - O mercado de alimentação oferece muitas oportunidades no futuro
+      - Com divulgação suficiente, todos entenderão o valor da proposta
+    answerIndex: 1
+    explanation: >-
+      Ela define medida, critério e prazo. A última parece uma previsão, mas nunca falha, pois sempre se
+      pode dizer que a divulgação não foi suficiente.
+  - id: suposicao-critica
+    prompt: >-
+      Uma ideia depende de restaurantes informarem as sobras do dia. Ninguém falou com restaurantes ainda. O
+      que testar primeiro?
+    options:
+      - Se os restaurantes informam as sobras por alguns dias seguidos
+      - Se o nome escolhido para o aplicativo é fácil de memorizar
+      - Se o servidor aguenta dez mil acessos feitos ao mesmo tempo
+      - Se os usuários preferem o mapa ou a lista na tela inicial
+    answerIndex: 0
+    explanation: >-
+      Sem essa informação, não há serviço, e não existe evidência sobre ela. Desempenho e telas só importam
+      se a parte mais frágil da ideia se sustentar.
+  - id: denominador
+    prompt: >-
+      De 80 inscritos, 32 concluíram a primeira tarefa e 8 voltaram na semana seguinte. Qual é o retorno
+      entre os que concluíram a tarefa?
+    options: ["10%", "40%", "25%", "8%"]
+    answerIndex: 2
+    explanation: >-
+      São 8 em 32, ou 25%. O valor de 10% usa os 80 inscritos, e 40% é a proporção de inscritos que
+      concluíram a tarefa. As três contas respondem a perguntas diferentes.
+  - id: subgrupo-interessante
+    prompt: >-
+      O critério era 6 em 10, e só 4 confirmaram a hipótese. Os quatro têm filhos pequenos. O que fazer?
+    options:
+      - Declarar a hipótese confirmada, porque um grupo respondeu muito bem
+      - Descartar o tema para sempre, porque o número ficou abaixo do critério
+      - Trocar o critério original para 4 em 10 e seguir com o desenvolvimento
+      - Formular uma hipótese sobre quem tem filhos e testar com novas pessoas
+    answerIndex: 3
+    explanation: >-
+      O padrão é uma pista encontrada nos dados, e precisa de outro teste. Usar as mesmas pessoas para
+      sugerir e confirmar a hipótese faz o acaso parecer descoberta.
+code: []
+practice:
+  - id: hipotese-e-experimento
+    title: Hipótese e experimento
+    prompt: |
+      Ideia: "um serviço em que vizinhos emprestam ferramentas uns aos outros".
+
+      1. Liste quatro suposições.
+      2. Escolha a mais crítica e com menos evidência, justificando.
+      3. Escreva uma hipótese com critério e prazo.
+      4. Descreva um experimento de até uma semana, sem programar.
+      5. Diga o que fará se o resultado ficar acima e abaixo do critério.
+    hints:
+      - Há dois lados, quem pede e quem empresta. Qual lhe parece mais incerto?
+      - Um grupo de mensagens e um caderno podem simular o serviço.
+      - Defina o critério antes de imaginar o resultado.
+    solution: |
+      **1. Suposições:** as pessoas precisam de ferramentas que não têm; quem tem aceita emprestar a desconhecidos; as ferramentas voltam em bom estado; vizinhos conseguem combinar a retirada.
+
+      **2. Mais crítica:** quem tem ferramentas aceita emprestar. Sem oferta não há serviço, e só temos opiniões.
+
+      **3. Hipótese:** "Acreditamos que moradores do prédio emprestariam ferramentas a vizinhos. Faz sentido seguir se ao menos 5 de 20 moradores convidados oferecerem uma ferramenta específica e concluírem um empréstimo ou deixarem o item disponível por 5 dias."
+
+      **4. Experimento:** com autorização do condomínio, convidar 20 moradores, registrar em caderno as ofertas e intermediar os pedidos à mão. Combinar antes o que ocorre se houver dano. Guardar só nome, apartamento e item, e apagar ao final.
+
+      **5. Decisão:** com 5 ou mais, fazer um segundo teste de quatro semanas para observar devoluções. Com menos, conversar com quem recusou. Se o motivo for medo de dano, testar um ponto comunitário de ferramentas em vez do empréstimo direto.
+
+      Outro critério é aceitável, desde que você explique por que ele bastaria para continuar.
+  - id: corrigir-validacao
+    title: Corrigir uma validação
+    prompt: |
+      Relato fictício:
+
+      > "Validamos nossa ideia de agenda para barbearias. Mostramos o vídeo a 12 colegas da turma, e 11 gostaram (92%). A página teve 600 visitas e 18 inscrições. Está provado que há mercado."
+
+      Aponte quatro problemas, calcule a taxa de inscrição e proponha o próximo teste.
+    hints:
+      - Quem compraria e usaria a agenda?
+      - Gostar do vídeo é qual nível de evidência?
+      - A inscrição pode ter vindo de quem não é barbeiro.
+    solution: |
+      **Problemas**
+
+      1. Colegas da turma não são o público.
+      2. "Gostaram" é elogio, uma evidência fraca. A porcentagem está certa (11 ÷ 12 ≈ 92%), mas mede a coisa errada.
+      3. Não se sabe quem são os 18 inscritos.
+      4. "Provado que há mercado" vai muito além dos dados. Nada foi dito sobre uso, retorno ou pagamento.
+
+      **Taxa de inscrição:** 18 ÷ 600 = 0,03, ou **3%**. Não há critério definido antes, então não dá para dizer se é boa.
+
+      **Próximo teste:** perguntar aos inscritos qual é o trabalho deles e conversar com cinco donos de barbearia sobre os horários perdidos na última semana. Depois, oferecer a duas barbearias um serviço manual por duas semanas: a equipe recebe os pedidos por mensagem e organiza a agenda.
+
+      **Critério de exemplo:** seguir se as duas mantiverem o uso na segunda semana e ao menos uma aceitar pagar um valor combinado antes.

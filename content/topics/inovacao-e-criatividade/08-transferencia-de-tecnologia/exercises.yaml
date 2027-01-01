@@ -1,0 +1,114 @@
+quiz:
+  - id: transferencia-incompleta
+    prompt: >-
+      Uma empresa recebeu o código, mas não consegue calibrar os sensores nem repetir os testes. O que
+      faltou?
+    options:
+      - Uma patente do código, que tornaria os sensores mais fáceis de usar
+      - O registro da marca do programa em nome da empresa que o recebeu
+      - Um repositório público, onde qualquer pessoa pudesse baixar o código
+      - Conhecimento, documentação e treinamento que permitam usar a solução
+    answerIndex: 3
+    explanation: >-
+      Transferir tecnologia envolve capacidade de uso. Patente e marca tratam de direitos, e não ensinam a
+      operar. O repositório resolveria o acesso ao código, que a empresa já tem.
+  - id: licenca-ou-cessao
+    prompt: >-
+      Um laboratório quer permitir que várias empresas usem seu programa, sem abrir mão da titularidade.
+      Qual caminho combina com o objetivo?
+    options:
+      - Licença não exclusiva
+      - Cessão total dos direitos
+      - Licença exclusiva sem prazo
+      - Venda do código à primeira empresa
+    answerIndex: 0
+    explanation: >-
+      Ela autoriza o uso e deixa o titular livre para licenciar a outros. A exclusiva mantém a titularidade,
+      mas impede as demais empresas nos limites do contrato.
+  - id: participacao-do-criador
+    prompt: >-
+      Uma ICT teve R$ 90.000 de ganhos econômicos com uma criação protegida. Qual valor para os criadores
+      está dentro da faixa da Lei de Inovação?
+    options:
+      - R$ 2.000, porque a participação é simbólica
+      - R$ 45.000, porque a divisão é sempre pela metade
+      - R$ 18.000, porque fica entre 5% e um terço
+      - R$ 90.000, porque a criação é de quem inventou
+    answerIndex: 2
+    explanation: >-
+      A faixa vai de R$ 4.500 (5%) a R$ 30.000 (um terço). O valor de R$ 18.000 é 20%. A norma da
+      instituição define o percentual, sempre dentro desses limites.
+  - id: base-dos-royalties
+    prompt: >-
+      O contrato prevê 5% sobre a receita líquida. A bruta foi R$ 100.000, e os descontos previstos somam
+      R$ 20.000. Quanto é devido?
+    options: ["R$ 5.000", "R$ 4.000", "R$ 1.000", "R$ 6.000"]
+    answerIndex: 1
+    explanation: >-
+      A base é 100.000 − 20.000 = 80.000, e 5% disso são R$ 4.000. Os R$ 5.000 usam a receita bruta, erro
+      comum quando não se lê a definição da base de cálculo.
+  - id: exclusividade-com-metas
+    prompt: Por que uma licença exclusiva deve prever prazos e metas de exploração?
+    options:
+      - Para garantir que a empresa lucre desde o primeiro mês de contrato
+      - Para transferir a titularidade da criação ao fim de cada meta atingida
+      - Para dispensar a instituição de acompanhar a execução do contrato
+      - Para evitar que a tecnologia fique parada enquanto outros são impedidos
+    answerIndex: 3
+    explanation: >-
+      A exclusividade bloqueia outros interessados. Com metas, a falta de exploração tem consequência, e o
+      acompanhamento continua sendo necessário para verificá-la.
+code: []
+practice:
+  - id: escolher-caminho
+    title: Escolher o caminho de transferência
+    prompt: |
+      Para cada situação, indique o caminho mais adequado, uma vantagem, um risco e uma cláusula importante.
+
+      1. Uma ICT tem um programa pronto, útil a muitas prefeituras.
+      2. Uma empresa investirá alto para levar ao mercado um equipamento ainda em teste.
+      3. Estudantes querem abrir uma empresa a partir de um software criado em projeto da instituição.
+      4. Uma empresa tem uma ferramenta interna de testes que gostaria de manter com ajuda de outros.
+    hints:
+      - Pense em quantos interessados existem e em quem assume o investimento.
+      - A maturidade da tecnologia pode pedir um piloto antes.
+      - Os estudantes precisam saber primeiro quem é titular.
+    solution: |
+      | Caso | Caminho | Vantagem | Risco | Cláusula |
+      | --- | --- | --- | --- | --- |
+      | 1 | Licença não exclusiva ou software livre | Alcança muitas prefeituras | Falta de suporte | Quem mantém e por quanto tempo |
+      | 2 | Desenvolvimento conjunto e, depois, possível licença exclusiva | Divide o risco técnico | Exclusividade sem uso | Metas de exploração e perda do direito |
+      | 3 | Empresa nascente com licença da ICT | Quem conhece a tecnologia a leva ao mercado | Começar sem ter os direitos | Alcance da licença e pagamento |
+      | 4 | Software livre | Recebe correções e novos usos | Publicar segredos ou código de terceiros | Texto da licença e regras de contribuição |
+
+      Em 2, a exigência de publicar a oferta para dar exclusividade tem exceção quando a criação foi desenvolvida em conjunto com a empresa. O NIT confirma se o caso se enquadra. Em 3, outro caminho possível é a ICT ceder os direitos aos criadores, conforme a lei e suas normas.
+  - id: roteiro-de-negociacao
+    title: Preparar uma negociação
+    prompt: |
+      Uma empresa oferece R$ 12.000 à vista **ou** 3% da receita líquida por três anos para usar um software. Ela estima receita líquida de R$ 100.000, R$ 200.000 e R$ 300.000 nos três anos.
+
+      1. Calcule os _royalties_ se a estimativa se confirmar.
+      2. Calcule para o caso de a receita ser metade da estimada.
+      3. Que receita total em três anos iguala as duas ofertas?
+      4. Liste cinco pontos, além do preço, para negociar.
+    hints:
+      - Some as receitas antes de aplicar o percentual.
+      - Para igualar, divida 12.000 por 0,03.
+      - Estimativa da empresa interessada não é garantia. Como verificar as vendas?
+    solution: |
+      1. Receita total: 100.000 + 200.000 + 300.000 = 600.000. Com 3%, são **R$ 18.000**.
+      2. Metade: 300.000. Com 3%, são **R$ 9.000**.
+      3. 12.000 ÷ 0,03 = **R$ 400.000** em três anos.
+
+      Se as vendas passarem de R$ 400.000, o percentual rende mais. Abaixo disso, o valor à vista é melhor. Os _royalties_ chegam ao longo do tempo e trazem risco. Uma combinação possível é R$ 5.000 na assinatura mais 2% da receita líquida: na estimativa cheia, 5.000 + 12.000 = R$ 17.000; na metade, 5.000 + 6.000 = R$ 11.000.
+
+      4. **Outros pontos**
+
+      - licença exclusiva ou não, com território e atividade;
+      - definição de receita líquida e acesso aos relatórios de vendas;
+      - suporte: horas, prazo e valor adicional;
+      - titularidade das melhorias;
+      - entrega: código-fonte ou apenas programa executável;
+      - término, dados dos usuários e confidencialidade.
+
+      Se o titular for uma instituição pública, quem conduz a negociação é ela, com apoio do NIT.

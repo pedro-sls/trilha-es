@@ -1,0 +1,120 @@
+quiz:
+  - id: ideia-e-expressao
+    prompt: >-
+      Uma equipe registra seu aplicativo de listas no INPI. Outra cria, com código, textos e imagens
+      próprios, um aplicativo com função semelhante. O registro do programa, sozinho, impede isso?
+    options:
+      - Sim, porque o registro reserva a função do aplicativo por 50 anos
+      - Não, porque ele se refere à expressão do programa, e não à ideia
+      - Sim, porque o INPI verificou antes que a ideia era inédita no país
+      - Não, porque o registro de programas só tem validade fora do Brasil
+    answerIndex: 1
+    explanation: >-
+      O código próprio não copia a expressão do primeiro. O registro é declaratório, sem exame de
+      originalidade, e a lei prevê semelhança por características funcionais como caso sem violação.
+  - id: software-na-patente
+    prompt: Qual caso tem melhor chance de ser discutido como invenção implementada por computador?
+    options:
+      - Um novo método que reduz a vibração de um motor a partir de sensores
+      - Um programa que aplica a regra de desconto criada pela loja
+      - O código-fonte de um editor de texto escrito em estilo original
+      - Uma fórmula matemática inédita, sem aplicação técnica definida
+    answerIndex: 0
+    explanation: >-
+      Há problema e efeito técnicos. Regra comercial, programa em si e método matemático estão entre os
+      itens que a lei não considera invenção. Ainda faltaria comprovar novidade e atividade inventiva.
+  - id: divulgacao-previa
+    prompt: >-
+      Uma pesquisadora quer apresentar na próxima semana uma solução técnica que talvez seja patenteável.
+      Qual atitude é mais prudente?
+    options:
+      - Apresentar tudo, pois os 12 meses de graça valem igualmente em todos os países
+      - Apresentar tudo e esquecer a patente, pois qualquer divulgação impede o pedido
+      - Consultar o NIT antes e decidir o que pode ser mostrado
+      - Publicar o código, pois o repositório substitui o pedido de patente
+    answerIndex: 2
+    explanation: >-
+      A lei brasileira tem um período de graça, mas outros países podem ter regras diferentes. Dizer que
+      toda divulgação impede o pedido no Brasil também está errado. Consultar antes preserva as opções.
+  - id: escolha-de-marca
+    prompt: Para um serviço de entrega de pães, qual nome tende a ser mais distintivo?
+    options:
+      - Entrega de Pães, por explicar exatamente o que a empresa faz
+      - Pão Rápido, por descrever o produto e também a sua qualidade
+      - Padaria Online, por ser um termo que os clientes já pesquisam
+      - Zumira, por não descrever de forma direta o serviço oferecido
+    answerIndex: 3
+    explanation: >-
+      Termos que só descrevem o serviço são frágeis como marca. O nome distintivo tem melhor ponto de
+      partida, mas ainda é preciso pesquisar se já existe marca semelhante no ramo.
+  - id: titularidade-do-codigo
+    prompt: >-
+      Um estagiário cria, dentro das tarefas do estágio e sem acordo diferente, um módulo do sistema da
+      empresa. Qual é a regra geral?
+    options:
+      - Os direitos são do estagiário, porque ele escreveu cada linha do código
+      - Os direitos pertencem à empresa, pois a criação decorre do vínculo
+      - Os direitos são de todos, porque estágio é uma atividade educacional
+      - Os direitos ficam sem dono até que alguém registre o módulo no INPI
+    answerIndex: 1
+    explanation: >-
+      A lei do software estende aos estagiários a regra aplicada aos empregados. Escrever o código não
+      define sozinho a titularidade econômica, e o registro não é condição para a proteção existir.
+code: []
+practice:
+  - id: inventario-de-propriedade
+    title: Inventário de propriedade intelectual
+    prompt: |
+      Um grupo vai lançar um jogo educativo. Ele contém:
+
+      - código escrito por três estudantes;
+      - uma música baixada de um site "gratuito";
+      - personagens desenhados por uma amiga, sem contrato;
+      - uma biblioteca de código sob licença MIT;
+      - o nome "Jogo de Matemática".
+
+      Monte uma tabela com elemento, tipo de proteção, risco e próxima ação. Depois diga o que impede o lançamento **hoje**.
+    hints:
+      - Gratuito para ouvir não significa livre para incluir em um produto.
+      - A amiga é a autora dos desenhos. O que precisa estar escrito?
+      - A licença MIT exige manter os avisos de direitos autorais e de licença.
+    solution: |
+      | Elemento | Proteção | Risco | Próxima ação |
+      | --- | --- | --- | --- |
+      | Código | Regime do software | Titularidade indefinida entre os três e a instituição | Verificar vínculos e fazer acordo escrito |
+      | Música | Direito autoral | Uso não permitido no produto | Ler a licença, pedir autorização ou trocar |
+      | Personagens | Direito autoral | Amiga não autorizou usos definidos | Contrato de licença ou cessão, com usos, prazo e valor |
+      | Biblioteca MIT | Direito autoral com licença | Omitir os avisos | Incluir os avisos de direitos autorais e de licença |
+      | Nome | Marca | Termo descritivo e pouco distintivo | Criar outro nome e pesquisar na base do INPI |
+
+      **Impedem o lançamento hoje:** a música sem licença confirmada e os personagens sem autorização escrita. A titularidade do código também deve ser resolvida antes de vender ou licenciar.
+
+      O nome fraco não impede necessariamente o uso, mas uma marca anterior semelhante pode causar conflito. O registro do software pode ser avaliado, e sua falta não elimina a proteção. A conclusão final cabe a uma análise jurídica.
+  - id: antes-de-publicar
+    title: Decidir antes de publicar
+    prompt: |
+      Duas estudantes, uma delas bolsista, criaram um método que usa vibração para prever defeitos em bombas d'água. Usaram equipamentos do laboratório, e só a orientadora viu o método. O código está em repositório privado. Elas querem publicá-lo amanhã e apresentar o método na sexta-feira.
+
+      Escreva uma mensagem ao NIT com os fatos e as perguntas, e liste o que **não** deve ser feito até a resposta.
+    hints:
+      - Há uma possível solução técnica, além do código.
+      - A bolsa pode influenciar a titularidade.
+      - Informe datas e o que já foi mostrado, sem detalhar o método em um canal inseguro.
+    solution: |
+      > Assunto: orientação antes de divulgação prevista para sexta-feira
+      >
+      > Somos duas estudantes e desenvolvemos um método de previsão de defeitos em bombas d'água, com sensor e software. Uma de nós recebe bolsa, e usamos equipamentos do laboratório. Até hoje, apenas a orientadora viu o método. O repositório é privado.
+      >
+      > Temos uma apresentação na sexta-feira e pretendíamos publicar o código. Antes disso, gostaríamos de saber:
+      >
+      > 1. Quem é titular do método e do programa?
+      > 2. É recomendável buscar anterioridades e avaliar uma patente?
+      > 3. O que podemos mostrar na sexta-feira?
+      > 4. Vale registrar o programa?
+      > 5. Se publicarmos depois, quem autoriza e qual licença usar?
+      >
+      > Podemos enviar a descrição técnica pelo canal que vocês indicarem.
+
+      **Até a resposta:** não tornar o repositório público, não publicar o método em rede social, não enviá-lo a empresas e não assinar acordos. Se a apresentação for mantida, mostrar só o problema e o objetivo, conforme orientação.
+
+      O período de graça brasileiro pode ajudar em caso de divulgação, mas não é motivo para descuido. Consultar o NIT não significa que haverá patente. É possível que já exista solução igual.

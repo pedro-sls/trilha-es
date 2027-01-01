@@ -1,0 +1,126 @@
+quiz:
+  - id: nota-ponderada
+    prompt: >-
+      Pesos: impacto 60% e facilidade 40%. Uma ideia recebe 3 em impacto e 5 em facilidade. Qual é o
+      resultado?
+    options: ["4,0", "3,8", "4,2", "8,0"]
+    answerIndex: 1
+    explanation: >-
+      A conta é 0,6 × 3 + 0,4 × 5 = 1,8 + 2,0 = 3,8. O valor 4,0 é a média simples, que ignora os pesos, e
+      4,2 aparece quando os pesos são trocados.
+  - id: custos-passados
+    prompt: >-
+      Um projeto consumiu R$ 40 mil e faltam R$ 15 mil. Os testes indicam retorno futuro de R$ 6 mil.
+      Olhando só para o dinheiro, o que fazer?
+    options:
+      - Continuar, pois parar agora faria a empresa perder os R$ 40 mil
+      - Continuar, pois faltam menos recursos do que já foram gastos
+      - Parar, pois os R$ 55 mil do total superam o orçamento comum
+      - Parar, pois os R$ 15 mil futuros superam o retorno de R$ 6 mil
+    answerIndex: 3
+    explanation: >-
+      Os R$ 40 mil não voltam em nenhuma das opções. A decisão compara 15 com 6. Quem usa o total chega à
+      mesma resposta, mas com um raciocínio que falharia em outros números.
+  - id: requisito-obrigatorio
+    prompt: >-
+      Uma ideia tem a maior nota da matriz, mas exige coletar dados de saúde sem justificativa. O que fazer?
+    options:
+      - Retirá-la ou reformulá-la, porque não atende a um requisito obrigatório
+      - Escolhê-la, porque a nota já considerou todas as vantagens e os problemas
+      - Diminuir um ponto na nota de facilidade e manter a ideia na disputa
+      - Aprová-la em segredo e pedir a autorização das pessoas ao final do teste
+    answerIndex: 0
+    explanation: >-
+      Exigências legais e éticas funcionam como filtro, e não como pontos que podem ser compensados. Tirar
+      um ponto daria a entender que uma violação é aceitável se o resto for bom.
+  - id: tipo-de-decisao
+    prompt: Qual decisão merece mais análise antes de ser tomada?
+    options:
+      - Testar um texto diferente na tela inicial durante três dias
+      - Escolher a ordem das perguntas em uma entrevista de teste
+      - Migrar todos os clientes para outro banco, sem caminho de volta
+      - Usar papel ou slides para mostrar o primeiro protótipo
+    answerIndex: 2
+    explanation: >-
+      Ela tem dano alto e reversão difícil. As outras podem ser corrigidas em pouco tempo, e analisá-las
+      demais custa mais do que experimentar.
+  - id: valor-esperado
+    prompt: >-
+      Um experimento custa R$ 500 e tem 20% de chance de render R$ 3.000. Em caso contrário, não rende nada.
+      Qual leitura está correta?
+    options:
+      - O valor esperado é R$ 100, e o mais provável é perder R$ 500
+      - O valor esperado é R$ 2.500, e a equipe deve receber esse valor
+      - O valor esperado é R$ 600, e não existe possibilidade de prejuízo
+      - O valor esperado é negativo, pois a chance de falha é de 80%
+    answerIndex: 0
+    explanation: >-
+      A conta é 0,2 × 3.000 − 500 = 100. A média é positiva, mas em 80% dos casos perde-se o investimento.
+      O valor de R$ 600 esquece de descontar o custo.
+code: []
+practice:
+  - id: matriz-e-sensibilidade
+    title: Matriz com análise de sensibilidade
+    prompt: |
+      Compare três ideias para reduzir faltas em consultas. As notas vão de 1 a 5, e 5 é sempre melhor.
+
+      | Critério | Peso | Lembrete | Lista de espera | Remarcação pela web |
+      | --- | --- | --- | --- | --- |
+      | Impacto | 40% | 3 | 4 | 5 |
+      | Facilidade | 40% | 5 | 3 | 2 |
+      | Evidência | 20% | 4 | 3 | 2 |
+
+      1. Calcule os resultados.
+      2. Refaça com pesos 70%, 10% e 20%.
+      3. O que a mudança revela? Recomende um próximo passo.
+    hints:
+      - Multiplique cada nota pelo peso e some.
+      - Confira se os pesos somam 100% nas duas rodadas.
+      - Se a ordem mudar, descubra qual critério causou a mudança.
+    solution: |
+      **1. Pesos 40, 40 e 20**
+
+      - Lembrete: 1,2 + 2,0 + 0,8 = **4,0**
+      - Lista de espera: 1,6 + 1,2 + 0,6 = **3,4**
+      - Remarcação: 2,0 + 0,8 + 0,4 = **3,2**
+
+      **2. Pesos 70, 10 e 20**
+
+      - Lembrete: 2,1 + 0,5 + 0,8 = **3,4**
+      - Lista de espera: 2,8 + 0,3 + 0,6 = **3,7**
+      - Remarcação: 3,5 + 0,2 + 0,4 = **4,1**
+
+      **3. Leitura:** a ordem se inverte. O lembrete vence quando a facilidade pesa bastante, e a remarcação vence quando o impacto domina. A decisão depende dessa preferência e da nota 5 em impacto da remarcação, que tem **pouca evidência** (2).
+
+      **Próximo passo:** implantar o lembrete em uma agenda, por ser fácil, e testar a remarcação manualmente com 20 pacientes, para verificar se o impacto suposto existe. Outra recomendação é válida se considerar a sensibilidade, em vez de citar só a maior nota.
+  - id: decisao-ao-quadro
+    title: Da decisão ao quadro de tarefas
+    prompt: |
+      Sua equipe, com três pessoas, decidiu testar por duas semanas um lembrete de consultas enviado manualmente. Há 6 horas semanais por pessoa.
+
+      1. Escreva o critério de sucesso e o de parada.
+      2. Monte um quadro com as colunas **A fazer**, **Fazendo (limite 3)**, **Em revisão** e **Feito**, com pelo menos seis tarefas. Cada tarefa precisa de responsável, estimativa e condição de pronto.
+      3. Verifique se cabe na capacidade.
+    hints:
+      - Comece pelas permissões e pela medida atual de faltas.
+      - A capacidade total é pessoas × horas × semanas.
+      - Uma boa condição de pronto pode ser conferida por outra pessoa.
+    solution: |
+      **Sucesso:** faltas de no máximo 3 em 20 consultas, sabendo que hoje são 6 em 20 (de 30% para 15%).
+      **Parada:** interromper no mesmo dia se uma mensagem for enviada à pessoa errada ou revelar informação de saúde.
+
+      Situação do quadro no primeiro dia:
+
+      | Coluna | Tarefa | Responsável | Horas | Pronto quando |
+      | --- | --- | --- | ---: | --- |
+      | Fazendo | Obter autorização da clínica | Ana | 2 | Há resposta escrita com regras |
+      | Fazendo | Medir faltas das últimas 20 consultas | Beto | 2 | Contagem conferida por outra pessoa |
+      | A fazer | Escrever a mensagem | Clara | 2 | Clínica aprovou o texto sem dados de saúde |
+      | A fazer | Definir registro e exclusão dos dados | Ana | 3 | Campos, acesso e data de exclusão definidos |
+      | A fazer | Enviar lembretes às pessoas que autorizaram | Beto | 8 | Envios registrados e conferidos |
+      | A fazer | Ligar para entender 3 faltas | Clara | 3 | Motivos anotados sem julgamento |
+      | A fazer | Comparar resultados e decidir | Todos | 6 | Nota de decisão publicada |
+
+      **Capacidade:** 3 × 6 × 2 = 36 horas. **Trabalho:** 2 + 2 + 2 + 3 + 8 + 3 + 6 = 26 horas. Sobram 10 horas para imprevistos.
+
+      A autorização vem antes dos envios. O limite de três tarefas em "Fazendo" incentiva a terminar antes de começar outra. Vinte consultas são poucas, então o resultado orienta o próximo teste, mas não prova sozinho o efeito do lembrete.

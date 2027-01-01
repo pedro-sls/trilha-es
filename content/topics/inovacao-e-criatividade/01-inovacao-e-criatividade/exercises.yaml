@@ -1,0 +1,109 @@
+quiz:
+  - id: invencao-ou-inovacao
+    prompt: >-
+      Uma estudante cria um método inédito de compressão de imagens. Ele funciona, mas nunca foi usado fora
+      do laboratório. Como classificar o caso hoje?
+    options:
+      - Inovação radical, porque ninguém no mundo havia criado algo igual
+      - Invenção, que poderá virar inovação se for posta em uso
+      - Inovação de processo, porque o método tem várias etapas de cálculo
+      - Nem invenção nem inovação, porque ainda não foi vendido a clientes
+    answerIndex: 1
+    explanation: >-
+      Há novidade técnica, e falta a introdução no ambiente produtivo ou social. Ser inédito no mundo não
+      basta para inovar, e vender não é a única forma de colocar em uso.
+  - id: componentes-da-criatividade
+    prompt: Qual resposta é criativa, segundo a definição do texto?
+    options:
+      - Uma resposta estranha, que ninguém teria dado e que não atende ao problema
+      - Uma resposta correta, copiada do manual que todos na equipe já conheciam
+      - Uma resposta longa, escrita por alguém que trabalha com arte ou publicidade
+      - Uma resposta nova para o grupo que também resolve o problema proposto
+    answerIndex: 3
+    explanation: >-
+      É preciso juntar novidade e adequação. A primeira opção tem só novidade, a segunda só adequação, e a
+      profissão da pessoa não define se a resposta é criativa.
+  - id: novo-para-a-organizacao
+    prompt: >-
+      Uma padaria adota pedidos por formulário, algo comum em outras lojas, e reduz os erros. Houve
+      inovação?
+    options:
+      - Sim, uma inovação de processo, nova para a padaria
+      - Não, porque inovar exige ser a primeira empresa do mercado
+      - Não, porque formulários não envolvem pesquisa científica
+      - Sim, uma inovação disruptiva, porque mudou o atendimento
+    answerIndex: 0
+    explanation: >-
+      A novidade pode ser para a organização, desde que esteja em uso e traga melhoria. Disruptiva tem
+      sentido específico, ligado à forma de entrar em um mercado e avançar sobre os líderes.
+  - id: divergente-convergente
+    prompt: >-
+      Durante a geração de ideias, uma pessoa critica cada sugestão assim que surge. Qual é o problema?
+    options:
+      - O pensamento convergente deveria ser eliminado de todo o projeto
+      - Só quem coordena a reunião tem o direito de avaliar as sugestões
+      - A avaliação antecipada reduz a variedade que o grupo ainda produziria
+      - As críticas são úteis apenas quando feitas por escrito e sem assinatura
+    answerIndex: 2
+    explanation: >-
+      Avaliar é necessário, mas em outro momento. Eliminar o pensamento convergente deixaria o grupo com
+      muitas ideias e nenhuma escolha.
+  - id: calculo-da-melhoria
+    prompt: >-
+      Um processo passou de 8 para 6 minutos. A equipe anuncia redução de 75%. Qual é a correção?
+    options:
+      - A redução foi de 33%, porque 2 dividido por 6 é um terço
+      - O anúncio está certo, porque 6 dividido por 8 é 0,75
+      - A redução foi de 2%, porque o processo perdeu 2 minutos
+      - A redução foi de 25%, porque 2 dividido por 8 é 0,25
+    answerIndex: 3
+    explanation: >-
+      A queda de 2 minutos deve ser comparada com o valor inicial, 8. O número 75% é quanto restou, e não
+      quanto foi reduzido.
+code: []
+practice:
+  - id: classificar-casos
+    title: Ideia, invenção ou inovação
+    prompt: |
+      Classifique cada caso como ideia, invenção ou inovação. Para as inovações, indique o objeto (produto ou processo) e a intensidade.
+
+      1. Uma equipe anota: "seria bom ter um lembrete de vacina".
+      2. Uma pesquisadora demonstra um sensor novo em laboratório.
+      3. Um aplicativo passa a preencher o endereço pelo CEP, e as desistências no cadastro diminuem.
+      4. Uma oficina troca a ordem das etapas e entrega os consertos um dia antes.
+    hints:
+      - Pergunte se está em uso e se há resultado.
+      - Diferencie o que o cliente recebe de como a organização trabalha.
+      - Se faltar informação para decidir a intensidade, diga qual.
+    solution: |
+      1. **Ideia.** Nada foi construído nem usado.
+      2. **Invenção**, se o sensor for tecnicamente novo. Ainda não há uso no ambiente produtivo ou social.
+      3. **Inovação de produto ou serviço, incremental.** O serviço ganhou uma função em uso, com resultado.
+      4. **Inovação de processo, incremental.** Mudou o modo de trabalhar, com ganho de prazo.
+
+      Em 3 e 4, a novidade é para a organização. Preencher endereço pelo CEP é comum em outros sistemas, e isso não impede a classificação. Para afirmar que a mudança **causou** o resultado, seria preciso saber o que mais mudou no período.
+  - id: restricoes-criativas
+    title: Criar com restrições
+    prompt: |
+      Escolha uma tarefa do campus, como encontrar uma sala livre para estudar. Escreva **três desafios** com restrições diferentes (por exemplo: sem internet, sem tela, em 10 segundos). Gere **duas ideias por desafio** e escolha uma para testar, explicando por que ela é nova para o contexto e adequada.
+    hints:
+      - Uma restrição boa elimina a primeira solução que você imaginou.
+      - Não avalie as ideias antes de ter as seis.
+      - O teste deve caber em um dia e custar pouco.
+    solution: |
+      Exemplo:
+
+      | Desafio | Ideias |
+      | --- | --- |
+      | Saber se há sala livre **sem internet** | Quadro na entrada com fichas por sala; tabela semanal impressa na porta |
+      | Saber **sem abrir a porta** | Placa de livre e ocupada; janela com cartão colorido e texto |
+      | Saber em **10 segundos**, já na entrada | Mapa do andar com ímãs; ponto fixo com o próximo horário livre |
+
+      **Escolha:** placa de livre e ocupada em duas salas, por um dia.
+
+      - **Nova para o contexto:** hoje as pessoas precisam abrir a porta (a confirmar por observação).
+      - **Adequada:** é vista em segundos e não depende de internet.
+      - **Teste:** contar quantas vezes alguém abre a porta de uma sala ocupada, em um dia sem placa e em outro com placa.
+      - **Risco:** as pessoas esquecerem de virar a placa.
+
+      Peça autorização antes de afixar algo. Outras ideias são igualmente boas se respeitarem a restrição e tiverem um teste possível.

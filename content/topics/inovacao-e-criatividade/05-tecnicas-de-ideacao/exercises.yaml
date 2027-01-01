@@ -1,0 +1,114 @@
+quiz:
+  - id: pergunta-de-ideacao
+    prompt: Qual pergunta oferece foco sem impor a solução?
+    options:
+      - Como poderíamos usar inteligência artificial para organizar a biblioteca?
+      - Como poderíamos deixar a experiência dos estudantes muito melhor?
+      - Como poderíamos ajudar calouros a achar um livro em 5 minutos?
+      - Como poderíamos criar um mapa digital com todas as estantes do prédio?
+    answerIndex: 2
+    explanation: >-
+      Ela indica pessoa e resultado, e aceita placas, atendimento, organização ou software. A primeira e a
+      última já escolheram o meio, e a segunda é ampla demais.
+  - id: teto-do-brainwriting
+    prompt: >-
+      Cinco pessoas fazem cinco rodadas de brainwriting, com três ideias por pessoa em cada rodada. Qual é o
+      máximo de registros?
+    options: ["75", "15", "25", "125"]
+    answerIndex: 0
+    explanation: >-
+      São 5 pessoas × 3 ideias × 5 rodadas = 75. O valor 15 considera uma única rodada. O número é um teto,
+      pois pode haver repetição e campos vazios.
+  - id: silencio-inicial
+    prompt: Por que começar com ideias individuais e em silêncio?
+    options:
+      - Porque ideias criadas em conversa nunca podem ser usadas em projetos
+      - Porque o silêncio impede que apareçam ideias repetidas entre as pessoas
+      - Porque assim quem coordena já sabe quem é a pessoa mais criativa
+      - Porque reduz a influência das primeiras falas sobre as demais
+    answerIndex: 3
+    explanation: >-
+      A primeira fala costuma ancorar o grupo, e só uma pessoa fala por vez. A escrita não evita
+      repetições, que podem até indicar um caminho óbvio, e a conversa continua útil depois.
+  - id: uso-de-analogia
+    prompt: >-
+      Uma equipe compara a triagem de chamados com a de um pronto atendimento. Qual uso da analogia é
+      adequado?
+    options:
+      - Copiar as cores e prazos do hospital, já que lá eles foram aprovados
+      - Aproveitar a ideia de classificar por urgência e testá-la nos chamados
+      - Concluir que a triagem funcionará, porque os dois casos têm filas
+      - Rejeitar a comparação, porque hospital e software são áreas distintas
+    answerIndex: 1
+    explanation: >-
+      O princípio é transferido e depois testado. Copiar detalhes ignora o contexto, e rejeitar por serem
+      áreas diferentes desperdiça justamente a força da analogia.
+  - id: sentido-da-votacao
+    prompt: Uma ideia recebeu a maioria dos votos da equipe. O que isso permite concluir?
+    options:
+      - Que a solução resolve o problema e já pode ser desenvolvida por inteiro
+      - Que as outras ideias eram ruins e podem ser apagadas do registro
+      - Que os futuros usuários também vão preferir essa mesma solução
+      - Que a equipe prefere testá-la primeiro, e ainda falta evidência
+    answerIndex: 3
+    explanation: >-
+      O voto organiza a escolha do grupo. Ele não mede o efeito sobre o problema nem representa os usuários,
+      que podem reagir de modo bem diferente.
+code: []
+practice:
+  - id: aplicar-scamper
+    title: Aplicar SCAMPER
+    prompt: |
+      Situação: ao fim da aula, estudantes demoram para devolver os kits de eletrônica, e faltam peças. Hoje uma pessoa confere cada caixa com uma lista de papel.
+
+      1. Escreva a pergunta "Como poderíamos...?".
+      2. Gere pelo menos **cinco ideias**, cada uma com uma letra diferente do SCAMPER.
+      3. Escolha uma e descreva um teste de uma aula.
+    hints:
+      - Foque no tempo de devolução ou nas peças que faltam, e não em um sistema.
+      - Em Eliminar, pergunte que parte da conferência é desnecessária.
+      - O teste precisa de uma medida anterior para comparar.
+    solution: |
+      **Pergunta:** Como poderíamos perceber peças faltando em poucos segundos, antes de a turma sair?
+
+      | Letra | Ideia |
+      | --- | --- |
+      | Substituir | Trocar a lista por uma foto da caixa completa colada na tampa |
+      | Combinar | Conferir a caixa junto com a última etapa do experimento |
+      | Adaptar | Usar o contorno de cada peça no fundo, como em painéis de ferramentas |
+      | Modificar | Dividir o kit em dois menores, um deles só com peças caras |
+      | Eliminar | Dispensar a contagem de peças baratas e repor em lote |
+      | Reorganizar | Cada grupo confere a caixa do grupo ao lado |
+
+      **Escolha:** contorno das peças no fundo da caixa.
+
+      **Teste:** em uma aula, usar o contorno em 4 caixas e a lista em outras 4. Medir o tempo de conferência e as peças ausentes detectadas. Seguir se o tempo cair pelo menos pela metade sem deixar passar mais faltas.
+
+      Oito caixas dão apenas uma indicação inicial. Vale repetir com outra turma, trocando os grupos.
+  - id: planejar-sessao
+    title: Planejar uma sessão de ideação
+    prompt: |
+      Planeje uma sessão de **40 minutos** com cinco pessoas: duas de desenvolvimento, uma de suporte, uma coordenadora e um cliente. A coordenadora costuma dominar as conversas.
+
+      Informe a pergunta, a agenda com tempos, as técnicas, como evitará a ancoragem e o que existirá ao final.
+    hints:
+      - Some os tempos.
+      - Em que momento a coordenadora apresenta as ideias dela?
+      - Termine com um responsável e um teste.
+    solution: |
+      **Pergunta:** Como poderíamos ajudar o cliente a saber em que etapa está o pedido, sem ligar para o suporte?
+
+      | Tempo | Atividade |
+      | --- | --- |
+      | 5 min | Suporte e cliente contam dois casos reais, sem dados pessoais |
+      | 8 min | Oito esboços individuais, em silêncio |
+      | 10 min | Duas rodadas de brainwriting com as folhas trocadas |
+      | 7 min | Leitura e agrupamento, com perguntas apenas de esclarecimento |
+      | 5 min | Dois votos por pessoa, marcados ao mesmo tempo |
+      | 5 min | Hipótese, teste, responsável e data |
+
+      Total: 5 + 8 + 10 + 7 + 5 + 5 = **40 minutos**.
+
+      **Contra a ancoragem:** registro escrito, folhas sem nome e coordenadora comentando por último. Converso com ela antes, explicando o motivo, em vez de corrigi-la em público.
+
+      **Ao final:** duas ideias escolhidas, uma hipótese com critério, um responsável e o registro das demais.

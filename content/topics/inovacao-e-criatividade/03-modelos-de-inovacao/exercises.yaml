@@ -1,0 +1,109 @@
+quiz:
+  - id: empurrado-ou-puxado
+    prompt: >-
+      Uma equipe descobre um novo material e procura usos possíveis para ele. Qual modelo descreve esse
+      começo?
+    options:
+      - Empurrado pela tecnologia
+      - Puxado pela demanda do mercado
+      - Hélice tríplice entre instituições
+      - Inovação aberta de dentro para fora
+    answerIndex: 0
+    explanation: >-
+      O ponto de partida é a descoberta. No modelo puxado, a equipe começaria por uma necessidade conhecida
+      e buscaria uma tecnologia para atendê-la.
+  - id: taxa-do-funil
+    prompt: >-
+      De 60 ideias, 15 passam ao conceito, 6 são desenvolvidas e 3 são lançadas. Qual afirmação está
+      correta?
+    options:
+      - Metade das ideias iniciais chegou ao lançamento
+      - Dez por cento das ideias iniciais foram lançadas
+      - Vinte por cento dos conceitos foram desenvolvidos
+      - Cinco por cento das ideias iniciais foram lançadas
+    answerIndex: 3
+    explanation: >-
+      São 3 lançamentos em 60 ideias, ou 5%. Metade é a proporção entre lançadas e desenvolvidas, 3 em 6, e
+      6 em 15 dá 40%. O denominador muda a conclusão.
+  - id: decisao-de-pivotar
+    prompt: Qual situação justifica melhor uma mudança de direção?
+    options:
+      - Um cliente importante disse que preferia o aplicativo na cor azul
+      - Testes repetidos mostram que o problema suposto quase não ocorre
+      - A equipe se cansou do tema e encontrou outro mais interessante
+      - Um concorrente anunciou um produto que ninguém ainda conseguiu testar
+    answerIndex: 1
+    explanation: >-
+      A hipótese central foi contrariada por evidência acumulada. Preferência isolada, cansaço ou anúncio
+      de concorrente podem merecer atenção, mas não derrubam a hipótese.
+  - id: inovacao-aberta
+    prompt: Qual exemplo é de inovação aberta de dentro para fora?
+    options:
+      - Contratar uma universidade para pesquisar um método que falta à empresa
+      - Usar em um produto uma biblioteca de código mantida por voluntários
+      - Licenciar a outra empresa uma tecnologia própria que estava parada
+      - Manter a pesquisa em segredo até o dia do lançamento do produto
+    answerIndex: 2
+    explanation: >-
+      A tecnologia sai para gerar valor por outro caminho. Universidade e biblioteca trazem conhecimento
+      para dentro, e o segredo até o lançamento descreve o modelo fechado.
+  - id: combinar-modelos
+    prompt: >-
+      Um sistema controlará a dose de um equipamento de saúde. Por que combinar ciclos curtos com portões
+      rigorosos?
+    options:
+      - Para aprender cedo e só avançar quando a segurança estiver demonstrada
+      - Para pular os testes sempre que o cronograma do projeto estiver atrasado
+      - Para que cada ciclo seja lançado aos pacientes no mesmo dia em que termina
+      - Para substituir as normas de saúde pelas decisões internas da equipe
+    answerIndex: 0
+    explanation: >-
+      Os ciclos reduzem a incerteza com protótipos e simulações, e os portões exigem evidência antes de
+      expor alguém a risco. Um não elimina o outro.
+code: []
+practice:
+  - id: diagnosticar-modelo
+    title: Diagnosticar o caminho
+    prompt: |
+      Caso fictício: uma empresa desenvolveu por 14 meses um sistema de gestão para academias. Mostrou aos clientes só no fim. De 20 academias, 2 compraram. As outras disseram que o maior problema era a desistência de alunos, e não a gestão financeira.
+
+      1. Que modelo a empresa seguiu na prática?
+      2. Em que momento uma evidência barata mudaria o rumo?
+      3. Desenhe um caminho alternativo com três ciclos e um portão.
+    hints:
+      - Verifique quando o retorno dos clientes apareceu.
+      - Calcule a taxa de compra e pense no que ela não explica.
+      - Cada ciclo deve ter uma pergunta, um teste e uma decisão.
+    solution: |
+      1. **Linear e fechado**, na prática. O retorno do mercado só veio depois do desenvolvimento.
+      2. **No primeiro mês.** Entrevistas com cinco academias sobre o último mês difícil teriam mostrado a preocupação com a desistência. A taxa de compra, 2 em 20 (10%), indica pouco interesse, e o motivo só apareceu nas conversas.
+      3. **Caminho alternativo**
+
+      | Ciclo | Pergunta | Teste | Decisão |
+      | --- | --- | --- | --- |
+      | 1, duas semanas | Qual problema mais preocupa? | Entrevistas em 6 academias | Escolher o problema |
+      | 2, três semanas | Avisar sobre faltas muda alguma coisa? | Planilha e contato manual em 2 academias | Seguir, ajustar ou parar |
+      | 3, seis semanas | As academias usam sozinhas? | Versão mínima em 3 academias | Preparar o portão |
+
+      **Portão:** investir na versão completa se ao menos 2 das 3 academias usarem por quatro semanas e aceitarem pagar um valor combinado antes.
+
+      Os números do portão são uma escolha da empresa. O importante é defini-los antes de ver o resultado.
+  - id: plano-de-parceria
+    title: Aberta com regras
+    prompt: |
+      Uma empresa de software para escolas quer adotar inovação aberta. Proponha **uma ação de fora para dentro** e **uma de dentro para fora**. Para cada uma, indique parceiro, o que circula, benefício para os dois lados, um risco e uma regra que o reduz.
+    hints:
+      - Pense em conhecimentos que a empresa não tem.
+      - O que ela já criou e não usa mais?
+      - Dados de estudantes exigem cuidado especial.
+    solution: |
+      | | De fora para dentro | De dentro para fora |
+      | --- | --- | --- |
+      | Ação | Pesquisa com um curso de licenciatura sobre leitura de relatórios | Publicar como software livre um componente de calendário escolar |
+      | Parceiro | Instituição de ensino e duas escolas | Comunidade de desenvolvedores |
+      | O que circula | Protótipos e dados fictícios | Código, documentação e testes |
+      | Benefício | A empresa aprende; os pesquisadores têm um caso real | Outros usam; a empresa recebe correções |
+      | Risco | Exposição de dados de estudantes | Publicar segredo ou código de terceiros |
+      | Regra | Só dados fictícios ou anonimizados, com acordo assinado | Revisão de histórico, dependências e licença antes da publicação |
+
+      Outras ações, como desafio aberto ou licenciamento pago, também servem. Sua resposta está completa se os dois lados ganham algo e se o risco tem uma regra correspondente.
