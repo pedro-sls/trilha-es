@@ -11,9 +11,10 @@ Este é um projeto independente de estudantes. Não é um canal oficial do IFPB.
 ## Primeira versão
 
 - Mapa do curso inteiro, com pré-requisitos e o que cada matéria libera.
-- Página de cada matéria. Do 1º ao 4º semestre, inclui ementa, tópicos previstos e bibliografia.
-- Introdução à Programação completa: explicação, erros comuns, uso em empresas, exercícios de
-  fixação e de código com dicas graduais e solução comentada.
+- Página de cada matéria. Do 1º ao 4º semestre, inclui ementa, tópicos e bibliografia.
+- Tópicos do 1º ao 4º semestre: explicação, erros comuns, uso em empresas e exercícios de fixação.
+  Conforme a matéria, há também exercícios de código, que rodam na página, ou abertos. Os dois têm
+  dicas graduais e solução comentada.
 - Indicação dos tópicos que convém rever antes de cada assunto.
 - Busca por matérias e tópicos.
 - Progresso salvo no navegador e, com login opcional, sincronizado entre aparelhos.
@@ -21,8 +22,8 @@ Este é um projeto independente de estudantes. Não é um canal oficial do IFPB.
 
 ## Fora do escopo
 
-Ranking, comentários, chat com IA, provas antigas, painel de edição, login com senha e exercícios
-de Java.
+Ranking, comentários, chat com IA, provas antigas, painel de edição, login com senha e execução de
+Java no navegador.
 
 ## Restrições
 
@@ -52,7 +53,8 @@ infrastructure   ->  application  ->  domain
 
 - `domain`: regras puras, sem framework.
 - `application`: casos de uso e contratos (`ports.ts`).
-- `infrastructure`: arquivos, Supabase, `localStorage` e Pyodide implementam os contratos.
+- `infrastructure`: arquivos, Supabase, `localStorage` e executores de código implementam os
+  contratos.
 - `app` e `components`: telas. A ligação entre contratos e implementações fica em
   `src/composition`.
 
@@ -65,5 +67,20 @@ infrastructure   ->  application  ->  domain
 
 ## Execução de código
 
-O Python roda no navegador do aluno, com Pyodide em um Web Worker. O worker é encerrado ao passar
-do tempo limite, o que interrompe laços infinitos. Nenhum código é enviado a servidores.
+O código roda no navegador do aluno, com arquivos servidos pelo próprio site. Nada é enviado a
+servidores.
+
+| Linguagem  | Onde roda                           | O que interrompe um laço infinito                 |
+| ---------- | ----------------------------------- | ------------------------------------------------- |
+| Python     | Pyodide, em um Web Worker           | O worker é encerrado                              |
+| SQL        | SQLite (sql.js), em um Web Worker   | O worker é encerrado                              |
+| JavaScript | Worker dentro de uma página isolada | A página isolada é removida                       |
+| HTML       | Página isolada                      | Uma verificação de tempo em cada laço dos scripts |
+
+A página isolada não alcança a sessão, o armazenamento nem a rede. As decisões estão na
+[0004](adr/0004-python-no-navegador.md) e na [0006](adr/0006-javascript-html-e-sql-no-navegador.md).
+
+## Fórmulas
+
+São escritas em LaTeX, entre `$$`, e convertidas em MathML durante o build. O navegador não baixa
+biblioteca nem fonte para mostrá-las. Veja a [0007](adr/0007-formulas-em-mathml-no-build.md).
