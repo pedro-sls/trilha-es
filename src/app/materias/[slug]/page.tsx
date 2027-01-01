@@ -60,12 +60,16 @@ export default async function DisciplinePage({
   const topics = (await contentRepository.listTopics()).filter(
     (topic) => topic.disciplineSlug === slug,
   );
+  // A topic's number is its position in the official plan.
+  const written = new Set(topics.map((topic) => topic.order));
+  const missing =
+    plan?.plannedTopics.filter((_, index) => !written.has(index + 1)) ?? [];
   const books: readonly BookReference[] = plan?.basicBibliography ?? [];
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
       <nav aria-label="Você está em" className="text-sm">
-        <Link className="link" href="/">
+        <Link className="link inline-block py-0.5" href="/">
           Mapa do curso
         </Link>
       </nav>
@@ -119,23 +123,27 @@ export default async function DisciplinePage({
             <TopicList topics={topics} />
           </div>
         ) : (
-          <div className="border-line-strong mt-3 rounded-xl border border-dashed p-5">
+          <div className="panel mt-3 p-4">
             <p>
-              <strong>Ainda não há tópicos escritos para esta matéria.</strong> Se você
-              já cursou, pode ajudar quem vem depois escrevendo o primeiro.
+              Os tópicos com explicação e exercícios cobrem os semestres iniciais do
+              curso. Para esta matéria, esta página reúne o que diz o plano oficial.
             </p>
-            <a className="button mt-3" href={REPOSITORY_URL}>
-              Como contribuir no GitHub
-            </a>
+            <p className="mt-2 text-sm">
+              Já cursou?{" "}
+              <a className="link" href={REPOSITORY_URL}>
+                Contribua com um tópico no GitHub
+              </a>
+              .
+            </p>
           </div>
         )}
       </section>
 
-      {plan && plan.plannedTopics.length > 0 && (
+      {missing.length > 0 && (
         <section className="mt-10">
           <h2>Previsto no plano da matéria</h2>
           <ul className="mt-3 list-disc pl-6">
-            {plan.plannedTopics.map((topic) => (
+            {missing.map((topic) => (
               <li key={topic}>{topic}</li>
             ))}
           </ul>
