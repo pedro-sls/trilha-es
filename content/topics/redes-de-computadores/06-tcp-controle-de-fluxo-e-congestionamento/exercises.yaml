@@ -1,0 +1,158 @@
+quiz:
+  - id: quanto-ainda-pode
+    prompt: >-
+      O byte mais antigo sem confirmação é o 5000, o próximo a enviar é o 8000, a rwnd é 6000 e a cwnd
+      é 4000. Quantos bytes ainda podem ser enviados?
+    options: ["3000", "1000", "4000", "2000"]
+    answerIndex: 1
+    explanation: >-
+      A janela efetiva é a menor, 4000. Já há 8000 − 5000 = 3000 bytes em trânsito, e restam 1000.
+      Usar a rwnd daria 3000, o que desrespeitaria o limite da rede.
+  - id: sinal-de-perda
+    prompt: >-
+      No Reno, a cwnd vale 20 segmentos quando chegam três confirmações duplicadas. Qual é a cwnd depois
+      da recuperação?
+    options: ["1", "19", "20", "10"]
+    answerIndex: 3
+    explanation: >-
+      O limiar passa à metade, 10, e a cwnd continua a partir dele. Ir para 1 é a reação ao tempo
+      esgotado, um sinal mais grave. As duplicadas provam que outros segmentos chegaram.
+  - id: janela-zero
+    prompt: >-
+      Uma captura mostra que o receptor anuncia janela zero durante uma transferência. O que está
+      acontecendo?
+    options:
+      - O programa receptor lê mais devagar do que os dados chegam
+      - A rede está congestionada, e os roteadores descartam pacotes do emissor
+      - O emissor encerrou a conexão com um FIN
+      - A partida lenta ainda não alcançou o limiar
+    answerIndex: 0
+    explanation: >-
+      A janela anunciada mede o espaço livre no receptor. Se chega a zero, o programa não está
+      consumindo os dados. O congestionamento da rede afeta a cwnd, que não aparece no cabeçalho.
+  - id: taxa-maxima
+    prompt: >-
+      Uma conexão tem janela de 100 000 bytes e RTT de 50 ms, em um enlace de 1 Gbps. Qual é a taxa
+      máxima aproximada?
+    options: ["2 Mbps", "160 Mbps", "16 Mbps", "1 Gbps"]
+    answerIndex: 2
+    explanation: >-
+      100 000 × 8 = 800 000 bits a cada 0,05 s dá 16 Mbps. O enlace permitiria mais, mas o emissor
+      precisa parar e esperar as confirmações a cada janela. Esquecer de converter bytes em bits daria
+      2 Mbps.
+  - id: rodadas-na-partida
+    prompt: >-
+      Com cwnd inicial de 10 segmentos e partida lenta sem perdas, quantas idas e voltas são necessárias
+      para enviar 65 segmentos?
+    options: ["7", "3", "4", "2"]
+    answerIndex: 1
+    explanation: >-
+      As rodadas levam 10, 20 e 40 segmentos, com total de 70 na terceira, o que cobre os 65. Responder
+      7 supõe a janela fixa em 10. Com duas rodadas, só 30 teriam sido enviados.
+code:
+  - id: simular-cwnd
+    title: Simular a janela de congestionamento
+    prompt: >-
+      Simule o Reno em segmentos. Leia o ssthresh inicial em uma linha e, na outra, os eventos
+      separados por espaço. A cwnd começa em 1. Em `ok`, a rodada foi confirmada: abaixo do ssthresh, a
+      cwnd dobra, sem passar dele; caso contrário, soma 1. Em `dup`, o ssthresh vira a metade inteira
+      da cwnd (no mínimo 2), e a cwnd recebe esse valor. Em `timeout`, o ssthresh muda do mesmo modo, e
+      a cwnd volta a 1. Depois de cada evento, mostre o evento, a cwnd e o ssthresh. Exemplo: com 8 e
+      `ok ok`, a saída é `ok 2 8` e `ok 4 8`.
+    starterCode: |
+      ssthresh = int(input())
+      eventos = input().split()
+      cwnd = 1
+      for evento in eventos:
+          if evento == "ok":
+              cwnd = cwnd * 2
+          print(evento, cwnd, ssthresh)
+    hints:
+      - No caso `ok`, compare a cwnd com o ssthresh para escolher entre dobrar e somar 1.
+      - Ao dobrar, a função `min` impede que a cwnd passe do ssthresh.
+      - Nas perdas, calcule o novo ssthresh antes de alterar a cwnd, porque ele depende do valor antigo.
+    solution: |
+      ssthresh = int(input())
+      eventos = input().split()
+      cwnd = 1
+      for evento in eventos:
+          if evento == "ok":
+              if cwnd < ssthresh:
+                  cwnd = min(cwnd * 2, ssthresh)
+              else:
+                  cwnd += 1
+          else:
+              ssthresh = max(cwnd // 2, 2)
+              cwnd = ssthresh if evento == "dup" else 1
+          print(evento, cwnd, ssthresh)
+    solutionExplanation: >-
+      As duas perdas mudam o ssthresh da mesma forma, então esse cálculo aparece uma vez só. A
+      diferença está em onde a cwnd recomeça: na metade, com `dup`, ou em 1, com `timeout`. O programa
+      simplifica o TCP real, que conta bytes e atualiza a janela a cada confirmação.
+    tests:
+      - kind: output
+        name: partida lenta até o limiar
+        stdin: ["8", "ok ok ok ok"]
+        expectedOutput: |
+          ok 2 8
+          ok 4 8
+          ok 8 8
+          ok 9 8
+      - kind: output
+        name: limiar que não é potência de 2
+        stdin: ["6", "ok ok ok ok"]
+        expectedOutput: |
+          ok 2 6
+          ok 4 6
+          ok 6 6
+          ok 7 6
+      - kind: output
+        name: três duplicadas
+        stdin: ["4", "ok ok ok ok dup ok"]
+        expectedOutput: |
+          ok 2 4
+          ok 4 4
+          ok 5 4
+          ok 6 4
+          dup 3 3
+          ok 4 3
+      - kind: output
+        name: tempo esgotado e mínimo de 2
+        stdin: ["8", "ok ok ok timeout ok timeout"]
+        expectedOutput: |
+          ok 2 8
+          ok 4 8
+          ok 8 8
+          timeout 1 4
+          ok 2 4
+          timeout 1 2
+practice:
+  - id: janela-e-gargalo
+    title: O que limita esta transferência?
+    prompt: |
+      Um serviço transfere arquivos grandes entre duas cidades. O enlace é de 200 Mbps, o RTT é de 40 ms, a rwnd é de 250 000 bytes e a cwnd, na fase estável, fica em torno de 600 000 bytes.
+
+      1. Qual é a taxa máxima permitida por cada janela? E pelo enlace?
+      2. Qual é o limite efetivo?
+      3. Que tamanho de janela ocuparia o enlace inteiro?
+      4. O que você mudaria primeiro? Isso bastaria para chegar aos 200 Mbps?
+
+      Exemplo: janela de 64 000 bytes com RTT de 20 ms permite 25,6 Mbps.
+    hints:
+      - Taxa é a janela, em bits, dividida pelo RTT, em segundos.
+      - O emissor respeita a menor das duas janelas, e a taxa também não passa do enlace.
+      - Para o item 3, inverta a conta, multiplicando a taxa pelo RTT.
+    solution: |
+      **1.**
+
+      - rwnd: 250 000 × 8 ÷ 0,04 = **50 Mbps**.
+      - cwnd: 600 000 × 8 ÷ 0,04 = **120 Mbps**.
+      - enlace: **200 Mbps**.
+
+      **2.** O menor valor é o da rwnd: **50 Mbps**. O receptor é o limite, e não a rede.
+
+      **3.** $$200 \times 10^6 \times 0{,}04 = 8 \times 10^6$$ bits = **1 000 000 bytes**.
+
+      **4.** Aumentar a memória de recepção para pelo menos 1 MB e conferir se o programa lê os dados com rapidez suficiente. Com isso, o limite passa a ser a cwnd, perto de 120 Mbps. Para chegar aos 200, seria preciso que a cwnd também crescesse, o que depende das perdas no caminho e do algoritmo de congestionamento.
+
+      Contratar um enlace maior não traria ganho nenhum na situação atual.

@@ -1,0 +1,154 @@
+quiz:
+  - id: espera-pela-mudanca
+    prompt: >-
+      Um registro A tinha TTL de 86 400 s. Ao meio-dia, a equipe muda o IP e, no mesmo momento, o TTL
+      para 300 s. Até quando um resolvedor pode entregar o IP antigo?
+    options:
+      - Até o meio-dia do dia seguinte
+      - Até as 12h05 do mesmo dia
+      - Até a raiz ser atualizada pelo registro do domínio
+      - Por tempo indeterminado, até alguém limpar o cache à mão
+    answerIndex: 0
+    explanation: >-
+      Um resolvedor que consultou pouco antes do meio-dia guardou a resposta com o TTL antigo, de um
+      dia. O valor de 300 s só vale para quem consultar depois. A raiz não guarda registros A do seu
+      domínio.
+  - id: endereco-169
+    prompt: >-
+      Um computador está com o endereço 169.254.20.7 e não acessa a Internet. Qual é a primeira
+      suspeita?
+    options:
+      - O servidor DNS devolveu um endereço errado
+      - O provedor bloqueou esse endereço por abuso
+      - Nenhum servidor DHCP respondeu ao pedido
+      - A máscara de sub-rede está curta demais para a rede
+    answerIndex: 2
+    explanation: >-
+      A faixa 169.254.0.0/16 é usada na configuração automática, quando não há resposta do DHCP. O DNS
+      não atribui endereços às máquinas.
+  - id: request-em-difusao
+    prompt: Por que o REQUEST inicial do DHCP é enviado em difusão, se o cliente já recebeu uma oferta?
+    options:
+      - Porque o servidor escolhido ainda não tem endereço IP
+      - Para avisar também os servidores que não foram escolhidos
+      - Porque o UDP só funciona em difusão nas portas 67 e 68
+      - Para que o roteador guarde o endereço em sua tabela de rotas
+    answerIndex: 1
+    explanation: >-
+      Todos os que fizeram ofertas ficam sabendo da escolha e liberam os endereços reservados. Na
+      renovação, com um servidor já definido, o pedido vai direto a ele, o que mostra que a difusão não
+      é uma limitação do UDP.
+  - id: papel-do-resolvedor
+    prompt: >-
+      Em uma consulta sem nada em cache, quem pergunta aos servidores raiz e aos de `com`?
+    options:
+      - O navegador da pessoa
+      - O servidor autoritativo do domínio
+      - O roteador padrão da rede local, por DHCP
+      - O resolvedor recursivo
+    answerIndex: 3
+    explanation: >-
+      O computador faz uma só pergunta ao resolvedor, que percorre a árvore em consultas iterativas. O
+      servidor autoritativo só responde sobre a própria zona.
+  - id: nome-sem-registro
+    prompt: >-
+      `dig api.example.com AAAA` devolve `NOERROR` com zero respostas. O que isso indica?
+    options:
+      - O nome não existe em lugar nenhum da árvore
+      - O resolvedor não conseguiu falar com o servidor da zona
+      - O nome existe, mas não tem endereço IPv6
+      - A resposta foi truncada e precisa ser refeita por TCP
+    answerIndex: 2
+    explanation: >-
+      `NOERROR` diz que a consulta deu certo e o nome existe, só que sem registro do tipo pedido. O nome
+      inexistente daria `NXDOMAIN`, e a falha de comunicação, `SERVFAIL`.
+code:
+  - id: decodificar-nome
+    title: Decodificar um nome DNS
+    prompt: >-
+      Leia os bytes de um nome no formato do DNS, em hexadecimal e separados por espaço, e mostre o nome
+      com pontos. Cada rótulo vem depois de um byte com seu tamanho, e o byte `00` encerra o nome.
+      Podem existir bytes depois do fim, que devem ser ignorados. Se o nome for só a raiz, mostre `.`.
+      Exemplo: `03 77 77 77 02 69 6f 00` produz `www.io`. A função `chr` transforma um número na letra
+      correspondente.
+    starterCode: |
+      dados = [int(par, 16) for par in input().split()]
+      nome = ""
+      for byte in dados:
+          nome += chr(byte)
+      print(nome)
+    hints:
+      - Use um `while` com uma posição que você controla. O primeiro byte lido é sempre um tamanho.
+      - Depois de ler o tamanho, o rótulo ocupa as próximas `tamanho` posições. Avance a posição para depois dele.
+      - Guarde os rótulos em uma lista e una com `".".join(rotulos)`. O que essa lista contém quando o nome é a raiz?
+    solution: |
+      dados = [int(par, 16) for par in input().split()]
+      rotulos = []
+      posicao = 0
+      while dados[posicao] != 0:
+          tamanho = dados[posicao]
+          inicio = posicao + 1
+          posicao = inicio + tamanho
+          rotulos.append("".join(chr(byte) for byte in dados[inicio:posicao]))
+
+      print(".".join(rotulos) if rotulos else ".")
+    solutionExplanation: >-
+      A posição salta de tamanho em tamanho, e por isso o laço nunca confunde uma letra com um tamanho.
+      Percorrer byte a byte não permitiria essa distinção. Parar no zero faz o programa ignorar o que
+      vem depois, que na mensagem real são o tipo e a classe da consulta. Mensagens reais também usam
+      compressão de nomes, que este exercício deixa de fora.
+    tests:
+      - kind: output
+        name: três rótulos
+        stdin: ["03 77 77 77 07 65 78 61 6d 70 6c 65 03 63 6f 6d 00"]
+        expectedOutput: "www.example.com"
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["03 77 77 77 02 69 6f 00"]
+        expectedOutput: "www.io"
+      - kind: output
+        name: bytes depois do fim
+        stdin: ["02 69 6f 00 00 01 00 01"]
+        expectedOutput: "io"
+      - kind: output
+        name: só a raiz
+        stdin: ["00 00 02 00 01"]
+        expectedOutput: "."
+practice:
+  - id: migrar-e-diagnosticar
+    title: Planejar uma migração e diagnosticar a rede
+    prompt: |
+      **Parte 1.** O site `app.example.com` tem registro A para 198.51.100.10, com TTL de 43 200 s. Ele será movido para 203.0.113.20 no sábado, às 8h. Monte um plano com horários para que, a partir das 8h10, resolvedores que respeitam o TTL usem o endereço novo. Diga também quando desligar o servidor antigo.
+
+      **Parte 2.** Na rede do escritório, com concessão DHCP de 24 horas, o servidor DHCP parou na terça, às 9h. Uma máquina renovou às 6h de terça, e outra foi ligada pela primeira vez às 10h. O que cada uma percebe, e quando?
+
+      Exemplo: com concessão de 8 horas, a primeira tentativa de renovação ocorre depois de 4 horas.
+    hints:
+      - O TTL antigo precisa vencer em todos os resolvedores antes da mudança. Quantas horas são 43 200 segundos?
+      - Escolha um TTL novo que caiba na meta de 10 minutos.
+      - Na parte 2, calcule a metade, os 87,5% e o fim do prazo da primeira máquina.
+    solution: |
+      **Parte 1.** 43 200 s são 12 horas.
+
+      | Quando                      | Ação                                                                  |
+      | --------------------------- | --------------------------------------------------------------------- |
+      | até sexta, 20h              | reduzir o TTL para 300 s, ainda com o IP antigo; de preferência antes, para ter folga |
+      | sábado, antes das 8h        | novo servidor pronto e testado pelo endereço IP; confirmar com `dig` que o TTL entregue é de até 300 |
+      | sábado, 8h                  | trocar o registro para 203.0.113.20                                   |
+      | sábado, 8h05                | vence a última cópia antiga em resolvedores corretos, dentro da meta  |
+      | dias seguintes              | acompanhar os acessos ao servidor antigo                              |
+      | quando os acessos cessarem  | desligar o antigo e voltar o TTL a um valor maior                     |
+
+      O servidor antigo não deve ser desligado às 8h10. Alguns programas e resolvedores guardam respostas além do TTL. Se os dois servidores gravam dados, é preciso também decidir como evitar divergência entre eles.
+
+      **Parte 2.**
+
+      Máquina que renovou às 6h de terça:
+
+      - 18h de terça (metade, 12 h): tenta renovar com o servidor, sem resposta. **Continua funcionando.**
+      - 3h de quarta (87,5%, 21 h): tenta em difusão, sem resposta. Continua funcionando.
+      - 6h de quarta (24 h): a concessão vence. Ela deixa de usar o endereço e **perde a rede**.
+
+      Máquina ligada às 10h de terça: não tem concessão. O DISCOVER fica sem resposta, e ela adota um endereço 169.254.x.x ou fica sem endereço. **Não acessa a Internet desde o início.**
+
+      As máquinas param em horários diferentes, o que faz o defeito parecer aleatório. Monitorar o serviço DHCP evita descobrir a falha só na quarta de manhã.

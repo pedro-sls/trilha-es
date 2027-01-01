@@ -1,0 +1,173 @@
+quiz:
+  - id: permissao-negada
+    prompt: >-
+      Uma pessoa autenticada tenta abrir o relatório de outro setor, ao qual não tem acesso. Qual código
+      descreve melhor a situação?
+    options: ["401", "403", "500", "302"]
+    answerIndex: 1
+    explanation: >-
+      O servidor sabe quem ela é e nega o acesso: 403. O 401 pede autenticação, e entrar de novo não
+      mudaria nada. O 500 indicaria uma falha do servidor.
+  - id: repetir-com-seguranca
+    prompt: >-
+      A conexão caiu antes da resposta. Qual destes pedidos o cliente pode repetir sem risco de efeito
+      duplicado, supondo um servidor que respeita o protocolo?
+    options:
+      - "`POST /pedidos`, que cria um pedido novo a cada chamada"
+      - "`POST /contas/7/deposito` com o valor 50"
+      - "`POST /mensagens` com um texto"
+      - "`PUT /clientes/7` com os dados completos"
+    answerIndex: 3
+    explanation: >-
+      O PUT substitui o cliente 7 pelos mesmos dados, e o resultado final é igual com uma ou duas
+      execuções. Os POST podem criar outro pedido, outro depósito ou outra mensagem.
+  - id: papel-do-host
+    prompt: Por que o HTTP/1.1 exige o cabeçalho `Host`?
+    options:
+      - Porque um mesmo endereço IP pode atender vários sites
+      - Porque o DNS precisa dele para encontrar o IP do servidor
+      - Porque o servidor o usa para identificar o cliente
+      - Porque o TCP não informa a porta de destino da conexão
+    answerIndex: 0
+    explanation: >-
+      A conexão chega ao IP, e o nome diz qual dos sites foi pedido. A consulta ao DNS acontece antes,
+      no cliente, e não usa esse cabeçalho.
+  - id: resposta-304
+    prompt: >-
+      O navegador envia `If-None-Match: "v12"` e recebe 304. O que ele faz?
+    options:
+      - Mostra uma mensagem de erro, pois a resposta não traz corpo
+      - Repete o pedido sem o cabeçalho para obter os dados
+      - Usa a cópia guardada, que continua válida
+      - Segue para o endereço indicado em `Location`
+    answerIndex: 2
+    explanation: >-
+      O 304 confirma que a versão guardada continua válida, por isso não traz corpo. Apesar de começar
+      com 3, ele não leva a outro endereço, ao contrário do 301 ou do 302.
+  - id: no-cache
+    prompt: "O que `Cache-Control: no-cache` determina?"
+    options:
+      - A resposta pode ser guardada, mas deve ser confirmada antes do uso
+      - A resposta nunca pode ser guardada em lugar nenhum, nem na memória
+      - A resposta vale por tempo indeterminado, sem nova consulta
+      - A resposta só pode ser guardada por servidores intermediários
+    answerIndex: 0
+    explanation: >-
+      O nome engana. Quem proíbe guardar é o `no-store`. Com `no-cache`, o cliente pergunta ao servidor
+      se a cópia ainda vale e, em caso afirmativo, economiza a transferência do corpo.
+code:
+  - id: ler-requisicao
+    title: Interpretar uma requisição HTTP
+    prompt: >-
+      Leia as linhas de uma requisição HTTP/1.1 até a linha vazia. Mostre `método:`, `caminho:` (sem a
+      parte depois de `?`) e `host:`, um por linha, com os valores. O nome dos cabeçalhos não diferencia
+      maiúsculas de minúsculas. Se não houver `Host`, mostre só `400`. Exemplo: com `GET /itens?p=2
+      HTTP/1.1` e `Host: loja.example.com`, a saída é `método: GET`, `caminho: /itens` e `host:
+      loja.example.com`.
+    starterCode: |
+      metodo, alvo, versao = input().split()
+      linha = input()
+      nome, valor = linha.split(":")
+      print(f"método: {metodo}")
+      print(f"caminho: {alvo}")
+      print(f"host: {valor}")
+    hints:
+      - Guarde os cabeçalhos em um dicionário, com o nome em minúsculas, lendo até encontrar a linha vazia.
+      - O valor também pode conter dois-pontos, como em `localhost:8080`. O `split` aceita um limite de divisões.
+      - O caminho é o que vem antes do primeiro `?`. O `split` também resolve quando não há nenhum.
+    solution: |
+      metodo, alvo, versao = input().split()
+
+      cabecalhos = {}
+      linha = input()
+      while linha != "":
+          nome, valor = linha.split(":", 1)
+          cabecalhos[nome.lower()] = valor.strip()
+          linha = input()
+
+      if "host" not in cabecalhos:
+          print(400)
+      else:
+          print(f"método: {metodo}")
+          print(f"caminho: {alvo.split('?')[0]}")
+          print(f"host: {cabecalhos['host']}")
+    solutionExplanation: >-
+      Limitar a divisão a uma vez preserva a porta no valor do `Host`. Guardar os nomes em minúsculas
+      permite procurar por `host` sem se preocupar com a grafia. A requisição só é julgada depois de
+      lida por inteiro, porque o `Host` pode vir em qualquer posição.
+    tests:
+      - kind: output
+        name: requisição simples
+        stdin: ["GET /itens?p=2 HTTP/1.1", "Host: loja.example.com", ""]
+        expectedOutput: |
+          método: GET
+          caminho: /itens
+          host: loja.example.com
+      - kind: output
+        name: porta no host e outros cabeçalhos
+        stdin:
+          [
+            "POST /login HTTP/1.1",
+            "Accept: */*",
+            "HOST: localhost:8080",
+            "Content-Length: 0",
+            "",
+          ]
+        expectedOutput: |
+          método: POST
+          caminho: /login
+          host: localhost:8080
+      - kind: output
+        name: sem Host
+        stdin: ["GET / HTTP/1.1", "Accept: text/html", ""]
+        expectedOutput: "400"
+      - kind: output
+        name: nenhum cabeçalho
+        stdin: ["GET / HTTP/1.1", ""]
+        expectedOutput: "400"
+practice:
+  - id: diagnosticar-trocas
+    title: Diagnosticar três trocas HTTP
+    prompt: |
+      Para cada troca, diga o que está errado ou o que aconteceu, quem deve agir (cliente, aplicação ou infraestrutura) e a correção.
+
+      **A**
+
+      ```text
+      POST /clientes HTTP/1.1
+      Host: api.example.com
+      Content-Type: application/json
+
+      {"nome": "Rui"}
+      ```
+
+      **B**
+
+      ```text
+      HTTP/1.1 200 OK
+      Content-Type: application/json
+      Cache-Control: public, max-age=3600
+
+      {"saldo": 1520.75, "cliente": 7}
+      ```
+
+      **C**
+
+      ```text
+      GET /relatorio HTTP/1.1
+      Host: app.example.com
+
+      HTTP/1.1 504 Gateway Timeout
+      ```
+
+      Exemplo de resposta: "404 em `/produto/7`: o cliente usou o caminho errado; corrigir para `/produtos/7`".
+    hints:
+      - Em A, como o servidor sabe quantos bytes de corpo deve ler?
+      - Em B, `public` permite que servidores intermediários guardem e reutilizem a resposta. Para quem?
+      - Em C, quem respondeu não foi a aplicação. O que o intermediário estava esperando?
+    solution: |
+      **A.** Falta informar o tamanho do corpo. Sem `Content-Length` nem `Transfer-Encoding`, o servidor considera que a requisição não tem corpo, e a aplicação reclama de dados ausentes. O texto que sobra pode até ser confundido com o próximo pedido. Quem age é o **cliente**: incluir `Content-Length: 15` ou, melhor, usar uma biblioteca HTTP, que faz isso sozinha.
+
+      **B.** Um saldo é informação particular, e a resposta autoriza qualquer cache a guardá-la por uma hora. Uma pessoa poderia receber o saldo de outra ou ver um valor antigo. Quem age é a **aplicação**: usar `Cache-Control: no-store`. Se a cópia no próprio navegador for aceitável, `private, no-cache`.
+
+      **C.** O intermediário recebeu o pedido, encaminhou à aplicação e não teve resposta a tempo. O cliente chegou ao destino, portanto a rede dele está boa. Quem age é a **aplicação**, com apoio da **infraestrutura**: verificar por que o relatório demora. Aumentar o limite de tempo só esconde o problema. Para relatórios longos, uma solução comum é responder logo com 202 (aceito), gerar o arquivo em segundo plano e avisar quando estiver pronto.

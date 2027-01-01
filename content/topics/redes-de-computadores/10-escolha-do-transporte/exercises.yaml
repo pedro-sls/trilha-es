@@ -1,0 +1,133 @@
+quiz:
+  - id: dado-substituivel
+    prompt: >-
+      Um rastreador envia a posição de um veículo a cada segundo a um mapa ao vivo. Que raciocínio
+      justifica o UDP?
+    options:
+      - O UDP entrega os pacotes com menos perdas do que o TCP
+      - Cada posição perde o valor quando chega a seguinte
+      - O mapa precisa receber todas as posições, na ordem exata
+      - O TCP não permite envios em intervalos regulares
+    answerIndex: 1
+    explanation: >-
+      Se uma posição se perde, a próxima chega em um segundo, e retransmitir a antiga não ajuda. Se o
+      histórico completo fosse necessário, por exemplo para calcular a quilometragem, o TCP seria
+      melhor.
+  - id: filme-ou-chamada
+    prompt: >-
+      Por que um serviço de filmes pode usar TCP, enquanto uma chamada de vídeo costuma usar UDP?
+    options:
+      - O filme ocupa menos banda do que a chamada
+      - O filme não precisa de som sincronizado com a imagem
+      - A chamada não tolera nenhuma perda de imagem
+      - O filme tem uma reserva que absorve o atraso
+    answerIndex: 3
+    explanation: >-
+      Com segundos de vídeo guardados, há tempo para retransmitir sem que a pessoa note. Na chamada, o
+      dado atrasado não serve mais. É a chamada que tolera pequenas perdas, ao contrário do que diz a
+      terceira opção.
+  - id: bloqueio-no-quic
+    prompt: >-
+      Uma página carrega seis arquivos por uma única conexão QUIC, e se perde um pacote com dados de
+      apenas um deles. O que acontece?
+    options:
+      - Só esse arquivo espera a retransmissão
+      - Os seis arquivos esperam, como aconteceria no TCP
+      - A conexão é reaberta, e os seis recomeçam do início
+      - O arquivo fica incompleto, pois o UDP não retransmite
+    answerIndex: 0
+    explanation: >-
+      Os fluxos do QUIC são independentes, e a ordem só é exigida dentro de cada um. O QUIC usa UDP por
+      baixo, mas faz a própria retransmissão, portanto nada fica incompleto.
+  - id: tempo-de-abertura
+    prompt: >-
+      Com RTT de 60 ms, quanto tempo passa até o cliente poder enviar o primeiro pedido em uma conexão
+      nova com TCP e TLS 1.3?
+    options: ["60 ms", "180 ms", "120 ms", "240 ms"]
+    answerIndex: 2
+    explanation: >-
+      Uma ida e volta do TCP e uma do TLS 1.3 somam 2 × 60 = 120 ms. Os 60 ms correspondem ao QUIC, que
+      combina os dois apertos de mão.
+  - id: recriar-o-tcp
+    prompt: >-
+      Uma equipe usa UDP e já implementou confirmação, retransmissão, ordenação total e controle de
+      ritmo. O que isso sugere?
+    options:
+      - A equipe deveria retirar a soma de verificação para ganhar tempo
+      - O requisito já era atendido por TCP ou QUIC
+      - O protocolo ficou melhor do que o TCP, por ser sob medida
+      - Falta apenas aumentar o tamanho dos datagramas
+    answerIndex: 1
+    explanation: >-
+      Precisar de todas essas funções indica que a aplicação queria o serviço que o TCP já oferece, com
+      décadas de testes. Ser sob medida não torna a implementação mais correta.
+code: []
+practice:
+  - id: classificar-mensagens
+    title: Escolher o transporte por mensagem
+    prompt: |
+      Um aplicativo de aulas ao vivo tem estas mensagens:
+
+      1. áudio do professor durante a aula;
+      2. perguntas dos alunos no bate-papo;
+      3. envio do trabalho em PDF;
+      4. gravação da aula, assistida no dia seguinte;
+      5. indicador "aluno está digitando".
+
+      Para cada uma, responda: a perda faz falta? O atraso é tolerável? Qual transporte você usaria, e por quê? Considere que os alunos usam o navegador.
+
+      Exemplo: "posição no jogo: a perda não faz falta, o atraso não é tolerável; UDP".
+    hints:
+      - Use a tabela de duas perguntas antes de pensar em nomes de protocolos.
+      - O navegador não permite UDP puro. Que tecnologia pronta ele oferece para áudio ao vivo?
+      - Uma mensagem sem importância pode aproveitar um canal que já existe para outra.
+    solution: |
+      | Mensagem            | Perda faz falta?       | Tolera atraso?       | Escolha                                                        |
+      | ------------------- | ---------------------- | -------------------- | -------------------------------------------------------------- |
+      | 1. Áudio ao vivo    | pouco, se for rara     | não                  | UDP, por meio do WebRTC                                        |
+      | 2. Bate-papo        | sim                    | sim, um segundo      | TCP, com WebSocket                                             |
+      | 3. Trabalho em PDF  | sim, qualquer byte     | sim                  | HTTP, sobre TCP ou QUIC                                        |
+      | 4. Gravação         | sim                    | sim, há reserva      | HTTP, sobre TCP ou QUIC                                        |
+      | 5. "Digitando"      | não                    | não                  | em teoria, UDP; na prática, o mesmo WebSocket do bate-papo     |
+
+      A mensagem 5 mostra que a tabela orienta, mas não decide sozinha. Abrir um canal UDP só para um indicador custaria mais do que o benefício.
+
+      As mensagens 1 e 4 têm o mesmo conteúdo e escolhas opostas, porque o prazo é diferente.
+
+      Em algumas redes, o UDP é bloqueado. O WebRTC prevê, nesse caso, passar o áudio por um servidor intermediário, inclusive sobre TCP, com qualidade pior.
+  - id: conta-da-voz
+    title: Quanto custa uma chamada
+    prompt: |
+      Uma chamada usa áudio de 32 kbps. Cada pacote leva 12 bytes de RTP, 8 de UDP e 20 de IPv4, além do áudio.
+
+      1. Com um pacote a cada 20 ms, qual é a taxa total e que fração são cabeçalhos?
+      2. E com um pacote a cada 60 ms?
+      3. Se a perda for de 1%, quantos trechos de áudio se perdem por minuto em cada caso, e com que duração?
+      4. Em qual situação você escolheria cada configuração?
+
+      Exemplo: 64 kbps em pacotes de 20 ms são 160 bytes de áudio por pacote, e a taxa total é 80 kbps.
+    hints:
+      - Calcule primeiro os bytes de áudio por pacote, que são a taxa vezes o intervalo, dividido por 8.
+      - Pacotes por segundo é 1 dividido pelo intervalo.
+      - No item 3, multiplique os pacotes por minuto pela taxa de perda.
+    solution: |
+      **1. A cada 20 ms**
+
+      - Áudio: 32 000 × 0,020 ÷ 8 = 80 bytes.
+      - Pacote: 80 + 40 = 120 bytes, 50 por segundo.
+      - Taxa: 120 × 50 × 8 = **48 kbps**. Cabeçalhos: 40 ÷ 120 ≈ **33%**.
+
+      **2. A cada 60 ms**
+
+      - Áudio: 32 000 × 0,060 ÷ 8 = 240 bytes.
+      - Pacote: 280 bytes, cerca de 16,7 por segundo.
+      - Taxa: 280 × 8 ÷ 0,060 ≈ **37,3 kbps**. Cabeçalhos: 40 ÷ 280 ≈ **14%**.
+
+      **3. Perda de 1%**
+
+      - 20 ms: 3000 pacotes por minuto, 30 perdas de 20 ms.
+      - 60 ms: 1000 pacotes por minuto, 10 perdas de 60 ms.
+
+      O tempo total perdido é o mesmo, 0,6 s por minuto. Falhas de 20 ms são mais fáceis de disfarçar do que falhas de 60 ms, que podem engolir uma sílaba.
+
+      **4.** Intervalo de 20 ms para conversas, em que o atraso e a naturalidade importam. Intervalo de 60 ms quando a banda é muito escassa e se aceita o atraso extra de 40 ms para montar cada pacote.

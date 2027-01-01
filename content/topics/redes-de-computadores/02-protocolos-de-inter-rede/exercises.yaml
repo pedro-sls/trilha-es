@@ -1,0 +1,132 @@
+quiz:
+  - id: ttl-na-chegada
+    prompt: >-
+      Um pacote sai com TTL 64 e atravessa 5 roteadores até o destino. Com que TTL ele chega, e o que
+      aconteceria se tivesse saído com TTL 4?
+    options:
+      - Chega com 59; com TTL 4, seria descartado no caminho
+      - Chega com 64; com TTL 4, também chegaria, pois o campo só conta segundos
+      - Chega com 59; com TTL 4, chegaria com zero ao destino
+      - Chega com 5; com TTL 4, seria devolvido por inteiro à origem
+    answerIndex: 0
+    explanation: >-
+      Cada roteador subtrai 1, então 64 − 5 = 59. Com TTL 4, o quarto roteador reduz o valor a zero,
+      descarta o pacote e avisa por ICMP. O nome sugere tempo, mas na prática o campo conta saltos.
+  - id: mac-do-destino-remoto
+    prompt: >-
+      Seu computador, em 192.168.1.10, envia um pacote a 203.0.113.5, em outra rede. Qual é o MAC de
+      destino do quadro que sai da sua máquina?
+    options:
+      - O MAC do servidor 203.0.113.5, obtido por ARP
+      - O MAC de difusão, para que todos recebam
+      - O MAC da sua própria placa de rede
+      - O MAC do roteador local, obtido por ARP
+    answerIndex: 3
+    explanation: >-
+      O quadro só vale no enlace local, então vai para o roteador, enquanto o IP de destino continua
+      203.0.113.5. O ARP não atravessa roteadores, e por isso o MAC do servidor nem poderia ser
+      descoberto.
+  - id: ihl-e-dados
+    prompt: >-
+      Um cabeçalho IPv4 começa com `46` e tem comprimento total de 100 bytes. Quantos bytes de dados o
+      pacote carrega?
+    options: ["80", "76", "94", "100"]
+    answerIndex: 1
+    explanation: >-
+      O IHL é 6, portanto o cabeçalho tem 6 × 4 = 24 bytes, e sobram 100 − 24 = 76. Responder 80
+      supõe o cabeçalho sem opções, de 20 bytes, e 94 lê o IHL como se fosse em bytes.
+  - id: grandes-nao-passam
+    prompt: >-
+      Mensagens curtas chegam ao servidor, mas o envio de arquivos trava sempre. Qual causa combina
+      melhor com o sintoma?
+    options:
+      - O TTL inicial é baixo demais para o caminho entre as duas pontas
+      - A tabela ARP do roteador está vazia
+      - O ICMP que informa a MTU do caminho está bloqueado
+      - O endereço IP do servidor está errado
+    answerIndex: 2
+    explanation: >-
+      Pacotes grandes com o bit DF são descartados em um enlace de MTU menor, e o aviso não chega à
+      origem. TTL, ARP e endereço errado afetariam pacotes de qualquer tamanho.
+  - id: fragmento-perdido
+    prompt: >-
+      Um datagrama IPv4 foi dividido em 4 fragmentos, e um deles se perdeu. O que o IP do destino faz?
+    options:
+      - Pede ao último roteador que reenvie o fragmento
+      - Descarta os fragmentos após um tempo de espera
+      - Entrega à aplicação os 3 fragmentos que chegaram, na ordem
+      - Preenche a parte que falta com zeros
+    answerIndex: 1
+    explanation: >-
+      O IP não retransmite. Sem todos os fragmentos, o datagrama não pode ser remontado e é
+      descartado. Se houver TCP acima, será ele quem retransmitirá os dados.
+code: []
+practice:
+  - id: ler-cabecalho
+    title: Ler um cabeçalho IPv4
+    prompt: |
+      Um analisador capturou este cabeçalho IPv4, em hexadecimal:
+
+      ```text
+      4500 0054 a1b2 0000 3901 aba8 c633 6407 0a00 0014
+      ```
+
+      1. Informe versão, tamanho do cabeçalho, comprimento total, TTL, protocolo, origem e destino.
+      2. Quantos bytes de dados o pacote carrega?
+      3. O pacote pode ser fragmentado pelos roteadores? Ele é um fragmento?
+      4. Supondo que a origem use TTL inicial de 64, quantos roteadores ele atravessou?
+
+      Exemplo de conversão: `c0a8` são os bytes `c0` e `a8`, isto é, 192 e 168.
+    hints:
+      - Separe os bytes em pares de dígitos e siga a tabela de campos, da posição 0 à 19.
+      - O byte 8 é o TTL, e o byte 9, o protocolo. Eles estão juntos no quinto grupo.
+      - Os bytes 6 e 7 valem zero. O que isso diz sobre DF, MF e deslocamento?
+    solution: |
+      **1.** Campo a campo:
+
+      | Grupo       | Leitura                                                        |
+      | ----------- | -------------------------------------------------------------- |
+      | `4500`      | versão 4; IHL 5, ou seja, 20 bytes; serviços diferenciados 0   |
+      | `0054`      | comprimento total: 5 × 16 + 4 = 84 bytes                       |
+      | `a1b2`      | identificação                                                  |
+      | `0000`      | sem DF, sem MF, deslocamento 0                                 |
+      | `3901`      | TTL: 3 × 16 + 9 = 57; protocolo 1, ICMP                        |
+      | `aba8`      | soma de verificação                                            |
+      | `c633 6407` | origem: 198.51.100.7                                           |
+      | `0a00 0014` | destino: 10.0.0.20                                             |
+
+      **2.** 84 − 20 = **64 bytes** de dados. É o tamanho típico de um `ping` no Linux: 8 bytes de cabeçalho ICMP e 56 de dados.
+
+      **3.** Pode ser fragmentado, porque o DF está desligado. Ele não é um fragmento: MF é 0 e o deslocamento é 0.
+
+      **4.** 64 − 57 = **7 roteadores**, se a suposição do TTL inicial estiver certa. Outros sistemas usam valores como 128 ou 255.
+  - id: fragmentar-datagrama
+    title: Fragmentar um datagrama
+    prompt: |
+      Um datagrama IPv4 de 2420 bytes, com cabeçalho de 20 bytes e o bit DF desligado, chega a um roteador cuja saída tem MTU de 1000 bytes.
+
+      1. Monte a tabela de fragmentos, com dados, comprimento total, MF e deslocamento.
+      2. Quantos bytes a mais trafegam por causa da fragmentação?
+      3. O que mudaria se o bit DF estivesse ligado?
+
+      Exemplo: no texto do tópico, 1380 bytes disponíveis viram 1376 por causa do múltiplo de 8.
+    hints:
+      - Retire o cabeçalho antes de dividir. Quantos bytes de dados há no total?
+      - Cabem 980 bytes de dados por fragmento, mas 980 não é múltiplo de 8.
+      - Cada fragmento tem seu próprio cabeçalho de 20 bytes, e o original já contava um.
+    solution: |
+      **1.** Dados: 2420 − 20 = 2400 bytes. Máximo por fragmento: 1000 − 20 = 980, reduzido a **976**, que é 122 × 8.
+
+      2400 = 976 + 976 + 448.
+
+      | Fragmento | Dados | Comprimento total | MF | Deslocamento |
+      | --------- | ----- | ----------------- | -- | ------------ |
+      | 1         | 976   | 996               | 1  | 0            |
+      | 2         | 976   | 996               | 1  | 122          |
+      | 3         | 448   | 468               | 0  | 244          |
+
+      Conferência: o último começa no byte 244 × 8 = 1952 e termina em 1952 + 448 = 2400.
+
+      **2.** São três cabeçalhos em vez de um: 996 + 996 + 468 = 2460, ou seja, **40 bytes** a mais.
+
+      **3.** O roteador descartaria o datagrama e enviaria à origem um ICMP de destino inalcançável com o código "fragmentação necessária", informando a MTU de 1000. A origem passaria a enviar pacotes menores.

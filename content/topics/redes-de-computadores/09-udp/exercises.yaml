@@ -1,0 +1,151 @@
+quiz:
+  - id: limite-das-mensagens
+    prompt: >-
+      Um programa faz três envios UDP de 100 bytes. Nenhum se perde. O que o receptor obtém?
+    options:
+      - Um recebimento de 300 bytes, com os dados juntos
+      - Três recebimentos de 100 bytes, talvez em outra ordem
+      - Três recebimentos de 100 bytes, sempre na ordem de envio
+      - Uma quantidade qualquer de recebimentos, que somam 300 bytes
+    answerIndex: 1
+    explanation: >-
+      O UDP preserva o limite de cada mensagem, mas não a ordem. Juntar ou dividir os dados à vontade é
+      o comportamento do TCP, que entrega um fluxo de bytes.
+  - id: comprimento-do-datagrama
+    prompt: >-
+      O campo de comprimento de um cabeçalho UDP contém `0024`, em hexadecimal. Quantos bytes de dados
+      há?
+    options: ["36", "24", "16", "28"]
+    answerIndex: 3
+    explanation: >-
+      0x24 é 2 × 16 + 4 = 36, e o campo inclui os 8 bytes de cabeçalho: 36 − 8 = 28. Os 36 esquecem o
+      desconto, e 16 resulta de ler o número como decimal.
+  - id: erro-nao-detectado
+    prompt: Qual alteração a soma de verificação da Internet não consegue detectar?
+    options:
+      - A troca de posição entre duas palavras de 16 bits
+      - A mudança de um único bit em uma das palavras
+      - A mudança da porta de destino, sem mexer em mais nada
+      - A perda do último byte de dados, diferente de zero
+    answerIndex: 0
+    explanation: >-
+      A soma não depende da ordem das parcelas. A mudança de um só bit sempre altera o resultado, e a
+      porta faz parte dos dados somados.
+  - id: escolha-de-tamanho
+    prompt: >-
+      Por que muitos protocolos sobre UDP limitam cada mensagem a cerca de 1200 bytes, se o campo
+      permite mais de 65 mil?
+    options:
+      - Porque o UDP cobra uma confirmação para cada 1200 bytes
+      - Porque a soma de verificação só cobre os primeiros 1200 bytes do datagrama
+      - Porque valores maiores podem exigir fragmentação no caminho
+      - Porque a porta de destino limita o tamanho aceito
+    answerIndex: 2
+    explanation: >-
+      Com fragmentos, a perda de um inutiliza a mensagem inteira, e algumas redes os descartam. A soma
+      cobre todo o datagrama, e o UDP não tem confirmação.
+  - id: amplificacao
+    prompt: >-
+      Um servidor UDP público responde 3000 bytes a pedidos de 60 bytes, sem nenhuma verificação. Qual é
+      o principal risco?
+    options:
+      - O servidor esgotar as portas efêmeras com tantas respostas enviadas
+      - Atacantes usarem o servidor contra uma vítima de IP forjado
+      - Os clientes receberem respostas coladas umas às outras
+      - O roteador recusar datagramas sem conexão aberta
+    answerIndex: 1
+    explanation: >-
+      Sem aperto de mão, a origem pode ser falsa, e cada byte do atacante vira 50 bytes contra a vítima.
+      O servidor responde sempre da própria porta de serviço, portanto não gasta portas efêmeras.
+code:
+  - id: soma-de-verificacao
+    title: Soma de verificação da Internet
+    prompt: >-
+      Leia bytes em hexadecimal, separados por espaço, e mostre a soma de verificação da Internet, com
+      quatro dígitos hexadecimais minúsculos. Forme palavras de 16 bits, complete com zero à direita se
+      a quantidade de bytes for ímpar, some com o excesso voltando ao resultado e inverta os bits. Para
+      `e3 4f 23 96 44 27 99 f3`, a saída é `1aff`.
+    starterCode: |
+      dados = [int(par, 16) for par in input().split()]
+      soma = 0
+      for byte in dados:
+          soma += byte
+      print(f"{soma:04x}")
+    hints:
+      - Uma palavra junta dois bytes. O primeiro vale 256 vezes mais, então a palavra é `alto * 256 + baixo`.
+      - Percorra as posições de 2 em 2. Antes disso, acrescente um 0 à lista se o tamanho for ímpar.
+      - Enquanto a soma passar de `0xffff`, some a parte baixa (`soma & 0xffff`) com a alta (`soma >> 16`). Para inverter 16 bits, subtraia de `0xffff`.
+    solution: |
+      dados = [int(par, 16) for par in input().split()]
+      if len(dados) % 2 == 1:
+          dados.append(0)
+
+      soma = 0
+      for i in range(0, len(dados), 2):
+          soma += dados[i] * 256 + dados[i + 1]
+
+      while soma > 0xFFFF:
+          soma = (soma & 0xFFFF) + (soma >> 16)
+
+      print(f"{0xFFFF - soma:04x}")
+    solutionExplanation: >-
+      Deixar para tratar o excesso no fim dá o mesmo resultado que tratá-lo a cada soma, porque a
+      operação é associativa. O `while` é necessário: somar a parte alta pode gerar um novo excesso.
+      Subtrair de `0xFFFF` troca cada bit 0 por 1 e cada 1 por 0.
+    tests:
+      - kind: output
+        name: exemplo do texto
+        stdin: ["e3 4f 23 96 44 27 99 f3"]
+        expectedOutput: "1aff"
+      - kind: output
+        name: cabeçalho IPv4 com o campo zerado
+        stdin: ["45 00 00 3c 1c 46 40 00 40 06 00 00 c0 a8 01 0a cb 00 71 05"]
+        expectedOutput: "20be"
+      - kind: output
+        name: conferência no receptor dá zero
+        stdin: ["45 00 00 3c 1c 46 40 00 40 06 20 be c0 a8 01 0a cb 00 71 05"]
+        expectedOutput: "0000"
+      - kind: output
+        name: quantidade ímpar de bytes
+        stdin: ["01 02 03"]
+        expectedOutput: "fbfd"
+      - kind: output
+        name: o excesso volta ao resultado
+        stdin: ["ff ff 00 01"]
+        expectedOutput: "fffe"
+practice:
+  - id: protocolo-sobre-udp
+    title: Um protocolo de consulta sobre UDP
+    prompt: |
+      Sensores de temperatura consultam um servidor central, por UDP, para saber o intervalo entre medições. O pedido leva o número do sensor, e a resposta, o intervalo em segundos.
+
+      1. Defina o formato binário das duas mensagens, campo a campo, com tamanhos.
+      2. Calcule o tamanho do pacote IPv4 de cada uma.
+      3. Descreva o que o sensor faz se a resposta não chegar.
+      4. A primeira resposta atrasa, o sensor repete o pedido e as duas respostas chegam. Por que isso não causa problema neste caso? Em que operação causaria?
+
+      Exemplo de campo: "versão, 1 byte, valor 1".
+    hints:
+      - O sensor precisa saber a qual pedido a resposta se refere. Que campo resolve isso?
+      - Some os dados, os 8 bytes do UDP e os 20 do IPv4.
+      - No item 4, pense na diferença entre consultar um valor e somar um valor.
+    solution: |
+      **1.** Um formato possível:
+
+      | Campo            | Pedido  | Resposta |
+      | ---------------- | ------- | -------- |
+      | versão           | 1 byte  | 1 byte   |
+      | tipo (1 pedido, 2 resposta) | 1 byte | 1 byte |
+      | identificador do pedido | 2 bytes | 2 bytes |
+      | número do sensor | 4 bytes |          |
+      | intervalo, em segundos |   | 4 bytes  |
+
+      Cada mensagem tem 8 bytes. O campo de versão permite mudar o formato no futuro sem quebrar sensores antigos.
+
+      **2.** 8 + 8 + 20 = **36 bytes** em cada sentido.
+
+      **3.** Ao enviar, o sensor inicia uma espera de, por exemplo, 1 segundo. Sem resposta, repete com esperas de 2 e 4 segundos. Depois da terceira falha, mantém o último intervalo conhecido e tenta mais tarde. Uma pequena variação aleatória evita que todos os sensores repitam ao mesmo tempo depois de uma queda de energia.
+
+      **4.** Consultar o intervalo não altera nada no servidor, e as duas respostas trazem a mesma informação. O sensor usa a primeira cujo identificador esteja pendente e ignora a outra. Causaria problema em uma operação como "some 1 ao total de medições", que seria aplicada duas vezes. Nesse caso, o servidor precisaria lembrar os identificadores já processados.
+
+      Falta tratar a segurança: qualquer máquina poderia responder ao sensor. Em uso real, as mensagens deveriam ser autenticadas.

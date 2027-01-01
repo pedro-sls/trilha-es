@@ -1,0 +1,196 @@
+quiz:
+  - id: retorno-do-accept
+    prompt: O que o `accept` devolve em um servidor TCP?
+    options:
+      - O mesmo soquete de escuta, agora ligado ao cliente
+      - A primeira mensagem enviada pelo cliente, já completa
+      - Um novo soquete para esse cliente e o endereço dele
+      - A quantidade de clientes que esperam na fila de conexões do servidor
+    answerIndex: 2
+    explanation: >-
+      O soquete de escuta continua livre para novos clientes, e cada conversa tem o seu. Os dados só são
+      lidos depois, com `recv` ou equivalente.
+  - id: recv-vazio
+    prompt: 'Em uma conexão TCP com bloqueio normal, `recv(1024)` devolveu `b""`. O que isso significa?'
+    options:
+      - O outro lado encerrou o envio
+      - O outro lado enviou uma mensagem vazia
+      - Ainda não chegaram dados, e convém tentar de novo
+      - O limite de tempo configurado foi atingido
+    answerIndex: 0
+    explanation: >-
+      Sem dados, o `recv` espera. O retorno vazio só ocorre quando chegou o fim do fluxo. Tentar de novo
+      cria um laço que gira sem parar, e o tempo esgotado gera uma exceção. O TCP não tem mensagens,
+      portanto não existe "mensagem vazia".
+  - id: dois-envios-um-recv
+    prompt: >-
+      O cliente faz `sendall(b"AB")` e depois `sendall(b"CD")` por TCP. Qual resultado do primeiro
+      `recv(1024)` do servidor é impossível?
+    options:
+      - '`b"ABCD"`'
+      - '`b"A"`'
+      - '`b"ABC"`'
+      - '`b"CD"`'
+    answerIndex: 3
+    explanation: >-
+      O TCP garante a ordem, então o primeiro recebimento sempre começa pelo A. A quantidade pode
+      variar, e por isso os outros três são possíveis. Esperar exatamente `b"AB"` é o engano que causa
+      defeitos intermitentes.
+  - id: tamanho-em-bytes
+    prompt: >-
+      Um programa envia o tamanho e depois o texto "ação", em UTF-8. Que tamanho deve informar?
+    options: ["4", "6", "8", "5"]
+    answerIndex: 1
+    explanation: >-
+      O "ç" e o "ã" ocupam 2 bytes cada, e "a" e "o", 1 cada: 6 bytes. Informar 4, o número de
+      caracteres, faria o receptor parar no meio e ler o resto como início da próxima mensagem.
+  - id: segundo-cliente-espera
+    prompt: >-
+      Um servidor sem threads chama `accept` e conversa com um cliente até ele sair. Um segundo cliente
+      conecta nesse meio-tempo. O que ele percebe, em geral?
+    options:
+      - Recebe na hora o erro de conexão recusada
+      - Recebe as respostas destinadas ao primeiro cliente
+      - Conecta, mas fica sem resposta até chegar a vez dele
+      - Derruba a conexão do primeiro, que perde os dados
+    answerIndex: 2
+    explanation: >-
+      O sistema operacional completa o aperto de mão e deixa a conexão na fila do `listen`. O programa só
+      a atende no próximo `accept`. A recusa imediata ocorreria se ninguém escutasse na porta.
+code:
+  - id: separar-mensagens
+    title: Separar mensagens de um fluxo
+    prompt: >-
+      Pedaços de um fluxo TCP chegam em momentos diferentes. Cada mensagem termina com `;`. Leia a
+      quantidade de pedaços e, depois, um pedaço por linha. A cada pedaço, mostre as mensagens que se
+      completaram, uma por linha. No fim, se sobrou texto sem `;`, mostre `incompleta:` seguido dele.
+      Exemplo: com os pedaços `ola;bo`, `m d` e `ia;tch`, a saída é `ola`, `bom dia` e
+      `incompleta: tch`.
+    starterCode: |
+      quantidade = int(input())
+      for _ in range(quantidade):
+          pedaco = input()
+          for mensagem in pedaco.split(";"):
+              print(mensagem)
+    hints:
+      - Guarde em uma variável, fora do laço, o que chegou e ainda não terminou.
+      - Junte o acumulado com o novo pedaço antes de dividir. O último item da divisão é o que ainda está incompleto.
+      - Se o texto termina em `;`, o último item é vazio, e isso já funciona como acumulado para a próxima volta.
+    solution: |
+      quantidade = int(input())
+      acumulado = ""
+      for _ in range(quantidade):
+          partes = (acumulado + input()).split(";")
+          acumulado = partes.pop()
+          for mensagem in partes:
+              print(mensagem)
+
+      if acumulado:
+          print(f"incompleta: {acumulado}")
+    solutionExplanation: >-
+      O `pop` retira o último item, que é a parte sem delimitador, e o guarda para a próxima volta. O
+      que resta em `partes` são mensagens completas. O mesmo código trata um pedaço sem nenhum `;`,
+      caso em que `partes` fica vazia, e um pedaço com várias mensagens.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["3", "ola;bo", "m d", "ia;tch"]
+        expectedOutput: |
+          ola
+          bom dia
+          incompleta: tch
+      - kind: output
+        name: várias mensagens em um pedaço
+        stdin: ["1", "a;b;c;"]
+        expectedOutput: |
+          a
+          b
+          c
+      - kind: output
+        name: delimitador chega sozinho
+        stdin: ["3", "sai", "r", ";"]
+        expectedOutput: "sair"
+      - kind: output
+        name: nada se completa
+        stdin: ["2", "ab", "cd"]
+        expectedOutput: "incompleta: abcd"
+practice:
+  - id: revisar-servidor
+    title: Revisar um servidor com defeitos
+    prompt: |
+      Este servidor recebe um comando por linha e responde. Em produção, ele às vezes ocupa 100% do processador, às vezes ignora comandos e às vezes para de atender.
+
+      ```python
+      import socket
+
+      servidor = socket.socket()
+      servidor.bind(("127.0.0.1", 6000))
+      servidor.listen()
+      while True:
+          conexao, cliente = servidor.accept()
+          while True:
+              dados = conexao.recv(1024)
+              comando = dados.decode().strip()
+              if comando == "sair":
+                  break
+              if comando == "hora":
+                  conexao.send(b"12:00\n")
+      ```
+
+      1. Aponte ao menos quatro defeitos e o sintoma de cada um.
+      2. Escreva uma versão corrigida, que atenda vários clientes.
+
+      Exemplo: "Escuta em 127.0.0.1; clientes de outras máquinas não conseguem conectar".
+    hints:
+      - O que `recv` devolve quando o cliente fecha a conexão sem enviar "sair"?
+      - O que acontece se "hora" e "sair" chegarem no mesmo pedaço?
+      - Uma exceção no `decode`, por texto inválido, atinge só um cliente ou o programa todo?
+    solution: |
+      **1. Defeitos**
+
+      | Defeito                                               | Sintoma                                                              |
+      | ----------------------------------------------------- | -------------------------------------------------------------------- |
+      | Não trata `recv` vazio                                | cliente fecha, o laço interno gira sem parar: 100% do processador    |
+      | Trata cada `recv` como um comando                     | dois comandos juntos ou um dividido são ignorados                    |
+      | Atende um cliente por vez, sem limite de tempo        | um cliente parado bloqueia todos os outros                           |
+      | Não fecha a conexão depois de "sair"                  | o cliente não é avisado do fim no momento certo, e recursos ficam presos por mais tempo |
+      | Exceção sem tratamento (texto inválido, queda)        | um cliente derruba o servidor                                        |
+      | Usa `send`                                            | respostas grandes podem sair incompletas                             |
+
+      **2. Versão corrigida**
+
+      ```python
+      import socket
+      import threading
+
+
+      def atender(conexao):
+          with conexao, conexao.makefile("rw", encoding="utf-8", newline="\n") as canal:
+              for linha in canal:
+                  comando = linha.strip()
+                  if comando == "sair":
+                      break
+                  resposta = "12:00" if comando == "hora" else "comando desconhecido"
+                  canal.write(resposta + "\n")
+                  canal.flush()
+
+
+      def atender_com_seguranca(conexao, cliente):
+          conexao.settimeout(60)
+          try:
+              atender(conexao)
+          except (OSError, UnicodeDecodeError) as erro:
+              print("conexão encerrada:", cliente, erro)
+
+
+      with socket.create_server(("127.0.0.1", 6000)) as servidor:
+          while True:
+              conexao, cliente = servidor.accept()
+              threading.Thread(
+                  target=atender_com_seguranca, args=(conexao, cliente), daemon=True
+              ).start()
+      ```
+
+      A leitura por linhas resolve os dois primeiros defeitos: o `for` acumula os pedaços e termina quando o cliente fecha. Responder a comandos desconhecidos evita que o cliente espere em vão.
+
+      Ainda falta limitar o tamanho da linha e a quantidade de clientes simultâneos antes de expor o serviço. E o endereço deve mudar se clientes de outras máquinas precisarem de acesso.

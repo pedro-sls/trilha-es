@@ -1,0 +1,129 @@
+quiz:
+  - id: numero-de-confirmacao
+    prompt: >-
+      Uma ponta recebe um segmento com sequência 2001 e 400 bytes de dados, e tudo antes já havia
+      chegado. Que número de confirmação ela envia?
+    options: ["2400", "2401", "2001", "400"]
+    answerIndex: 1
+    explanation: >-
+      O segmento traz os bytes 2001 a 2400, e a confirmação indica o próximo esperado, 2401. O 2400 é o
+      último byte recebido, que é a leitura equivocada mais comum.
+  - id: recusa-ou-silencio
+    prompt: >-
+      Um cliente tenta conectar, e a mensagem "conexão recusada" aparece em poucos milissegundos. O que
+      isso indica?
+    options:
+      - Um firewall descartou o SYN sem avisar ninguém
+      - A máquina de destino está desligada ou sem cabo de rede
+      - O destino respondeu ao SYN com um RST
+      - O servidor está com a janela de recepção cheia
+    answerIndex: 2
+    explanation: >-
+      Uma resposta rápida prova que alguém recebeu o SYN. Em geral, nenhum programa escuta naquela
+      porta. Descarte silencioso ou máquina desligada causariam uma longa espera até o tempo se
+      esgotar.
+  - id: por-que-terceira-via
+    prompt: Qual problema a terceira mensagem do aperto de mão evita?
+    options:
+      - Abrir no servidor uma conexão a partir de um SYN antigo
+      - Enviar dados maiores do que o receptor consegue armazenar
+      - Perder a porta efêmera escolhida pelo sistema do cliente
+      - Repetir a resolução do nome do servidor a cada novo pedido
+    answerIndex: 0
+    explanation: >-
+      Sem a confirmação do cliente, um SYN atrasado criaria uma conexão que ninguém pediu. A quantidade
+      de dados aceita é tratada pela janela, e nomes são assunto do DNS.
+  - id: close-wait-crescente
+    prompt: >-
+      Em um servidor, o número de conexões em CLOSE-WAIT cresce a cada hora. Qual é a causa mais
+      provável?
+    options:
+      - Clientes que nunca enviam FIN ao terminar
+      - Perda do último ACK em uma rede congestionada
+      - Uma espera normal de duas vidas de segmento
+      - O programa do servidor não fecha os soquetes
+    answerIndex: 3
+    explanation: >-
+      Em CLOSE-WAIT, o FIN do cliente já chegou, e falta o programa local fechar. Se os clientes não
+      enviassem FIN, as conexões ficariam em ESTABLISHED. A espera de duas vidas é o TIME-WAIT.
+  - id: tempo-ate-o-pedido
+    prompt: >-
+      O tempo de ida e volta é 80 ms. Sem TLS, quanto tempo passa, no mínimo, entre o início da conexão
+      e a chegada do primeiro byte da resposta ao cliente?
+    options: ["80 ms", "120 ms", "160 ms", "240 ms"]
+    answerIndex: 2
+    explanation: >-
+      Uma ida e volta para SYN e SYN-ACK, e outra para o pedido, enviado junto com o ACK ou logo depois
+      dele, e a resposta: 2 × 80 = 160 ms. Os 240 ms contam o terceiro passo como uma espera separada,
+      mas o cliente não precisa aguardar resposta a ele.
+code: []
+practice:
+  - id: completar-conexao
+    title: Completar os números de uma conexão
+    prompt: |
+      Preencha os valores marcados com letras. O cliente escolheu o número inicial 7000, e o servidor, 300.
+
+      | N.º | De → para          | Sinalizadores | Sequência | Confirmação | Dados |
+      | --- | ------------------ | ------------- | --------- | ----------- | ----- |
+      | 1   | cliente → servidor | SYN           | 7000      |             | 0     |
+      | 2   | servidor → cliente | SYN, ACK      | 300       | a           | 0     |
+      | 3   | cliente → servidor | ACK           | b         | c           | 0     |
+      | 4   | cliente → servidor | ACK           | d         | 301         | 120   |
+      | 5   | servidor → cliente | ACK           | e         | f           | 1000  |
+      | 6   | servidor → cliente | FIN, ACK      | g         | 7121        | 0     |
+      | 7   | cliente → servidor | FIN, ACK      | h         | i           | 0     |
+      | 8   | servidor → cliente | ACK           | j         | k           | 0     |
+
+      Exemplo: se um segmento tem sequência 50 e 10 bytes de dados, a confirmação é 60.
+    hints:
+      - O SYN consome um número, então o primeiro byte de dados do cliente é o 7001.
+      - O ACK sem dados não consome número. As linhas 3 e 4 têm a mesma sequência.
+      - O FIN do servidor vem depois dos 1000 bytes e também consome um número.
+    solution: |
+      | Letra | Valor | Motivo                                                    |
+      | ----- | ----- | --------------------------------------------------------- |
+      | a     | 7001  | confirma o SYN 7000                                       |
+      | b     | 7001  | próximo número do cliente                                 |
+      | c     | 301   | confirma o SYN 300                                        |
+      | d     | 7001  | o ACK da linha 3 não consumiu número                      |
+      | e     | 301   | primeiro byte de dados do servidor                        |
+      | f     | 7121  | 7001 + 120                                                |
+      | g     | 1301  | 301 + 1000                                                |
+      | h     | 7121  | o cliente já enviou os bytes 7001 a 7120                  |
+      | i     | 1302  | confirma os dados e o FIN, que ocupa o número 1301        |
+      | j     | 1302  | próximo número do servidor                                |
+      | k     | 7122  | confirma o FIN do cliente, 7121                           |
+
+      O servidor fechou primeiro, na linha 6. É ele, portanto, que passa pelo estado TIME-WAIT depois da linha 8.
+  - id: ler-um-syn
+    title: Ler um segmento SYN em hexadecimal
+    prompt: |
+      Este é o cabeçalho TCP de um segmento capturado. O campo de soma de verificação foi zerado para o exercício.
+
+      ```text
+      c000 01bb 0000 03e8 0000 0000 8002 faf0 0000 0000 0204 05b4 0103 0307 0101 0402
+      ```
+
+      1. Informe portas, sequência, confirmação, tamanho do cabeçalho, sinalizadores e janela.
+      2. Quantos bytes de opções existem?
+      3. Que segmento deve chegar em resposta, se o servidor aceitar? Informe portas, sinalizadores e o número de confirmação.
+
+      Exemplo: `0050` é a porta 5 × 16 + 0 = 80.
+    hints:
+      - Cada grupo tem 2 bytes. Portas ocupam um grupo cada, e sequência e confirmação ocupam dois grupos cada.
+      - Em `8002`, o primeiro dígito é o tamanho do cabeçalho, e os dois últimos são os sinalizadores. O valor 02 corresponde ao SYN.
+      - O cabeçalho sem opções tem 20 bytes.
+    solution: |
+      **1.**
+
+      - Origem: `c000` = 12 × 4096 = **49152**, porta efêmera.
+      - Destino: `01bb` = 256 + 11 × 16 + 11 = **443**.
+      - Sequência: `000003e8` = 3 × 256 + 14 × 16 + 8 = **1000**.
+      - Confirmação: 0, sem significado, porque o ACK está desligado.
+      - Tamanho: 8 palavras × 4 = **32 bytes**.
+      - Sinalizadores: `02` = **SYN**.
+      - Janela: `faf0` = **64240** bytes.
+
+      **2.** 32 − 20 = **12 bytes** de opções. São elas: MSS (`0204 05b4`, 1460), um preenchimento (`01`), escala de janela (`0303 07`), dois preenchimentos (`0101`) e SACK permitido (`0402`). O tópico sobre extensões explica cada uma.
+
+      **3.** Da porta **443** para a **49152**, com **SYN e ACK** ligados e confirmação **1001**. A sequência é escolhida pelo servidor e não pode ser prevista.

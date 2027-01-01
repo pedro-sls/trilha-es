@@ -1,0 +1,152 @@
+quiz:
+  - id: ack-perdido
+    prompt: >-
+      O emissor enviou os bytes 1 a 3000 em três segmentos. Todos chegaram, mas as confirmações 1001 e
+      2001 se perderam. Só a 3001 chegou, a tempo. O que o emissor reenvia?
+    options:
+      - Nenhum dos três segmentos
+      - Os dois primeiros segmentos
+      - Somente o segundo segmento
+      - Os três segmentos, por precaução
+    answerIndex: 0
+    explanation: >-
+      A confirmação é cumulativa: 3001 diz que tudo até 3000 chegou. As confirmações perdidas não fazem
+      falta. Supor que cada segmento precisa da sua própria confirmação leva à segunda opção.
+  - id: retransmissao-rapida
+    prompt: >-
+      Qual sequência de confirmações recebidas dispara a retransmissão rápida do segmento que começa em
+      4001?
+    options:
+      - 1001, 2001, 3001, 4001
+      - 3001, 4001, 4001
+      - 4001, 5001, 6001, 7001
+      - 4001, 4001, 4001, 4001
+    answerIndex: 3
+    explanation: >-
+      A primeira confirmação 4001 é nova, e as três seguintes são duplicadas. Com 3001, 4001, 4001 há
+      uma só duplicada, o que pode ser apenas uma troca de ordem na rede.
+  - id: rto-primeira-medida
+    prompt: >-
+      A primeira medida de RTT de uma conexão é 500 ms. Pela RFC 6298, qual é o RTO, desprezando a
+      precisão do relógio?
+    options: ["500 ms", "1000 ms", "1500 ms", "2500 ms"]
+    answerIndex: 2
+    explanation: >-
+      SRTT = 500 e RTTVAR = 250, logo RTO = 500 + 4 × 250 = 1500 ms. Usar 4 × 500 no segundo termo,
+      sem dividir a medida por 2, daria 2500 ms.
+  - id: amostra-ambigua
+    prompt: >-
+      Um segmento foi reenviado, e depois chegou uma confirmação. Sem carimbos de tempo, por que essa
+      medida de RTT é descartada?
+    options:
+      - Porque segmentos reenviados sempre levam mais tempo no caminho
+      - Porque não se sabe a qual dos envios a confirmação responde
+      - Porque o receptor não confirma segmentos repetidos
+      - Porque a RFC limita a quantidade de medidas por conexão
+    answerIndex: 1
+    explanation: >-
+      A confirmação pode ser do primeiro envio, atrasado, ou do segundo. A diferença entre as duas
+      leituras pode ser enorme e estragaria a estimativa. O receptor confirma, sim, os repetidos.
+  - id: recuo-exponencial
+    prompt: >-
+      O RTO inicial é de 1 s, e nenhuma tentativa é confirmada. Quanto tempo depois do primeiro envio
+      ocorre a terceira retransmissão, com o recuo que dobra?
+    options: ["3 s", "4 s", "8 s", "7 s"]
+    answerIndex: 3
+    explanation: >-
+      As retransmissões ocorrem após esperas de 1, 2 e 4 segundos, isto é, nos instantes 1, 3 e 7. O 4
+      é a duração da última espera, e não o tempo total.
+code:
+  - id: calcular-rto
+    title: Calcular o RTO
+    prompt: >-
+      Leia em uma linha as medidas de RTT, em milissegundos, separadas por espaço. Para cada uma,
+      atualize SRTT e RTTVAR pelas regras da RFC 6298 e mostre o RTO com uma casa decimal, aplicando o
+      mínimo de 1000 ms. Despreze a precisão do relógio. Para `400 600 440`, a saída é `1200.0`,
+      `1225.0` e `1041.9`, uma por linha.
+    starterCode: |
+      medidas = [float(valor) for valor in input().split()]
+      srtt = 0
+      rttvar = 0
+      for medida in medidas:
+          srtt = 7 / 8 * srtt + 1 / 8 * medida
+          rto = srtt + 4 * rttvar
+          print(f"{rto:.1f}")
+    hints:
+      - A primeira medida tem fórmulas próprias. Trate-a antes do laço ou com uma condição.
+      - Nas demais, o desvio usa o SRTT antigo. Qual das duas atualizações deve vir primeiro?
+      - O mínimo vale só para o RTO mostrado. A função `max` resolve em uma linha.
+    solution: |
+      medidas = [float(valor) for valor in input().split()]
+      srtt = None
+      for medida in medidas:
+          if srtt is None:
+              srtt = medida
+              rttvar = medida / 2
+          else:
+              rttvar = 3 / 4 * rttvar + 1 / 4 * abs(srtt - medida)
+              srtt = 7 / 8 * srtt + 1 / 8 * medida
+          rto = max(srtt + 4 * rttvar, 1000)
+          print(f"{rto:.1f}")
+    solutionExplanation: >-
+      O valor `None` indica que ainda não há medida. Usar 0 seria arriscado, pois se confundiria com um
+      valor calculado. O desvio é atualizado antes da média, como manda a RFC. O mínimo de 1000 não
+      altera `srtt` nem `rttvar`, que continuam refletindo a rede.
+    tests:
+      - kind: output
+        name: exemplo do texto
+        stdin: ["400 600 440"]
+        expectedOutput: |
+          1200.0
+          1225.0
+          1041.9
+      - kind: output
+        name: uma só medida
+        stdin: ["500"]
+        expectedOutput: "1500.0"
+      - kind: output
+        name: rede rápida usa o mínimo
+        stdin: ["100 120"]
+        expectedOutput: |
+          1000.0
+          1000.0
+      - kind: output
+        name: pico depois de medidas baixas
+        stdin: ["200 200 1800"]
+        expectedOutput: |
+          1000.0
+          1000.0
+          2225.0
+practice:
+  - id: rastrear-perda
+    title: Acompanhar uma perda
+    prompt: |
+      Um emissor envia seis segmentos de 500 bytes, com sequências 1, 501, 1001, 1501, 2001 e 2501. O **terceiro** se perde. O receptor confirma cada chegada na hora e guarda o que vem fora de ordem.
+
+      1. Escreva a confirmação devolvida a cada segmento que chega.
+      2. Em que momento a retransmissão rápida dispara, e o que é reenviado?
+      3. Que confirmação chega depois do reenvio?
+      4. Se o perdido fosse o **sexto**, o que mudaria?
+
+      Exemplo: se chegam os segmentos 1 e 1001, sem o 501, as confirmações são 501 e 501.
+    hints:
+      - A confirmação é sempre o próximo byte que falta na sequência contínua.
+      - Conte as repetições sem incluir a primeira vez em que o número apareceu.
+      - No item 4, quantos segmentos chegam depois do buraco?
+    solution: |
+      **1.**
+
+      | Segmento | Chegou? | Confirmação            |
+      | -------- | ------- | ---------------------- |
+      | 1        | sim     | 501                    |
+      | 501      | sim     | 1001                   |
+      | 1001     | não     |                        |
+      | 1501     | sim     | 1001 (1ª duplicada)    |
+      | 2001     | sim     | 1001 (2ª duplicada)    |
+      | 2501     | sim     | 1001 (3ª duplicada)    |
+
+      **2.** Quando chega a terceira duplicada, gerada pelo segmento 2501. É reenviado apenas o segmento 1001, com os bytes 1001 a 1500.
+
+      **3.** Confirmação **3001**, porque os bytes 1501 a 3000 já estavam guardados.
+
+      **4.** Nenhum segmento chegaria depois do buraco, e não haveria duplicadas. A última confirmação seria 2501, e o emissor teria de esperar o RTO para reenviar o sexto segmento. É o caso em que a perda custa mais tempo. Técnicas mais novas enviam uma sonda antes do RTO para abreviá-lo.

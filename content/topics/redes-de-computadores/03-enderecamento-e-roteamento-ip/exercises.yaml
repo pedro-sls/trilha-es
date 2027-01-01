@@ -1,0 +1,188 @@
+quiz:
+  - id: mesma-sub-rede
+    prompt: >-
+      Com máscara /26, quais destes endereços estão na mesma sub-rede que 192.168.5.70?
+    options:
+      - 192.168.5.60 e 192.168.5.100
+      - 192.168.5.100 e 192.168.5.130
+      - 192.168.5.65 e 192.168.5.120
+      - 192.168.5.1 e 192.168.5.62
+    answerIndex: 2
+    explanation: >-
+      O bloco tem 64 endereços, e o 70 cai no que vai de 64 a 127. Só o par 65 e 120 está todo nele. O
+      60 parece próximo do 70, mas pertence ao bloco de 0 a 63.
+  - id: prefixo-necessario
+    prompt: >-
+      Uma sala terá 62 computadores e um roteador. Qual é o maior prefixo (menor sub-rede) que atende?
+    options: ["/25", "/26", "/27", "/24"]
+    answerIndex: 0
+    explanation: >-
+      São 63 endereços de máquina. O /26 oferece 62, um a menos do que o necessário, então é preciso o
+      /25, com 126. O engano comum é contar só os computadores e escolher /26.
+  - id: rota-escolhida
+    prompt: >-
+      A tabela tem 0.0.0.0/0 via A, 172.16.0.0/12 via B, 172.16.8.0/21 via C e 172.16.8.0/24 via D.
+      Para onde vai um pacote destinado a 172.16.12.5?
+    options: ["A", "B", "D", "C"]
+    answerIndex: 3
+    explanation: >-
+      O /21 vai de 172.16.8.0 a 172.16.15.255 e contém o destino. O /24 cobre só 172.16.8.0 a
+      172.16.8.255, portanto não serve, mesmo sendo o mais longo da tabela. Entre os que contêm o
+      destino, vence o /21.
+  - id: efeito-do-nat
+    prompt: >-
+      Um servidor em 192.168.0.20, atrás de um NAT doméstico, não recebe conexões vindas da Internet.
+      Por quê?
+    options:
+      - Porque endereços privados não aceitam conexões TCP de outras máquinas
+      - Porque o NAT não tem regra que leve essa porta ao servidor
+      - Porque o servidor precisa de uma máscara maior
+      - Porque o DNS não aceita endereços IPv4
+    answerIndex: 1
+    explanation: >-
+      O NAT cria registros quando a conexão sai de dentro. Uma conexão nova de fora chega sem registro,
+      e o equipamento não sabe a quem entregar, a menos que haja um encaminhamento de porta. Dentro da
+      rede local, o endereço privado aceita conexões normalmente.
+  - id: agregacao
+    prompt: Qual prefixo único resume exatamente 10.1.8.0/24, 10.1.9.0/24, 10.1.10.0/24 e 10.1.11.0/24?
+    options: ["10.1.8.0/21", "10.1.0.0/16", "10.1.8.0/22", "10.1.8.0/23"]
+    answerIndex: 2
+    explanation: >-
+      Quatro blocos /24 precisam de 2 bits a mais, então 24 − 2 = 22, e o 8 é múltiplo de 4. O /21
+      também contém os quatro, mas inclui de 10.1.12.0 a 10.1.15.255, que não foram pedidos. O /23
+      cobre só dois.
+code:
+  - id: dados-da-sub-rede
+    title: Dados da sub-rede
+    prompt: >-
+      Leia um endereço no formato `192.168.10.77/27` e mostre, em três linhas, a rede com o prefixo, o
+      endereço de difusão e a quantidade de máquinas. O prefixo estará entre 1 e 30. Faça as contas com
+      operações de bits, sem usar o módulo `ipaddress`. Para o exemplo, a saída é
+      `192.168.10.64/27`, `192.168.10.95` e `30`. As funções de conversão já estão prontas.
+    starterCode: |
+      def para_inteiro(endereco):
+          a, b, c, d = [int(parte) for parte in endereco.split(".")]
+          return (a << 24) | (b << 16) | (c << 8) | d
+
+
+      def para_texto(numero):
+          partes = [(numero >> desloca) & 255 for desloca in (24, 16, 8, 0)]
+          return ".".join(str(parte) for parte in partes)
+
+
+      endereco, prefixo = input().split("/")
+      prefixo = int(prefixo)
+      numero = para_inteiro(endereco)
+      mascara = 0
+      rede = numero & mascara
+      print(f"{para_texto(rede)}/{prefixo}")
+    hints:
+      - A máscara tem 32 bits, com o prefixo em 1. Quanto vale o bloco de bits 0 no fim? Ele tem `32 - prefixo` bits.
+      - Se `tamanho = 2 ** (32 - prefixo)`, os bits de máquina todos em 1 valem `tamanho - 1`. A máscara é o que falta para completar 32 bits em 1.
+      - A difusão é o último endereço do bloco, ou seja, a rede mais `tamanho - 1`.
+    solution: |
+      def para_inteiro(endereco):
+          a, b, c, d = [int(parte) for parte in endereco.split(".")]
+          return (a << 24) | (b << 16) | (c << 8) | d
+
+
+      def para_texto(numero):
+          partes = [(numero >> desloca) & 255 for desloca in (24, 16, 8, 0)]
+          return ".".join(str(parte) for parte in partes)
+
+
+      endereco, prefixo = input().split("/")
+      prefixo = int(prefixo)
+      numero = para_inteiro(endereco)
+      tamanho = 2 ** (32 - prefixo)
+      mascara = (2**32 - 1) - (tamanho - 1)
+      rede = numero & mascara
+      difusao = rede + tamanho - 1
+      print(f"{para_texto(rede)}/{prefixo}")
+      print(para_texto(difusao))
+      print(tamanho - 2)
+    solutionExplanation: >-
+      Com o endereço em um único inteiro, as contas não dependem de em qual byte cai a divisão. O `&`
+      com a máscara zera os bits de máquina e deixa o endereço da rede. Somar `tamanho - 1` coloca
+      todos esses bits em 1, o que dá a difusão. Retirar os dois endereços reservados dá a quantidade
+      de máquinas.
+    tests:
+      - kind: output
+        name: divisão no último byte
+        stdin: ["192.168.10.77/27"]
+        expectedOutput: |
+          192.168.10.64/27
+          192.168.10.95
+          30
+      - kind: output
+        name: divisão no terceiro byte
+        stdin: ["172.16.45.200/21"]
+        expectedOutput: |
+          172.16.40.0/21
+          172.16.47.255
+          2046
+      - kind: output
+        name: rede de dois roteadores
+        stdin: ["198.51.100.226/30"]
+        expectedOutput: |
+          198.51.100.224/30
+          198.51.100.227
+          2
+      - kind: output
+        name: prefixo na divisa de um byte
+        stdin: ["10.20.30.40/8"]
+        expectedOutput: |
+          10.0.0.0/8
+          10.255.255.255
+          16777214
+practice:
+  - id: plano-de-enderecos
+    title: Plano de endereços e rotas
+    prompt: |
+      Uma empresa recebeu a faixa 198.51.100.0/24 e precisa de quatro sub-redes. Os números já incluem o endereço do roteador:
+
+      - Produção: 100 endereços
+      - Testes: 50 endereços
+      - Escritório: 25 endereços
+      - Ligação entre roteadores: 2 endereços
+
+      1. Monte o plano, com rede, faixa de máquinas e difusão, sem desperdiçar blocos.
+      2. Quantos endereços da faixa ficam sem uso?
+      3. O roteador da matriz tem as rotas 198.51.100.0/24 via R1 e 198.51.100.192/27 via R2. Para onde vão os pacotes destinados a 198.51.100.200 e a 198.51.100.230?
+
+      Exemplo de linha: `Suporte | 192.168.10.64/27 | .65 a .94 | .95`.
+    hints:
+      - Atenda primeiro a maior sub-rede e coloque cada uma logo depois da anterior.
+      - Encontre o menor bloco que comporta cada número mais os dois endereços reservados.
+      - Para o item 3, escreva a faixa coberta pelo /27 antes de decidir.
+    solution: |
+      **1. Plano**
+
+      | Uso        | Rede                | Máquinas        | Difusão | Capacidade |
+      | ---------- | ------------------- | --------------- | ------- | ---------- |
+      | Produção   | 198.51.100.0/25     | .1 a .126       | .127    | 126        |
+      | Testes     | 198.51.100.128/26   | .129 a .190     | .191    | 62         |
+      | Escritório | 198.51.100.192/27   | .193 a .222     | .223    | 30         |
+      | Ligação    | 198.51.100.224/30   | .225 a .226     | .227    | 2          |
+
+      **2.** Os blocos ocupam 128 + 64 + 32 + 4 = 228 endereços. Sobram 256 − 228 = **28**, de .228 a .255.
+
+      **3.** O /27 cobre de .192 a .223.
+
+      - 198.51.100.200 combina com as duas rotas. Vence a mais longa, /27: vai para **R2**.
+      - 198.51.100.230 só combina com o /24: vai para **R1**.
+
+      Para conferir com Python:
+
+      ```python
+      import ipaddress
+
+      rede = ipaddress.ip_network("198.51.100.192/27")
+      print(ipaddress.ip_address("198.51.100.200") in rede)
+      print(ipaddress.ip_address("198.51.100.230") in rede)
+      ```
+
+      ```text
+      True
+      False
+      ```

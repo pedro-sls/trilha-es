@@ -1,0 +1,120 @@
+quiz:
+  - id: o-que-muda-no-roteador
+    prompt: >-
+      Um pacote passa por um roteador comum, sem NAT, a caminho de outra rede. O que é trocado nesse
+      ponto?
+    options:
+      - O endereço IP de destino, pelo do próximo roteador
+      - A porta de destino, pela do próximo programa
+      - Os endereços MAC de origem e destino do quadro
+      - O conteúdo da mensagem de aplicação
+    answerIndex: 2
+    explanation: >-
+      O roteador retira o quadro recebido e monta outro para o enlace seguinte, com novos endereços
+      MAC. O IP de destino permanece, porque é ele que os próximos roteadores consultam.
+  - id: camada-do-defeito
+    prompt: >-
+      O navegador mostra a mensagem "erro interno do servidor", enviada pelo próprio servidor. Em que
+      camada está o problema?
+    options:
+      - Aplicação, pois o programa falhou
+      - Transporte, pois a conexão caiu antes da resposta
+      - Rede, pois o pacote não encontrou o destino
+      - Enlace, pois houve erro no quadro
+    answerIndex: 0
+    explanation: >-
+      A resposta chegou, então enlace, rede e transporte cumpriram seu papel. O programa do servidor é
+      que falhou ao processar o pedido. Se a rede fosse a causa, não haveria resposta do servidor.
+  - id: aproveitamento-do-quadro
+    prompt: >-
+      Uma aplicação envia 20 bytes de dados sobre TCP, IPv4 e Ethernet, com cabeçalhos de 20, 20 e 14
+      bytes e 4 bytes de verificação. Qual fração do quadro são dados da aplicação?
+    options:
+      - Cerca de 50%
+      - Cerca de 34%
+      - Cerca de 74%
+      - Cerca de 26%
+    answerIndex: 3
+    explanation: >-
+      O quadro tem 20 + 20 + 20 + 14 + 4 = 78 bytes, e 20 ÷ 78 dá cerca de 26%. Responder 50% conta só
+      o cabeçalho TCP e esquece as outras camadas.
+  - id: funcao-do-transporte
+    prompt: >-
+      O pacote chegou à máquina certa, que executa um servidor Web e um de e-mail. Que informação leva
+      os dados ao programa correto?
+    options:
+      - O endereço IP de destino
+      - A porta de destino
+      - O endereço MAC de destino
+      - O nome de domínio do servidor
+    answerIndex: 1
+    explanation: >-
+      A porta, no cabeçalho de transporte, identifica o programa dentro da máquina. O IP e o MAC
+      levaram os dados até a máquina e são os mesmos para os dois servidores.
+  - id: por-que-ip-simples
+    prompt: >-
+      O IP não garante a entrega dos pacotes. Por que essa escolha é considerada uma vantagem da
+      arquitetura?
+    options:
+      - Porque perdas de pacotes não acontecem na prática
+      - Porque o enlace sempre recupera o que se perdeu
+      - Porque os roteadores ficam simples, e a garantia é feita nas pontas
+      - Porque assim cada roteador do caminho pode confirmar o recebimento ao remetente
+    answerIndex: 2
+    explanation: >-
+      Com o miolo simples, é mais fácil interligar redes diferentes, e só as aplicações que precisam de
+      garantia pagam por ela, usando o TCP. Perdas acontecem, principalmente quando as filas dos
+      roteadores enchem, e nem todo enlace as recupera.
+code: []
+practice:
+  - id: calcular-encapsulamento
+    title: Contar bytes no encapsulamento
+    prompt: |
+      Um aplicativo precisa enviar 6000 bytes por TCP sobre IPv4 e Ethernet, com MTU de 1500 bytes. Considere cabeçalhos de 20 bytes (TCP), 20 bytes (IPv4), 14 bytes (Ethernet) e 4 bytes de verificação do quadro.
+
+      1. Quantos bytes de dados cabem em cada segmento?
+      2. Quantos segmentos são necessários, e qual é o tamanho do último quadro?
+      3. Quantos bytes trafegam no total e qual é o aproveitamento?
+      4. Se o aplicativo enviasse os mesmos 6000 bytes em 600 mensagens separadas de 10 bytes, cada uma em seu quadro, qual seria o total?
+
+      Exemplo: 100 bytes de dados formam um quadro de 100 + 20 + 20 + 18 = 158 bytes.
+    hints:
+      - A MTU limita o conteúdo do quadro, que inclui os cabeçalhos IP e TCP, mas não os 18 bytes do Ethernet.
+      - Divida 6000 pelo máximo por segmento e veja quanto sobra para o último.
+      - Cada segmento, grande ou pequeno, carrega os mesmos 58 bytes de custo.
+    solution: |
+      **1.** 1500 − 20 − 20 = **1460 bytes** por segmento.
+
+      **2.** 6000 = 4 × 1460 + 160. São **5 segmentos**: quatro de 1460 bytes e um de 160. O último quadro tem 160 + 58 = **218 bytes**.
+
+      **3.** Total: 6000 + 5 × 58 = **6290 bytes**. Aproveitamento: $$6000 / 6290 \approx 95{,}4\%$$.
+
+      **4.** Cada quadro teria 10 + 58 = 68 bytes, e o total seria 600 × 68 = **40 800 bytes**, com aproveitamento de cerca de 14,7%.
+
+      O total do item 4 é mais de seis vezes maior para os mesmos dados. Por isso, programas costumam juntar dados antes de enviar. (O padrão Ethernet também exige um tamanho mínimo de quadro, de 64 bytes, e aqui os 68 já o respeitam.)
+  - id: diagnostico-em-camadas
+    title: Localizar o defeito pela camada
+    prompt: |
+      Em cada caso, diga qual é a camada mais alta que comprovadamente funciona, onde procurar o problema e qual seria o próximo teste.
+
+      a) `ping 192.168.1.1` (roteador local) responde. `ping 203.0.113.5` (máquina de fora que costuma responder) não responde.
+
+      b) `ping 203.0.113.5` responde. `curl http://intranet.example.com` informa que não foi possível resolver o nome.
+
+      c) O nome é resolvido. `curl http://203.0.113.5:8080` informa "conexão recusada".
+
+      d) `curl http://203.0.113.5` recebe a resposta com código 404.
+
+      Exemplo de resposta: "O enlace funciona; procurar no endereço IP; testar com `ip addr`".
+    hints:
+      - Uma resposta de qualquer tipo prova que todas as camadas abaixo dela funcionaram.
+      - Uma recusa é diferente de silêncio. Alguém respondeu dizendo que não.
+      - O código 404 é enviado por um programa. Que programa?
+    solution: |
+      **a)** O enlace e a rede funcionam até o roteador local. O problema está no caminho para fora: rota padrão ausente, falha do roteador ou da operadora. Próximo teste: `ip route`, para ver a rota padrão, e `traceroute 203.0.113.5`, para ver até onde os pacotes chegam.
+
+      **b)** A rede funciona até a máquina de fora. A falha é na resolução do nome, um serviço de aplicação (DNS). Próximo teste: conferir o servidor DNS configurado e consultar o nome diretamente, com `dig intranet.example.com`.
+
+      **c)** A rede funciona, e a recusa costuma vir do próprio sistema de destino, que não tem programa escutando na porta 8080. Procurar no serviço: ele está ligado? Em qual porta? Próximo teste: na máquina de destino, `ss -ltn`. Um firewall também pode recusar conexões dessa forma.
+
+      **d)** Todas as camadas funcionam, inclusive o servidor HTTP. O recurso pedido não existe nesse endereço. Procurar no caminho da URL ou na configuração da aplicação.

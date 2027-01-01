@@ -1,0 +1,138 @@
+quiz:
+  - id: janela-real
+    prompt: >-
+      A conexão negociou expoente de escala 7 no sentido observado. Um segmento de dados traz janela
+      1000. Quantos bytes o receptor aceita?
+    options: ["1000", "7000", "14 000", "128 000"]
+    answerIndex: 3
+    explanation: >-
+      O fator é 2 elevado a 7, ou seja, 128, e 1000 × 128 = 128 000. Multiplicar por 7 confunde o
+      expoente com o fator.
+  - id: escala-de-um-lado
+    prompt: >-
+      O cliente envia a opção de escala de janela no SYN, e o SYN-ACK do servidor volta sem ela. O que
+      acontece?
+    options:
+      - Só o cliente usa a escala, no sentido em que ele recebe
+      - A escala não é usada em nenhum sentido
+      - A conexão é recusada com RST
+      - O cliente repete a oferta nos segmentos de dados
+    answerIndex: 1
+    explanation: >-
+      A função exige que os dois lados a enviem. Sem a resposta, ambos usam a janela de 16 bits. A
+      conexão funciona normalmente, com o limite antigo, e a opção não pode ser oferecida depois.
+  - id: ler-sack
+    prompt: >-
+      Chega a confirmação 3001 com SACK 4001-6001. Os segmentos têm 1000 bytes. O que falta ao receptor,
+      considerando que foram enviados bytes até 6000?
+    options:
+      - Os bytes 3001 a 4000
+      - Os bytes 4001 a 6000
+      - Os bytes 3001 a 6000
+      - Só o byte 3001
+    answerIndex: 0
+    explanation: >-
+      Tudo até 3000 chegou, e o bloco 4001 a 6000 também. O buraco é o de 3001 a 4000. O SACK informa o
+      que chegou, e lê-lo como lista do que falta leva à segunda opção.
+  - id: por-que-carimbo
+    prompt: Qual problema de redes muito rápidas o carimbo de tempo ajuda a resolver?
+    options:
+      - A soma de verificação passa a demorar mais que a transmissão
+      - Os roteadores deixam de reduzir o TTL dos pacotes
+      - Os números de sequência se repetem em poucos segundos
+      - A porta de origem muda no meio da conexão
+    answerIndex: 2
+    explanation: >-
+      A 10 Gbps, os 32 bits dão a volta em cerca de 3,4 s, e um segmento atrasado poderia ser aceito
+      como novo. O carimbo permite descartá-lo. As outras situações não ocorrem no TCP.
+  - id: mss-de-cada-sentido
+    prompt: >-
+      No SYN, o cliente anuncia MSS 1460. No SYN-ACK, o servidor anuncia MSS 1300. Qual é o maior
+      segmento, em dados, que o cliente pode enviar ao servidor?
+    options: ["1460 bytes", "1380 bytes", "1300 bytes", "2760 bytes"]
+    answerIndex: 2
+    explanation: >-
+      Cada lado respeita o valor que o outro anunciou, porque ele descreve o que o outro aceita
+      receber. O 1460 limita o que o servidor envia ao cliente. Não se faz média nem soma.
+code: []
+practice:
+  - id: dimensionar-janela
+    title: Dimensionar a janela de um enlace longo
+    prompt: |
+      Uma empresa replica dados por um enlace de 500 Mbps com RTT de 80 ms.
+
+      1. Calcule o produto banda-atraso, em bytes.
+      2. Qual seria a taxa máxima sem escala de janela?
+      3. Qual é o menor expoente de escala que permite ocupar o enlace?
+      4. A equipe configurou a escala, mas mede só 40 Mbps. Que janela efetiva corresponde a essa taxa? Cite duas causas possíveis.
+
+      Exemplo do tópico: 200 Mbps com 100 ms dão BDP de 2 500 000 bytes e expoente 6.
+    hints:
+      - Multiplique a taxa pelo RTT em segundos e divida por 8.
+      - Procure a menor potência de 2 que, multiplicada por 65 535, cubra o produto banda-atraso.
+      - No item 4, use a mesma fórmula ao contrário, da taxa para a janela.
+    solution: |
+      **1.** $$500 \times 10^6 \times 0{,}08 = 40 \times 10^6$$ bits = **5 000 000 bytes**.
+
+      **2.** 65 535 × 8 ÷ 0,08 ≈ **6,55 Mbps**, pouco mais de 1% do enlace.
+
+      **3.** 5 000 000 ÷ 65 535 ≈ 76,3. Com 64 (expoente 6) não basta. Com 128, basta: 65 535 × 128 = 8 388 480 bytes. Expoente **7**.
+
+      **4.** $$40 \times 10^6 \times 0{,}08 / 8 = 400\,000$$ **bytes** de janela efetiva.
+
+      Causas possíveis:
+
+      - a memória de recepção está limitada a cerca de 400 kB pelo sistema ou pelo programa, e a rwnd não cresce;
+      - perdas no caminho mantêm a cwnd baixa;
+      - o programa de origem não produz dados com rapidez suficiente;
+      - um equipamento no caminho removeu a opção de escala. Essa causa, porém, daria no máximo 6,55 Mbps, portanto está descartada.
+
+      O comando `ss -ti` durante a transferência ajuda a separar as duas primeiras.
+  - id: ler-opcoes
+    title: Ler as opções de dois segmentos
+    prompt: |
+      Opções capturadas na abertura de uma conexão sobre IPv4:
+
+      ```text
+      SYN (cliente):      0204 05b4 0402 080a 0001 e240 0000 0000 0103 0307
+      SYN-ACK (servidor): 0204 0564 0101 0402
+      ```
+
+      1. Decodifique cada opção dos dois segmentos.
+      2. Quais funções estarão ativas nessa conexão?
+      3. Qual é o maior segmento de dados em cada sentido?
+      4. Se o RTT for de 60 ms, qual é o teto de velocidade por conexão?
+
+      Exemplo: `0204 05b4` tem tipo 2, tamanho 4 e valor 0x05b4 = 1460. É o MSS.
+    hints:
+      - Leia o primeiro byte como tipo e o segundo como tamanho total. O tipo 1 é a exceção, com um só byte.
+      - Uma opção só vale quando aparece nos dois segmentos.
+      - Sem escala, a janela máxima é a do campo de 16 bits.
+    solution: |
+      **1. SYN**
+
+      | Bytes                          | Opção                                                    |
+      | ------------------------------ | -------------------------------------------------------- |
+      | `02 04 05b4`                   | MSS 1460                                                 |
+      | `04 02`                        | SACK permitido                                           |
+      | `08 0a 0001e240 00000000`      | carimbo de tempo: valor 123456, eco 0                    |
+      | `01`                           | preenchimento                                            |
+      | `03 03 07`                     | escala de janela, expoente 7                             |
+
+      São 20 bytes, e o cabeçalho TCP tem 40.
+
+      **SYN-ACK**
+
+      | Bytes        | Opção                                            |
+      | ------------ | ------------------------------------------------ |
+      | `02 04 0564` | MSS 5 × 256 + 6 × 16 + 4 = 1380                  |
+      | `01 01`      | dois preenchimentos                              |
+      | `04 02`      | SACK permitido                                   |
+
+      **2.** Só o **SACK**, oferecido pelos dois. A escala e o carimbo de tempo não valem, porque o servidor não os enviou.
+
+      **3.** Do cliente para o servidor, 1380 bytes. Do servidor para o cliente, até 1460, se a MTU do caminho permitir.
+
+      **4.** Sem escala, a janela máxima é de 65 535 bytes: 65 535 × 8 ÷ 0,06 ≈ **8,74 Mbps**, qualquer que seja o enlace.
+
+      Um MSS de 1380 sugere um túnel ou um equipamento que reduz o valor no caminho. A falta de escala em um servidor atual merece investigação.
