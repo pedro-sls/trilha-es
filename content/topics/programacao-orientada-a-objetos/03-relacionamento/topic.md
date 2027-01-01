@@ -3,6 +3,7 @@ title: Relacionamento
 summary: Como objetos se ligam por associação, agregação, composição e dependência, e como passar do diagrama UML para o código Java.
 estimatedMinutes: 55
 requires:
+  - introducao-a-engenharia-de-software/modelagem-de-software
   - programacao-orientada-a-objetos/classe-e-objeto
 references:
   - author: DEITEL, Paul; DEITEL, Harvey

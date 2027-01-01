@@ -3,6 +3,7 @@ title: Componentes de negócio
 summary: Como concentrar regras em componentes coesos, com dependências explícitas, sem estado compartilhado e fáceis de testar.
 estimatedMinutes: 50
 requires:
+  - programacao-orientada-a-objetos/interface
   - programacao-para-web-3/arquiteturas-de-aplicacoes-web
 references:
   - author: HECKLER, Mark

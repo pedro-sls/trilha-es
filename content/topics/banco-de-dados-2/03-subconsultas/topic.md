@@ -3,6 +3,7 @@ title: Subconsultas
 summary: Como usar o resultado de uma consulta dentro de outra, com valores, listas, EXISTS e WITH.
 estimatedMinutes: 55
 requires:
+  - banco-de-dados-1/agregacao-e-agrupamento
   - banco-de-dados-2/juncoes-externas-e-recursivas
 references:
   - author: ELMASRI, Ramez; NAVATHE, Shamkant B.

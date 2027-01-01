@@ -3,6 +3,7 @@ title: Normas e modelos de qualidade de produto
 summary: Como a ISO/IEC 25010 divide a qualidade em características e como transformar "tem que ser bom" em requisitos que dá para conferir.
 estimatedMinutes: 45
 requires:
+  - engenharia-de-requisitos-de-software/especificacao
   - verificacao-validacao-e-teste-de-software/introducao-a-engenharia-de-testes
 references:
   - author: MALDONADO, José C.; DELAMARO, Márcio E.; JINO, Mario

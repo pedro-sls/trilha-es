@@ -3,6 +3,7 @@ title: Arquiteturas de aplicações Web
 summary: Como dividir uma aplicação Web entre cliente e servidor, em camadas e em unidades de implantação, e o que cada escolha custa.
 estimatedMinutes: 50
 requires:
+  - programacao-para-web-2/ajax-e-fetch
   - introducao-a-programacao/funcoes
 references:
   - author: CASCIARO, Mario; MAMMINO, Luciano

@@ -3,6 +3,7 @@ title: Algoritmos e banco de dados no projeto
 summary: Como passar das regras do parceiro para tabelas, restrições, consultas e algoritmos testáveis em um sistema pequeno.
 estimatedMinutes: 65
 requires:
+  - banco-de-dados-1/ddl-e-dml
   - projeto-integrador-1/requisitos-e-projeto-de-software
   - introducao-a-programacao/funcoes
 references:

@@ -3,6 +3,7 @@ title: APIs e linguagens para consultas
 summary: SQL, JPQL, consultas derivadas e construtores de consulta, com parâmetros seguros, projeções e paginação.
 estimatedMinutes: 60
 requires:
+  - banco-de-dados-1/consultas-simples
   - programacao-para-web-3/mapeamento-objeto-relacional
 references:
   - author: KEITH, Mike; SCHINCARIOL, Merrick; KEITH, Jeremy

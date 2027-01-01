@@ -3,6 +3,8 @@ title: "Sistemas de arquivos: acesso, organização, diretórios e alocação"
 summary: Como nomes viram blocos no disco, de que formas um arquivo pode ser guardado e o que acontece ao abrir, ligar e apagar arquivos.
 estimatedMinutes: 60
 requires:
+  - introducao-a-sistemas-abertos/hierarquia-de-diretorios
+  - introducao-a-sistemas-abertos/links-fisicos-e-simbolicos
   - sistemas-operacionais/armazenamento-e-disco
 references:
   - author: SILBERSCHATZ, Abraham; GALVIN, Peter Baer; GAGNE, Greg

@@ -3,6 +3,8 @@ title: "Produto interno"
 summary: "Como medir comprimentos e ângulos em espaços vetoriais, ortogonalizar uma base e encontrar a melhor aproximação."
 estimatedMinutes: 60
 requires:
+  - algebra-vetorial/produto-escalar
+  - calculo-diferencial-e-integral-1/integral-e-teorema-fundamental
   - algebra-linear/espacos-vetoriais
 references:
   - author: LIPSCHUTZ, S.; LIPSON, M.

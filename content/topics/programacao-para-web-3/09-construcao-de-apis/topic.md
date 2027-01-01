@@ -3,6 +3,7 @@ title: Construção de APIs
 summary: Como projetar recursos, status, validação, erros e paginação de uma API HTTP previsível, e prepará-la para publicação.
 estimatedMinutes: 60
 requires:
+  - redes-de-computadores/http
   - programacao-para-web-3/arquiteturas-de-aplicacoes-web
   - programacao-para-web-3/componentes-de-negocio
 references:

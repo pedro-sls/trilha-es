@@ -3,6 +3,7 @@ title: "Diagonalização de operadores"
 summary: "Como escrever um operador na base de seus autovetores e usar isso para calcular potências e entender matrizes simétricas."
 estimatedMinutes: 55
 requires:
+  - algebra-vetorial/conicas
   - algebra-linear/autovalores-e-autovetores
   - algebra-linear/produto-interno
 references:

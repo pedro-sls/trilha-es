@@ -3,6 +3,7 @@ title: AJAX e Fetch API
 summary: Buscar e enviar dados sem recarregar a página, com promessas, async/await e tratamento de falhas.
 estimatedMinutes: 65
 requires:
+  - programacao-para-web-1/fundamentos-da-web
   - programacao-para-web-2/api-dom
   - programacao-para-web-2/objetos
 references:

@@ -3,6 +3,8 @@ title: Junções externas e recursivas
 summary: Como manter as linhas sem par em uma junção e percorrer hierarquias de qualquer profundidade.
 estimatedMinutes: 60
 requires:
+  - banco-de-dados-1/produto-cartesiano-e-juncao
+  - algoritmos-e-estruturas-de-dados/recursividade
   - banco-de-dados-2/operacoes-de-conjuntos
 references:
   - author: SILBERSCHATZ, Abraham; KORTH, Henry; SUDARSHAN, S.

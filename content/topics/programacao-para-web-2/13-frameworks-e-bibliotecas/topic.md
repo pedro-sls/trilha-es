@@ -3,6 +3,7 @@ title: Frameworks e bibliotecas
 summary: Entender componentes, propriedades e estado, com React como exemplo, e saber quando usar uma ferramenta assim.
 estimatedMinutes: 60
 requires:
+  - programacao-para-web-1/componentes-web
   - programacao-para-web-2/api-dom
   - programacao-para-web-2/funcoes
   - programacao-para-web-2/ajax-e-fetch

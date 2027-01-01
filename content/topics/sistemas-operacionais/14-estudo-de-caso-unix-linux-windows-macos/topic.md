@@ -3,6 +3,7 @@ title: "Estudo de caso: Unix, Linux, Windows e macOS"
 summary: De onde vêm os sistemas que você usa, no que eles se parecem e que diferenças afetam os programas que você escreve.
 estimatedMinutes: 55
 requires:
+  - introducao-a-sistemas-abertos/terminal
   - sistemas-operacionais/processos-threads-e-escalonamento
   - sistemas-operacionais/paginacao-segmentacao-e-memoria-virtual
   - sistemas-operacionais/protecao-e-seguranca

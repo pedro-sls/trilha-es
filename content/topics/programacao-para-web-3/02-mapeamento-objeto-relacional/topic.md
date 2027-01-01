@@ -3,6 +3,8 @@ title: Mapeamento objeto-relacional
 summary: Por que objetos e tabelas não se encaixam sozinhos, como um ORM faz a tradução e quais custos ela esconde.
 estimatedMinutes: 60
 requires:
+  - programacao-orientada-a-objetos/heranca
+  - banco-de-dados-1/modelo-relacional
   - programacao-para-web-3/arquiteturas-de-aplicacoes-web
 references:
   - author: KEITH, Mike; SCHINCARIOL, Merrick; KEITH, Jeremy

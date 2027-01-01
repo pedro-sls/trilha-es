@@ -2,6 +2,8 @@
 title: Diretrizes para as ações de extensão no projeto
 summary: Como transformar as diretrizes da extensão em acordos, rituais e registros dentro de um projeto de software do semestre.
 estimatedMinutes: 45
+requires:
+  - praticas-curriculares-de-extensao/conceitos-de-extensao
 references:
   - author: "BROD, Cesar"
     title: "Scrum: guia prático para projetos ágeis"

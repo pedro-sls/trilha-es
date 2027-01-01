@@ -3,6 +3,7 @@ title: Programação de aplicação cliente-servidor
 summary: Como dividir responsabilidades entre navegador, servidor e banco, combinar uma API e tratar erros, segurança e falhas de rede.
 estimatedMinutes: 65
 requires:
+  - programacao-para-web-2/ajax-e-fetch
   - projeto-integrador-1/algoritmos-e-banco-de-dados
 references:
   - author: "PRESSMAN, Roger S.; MAXIM, Bruce R."

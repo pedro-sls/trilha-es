@@ -2,7 +2,8 @@
 title: Introdução à Engenharia de Requisitos
 summary: Como separar problema de solução, encontrar os interessados, ligar requisitos a objetivos e delimitar o que o sistema fará.
 estimatedMinutes: 45
-requires: []
+requires:
+  - introducao-a-engenharia-de-software/requisitos-de-software
 references:
   - author: SOMMERVILLE, Ian
     title: Engenharia de software

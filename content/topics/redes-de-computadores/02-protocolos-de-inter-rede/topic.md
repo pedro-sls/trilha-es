@@ -3,6 +3,7 @@ title: Funções e protocolos de inter-rede
 summary: Como IP, ICMP e ARP cooperam para levar pacotes entre redes diferentes, e como ler um cabeçalho IPv4 byte a byte.
 estimatedMinutes: 60
 requires:
+  - arquitetura-e-organizacao-de-computadores/sistemas-de-numeracao
   - redes-de-computadores/arquitetura-tcp-ip
 references:
   - author: "COMER, Douglas E."

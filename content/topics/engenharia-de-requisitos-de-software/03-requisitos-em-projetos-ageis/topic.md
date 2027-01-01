@@ -3,6 +3,7 @@ title: Requisitos em projetos ágeis
 summary: Como manter requisitos em um backlog, dividir histórias grandes, detalhar na hora certa e escrever exemplos com Dado, Quando e Então.
 estimatedMinutes: 50
 requires:
+  - introducao-a-engenharia-de-software/scrum-e-xp
   - engenharia-de-requisitos-de-software/processos-e-atividades
 references:
   - author: SOMMERVILLE, Ian

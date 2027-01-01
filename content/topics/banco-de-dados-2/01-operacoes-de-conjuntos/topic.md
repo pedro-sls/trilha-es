@@ -2,6 +2,9 @@
 title: "SQL: operações de conjuntos"
 summary: Como empilhar, cruzar e subtrair resultados de consultas com UNION, INTERSECT e EXCEPT.
 estimatedMinutes: 40
+requires:
+  - banco-de-dados-1/algebra-relacional
+  - banco-de-dados-1/consultas-simples
 references:
   - author: ELMASRI, Ramez; NAVATHE, Shamkant B.
     title: Sistemas de banco de dados

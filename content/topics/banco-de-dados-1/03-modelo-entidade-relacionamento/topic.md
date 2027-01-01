@@ -3,6 +3,7 @@ title: "Modelo conceitual: abordagem entidade-relacionamento"
 summary: Como transformar a descrição de um negócio em entidades, atributos, relacionamentos e cardinalidades.
 estimatedMinutes: 60
 requires:
+  - engenharia-de-requisitos-de-software/elicitacao
   - banco-de-dados-1/conceitos-basicos
 references:
   - author: HEUSER, Carlos Alberto

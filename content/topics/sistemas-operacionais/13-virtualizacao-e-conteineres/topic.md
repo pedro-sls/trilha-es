@@ -3,6 +3,7 @@ title: Virtualização e conteinerização
 summary: Como uma máquina física vira várias, o que um contêiner realmente é e quando escolher cada opção.
 estimatedMinutes: 65
 requires:
+  - introducao-a-sistemas-abertos/maquina-virtual
   - sistemas-operacionais/protecao-e-seguranca
   - sistemas-operacionais/sistemas-operacionais-de-rede
 references:

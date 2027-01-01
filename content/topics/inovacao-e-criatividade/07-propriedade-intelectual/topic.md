@@ -3,6 +3,7 @@ title: Propriedade intelectual
 summary: O que protege código, marca, invenção e aparência, quais são os prazos e requisitos e o que verificar antes de divulgar ou reutilizar.
 estimatedMinutes: 65
 requires:
+  - introducao-a-sistemas-abertos/software-livre
   - inovacao-e-criatividade/marco-legal-da-inovacao
 references:
   - author: "DIAS, Alexandre Aparecido et al."

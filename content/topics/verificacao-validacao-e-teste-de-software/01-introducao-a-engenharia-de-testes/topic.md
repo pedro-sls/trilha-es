@@ -3,6 +3,7 @@ title: Introdução à Engenharia de Testes
 summary: O que um teste pode e não pode provar, a diferença entre verificar e validar e como montar um caso de teste.
 estimatedMinutes: 45
 requires:
+  - introducao-a-engenharia-de-software/introducao-aos-testes
   - introducao-a-programacao/funcoes
   - introducao-a-programacao/estruturas-de-decisao
 references:

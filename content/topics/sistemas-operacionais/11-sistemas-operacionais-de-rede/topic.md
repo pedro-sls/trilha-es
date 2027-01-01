@@ -3,6 +3,7 @@ title: "Sistemas operacionais de rede: protocolos e serviços"
 summary: O que o sistema faz entre o seu programa e a rede, e como portas, protocolos e serviços se encaixam.
 estimatedMinutes: 55
 requires:
+  - redes-de-computadores/programacao-com-sockets
   - sistemas-operacionais/tipos-de-sistemas-operacionais
   - sistemas-operacionais/comunicacao-e-sincronizacao
 references:

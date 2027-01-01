@@ -3,6 +3,7 @@ title: Endereçamento e roteamento IP
 summary: Como dividir uma rede em sub-redes, calcular faixas de endereços e prever que rota um pacote vai seguir.
 estimatedMinutes: 70
 requires:
+  - arquitetura-e-organizacao-de-computadores/conversoes-entre-bases
   - redes-de-computadores/protocolos-de-inter-rede
   - introducao-a-programacao/funcoes
 references:

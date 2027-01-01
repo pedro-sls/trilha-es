@@ -3,6 +3,8 @@ title: Dos requisitos ao projeto
 summary: Como transformar requisitos em classes, interações e decisões de arquitetura e como o projeto devolve perguntas aos requisitos.
 estimatedMinutes: 55
 requires:
+  - introducao-a-engenharia-de-software/modelagem-de-software
+  - introducao-a-engenharia-de-software/arquitetura-de-software
   - engenharia-de-requisitos-de-software/especificacao
 references:
   - author: SOMMERVILLE, Ian

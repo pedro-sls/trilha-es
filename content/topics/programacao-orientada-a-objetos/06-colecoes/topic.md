@@ -3,6 +3,8 @@ title: Coleções
 summary: Como escolher e usar listas, conjuntos, mapas e filas em Java, com genéricos, equals e hashCode, e ordenação.
 estimatedMinutes: 60
 requires:
+  - algoritmos-e-estruturas-de-dados/listas
+  - algoritmos-e-estruturas-de-dados/hashing
   - introducao-a-programacao/vetores
   - programacao-orientada-a-objetos/interface
   - programacao-orientada-a-objetos/heranca

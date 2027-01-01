@@ -2,6 +2,8 @@
 title: Definições, objetivos, história e evolução dos sistemas operacionais
 summary: O que um sistema operacional faz por seus programas, como ele se protege deles e por que ganhou a forma que tem hoje.
 estimatedMinutes: 45
+requires:
+  - arquitetura-e-organizacao-de-computadores/ciclo-de-instrucao
 references:
   - author: MACHADO, Francis Berenger; MAIA, Luiz Paulo
     title: Fundamentos de sistemas operacionais

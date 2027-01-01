@@ -3,6 +3,7 @@ title: Protocolo UDP
 summary: O que o UDP acrescenta ao IP, como calcular sua soma de verificação e o que a aplicação precisa fazer quando o usa.
 estimatedMinutes: 50
 requires:
+  - arquitetura-e-organizacao-de-computadores/aritmetica-binaria
   - redes-de-computadores/camada-de-transporte
   - introducao-a-programacao/funcoes
 references:

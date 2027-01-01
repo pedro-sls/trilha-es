@@ -3,6 +3,7 @@ title: Projeto de interface do usuário
 summary: Como projetar telas a partir de tarefas reais, com estados, acessibilidade e testes com as pessoas que vão usá-las.
 estimatedMinutes: 55
 requires:
+  - programacao-para-web-1/design-responsivo
   - projeto-integrador-1/requisitos-e-projeto-de-software
 references:
   - author: "PRESSMAN, Roger S.; MAXIM, Bruce R."

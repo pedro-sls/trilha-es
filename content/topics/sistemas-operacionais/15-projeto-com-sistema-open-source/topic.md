@@ -3,6 +3,7 @@ title: Uso e modificação de um sistema operacional open source
 summary: Como preparar um ambiente seguro, acrescentar uma chamada de sistema ao xv6, carregar um módulo no Linux e propor uma mudança a um projeto aberto.
 estimatedMinutes: 70
 requires:
+  - introducao-a-sistemas-abertos/software-livre
   - sistemas-operacionais/virtualizacao-e-conteineres
   - sistemas-operacionais/estudo-de-caso-unix-linux-windows-macos
 references:

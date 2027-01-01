@@ -3,6 +3,7 @@ title: Elicitação de requisitos e projeto de software
 summary: Como transformar conversas e observações em requisitos verificáveis, histórias com critérios de aceite e um primeiro projeto do sistema.
 estimatedMinutes: 60
 requires:
+  - engenharia-de-requisitos-de-software/elicitacao
   - projeto-integrador-1/problemas-de-relevancia-social
 references:
   - author: "WAZLAWICK, Raul Sidnei"

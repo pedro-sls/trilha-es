@@ -3,6 +3,7 @@ title: Modelagem de processos e o desenvolvimento de software
 summary: Como um modelo de processo vira requisitos, histórias, regras, dados e critérios de aceite, sem perder a ligação entre eles.
 estimatedMinutes: 50
 requires:
+  - engenharia-de-requisitos-de-software/requisitos-em-projetos-ageis
   - gestao-de-processos-de-negocio/introducao-a-modelagem
 references:
   - author: "DUMAS, Marlon et al. (Ed.)"

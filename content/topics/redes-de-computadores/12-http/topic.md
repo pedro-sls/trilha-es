@@ -3,6 +3,7 @@ title: "Protocolos de aplicação: HTTP"
 summary: Como são as requisições e respostas HTTP, o que métodos, códigos e cabeçalhos prometem e como usar isso para achar defeitos.
 estimatedMinutes: 60
 requires:
+  - programacao-para-web-1/fundamentos-da-web
   - redes-de-computadores/programacao-com-sockets
   - introducao-a-programacao/strings
 references:

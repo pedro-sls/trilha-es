@@ -3,6 +3,7 @@ title: Memória principal e memória secundária
 summary: Como o sistema reparte a memória entre os processos, traduz endereços e lida com os espaços que sobram.
 estimatedMinutes: 45
 requires:
+  - arquitetura-e-organizacao-de-computadores/memoria
   - sistemas-operacionais/processos-threads-e-escalonamento
 references:
   - author: MACHADO, Francis Berenger; MAIA, Luiz Paulo

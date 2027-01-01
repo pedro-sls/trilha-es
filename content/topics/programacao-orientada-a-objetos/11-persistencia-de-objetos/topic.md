@@ -3,6 +3,7 @@ title: Noções de persistência de objetos
 summary: Como fazer os dados dos objetos sobreviverem ao fim do programa, com arquivos, repositórios e bancos de dados relacionais.
 estimatedMinutes: 60
 requires:
+  - banco-de-dados-1/consultas-simples
   - introducao-a-programacao/arquivos
   - programacao-orientada-a-objetos/colecoes
   - programacao-orientada-a-objetos/excecoes

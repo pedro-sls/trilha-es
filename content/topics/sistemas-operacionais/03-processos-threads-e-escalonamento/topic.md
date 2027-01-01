@@ -3,6 +3,7 @@ title: Processos, estados, threads e escalonamento
 summary: O que é um processo, por quais estados ele passa, quando usar threads e como o sistema escolhe quem recebe a CPU.
 estimatedMinutes: 65
 requires:
+  - algoritmos-e-estruturas-de-dados/filas
   - sistemas-operacionais/introducao-e-historia
   - sistemas-operacionais/tipos-de-sistemas-operacionais
 references:

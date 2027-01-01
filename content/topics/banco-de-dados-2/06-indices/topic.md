@@ -3,6 +3,8 @@ title: Planejamento, uso e avaliação de índices
 summary: Como um índice acelera buscas, quanto ele custa e como decidir quais criar a partir das consultas reais.
 estimatedMinutes: 60
 requires:
+  - algoritmos-e-estruturas-de-dados/arvores-binarias
+  - algoritmos-e-estruturas-de-dados/hashing
   - banco-de-dados-2/reescrita-de-consultas
 references:
   - author: RAMAKRISHNAN, Raghu; GEHRKE, Johannes

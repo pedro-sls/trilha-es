@@ -3,6 +3,7 @@ title: "Transformações lineares"
 summary: "Como reconhecer uma transformação linear, montar sua matriz e encontrar seu núcleo e sua imagem."
 estimatedMinutes: 60
 requires:
+  - algebra-vetorial/vetores
   - algebra-linear/matrizes
   - algebra-linear/espacos-vetoriais
 references:

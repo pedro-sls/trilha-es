@@ -3,6 +3,7 @@ title: Eventos do navegador
 summary: Reagir a cliques, digitação e envio de formulários, com addEventListener, objeto de evento e propagação.
 estimatedMinutes: 55
 requires:
+  - programacao-para-web-1/tabelas-e-formularios
   - programacao-para-web-2/funcoes
   - programacao-para-web-2/linguagem-de-script-e-padroes
 references:

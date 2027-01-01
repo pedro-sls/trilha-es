@@ -3,6 +3,7 @@ title: API DOM e HTML DOM
 summary: Encontrar, criar, alterar e remover elementos da página com segurança, a partir dos seus dados.
 estimatedMinutes: 60
 requires:
+  - programacao-para-web-1/documento-html
   - programacao-para-web-2/eventos-do-navegador
   - programacao-para-web-2/array
 references:

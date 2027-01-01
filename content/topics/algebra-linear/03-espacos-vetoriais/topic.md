@@ -3,6 +3,7 @@ title: "Espaços vetoriais"
 summary: "Como reconhecer espaços e subespaços vetoriais, encontrar bases e calcular dimensões."
 estimatedMinutes: 60
 requires:
+  - algebra-vetorial/dependencia-linear-e-bases
   - algebra-linear/sistemas-lineares
 references:
   - author: LIPSCHUTZ, S.; LIPSON, M.

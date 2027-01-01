@@ -3,6 +3,7 @@ title: Proteção e segurança
 summary: Como o sistema decide quem pode fazer o quê, como ler e definir permissões e quais defesas limitam um ataque.
 estimatedMinutes: 55
 requires:
+  - introducao-a-sistemas-abertos/permissoes
   - sistemas-operacionais/introducao-e-historia
   - sistemas-operacionais/sistemas-de-arquivos
 references:
