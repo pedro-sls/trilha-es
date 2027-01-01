@@ -16,15 +16,18 @@ Guia de estudos de Engenharia de Software do IFPB (João Pessoa), feito por estu
 
 ## Estado atual
 
-| O quê                                             | Situação                                                   |
-| ------------------------------------------------- | ---------------------------------------------------------- |
-| Mapa do curso, com pré-requisitos                 | 49 matérias, 8 períodos                                    |
-| Ementa, tópicos previstos e bibliografia          | Matérias do 1º ao 4º período (26)                          |
-| Tópicos escritos, com quiz e exercícios de código | Somente Introdução à Programação (10 tópicos)              |
-| Busca e progresso salvo no navegador              | Implementados                                              |
-| Login com Google e progresso sincronizado         | Implementado; depende de [configurar o Supabase][supabase] |
+| O quê                                     | Situação                                                   |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| Mapa do curso, com pré-requisitos         | 49 matérias, 8 períodos                                    |
+| Ementa e bibliografia                     | 26 matérias, do 1º ao 4º período                           |
+| Tópicos escritos, com exercícios          | 285, em todas essas 26 matérias                            |
+| Exercícios que rodam no navegador         | Python, JavaScript, HTML e SQL                             |
+| Busca e progresso salvo no navegador      | Implementados                                              |
+| Login com Google e progresso sincronizado | Implementado; depende de [configurar o Supabase][supabase] |
 
-As demais matérias ainda não têm texto. Ajuda para escrevê-las é muito bem-vinda.
+As matérias do 5º período em diante ainda não têm texto, e ajuda para escrevê-las é muito
+bem-vinda. O conteúdo ainda não foi conferido por professores das matérias: se achar um erro, use
+**Sugerir correção** na página do tópico.
 
 ## Como rodar
 
@@ -44,18 +47,18 @@ login e o progresso fica no navegador. Para ativar o login, siga
 
 ## Scripts
 
-| Comando                | O que faz                                                                |
-| ---------------------- | ------------------------------------------------------------------------ |
-| `npm run dev`          | Servidor de desenvolvimento                                              |
-| `npm run build`        | Gera o site estático em `out/`                                           |
-| `npm test`             | Testes (unidade, conteúdo, banco e soluções dos exercícios)              |
-| `npm run test:e2e`     | Testes de ponta a ponta; exige `npm run build` antes                     |
-| `npm run lint`         | ESLint                                                                   |
-| `npm run lint:layers`  | Confere as dependências entre as camadas                                 |
-| `npm run typecheck`    | Checagem de tipos                                                        |
-| `npm run format`       | Formata os arquivos com Prettier                                         |
-| `npm run format:check` | Só confere a formatação                                                  |
-| `npm run assets`       | Copia o Pyodide e gera o índice de busca (`dev` e `build` já fazem isso) |
+| Comando                | O que faz                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Servidor de desenvolvimento                                                                 |
+| `npm run build`        | Gera o site estático em `out/`                                                              |
+| `npm test`             | Testes (unidade, conteúdo, banco e soluções dos exercícios)                                 |
+| `npm run test:e2e`     | Testes de ponta a ponta e soluções em HTML; exige `npm run build` antes                     |
+| `npm run lint`         | ESLint                                                                                      |
+| `npm run lint:layers`  | Confere as dependências entre as camadas                                                    |
+| `npm run typecheck`    | Checagem de tipos                                                                           |
+| `npm run format`       | Formata os arquivos com Prettier                                                            |
+| `npm run format:check` | Só confere a formatação                                                                     |
+| `npm run assets`       | Copia os ambientes de Python e SQL e gera o índice de busca (`dev` e `build` já fazem isso) |
 
 Antes da primeira execução de `npm run test:e2e`, instale o navegador com
 `npx playwright install chromium`.
@@ -69,10 +72,11 @@ acontece.
 ```text
 content/             matriz, planos das matérias e tópicos
 docs/                documentação
+public/sandbox/      página isolada que roda os exercícios de JavaScript e HTML
 scripts/             preparação de arquivos gerados antes de dev e build
 src/domain/          regras puras, sem framework
 src/application/     casos de uso e contratos (ports.ts)
-src/infrastructure/  arquivos, Supabase, localStorage e Pyodide
+src/infrastructure/  arquivos, Supabase, localStorage e execução de código
 src/composition/     liga os contratos às implementações
 src/app/             páginas (Next.js)
 src/components/      componentes de tela

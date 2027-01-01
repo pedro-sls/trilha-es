@@ -30,8 +30,14 @@ Você só precisa de uma conta no GitHub.
 
 ## Escrever um tópico novo
 
-O formato completo está em [docs/formato-do-conteudo.md](docs/formato-do-conteudo.md). Use os
-[tópicos de Introdução à Programação](content/topics/introducao-a-programacao/) como exemplo.
+O formato completo está em [docs/formato-do-conteudo.md](docs/formato-do-conteudo.md). Use como
+exemplo um tópico de matéria parecida:
+
+- Python: [Introdução à Programação](content/topics/introducao-a-programacao/);
+- HTML e CSS: [Programação para Web I](content/topics/programacao-para-web-1/);
+- JavaScript: [Programação para Web II](content/topics/programacao-para-web-2/);
+- SQL: [Banco de Dados I](content/topics/banco-de-dados-1/);
+- fórmulas: [Cálculo Diferencial e Integral I](content/topics/calculo-diferencial-e-integral-1/).
 
 1. Antes de escrever, abra uma issue de **Novo tópico**. Assim duas pessoas não escrevem o mesmo.
 2. Ache o `slug` da matéria em [`content/curriculum.json`](content/curriculum.json) e veja os
@@ -42,10 +48,12 @@ O formato completo está em [docs/formato-do-conteudo.md](docs/formato-do-conteu
    pasta.
 4. Escreva `topic.md`, com o cabeçalho e as três seções obrigatórias: `## Explicação`,
    `## Erros comuns` e `## No dia a dia das empresas`.
-5. Escreva `exercises.yaml`, na mesma pasta, com o `quiz` e os exercícios de `code` (pode ser
-   `[]` em matérias sem programação).
+5. Escreva `exercises.yaml`, na mesma pasta, com o `quiz`, os exercícios de `code` (pode ser `[]`
+   em matérias sem programação) e, se fizer sentido, os de `practice`, que são abertos e trazem a
+   resolução comentada.
 6. Se você tem o projeto na sua máquina, rode `npm test` e `npm run dev`. O teste confere o
-   formato, executa cada solução e garante que o código inicial ainda não passa.
+   formato, executa cada solução e garante que o código inicial ainda não passa. As soluções em
+   HTML precisam de um navegador e são conferidas por `npm run test:e2e`.
 7. Abra o pull request. Os dois arquivos precisam estar no mesmo PR: pelo GitHub, faça o segundo
    commit no mesmo _branch_ criado no primeiro.
 
@@ -67,11 +75,16 @@ para quem está começando, o formato e a originalidade. Pedidos de ajuste são 
 
 ## Revisar um PR na sua máquina
 
-O Python dos exercícios (`exercises.yaml`) é executado na máquina de quem roda `npm test`. O
-acesso a JavaScript a partir dele (`js`, `pyodide`) está bloqueado, mas isso apenas dificulta o
-abuso: **não é um isolamento**. Antes de rodar o PR de outra pessoa, leia todo o YAML, incluindo
-`solution`, `starterCode` e o código dos testes. Na dúvida, não rode: deixe a integração
-contínua fazer isso.
+O código dos exercícios (`exercises.yaml`) é executado na máquina de quem roda `npm test`, e **não
+há isolamento**:
+
+- o JavaScript roda no Node, com `node:vm`, que não é um mecanismo de segurança e pode dar acesso
+  aos seus arquivos;
+- no Python, o acesso a JavaScript (`js`, `pyodide`) está bloqueado, mas isso apenas dificulta o
+  abuso.
+
+Antes de rodar o PR de outra pessoa, leia todo o YAML, incluindo `setup`, `solution`, `starterCode`
+e o código dos testes. Na dúvida, não rode: deixe a integração contínua fazer isso.
 
 ## Contribuir com código
 
