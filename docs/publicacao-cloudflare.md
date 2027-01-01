@@ -74,6 +74,16 @@ Em `content-security-policy` precisam aparecer **as duas** políticas: a geral, 
 separadas por vírgula. Se faltar uma delas, não divulgue o site e revise
 [`public/_headers`](../public/_headers).
 
+Confira também a página isolada, onde rodam os exercícios de JavaScript e HTML. O endereço vai sem
+`.html`, porque a Cloudflare redireciona:
+
+```bash
+curl -I https://<seu-endereco>/sandbox/runner
+```
+
+Ela precisa trazer **uma única** política, que começa com `default-src 'none'` e termina com
+`sandbox allow-scripts`.
+
 ### Conferir o site
 
 - [ ] A página inicial e um tópico abrem, e um endereço inexistente mostra a página 404.
