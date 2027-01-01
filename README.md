@@ -102,6 +102,8 @@ As dependências apontam para dentro: `domain` não importa nada, `application` 
 
 - **Código:** [MIT](LICENSE).
 - **Textos e exercícios em `content/`:** [CC BY-SA 4.0](content/LICENSE).
+- **Programas que o site distribui:** [Pyodide](https://github.com/pyodide/pyodide), sob MPL 2.0, e
+  [sql.js](https://github.com/sql-js/sql.js), sob MIT. Os links levam ao código-fonte.
 - **Ementas e matriz curricular:** vêm de documentos públicos do IFPB e não são de autoria deste
   projeto.
 

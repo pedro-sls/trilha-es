@@ -33,6 +33,13 @@ export default function AboutPage() {
           de entrar no site. Em cada tópico, o link “Sugerir correção” abre o arquivo
           certo para editar.
         </p>
+        <h2>Programas de terceiros</h2>
+        <p>
+          Os exercícios de Python rodam com o{" "}
+          <a href="https://github.com/pyodide/pyodide">Pyodide</a>, sob a licença MPL
+          2.0, e os de SQL, com o <a href="https://github.com/sql-js/sql.js">sql.js</a>,
+          sob a licença MIT. Os links levam ao código-fonte.
+        </p>
         <h2>Seus dados</h2>
         <p>
           O site funciona sem conta. Veja o que é guardado na{" "}
