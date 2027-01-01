@@ -1,0 +1,224 @@
+quiz:
+  - id: funcao-ou-procedimento
+    prompt: >-
+      Uma rotina no PostgreSQL apaga registros antigos em lotes e precisa confirmar cada lote. Qual
+      recurso é adequado?
+    options:
+      - Uma função, chamada dentro de um SELECT
+      - Uma visão com WITH CHECK OPTION
+      - Um procedimento, chamado com CALL
+      - Uma função declarada como IMMUTABLE
+    answerIndex: 2
+    explanation: >-
+      Só o procedimento pode usar `COMMIT` no meio, desde que o `CALL` não esteja em uma transação já
+      aberta. A função executa inteira dentro da transação do comando que a chamou.
+  - id: promessa-immutable
+    prompt: Qual função pode ser declarada `IMMUTABLE` com segurança?
+    options:
+      - A que converte uma temperatura de Celsius para Fahrenheit
+      - A que devolve o preço atual de um produto da tabela
+      - A que calcula a idade a partir da data de hoje
+      - A que grava um acesso e devolve o número dele
+    answerIndex: 0
+    explanation: >-
+      Ela depende só do argumento. O preço muda quando a tabela muda, a idade depende do dia, e gravar
+      dados é um efeito que exige `VOLATILE`.
+  - id: security-definer
+    prompt: >-
+      A função `reservar` pertence ao papel `dono` e é `SECURITY DEFINER`. O papel `site` tem `EXECUTE`
+      nela, mas nenhum acesso à tabela `produto`. O que ocorre quando `site` a chama?
+    options:
+      - Falha, pois site não pode alterar a tabela
+      - Funciona, e site passa a poder alterar a tabela
+      - Falha, pois só o dono pode chamá-la
+      - Funciona, pois ela usa as permissões do dono
+    answerIndex: 3
+    explanation: >-
+      A função age com as permissões do dono apenas durante a execução. Fora dela, `site` continua sem
+      acesso à tabela. Por isso a função precisa validar bem o que recebe.
+  - id: parametro-com-nome-de-coluna
+    prompt: >-
+      Em uma função `LANGUAGE sql` com um parâmetro chamado `id`, o corpo é
+      `SELECT nome FROM cliente WHERE id = id`. O que ela compara?
+    options:
+      - A coluna id com o parâmetro id
+      - A coluna id com ela mesma
+      - O parâmetro id com ele mesmo
+      - Nada, pois a criação da função é recusada
+    answerIndex: 1
+    explanation: >-
+      Em funções SQL, a coluna tem preferência quando os nomes coincidem, e a condição vale para todas as
+      linhas com `id` não nulo. Um prefixo como `p_id` elimina o problema. Em PL/pgSQL, o padrão é
+      acusar ambiguidade na execução.
+  - id: captura-generica
+    prompt: >-
+      Uma função termina com `EXCEPTION WHEN OTHERS THEN RETURN 0;`. Qual é o principal problema?
+    options:
+      - O bloco impede que a função seja usada em consultas
+      - O valor zero não pode ser devolvido por funções
+      - Um defeito real vira um resultado que parece normal
+      - A transação inteira é sempre desfeita sem aviso
+    answerIndex: 2
+    explanation: >-
+      Divisão por zero, tabela inexistente ou erro de digitação passam a ser um "0" que ninguém
+      questiona. Capture só os erros previstos. A captura desfaz apenas o que foi feito no bloco, não a
+      transação inteira.
+code: []
+practice:
+  - id: funcao-de-transferencia
+    title: Função de transferência
+    prompt: |
+      Considere a tabela no PostgreSQL:
+
+      ```sql
+      CREATE TABLE conta (
+        id    integer PRIMARY KEY,
+        saldo integer NOT NULL
+      );
+      INSERT INTO conta VALUES (1, 300), (2, 50);
+      ```
+
+      Escreva a função `transferir(p_origem, p_destino, p_valor)`, sem retorno, que:
+
+      - recuse valor menor ou igual a zero;
+      - recuse a operação se a origem não existir ou não tiver saldo;
+      - recuse a operação se o destino não existir;
+      - faça o débito e o crédito.
+
+      Mostre uma chamada válida e uma inválida e explique por que o saldo não fica pela metade quando o
+      destino não existe.
+    hints:
+      - Uma função sem retorno é declarada com RETURNS void.
+      - Coloque a verificação do saldo no WHERE do UPDATE e teste FOUND logo depois.
+      - RAISE EXCEPTION interrompe a função. O que acontece com o débito já feito?
+    solution: |
+      ```sql
+      CREATE FUNCTION transferir(p_origem integer, p_destino integer, p_valor integer)
+      RETURNS void
+      LANGUAGE plpgsql
+      AS $$
+      BEGIN
+        IF p_valor IS NULL OR p_valor <= 0 THEN
+          RAISE EXCEPTION 'O valor deve ser maior que zero';
+        END IF;
+
+        UPDATE conta SET saldo = saldo - p_valor
+        WHERE id = p_origem AND saldo >= p_valor;
+        IF NOT FOUND THEN
+          RAISE EXCEPTION 'Conta de origem inexistente ou sem saldo: %', p_origem;
+        END IF;
+
+        UPDATE conta SET saldo = saldo + p_valor
+        WHERE id = p_destino;
+        IF NOT FOUND THEN
+          RAISE EXCEPTION 'Conta de destino inexistente: %', p_destino;
+        END IF;
+      END;
+      $$;
+      ```
+
+      Chamada válida:
+
+      ```sql
+      SELECT transferir(1, 2, 100);
+      SELECT id, saldo FROM conta ORDER BY id;
+      ```
+
+      ```text
+      id | saldo
+      1 | 200
+      2 | 150
+      ```
+
+      Chamada inválida:
+
+      ```sql
+      SELECT transferir(1, 9, 100);
+      ```
+
+      ```text
+      ERROR:  Conta de destino inexistente: 9
+      ```
+
+      O débito chega a ser executado, mas a exceção faz o comando inteiro falhar, e tudo o que ele alterou é
+      desfeito. A conta 1 continua com 200.
+
+      **Comentários**
+
+      - O teste `p_valor IS NULL` é necessário: `NULL <= 0` é desconhecido, e o `IF` não entraria.
+      - Duas transferências simultâneas em sentidos opostos podem causar impasse. O SGBD aborta uma delas, e o
+        programa deve repetir. Para prevenir, bloqueie as duas contas em ordem de `id` no início, com
+        `SELECT ... ORDER BY id FOR UPDATE`.
+  - id: revisar-funcao
+    title: Revisão de uma função
+    prompt: |
+      Um colega enviou esta função para revisão. O papel `atendimento` vai usá-la para buscar clientes:
+
+      ```sql
+      CREATE TABLE cliente (id integer PRIMARY KEY, nome text NOT NULL, cidade text NOT NULL);
+      INSERT INTO cliente VALUES (1, 'Ana', 'Patos'), (2, 'Bento', 'Sousa');
+
+      CREATE FUNCTION buscar(coluna text, texto text)
+      RETURNS SETOF cliente
+      LANGUAGE plpgsql
+      SECURITY DEFINER
+      AS $$
+      BEGIN
+        RETURN QUERY EXECUTE
+          'SELECT * FROM cliente WHERE ' || coluna || ' = ''' || texto || '''';
+      EXCEPTION
+        WHEN OTHERS THEN
+          RETURN;
+      END;
+      $$;
+      ```
+
+      1. Aponte quatro problemas.
+      2. O que devolve `SELECT * FROM buscar('nome', 'x'' OR ''1''=''1')`?
+      3. Reescreva a função, permitindo buscar só por `nome` ou `cidade`.
+    hints:
+      - Monte no papel o texto do comando que será executado no item 2.
+      - Quem pode executar uma função recém-criada, se nada for revogado?
+      - Com só duas colunas possíveis, o SQL dinâmico é mesmo necessário?
+    solution: |
+      **1.**
+
+      - **Injeção de SQL:** `coluna` e `texto` são colados no comando.
+      - **`SECURITY DEFINER` sem necessidade e sem proteção:** o texto injetado roda com os poderes do dono. Além
+        disso, falta fixar o `search_path` e revogar o `EXECUTE` de `PUBLIC`.
+      - **`WHEN OTHERS` silencioso:** uma coluna inexistente resulta em "nenhum cliente", em vez de erro.
+      - **`SELECT *` e `SETOF cliente`:** devolvem todas as colunas, inclusive as sensíveis que forem criadas
+        depois.
+
+      **2.** O comando montado é `SELECT * FROM cliente WHERE nome = 'x' OR '1'='1'`. A condição é sempre
+      verdadeira, e a função devolve **todos** os clientes.
+
+      **3.** Com duas opções, não é preciso SQL dinâmico:
+
+      ```sql
+      DROP FUNCTION buscar(text, text);
+
+      CREATE FUNCTION buscar(p_coluna text, p_texto text)
+      RETURNS TABLE (id integer, nome text, cidade text)
+      LANGUAGE plpgsql
+      STABLE
+      AS $$
+      BEGIN
+        IF p_coluna NOT IN ('nome', 'cidade') OR p_coluna IS NULL THEN
+          RAISE EXCEPTION 'Coluna de busca inválida: %', p_coluna;
+        END IF;
+
+        RETURN QUERY
+          SELECT c.id, c.nome, c.cidade
+          FROM cliente AS c
+          WHERE (p_coluna = 'nome' AND c.nome = p_texto)
+             OR (p_coluna = 'cidade' AND c.cidade = p_texto);
+      END;
+      $$;
+
+      SELECT nome FROM buscar('cidade', 'Patos');
+      ```
+
+      Sem `SECURITY DEFINER`, o papel `atendimento` precisa de `SELECT` nas três colunas de `cliente`. É uma
+      permissão clara e fácil de auditar. Se a escolha de colunas fosse grande, a saída seria
+      `EXECUTE format('... WHERE %I = $1', p_coluna) USING p_texto`, mantendo a lista de nomes permitidos.

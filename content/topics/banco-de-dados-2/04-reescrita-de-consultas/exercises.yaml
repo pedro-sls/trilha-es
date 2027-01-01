@@ -1,0 +1,170 @@
+quiz:
+  - id: funcao-na-coluna
+    prompt: >-
+      Há um índice comum em `nascimento`. Qual condição permite usá-lo para achar quem nasceu em 1998?
+    options:
+      - EXTRACT(YEAR FROM nascimento) = 1998
+      - CAST(nascimento AS text) LIKE '1998%'
+      - nascimento >= '1998-01-01' AND nascimento < '1999-01-01'
+      - nascimento + INTERVAL '1 year' BETWEEN '1999-01-01' AND '1999-12-31'
+    answerIndex: 2
+    explanation: >-
+      O índice está ordenado pelo valor da coluna, e só a terceira opção compara a coluna diretamente,
+      em um intervalo. As outras acham as mesmas pessoas, mas a coluna está dentro de um cálculo ou de
+      uma conversão, e o índice comum não guarda esses resultados.
+  - id: leitura-completa
+    prompt: O plano mostra `Seq Scan` em uma tabela de 40 linhas. O que fazer?
+    options:
+      - Nada, pois ler 40 linhas é barato
+      - Criar um índice em cada coluna do WHERE
+      - Reescrever a consulta com uma subconsulta
+      - Trocar o SELECT por um cursor
+    answerIndex: 0
+    explanation: >-
+      Uma tabela tão pequena cabe em poucos blocos, e passar pelo índice custaria mais. `Seq Scan` só
+      preocupa quando se lê muito para aproveitar pouco.
+  - id: explain-analyze-em-delete
+    prompt: O que acontece ao executar `EXPLAIN ANALYZE DELETE FROM log WHERE ano < 2020`?
+    options:
+      - Só o plano é exibido, e nada é apagado
+      - Ocorre erro, pois EXPLAIN só aceita SELECT
+      - As linhas são copiadas para uma tabela temporária
+      - O plano é exibido e as linhas são apagadas
+    answerIndex: 3
+    explanation: >-
+      `ANALYZE` executa o comando de verdade para medir. Para analisar sem apagar, use `EXPLAIN` sozinho
+      ou coloque tudo entre `BEGIN` e `ROLLBACK`.
+  - id: custo-do-offset
+    prompt: Por que `LIMIT 10 OFFSET 500000` costuma ser lento mesmo com índice na ordenação?
+    options:
+      - Porque LIMIT impede o uso de qualquer índice
+      - Porque o SGBD percorre tudo o que vai pular
+      - Porque OFFSET ordena a tabela duas vezes
+      - Porque as linhas distantes ficam em outro disco
+    answerIndex: 1
+    explanation: >-
+      O SGBD precisa contar as linhas puladas, uma a uma. O índice evita a ordenação, mas não o
+      percurso. A paginação por chave começa direto no ponto desejado.
+  - id: validar-reescrita
+    prompt: >-
+      Você trocou `WHERE id IN (SELECT produto_id FROM venda)` por `JOIN venda ON venda.produto_id =
+      produto.id`. A consulta ficou rápida. O que conferir antes de publicar?
+    options:
+      - Se há produtos repetidos no resultado
+      - Se os produtos sem venda passaram a aparecer
+      - Se a ordem das tabelas no JOIN está correta
+      - Se a coluna id continua sendo chave primária
+    answerIndex: 0
+    explanation: >-
+      A junção devolve uma linha por venda, e o `IN`, uma por produto. Produtos sem venda ficam de fora
+      nas duas formas. A ordem das tabelas em uma junção interna não altera as linhas devolvidas.
+code:
+  - id: agregar-antes-de-juntar
+    title: Totais sem multiplicação
+    language: sql
+    prompt: >-
+      As tabelas são `projeto (id, nome)`, `hora (id, projeto_id, quantidade)` e
+      `despesa (id, projeto_id, valor)`. Mostre, para todos os projetos, o nome, o total de horas e o
+      total de despesas, com `0` quando não houver. Ordene pelo id do projeto. A consulta inicial junta
+      tudo de uma vez e multiplica as linhas. Exemplo: o projeto `Portal` tem horas 5 e 3 e despesas
+      100 e 40, então a linha correta é `Portal|8|140`.
+    setup: |
+      CREATE TABLE projeto (id INTEGER PRIMARY KEY, nome TEXT NOT NULL);
+      CREATE TABLE hora (
+        id INTEGER PRIMARY KEY, projeto_id INTEGER NOT NULL, quantidade INTEGER NOT NULL
+      );
+      CREATE TABLE despesa (
+        id INTEGER PRIMARY KEY, projeto_id INTEGER NOT NULL, valor INTEGER NOT NULL
+      );
+      INSERT INTO projeto VALUES (1, 'Portal'), (2, 'Aplicativo'), (3, 'Totem');
+      INSERT INTO hora VALUES (1, 1, 5), (2, 1, 3), (3, 2, 7);
+      INSERT INTO despesa VALUES (1, 1, 100), (2, 1, 40), (3, 3, 60);
+    starterCode: |
+      SELECT p.nome, SUM(h.quantidade) AS horas, SUM(d.valor) AS despesas
+      FROM projeto AS p
+      LEFT JOIN hora AS h ON h.projeto_id = p.id
+      LEFT JOIN despesa AS d ON d.projeto_id = p.id
+      GROUP BY p.id, p.nome
+      ORDER BY p.id;
+    hints:
+      - Retire o GROUP BY por um instante e veja quantas linhas o Portal tem depois das duas junções.
+      - Some as horas por projeto em uma etapa e as despesas em outra, usando WITH.
+      - Junte as duas etapas a projeto com LEFT JOIN e use COALESCE.
+    solution: |
+      WITH horas AS (
+        SELECT projeto_id, SUM(quantidade) AS total
+        FROM hora
+        GROUP BY projeto_id
+      ), despesas AS (
+        SELECT projeto_id, SUM(valor) AS total
+        FROM despesa
+        GROUP BY projeto_id
+      )
+      SELECT p.nome,
+             COALESCE(h.total, 0) AS horas,
+             COALESCE(d.total, 0) AS despesas
+      FROM projeto AS p
+      LEFT JOIN horas AS h ON h.projeto_id = p.id
+      LEFT JOIN despesas AS d ON d.projeto_id = p.id
+      ORDER BY p.id;
+    solutionExplanation: >-
+      Com duas horas e duas despesas, o Portal formava quatro linhas, e cada valor era somado duas
+      vezes. Depois da agregação, cada projeto tem no máximo uma linha de cada lado, e a junção não
+      multiplica.
+    tests:
+      - kind: output
+        name: totais corretos
+        expectedOutput: |
+          Portal|8|140
+          Aplicativo|7|0
+          Totem|0|60
+  - id: proxima-pagina
+    title: Próxima página sem OFFSET
+    language: sql
+    prompt: >-
+      A tabela `mensagem (id, enviada_em, texto)` é exibida em páginas de 3, da mais antiga para a mais
+      nova, com o `id` como desempate. O último item da página anterior foi o de `enviada_em` igual a
+      `2026-05-02 09:00` e `id` igual a `4`. Mostre `id` e `enviada_em` da próxima página, sem usar
+      `OFFSET`. Exemplo: a mensagem 5, enviada no mesmo minuto, ainda não foi vista e deve ser a
+      primeira.
+    setup: |
+      CREATE TABLE mensagem (
+        id INTEGER PRIMARY KEY,
+        enviada_em TEXT NOT NULL,
+        texto TEXT NOT NULL
+      );
+      INSERT INTO mensagem VALUES
+        (1, '2026-05-01 08:00', 'oi'),
+        (2, '2026-05-02 09:30', 'chegou?'),
+        (3, '2026-05-01 10:00', 'bom dia'),
+        (4, '2026-05-02 09:00', 'tudo certo'),
+        (5, '2026-05-02 09:00', 'ok'),
+        (6, '2026-05-03 11:00', 'até mais'),
+        (7, '2026-05-02 09:30', 'chegou');
+    starterCode: |
+      SELECT id, enviada_em
+      FROM mensagem
+      WHERE enviada_em > '2026-05-02 09:00'
+      ORDER BY enviada_em
+      LIMIT 3;
+    hints:
+      - O código inicial pula a mensagem 5. Por quê?
+      - Uma mensagem vem depois se a data for maior ou se a data for igual e o id for maior.
+      - Você pode comparar pares, como (a, b) > (x, y), e o ORDER BY precisa usar as mesmas colunas.
+    solution: |
+      SELECT id, enviada_em
+      FROM mensagem
+      WHERE (enviada_em, id) > ('2026-05-02 09:00', 4)
+      ORDER BY enviada_em, id
+      LIMIT 3;
+    solutionExplanation: >-
+      A comparação de pares equivale a `enviada_em > ... OR (enviada_em = ... AND id > 4)`. Usar só a
+      data perde as mensagens empatadas. Com um índice em `(enviada_em, id)`, o SGBD vai direto ao
+      ponto, em qualquer página.
+    tests:
+      - kind: output
+        name: próximas três mensagens
+        expectedOutput: |
+          5|2026-05-02 09:00
+          2|2026-05-02 09:30
+          7|2026-05-02 09:30

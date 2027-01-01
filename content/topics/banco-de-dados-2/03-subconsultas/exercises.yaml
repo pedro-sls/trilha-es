@@ -1,0 +1,156 @@
+quiz:
+  - id: not-in-com-nulo
+    prompt: >-
+      `SELECT nome FROM autor WHERE id NOT IN (SELECT autor_id FROM livro)` devolve zero linhas, mas há
+      autores sem livro. Qual é a causa provável?
+    options:
+      - NOT IN só funciona com listas escritas à mão
+      - Existe livro com autor_id nulo na tabela
+      - A subconsulta devolveu valores repetidos
+      - Faltou DISTINCT na consulta de fora
+    answerIndex: 1
+    explanation: >-
+      Com um nulo na lista, a comparação nunca chega a ser verdadeira. Valores repetidos não atrapalham
+      o `NOT IN`. `NOT EXISTS` evita o problema.
+  - id: juncao-ou-in
+    prompt: >-
+      Um cliente tem 4 pedidos. Quantas vezes ele aparece em `cliente JOIN pedido` e em
+      `cliente WHERE id IN (SELECT cliente_id FROM pedido)`?
+    options: ["4 e 1", "4 e 4", "1 e 4", "1 e 1"]
+    answerIndex: 0
+    explanation: >-
+      A junção devolve uma linha por par. O `IN` só testa se o cliente está na lista e mantém a linha
+      dele uma vez. Trocar um pelo outro sem perceber isso altera contagens e somas.
+  - id: exists-sem-correlacao
+    prompt: >-
+      O que devolve `SELECT nome FROM cliente WHERE EXISTS (SELECT 1 FROM pedido)`, se há um único
+      pedido na tabela?
+    options:
+      - Apenas o cliente que fez o pedido
+      - Nenhum cliente, pois falta a ligação
+      - Todos os clientes da tabela
+      - Um cliente qualquer, sem garantia de qual
+    answerIndex: 2
+    explanation: >-
+      A subconsulta não menciona o cliente, então a resposta é "existe" para todos. Falta a condição
+      `pedido.cliente_id = cliente.id` para que ela dependa da linha externa.
+  - id: duas-agregacoes
+    prompt: Como calcular a média da quantidade de pedidos por cliente, entre os que têm pedidos?
+    options:
+      - SELECT AVG(COUNT(*)) FROM pedido GROUP BY cliente_id
+      - SELECT AVG(cliente_id) FROM pedido GROUP BY cliente_id
+      - SELECT COUNT(*) FROM pedido GROUP BY AVG(cliente_id)
+      - AVG sobre uma subconsulta que conta pedidos por cliente
+    answerIndex: 3
+    explanation: >-
+      São duas etapas: contar por cliente e depois tirar a média das contagens. O PostgreSQL não aceita
+      uma agregação dentro da outra, então a primeira etapa vai para o `FROM` ou para o `WITH`.
+  - id: escalar-sem-linhas
+    prompt: >-
+      Em `WHERE preco > (SELECT preco FROM produto WHERE id = 999)`, não existe produto 999. O que
+      acontece?
+    options:
+      - Ocorre erro, pois a subconsulta está vazia
+      - Nenhuma linha é devolvida pela consulta
+      - Todas as linhas são devolvidas pela consulta
+      - O preço é comparado com o valor zero
+    answerIndex: 1
+    explanation: >-
+      Uma subconsulta escalar sem linhas vale `NULL`, e a comparação com nulo nunca é verdadeira. O
+      erro só ocorre no caso oposto, quando ela devolve mais de uma linha.
+code:
+  - id: cursos-sem-matricula
+    title: Cursos sem matrícula no ano
+    language: sql
+    prompt: >-
+      As tabelas são `curso (id, nome)` e `matricula (id, curso_id, ano)`, em que `curso_id` pode ser
+      nulo em matrículas ainda não definidas. Mostre o nome dos cursos que não tiveram nenhuma
+      matrícula em 2026, em ordem alfabética. Exemplo: um curso com matrículas só em 2025 deve
+      aparecer.
+    setup: |
+      CREATE TABLE curso (id INTEGER PRIMARY KEY, nome TEXT NOT NULL);
+      CREATE TABLE matricula (
+        id INTEGER PRIMARY KEY,
+        curso_id INTEGER REFERENCES curso (id),
+        ano INTEGER NOT NULL
+      );
+      INSERT INTO curso VALUES (1, 'Redes'), (2, 'Design'), (3, 'Software'), (4, 'Dados');
+      INSERT INTO matricula VALUES
+        (1, 1, 2026), (2, 2, 2025), (3, 3, 2026), (4, NULL, 2026), (5, 3, 2025), (6, 1, 2026);
+    starterCode: |
+      SELECT nome
+      FROM curso
+      WHERE id NOT IN (SELECT curso_id FROM matricula WHERE ano = 2026)
+      ORDER BY nome;
+    hints:
+      - Execute só a subconsulta. Há algum valor que torna a comparação desconhecida?
+      - Troque NOT IN por NOT EXISTS e ligue a subconsulta ao curso da linha externa.
+    solution: |
+      SELECT c.nome
+      FROM curso AS c
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM matricula AS m
+        WHERE m.curso_id = c.id AND m.ano = 2026
+      )
+      ORDER BY c.nome;
+    solutionExplanation: >-
+      A matrícula sem curso faz o `NOT IN` nunca ser verdadeiro. No `NOT EXISTS`, ela apenas não
+      corresponde a nenhum curso. Acrescentar `curso_id IS NOT NULL` à subconsulta original também
+      corrige.
+    tests:
+      - kind: output
+        name: cursos sem matrícula em 2026
+        expectedOutput: |
+          Dados
+          Design
+  - id: acima-da-media-do-setor
+    title: Acima da média do setor
+    language: sql
+    prompt: >-
+      A tabela é `funcionario (id, nome, setor, salario)`. Mostre nome, setor e salário de quem ganha
+      mais do que a média do próprio setor. Ordene por setor e depois por nome. Exemplo de linha:
+      `Rui|Suporte|3500`.
+    setup: |
+      CREATE TABLE funcionario (
+        id INTEGER PRIMARY KEY,
+        nome TEXT NOT NULL,
+        setor TEXT NOT NULL,
+        salario INTEGER NOT NULL
+      );
+      INSERT INTO funcionario VALUES
+        (1, 'Ana', 'Produto', 9000),
+        (2, 'Bento', 'Produto', 6000),
+        (3, 'Cida', 'Produto', 8000),
+        (4, 'Rui', 'Suporte', 3500),
+        (5, 'Tina', 'Suporte', 2500),
+        (6, 'Ugo', 'Jurídico', 7000);
+    starterCode: |
+      SELECT nome, setor, salario
+      FROM funcionario
+      WHERE salario > (SELECT AVG(salario) FROM funcionario)
+      ORDER BY setor, nome;
+    hints:
+      - O código inicial compara com a média da empresa inteira. A média precisa depender da linha externa.
+      - Dê apelidos diferentes à tabela de fora e à de dentro.
+      - Na subconsulta, filtre pelo setor igual ao setor da linha externa.
+    solution: |
+      SELECT f.nome, f.setor, f.salario
+      FROM funcionario AS f
+      WHERE f.salario > (
+        SELECT AVG(o.salario)
+        FROM funcionario AS o
+        WHERE o.setor = f.setor
+      )
+      ORDER BY f.setor, f.nome;
+    solutionExplanation: >-
+      A média de Produto é cerca de 7667, e Ana e Cida passam dela. Ugo é o único do Jurídico, ganha
+      exatamente a média e não aparece. Outra solução é calcular as médias por setor em um `WITH` e
+      juntar.
+    tests:
+      - kind: output
+        name: acima da média do próprio setor
+        expectedOutput: |
+          Ana|Produto|9000
+          Cida|Produto|8000
+          Rui|Suporte|3500

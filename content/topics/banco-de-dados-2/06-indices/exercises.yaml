@@ -1,0 +1,174 @@
+quiz:
+  - id: ordem-no-composto
+    prompt: >-
+      A consulta mais usada é `WHERE loja_id = 3 AND dia >= '2026-05-01' ORDER BY dia`. Qual índice
+      atende melhor?
+    options:
+      - Um índice em (dia, loja_id)
+      - Um índice em (loja_id, dia)
+      - Um índice só em (dia)
+      - Um índice em (loja_id) e outro em (dia)
+    answerIndex: 1
+    explanation: >-
+      A igualdade vem primeiro, e dentro da loja 3 as datas já estão em ordem, o que atende ao intervalo
+      e à ordenação. Com `dia` na frente, seriam percorridas as linhas de todas as lojas desde a data.
+  - id: baixa-seletividade
+    prompt: >-
+      `ativo` é verdadeiro em 97% dos usuários. Há um índice em `ativo`, mas `WHERE ativo = true` lê a
+      tabela inteira. Qual é a explicação?
+    options:
+      - Índices não funcionam com colunas booleanas
+      - O índice está corrompido e deve ser recriado
+      - A consulta deveria usar IN no lugar do sinal de igual
+      - Ler tudo custa menos do que usar o índice aqui
+    answerIndex: 3
+    explanation: >-
+      O otimizador compara custos, e um filtro que deixa passar quase tudo não se beneficia do índice.
+      Colunas booleanas podem ser indexadas, e o índice seria útil para `ativo = false`, de preferência
+      parcial.
+  - id: custo-dos-indices
+    prompt: Qual é o principal efeito de acrescentar cinco índices a uma tabela que recebe muitas inserções?
+    options:
+      - Cada inserção passa a atualizar também os cinco índices
+      - As inserções param até os índices serem removidos
+      - As consultas por chave primária ficam mais lentas
+      - As linhas passam a ser gravadas em ordem de data
+    answerIndex: 0
+    explanation: >-
+      O índice precisa refletir a tabela, então o custo de gravação cresce com a quantidade deles. As
+      inserções continuam possíveis, só mais caras. A busca pela chave primária usa o próprio índice e
+      não é afetada diretamente.
+  - id: indice-automatico
+    prompt: No PostgreSQL, qual declaração não cria um índice automaticamente?
+    options:
+      - id integer PRIMARY KEY
+      - email text UNIQUE
+      - cliente_id integer REFERENCES cliente (id)
+      - CONSTRAINT item_pk PRIMARY KEY (pedido_id, produto_id)
+    answerIndex: 2
+    explanation: >-
+      Chaves primárias e restrições de unicidade precisam do índice para detectar repetições. A chave
+      estrangeira não cria índice na tabela que a declara, o que costuma surpreender em junções e
+      exclusões.
+  - id: indice-de-expressao
+    prompt: >-
+      Existe um índice em `lower(email)`. Qual condição pode usá-lo?
+    options:
+      - email = 'ana@exemplo.com'
+      - upper(email) = 'ANA@EXEMPLO.COM'
+      - lower(email) = 'ana@exemplo.com'
+      - lower(nome) = 'ana'
+    answerIndex: 2
+    explanation: >-
+      O índice guarda os resultados da expressão `lower(email)` e só serve a consultas que usem a mesma
+      expressão. A comparação direta com `email` precisaria de um índice na própria coluna.
+code:
+  - id: indices-da-agenda
+    title: Índices para a agenda
+    language: sql
+    prompt: >-
+      A tabela é `consulta (id, medico_id, dia, situacao, paciente)`. Crie dois índices. O primeiro,
+      chamado `consulta_medico_dia`, atende à busca pelas consultas de um médico a partir de um dia, em
+      ordem de dia. O segundo, chamado `consulta_pendente`, atende à busca por dia só entre as consultas
+      de situação `pendente`, que são poucas, e deve conter apenas essas linhas. Exemplo de busca
+      atendida pelo primeiro: `WHERE medico_id = 2 AND dia >= '2026-05-01' ORDER BY dia`.
+    setup: |
+      CREATE TABLE consulta (
+        id INTEGER PRIMARY KEY,
+        medico_id INTEGER NOT NULL,
+        dia TEXT NOT NULL,
+        situacao TEXT NOT NULL,
+        paciente TEXT NOT NULL
+      );
+      INSERT INTO consulta VALUES
+        (1, 2, '2026-05-04', 'pendente', 'Lia'),
+        (2, 2, '2026-05-02', 'realizada', 'Téo'),
+        (3, 1, '2026-05-03', 'realizada', 'Nina');
+    starterCode: |
+      CREATE INDEX consulta_medico_dia ON consulta (dia, medico_id);
+      CREATE INDEX consulta_pendente ON consulta (situacao);
+    hints:
+      - No índice composto, a coluna comparada com igualdade vem antes da coluna de intervalo.
+      - Um índice parcial termina com WHERE e a condição das linhas que entram nele.
+      - A coluna do segundo índice é aquela pela qual se busca dentro das pendentes.
+    solution: |
+      CREATE INDEX consulta_medico_dia ON consulta (medico_id, dia);
+      CREATE INDEX consulta_pendente ON consulta (dia) WHERE situacao = 'pendente';
+    solutionExplanation: >-
+      No primeiro, as consultas de um médico ficam juntas e em ordem de dia. No segundo, a condição
+      deixa as realizadas de fora, e o índice fica pequeno. Indexar só `situacao` obrigaria a ordenar e
+      filtrar os dias depois.
+    tests:
+      - kind: output
+        name: colunas do primeiro índice
+        query: SELECT seqno, name FROM pragma_index_info('consulta_medico_dia') ORDER BY seqno;
+        expectedOutput: |
+          0|medico_id
+          1|dia
+      - kind: output
+        name: segundo índice usa o dia e só tem as pendentes
+        query: >-
+          SELECT l.name, l.partial, i.name, CASE WHEN m.sql LIKE '%WHERE%''pendente''%' AND m.sql NOT
+          LIKE '%WHERE%<>%' AND m.sql NOT LIKE '%WHERE%!=%' THEN 'só pendentes' ELSE 'outra condição' END
+          FROM pragma_index_list('consulta') AS l JOIN pragma_index_info(l.name) AS i JOIN sqlite_master
+          AS m ON m.name = l.name WHERE l.name = 'consulta_pendente';
+        expectedOutput: consulta_pendente|1|dia|só pendentes
+practice:
+  - id: plano-de-indices
+    title: Plano de índices de um sistema de chamados
+    prompt: |
+      A tabela tem 3 milhões de linhas e recebe cerca de 5 mil novas por dia:
+
+      ```sql
+      CREATE TABLE chamado (
+        id         integer PRIMARY KEY,
+        cliente_id integer NOT NULL,
+        tecnico_id integer,
+        situacao   text NOT NULL,
+        aberto_em  timestamp with time zone NOT NULL,
+        descricao  text NOT NULL
+      );
+      ```
+
+      Só 1% dos chamados tem a situação `aberto`. Os demais estão `encerrado`. As consultas são:
+
+      | Consulta | Condição                                                              | Uso                |
+      | -------- | --------------------------------------------------------------------- | ------------------ |
+      | A        | `cliente_id = ? ORDER BY aberto_em DESC LIMIT 20`                      | 40 mil por dia     |
+      | B        | `situacao = 'aberto' AND tecnico_id = ?`                               | 20 mil por dia     |
+      | C        | `cliente_id = ?`, contando os chamados                                 | 5 mil por dia      |
+      | D        | `situacao = 'encerrado' AND aberto_em >= ?`, pegando um ano inteiro    | 1 vez por mês      |
+
+      1. Proponha o menor conjunto de índices e diga quais consultas cada um atende.
+      2. Por que não criar um índice para D?
+      3. Um colega sugere um índice só em `cliente_id`, além dos seus. Você aceita?
+      4. Como verificar se a proposta funcionou?
+    hints:
+      - Veja se um mesmo índice composto atende a duas consultas.
+      - Na consulta B, a condição sobre situação é sempre a mesma e deixa passar só 1% das linhas.
+      - Para D, estime que parte da tabela a consulta precisa ler e com que frequência.
+    solution: |
+      **1.** Dois índices, além do da chave primária:
+
+      ```sql
+      CREATE INDEX chamado_cliente_data ON chamado (cliente_id, aberto_em);
+      CREATE INDEX chamado_aberto_tecnico ON chamado (tecnico_id) WHERE situacao = 'aberto';
+      ```
+
+      - `chamado_cliente_data` atende A, com o filtro por cliente e as linhas já em ordem de data. O índice
+        pode ser percorrido de trás para a frente, então o `DESC` não exige outro. Atende também C, que
+        usa só a primeira coluna.
+      - `chamado_aberto_tecnico` atende B. Por ser parcial, tem cerca de 30 mil entradas, e não 3 milhões.
+        Quando o chamado é encerrado, sai do índice.
+
+      **2.** D lê uma grande parte da tabela, então a leitura completa provavelmente é o melhor caminho. Além
+      disso, roda uma vez por mês. O índice cobraria seu preço nas 5 mil inserções diárias. Se D incomodar,
+      ela pode rodar de madrugada ou em uma réplica.
+
+      **3.** Não. As buscas por `cliente_id` já são atendidas pelo composto, cuja primeira coluna é essa. O
+      índice extra ocuparia espaço e encareceria gravações sem ganho relevante.
+
+      **4.** Medir antes e depois com `EXPLAIN ANALYZE`, usando clientes e técnicos reais, inclusive um com
+      muitos chamados. O plano deve citar os índices criados e, em A, não deve ter etapa de ordenação. Depois
+      de algumas semanas, `pg_stat_user_indexes` mostra se eles são usados. Em produção, crie-os com
+      `CREATE INDEX CONCURRENTLY`, para não impedir as gravações.

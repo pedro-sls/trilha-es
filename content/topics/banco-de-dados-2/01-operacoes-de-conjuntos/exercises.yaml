@@ -1,0 +1,153 @@
+quiz:
+  - id: contagem-com-union
+    prompt: >-
+      A consulta A devolve os valores 1, 1, 2. A consulta B devolve 2, 3. Quantas linhas há em
+      `A UNION B` e em `A UNION ALL B`?
+    options: ["3 e 5", "4 e 5", "5 e 3", "3 e 4"]
+    answerIndex: 0
+    explanation: >-
+      `UNION` deixa 1, 2 e 3. Ele elimina também a repetição do 1, que estava toda dentro de A. Quem
+      responde 4 só descontou o 2 repetido entre os dois lados.
+  - id: ordem-do-except
+    prompt: >-
+      `aluno` tem as matrículas 1, 2 e 3. `entrega` tem as matrículas 2 e 4. Qual consulta lista os
+      alunos que não entregaram?
+    options:
+      - SELECT matricula FROM entrega EXCEPT SELECT matricula FROM aluno
+      - SELECT matricula FROM aluno INTERSECT SELECT matricula FROM entrega
+      - SELECT matricula FROM aluno EXCEPT SELECT matricula FROM entrega
+      - SELECT matricula FROM aluno UNION SELECT matricula FROM entrega
+    answerIndex: 2
+    explanation: >-
+      Partimos de todos os alunos e retiramos quem entregou, sobrando 1 e 3. Com os lados trocados, o
+      resultado é 4, uma entrega de alguém que não está no cadastro.
+  - id: extrato-com-union
+    prompt: >-
+      Um extrato junta `SELECT dia, valor FROM entrada` e `SELECT dia, valor FROM saida` com `UNION`.
+      Em um dia, houve duas entradas de R$ 50. O que acontece?
+    options:
+      - As duas aparecem, pois vêm da mesma tabela
+      - Ocorre erro, pois há linhas repetidas
+      - As duas aparecem somadas em R$ 100
+      - Só uma aparece, e o total fica errado
+    answerIndex: 3
+    explanation: >-
+      `UNION` elimina toda linha igual do resultado, inclusive as vindas de um mesmo lado. Aqui a
+      repetição é um fato, então é preciso `UNION ALL` ou uma coluna que diferencie as linhas.
+  - id: nome-das-colunas
+    prompt: >-
+      Qual é o resultado de `SELECT nome, cidade FROM cliente UNION ALL SELECT cidade, nome FROM
+      fornecedor`, com todas as colunas do tipo texto?
+    options:
+      - Erro, porque os nomes estão em ordem diferente
+      - Cidades de fornecedores aparecem na coluna nome
+      - O SGBD reorganiza as colunas pelos nomes
+      - Só entram as linhas em que os nomes coincidem
+    answerIndex: 1
+    explanation: >-
+      A associação é pela posição, e os tipos são compatíveis, então não há erro. O SGBD não usa os
+      nomes para alinhar as colunas. Esse engano passa em silêncio.
+  - id: nulos-nos-conjuntos
+    prompt: >-
+      A devolve um valor `NULL` e o valor 5. B devolve um valor `NULL`. O que resulta de
+      `A EXCEPT B`?
+    options:
+      - Os valores NULL e 5
+      - Apenas o valor NULL
+      - Apenas o valor 5
+      - Nenhuma linha
+    answerIndex: 2
+    explanation: >-
+      Nas operações de conjuntos, dois nulos contam como iguais, então o nulo é retirado. Com `=`, a
+      comparação daria desconhecido, e por isso muita gente espera que o nulo permaneça.
+code:
+  - id: contatos-unificados
+    title: Mudanças no cadastro
+    language: sql
+    prompt: >-
+      As tabelas `antes (codigo, preco)` e `depois (codigo, preco)` guardam o catálogo em dois
+      momentos. Liste os códigos que existiam em `antes` e não existem em `depois`, com o texto
+      `removido`, e os que existem em `depois` e não existiam em `antes`, com o texto `incluído`. O
+      resultado tem duas colunas, código e texto, em ordem de código. Mudança de preço não interessa.
+      Exemplo de linha: `P1|removido`.
+    setup: |
+      CREATE TABLE antes (codigo TEXT PRIMARY KEY, preco INTEGER NOT NULL);
+      CREATE TABLE depois (codigo TEXT PRIMARY KEY, preco INTEGER NOT NULL);
+      INSERT INTO antes VALUES ('P1', 10), ('P2', 20), ('P3', 30), ('P5', 50);
+      INSERT INTO depois VALUES ('P2', 25), ('P3', 30), ('P4', 40), ('P6', 60);
+    starterCode: |
+      SELECT codigo, preco FROM antes
+      EXCEPT
+      SELECT codigo, preco FROM depois;
+    hints:
+      - Comparar também o preço faz o P2 aparecer. Quais colunas devem entrar na subtração?
+      - Faça uma subtração em cada sentido, cada uma dentro de uma subconsulta no FROM.
+      - Acrescente o texto fora da subconsulta e una as duas partes com UNION ALL.
+    solution: |
+      SELECT codigo, 'removido' AS mudanca
+      FROM (SELECT codigo FROM antes EXCEPT SELECT codigo FROM depois) AS r
+      UNION ALL
+      SELECT codigo, 'incluído'
+      FROM (SELECT codigo FROM depois EXCEPT SELECT codigo FROM antes) AS i
+      ORDER BY codigo;
+    solutionExplanation: >-
+      A subtração usa só o código, e o texto entra depois, senão as linhas nunca seriam iguais.
+      `UNION ALL` basta, pois um código não pode ter sido removido e incluído ao mesmo tempo.
+    tests:
+      - kind: output
+        name: removidos e incluídos
+        expectedOutput: |
+          P1|removido
+          P4|incluído
+          P5|removido
+          P6|incluído
+  - id: extrato-da-conta
+    title: Extrato da conta
+    language: sql
+    prompt: >-
+      As tabelas são `deposito (id, conta, dia, valor)` e `saque (id, conta, dia, valor)`. Monte o
+      extrato da conta `7` com três colunas: dia, tipo (`depósito` ou `saque`) e valor, em que os
+      saques aparecem com sinal negativo. Ordene por dia, depois por tipo e depois por valor. Todos os
+      movimentos devem aparecer, mesmo os iguais. Exemplo de linha: `2026-05-02|saque|-30`.
+    setup: |
+      CREATE TABLE deposito (
+        id INTEGER PRIMARY KEY, conta INTEGER NOT NULL, dia TEXT NOT NULL, valor INTEGER NOT NULL
+      );
+      CREATE TABLE saque (
+        id INTEGER PRIMARY KEY, conta INTEGER NOT NULL, dia TEXT NOT NULL, valor INTEGER NOT NULL
+      );
+      INSERT INTO deposito VALUES
+        (1, 7, '2026-05-01', 200), (2, 7, '2026-05-02', 50), (3, 7, '2026-05-02', 50),
+        (4, 8, '2026-05-02', 900);
+      INSERT INTO saque VALUES
+        (1, 7, '2026-05-02', 30), (2, 8, '2026-05-02', 40), (3, 7, '2026-05-04', 120);
+    starterCode: |
+      SELECT dia, 'depósito' AS tipo, valor FROM deposito
+      UNION
+      SELECT dia, 'saque', valor FROM saque
+      ORDER BY dia, tipo, valor;
+    hints:
+      - Os dois depósitos de 50 do dia 2 viraram um só. Qual operador mantém as repetições?
+      - O filtro da conta precisa estar nas duas consultas, pois cada uma tem o seu WHERE.
+      - Para inverter o sinal, escreva -valor na segunda consulta.
+    solution: |
+      SELECT dia, 'depósito' AS tipo, valor
+      FROM deposito
+      WHERE conta = 7
+      UNION ALL
+      SELECT dia, 'saque', -valor
+      FROM saque
+      WHERE conta = 7
+      ORDER BY dia, tipo, valor;
+    solutionExplanation: >-
+      Cada parte tem seu próprio `WHERE`, e o `ORDER BY` final vale para o conjunto. Com `UNION`, um dos
+      depósitos de 50 sumiria e o saldo ficaria errado.
+    tests:
+      - kind: output
+        name: extrato completo
+        expectedOutput: |
+          2026-05-01|depósito|200
+          2026-05-02|depósito|50
+          2026-05-02|depósito|50
+          2026-05-02|saque|-30
+          2026-05-04|saque|-120

@@ -1,0 +1,166 @@
+quiz:
+  - id: contagem-do-vazio
+    prompt: >-
+      `turma LEFT JOIN aluno` é agrupada por turma. A turma C não tem alunos. O que ela mostra em
+      `COUNT(*)` e em `COUNT(aluno.id)`?
+    options: ["0 e 0", "1 e 1", "0 e NULL", "1 e 0"]
+    answerIndex: 3
+    explanation: >-
+      A turma C fica com uma linha, preenchida com nulos. `COUNT(*)` conta essa linha, e
+      `COUNT(aluno.id)` ignora o nulo. Uma contagem nunca devolve `NULL`.
+  - id: filtro-no-where
+    prompt: >-
+      `FROM cliente c LEFT JOIN pedido p ON p.cliente_id = c.id WHERE p.ano = 2026`. Quais clientes
+      aparecem?
+    options:
+      - Todos, com nulos em quem não tem pedido em 2026
+      - Apenas os que têm pedido em 2026
+      - Apenas os que nunca fizeram pedido
+      - Todos os que têm algum pedido, de qualquer ano
+    answerIndex: 1
+    explanation: >-
+      Para quem não tem pedido, `p.ano` é nulo, e a linha cai no `WHERE`. O `LEFT` perdeu o efeito.
+      Para obter todos os clientes, a condição do ano deveria estar no `ON`.
+  - id: linhas-do-left-join
+    prompt: >-
+      `a` tem 4 linhas. Uma delas tem 3 pares em `b`, outra tem 1 par, e duas não têm nenhum. Quantas
+      linhas tem `a LEFT JOIN b`?
+    options: ["6", "4", "8", "12"]
+    answerIndex: 0
+    explanation: >-
+      São 3 linhas da primeira, 1 da segunda e 1 para cada uma das duas sem par. Um `LEFT JOIN` não
+      devolve sempre a quantidade de linhas da tabela da esquerda: ele pode multiplicá-las.
+  - id: parada-da-recursao
+    prompt: Quando uma consulta `WITH RECURSIVE` com `UNION ALL` termina?
+    options:
+      - Quando percorre todas as linhas da tabela uma vez
+      - Quando a âncora é executada pela segunda vez
+      - Quando uma rodada não produz nenhuma linha
+      - Quando o resultado passa de um limite do padrão SQL
+    answerIndex: 2
+    explanation: >-
+      Cada rodada usa as linhas da anterior, e a execução para quando não há novas. Se os dados tiverem
+      um ciclo, isso nunca acontece. O padrão não define um limite que salve a consulta.
+  - id: sem-par-na-direita
+    prompt: Qual consulta encontra os livros que nunca foram emprestados?
+    options:
+      - livro JOIN emprestimo com WHERE emprestimo.id IS NULL
+      - emprestimo LEFT JOIN livro com WHERE livro.id IS NULL
+      - livro LEFT JOIN emprestimo com WHERE livro.id IS NULL
+      - livro LEFT JOIN emprestimo com WHERE emprestimo.id IS NULL
+    answerIndex: 3
+    explanation: >-
+      É preciso preservar `livro` e procurar quem ficou sem par em `emprestimo`. A junção interna já
+      descarta esses livros, então o teste de nulo não encontraria nada. A segunda opção procura
+      empréstimos sem livro.
+code:
+  - id: vendas-por-vendedor
+    title: Vendas de todos os vendedores
+    language: sql
+    prompt: >-
+      As tabelas são `vendedor (id, nome)` e `venda (id, vendedor_id, mes, valor)`. Mostre, para
+      **todos** os vendedores, o nome, a quantidade de vendas de maio (`mes` igual a 5) e o total
+      vendido em maio, com `0` para quem não vendeu. Ordene pelo nome. Exemplo de linha: `Davi|0|0`.
+    setup: |
+      CREATE TABLE vendedor (id INTEGER PRIMARY KEY, nome TEXT NOT NULL);
+      CREATE TABLE venda (
+        id INTEGER PRIMARY KEY,
+        vendedor_id INTEGER NOT NULL REFERENCES vendedor (id),
+        mes INTEGER NOT NULL,
+        valor INTEGER NOT NULL
+      );
+      INSERT INTO vendedor VALUES (1, 'Ana'), (2, 'Bento'), (3, 'Cida'), (4, 'Davi');
+      INSERT INTO venda VALUES
+        (1, 1, 5, 100), (2, 1, 5, 50), (3, 2, 4, 300), (4, 3, 5, 80), (5, 1, 4, 70);
+    starterCode: |
+      SELECT v.nome, COUNT(*), SUM(ve.valor)
+      FROM vendedor AS v
+      LEFT JOIN venda AS ve ON ve.vendedor_id = v.id
+      WHERE ve.mes = 5
+      GROUP BY v.id, v.nome
+      ORDER BY v.nome;
+    hints:
+      - Bento e Davi sumiram. O que acontece com as linhas de nulos quando passam pelo WHERE?
+      - Leve a condição do mês para o ON.
+      - Conte uma coluna de venda, e não as linhas, e use COALESCE na soma.
+    solution: |
+      SELECT v.nome,
+             COUNT(ve.id) AS vendas,
+             COALESCE(SUM(ve.valor), 0) AS total
+      FROM vendedor AS v
+      LEFT JOIN venda AS ve ON ve.vendedor_id = v.id AND ve.mes = 5
+      GROUP BY v.id, v.nome
+      ORDER BY v.nome;
+    solutionExplanation: >-
+      No `ON`, o mês decide quais vendas contam como par, sem eliminar vendedores. Bento só vendeu em
+      abril, então fica sem par, como Davi. A soma de nenhum valor é nula, e `COALESCE` a troca por 0.
+    tests:
+      - kind: output
+        name: todos os vendedores
+        expectedOutput: |
+          Ana|2|150
+          Bento|0|0
+          Cida|1|80
+          Davi|0|0
+  - id: arvore-de-categorias
+    title: Tudo dentro de uma categoria
+    language: sql
+    prompt: >-
+      A tabela `categoria (id, nome, pai_id)` guarda uma árvore, em que `pai_id` é nulo nas categorias
+      principais. Mostre a categoria `Eletrônicos` e todas as que estão abaixo dela, em qualquer
+      profundidade, com duas colunas: nome e nível, em que `Eletrônicos` tem nível `0`. Ordene por
+      nível e depois por nome. Exemplo de linha: `Fones|2`.
+    setup: |
+      CREATE TABLE categoria (
+        id INTEGER PRIMARY KEY,
+        nome TEXT NOT NULL,
+        pai_id INTEGER REFERENCES categoria (id)
+      );
+      INSERT INTO categoria VALUES
+        (1, 'Eletrônicos', NULL),
+        (2, 'Casa', NULL),
+        (3, 'Áudio', 1),
+        (4, 'Computadores', 1),
+        (5, 'Fones', 3),
+        (6, 'Sem fio', 5),
+        (7, 'Cozinha', 2),
+        (8, 'Teclados', 4);
+    starterCode: |
+      SELECT f.nome, 1 AS nivel
+      FROM categoria AS p
+      JOIN categoria AS f ON f.pai_id = p.id
+      WHERE p.nome = 'Eletrônicos'
+      ORDER BY nivel, f.nome;
+    hints:
+      - O código inicial mostra só um nível. Transforme-o em WITH RECURSIVE, com uma âncora e uma parte recursiva.
+      - A âncora seleciona Eletrônicos com nível 0.
+      - Na parte recursiva, junte categoria com o nome dado no WITH, ligando pai_id ao id já encontrado, e some 1 ao nível.
+    solution: |
+      WITH RECURSIVE arvore AS (
+        SELECT id, nome, 0 AS nivel
+        FROM categoria
+        WHERE nome = 'Eletrônicos'
+
+        UNION ALL
+
+        SELECT c.id, c.nome, a.nivel + 1
+        FROM categoria AS c
+        JOIN arvore AS a ON c.pai_id = a.id
+      )
+      SELECT nome, nivel
+      FROM arvore
+      ORDER BY nivel, nome;
+    solutionExplanation: >-
+      Cada rodada encontra os filhos das categorias achadas na rodada anterior, e a consulta para quando
+      não há mais filhos. O SQLite compara os códigos dos caracteres, por isso `Áudio` vem depois de
+      `Computadores`. Em um banco configurado para português, viria antes.
+    tests:
+      - kind: output
+        name: árvore completa de Eletrônicos
+        expectedOutput: |
+          Eletrônicos|0
+          Computadores|1
+          Áudio|1
+          Fones|2
+          Teclados|2
+          Sem fio|3

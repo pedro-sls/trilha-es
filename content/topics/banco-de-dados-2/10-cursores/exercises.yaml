@@ -1,0 +1,218 @@
+quiz:
+  - id: etapas-do-cursor
+    prompt: Em que momento a consulta de um cursor explícito do PL/pgSQL começa a ser executada?
+    options:
+      - No DECLARE, quando a consulta é associada
+      - No OPEN, quando o cursor é aberto
+      - No CLOSE, quando o resultado é entregue
+      - Na criação da tabela usada pela consulta
+    answerIndex: 1
+    explanation: >-
+      A declaração só guarda a definição. Ao abrir, a execução é iniciada e o cursor fica antes da
+      primeira linha. As linhas vêm com `FETCH`.
+  - id: conjunto-ou-laco
+    prompt: Qual tarefa justifica melhor um laço linha a linha?
+    options:
+      - Dar 5% de desconto aos produtos de uma categoria
+      - Marcar como vencidas as faturas com data passada
+      - Somar as vendas de cada vendedor no mês
+      - Alocar pedidos em caixas, conforme o espaço que sobrou
+    answerIndex: 3
+    explanation: >-
+      Na alocação, cada decisão depende do espaço deixado pelas anteriores. As duas primeiras são um
+      `UPDATE` com condição, e a terceira, um `GROUP BY`.
+  - id: posicao-do-teste
+    prompt: >-
+      Em um laço, a ordem é `FETCH`, depois `UPDATE log ...`, que não altera nenhuma linha, e depois
+      `EXIT WHEN NOT FOUND`. O que acontece?
+    options:
+      - O laço termina na primeira volta
+      - O laço percorre todas as linhas normalmente
+      - Ocorre um erro de cursor não aberto
+      - O laço nunca termina, mesmo sem linhas
+    answerIndex: 0
+    explanation: >-
+      O `UPDATE` também altera `FOUND`, que fica falsa por não haver linhas atingidas, e o laço sai cedo
+      demais. O teste deve vir logo depois do `FETCH`.
+  - id: vida-do-cursor
+    prompt: >-
+      No PostgreSQL, um cursor declarado com `DECLARE c CURSOR FOR ...` dentro de uma transação é usado
+      após o `COMMIT`. O que ocorre?
+    options:
+      - Continua da linha em que tinha parado
+      - Volta sozinho para a primeira linha
+      - O FETCH falha, pois o cursor não existe mais
+      - O FETCH devolve sempre a última linha lida
+    answerIndex: 2
+    explanation: >-
+      O cursor comum termina com a transação. Para que sobreviva, é preciso `WITH HOLD`, e então o
+      servidor guarda o resultado.
+  - id: leitura-em-lotes
+    prompt: >-
+      Um programa exporta 20 milhões de linhas e é encerrado por falta de memória. Como um cursor no
+      servidor ajuda?
+    options:
+      - Reduz a quantidade de linhas do resultado
+      - Entrega ao programa um lote de linhas por vez
+      - Comprime as linhas antes de enviá-las pela rede
+      - Evita que o banco precise ler a tabela inteira
+    answerIndex: 1
+    explanation: >-
+      O total lido é o mesmo, mas o programa mantém só um lote por vez. O problema era guardar tudo na
+      memória do cliente, e não o trabalho do banco.
+code: []
+practice:
+  - id: distribuir-bolsas
+    title: Distribuir horas de monitoria
+    prompt: |
+      Uma instituição tem 5 horas de monitoria para distribuir. Os candidatos são atendidos por ordem de
+      nota, da maior para a menor. Cada um pediu uma quantidade de horas e recebe o que pediu **ou o que
+      restar**, até acabar.
+
+      ```sql
+      CREATE TABLE candidato (
+        id       integer PRIMARY KEY,
+        nome     text NOT NULL,
+        nota     integer NOT NULL,
+        pedido   integer NOT NULL,
+        recebido integer NOT NULL DEFAULT 0
+      );
+      INSERT INTO candidato (id, nome, nota, pedido) VALUES
+        (1, 'Ana', 80, 2), (2, 'Bento', 95, 2), (3, 'Cida', 70, 3), (4, 'Davi', 60, 1);
+      ```
+
+      1. Faça o teste de mesa: quanto cada um recebe?
+      2. Escreva um bloco `DO` com cursor explícito que preencha `recebido` e pare quando as horas
+         acabarem.
+      3. Um colega diz que dá para resolver sem laço. Como seria a ideia?
+    hints:
+      - LEAST(a, b) devolve o menor dos dois valores.
+      - O laço tem duas condições de saída, a falta de linhas e a falta de horas.
+      - No item 3, quantas horas os candidatos anteriores pediram ao todo? Uma soma acumulada responde.
+    solution: |
+      **1.** Ordem: Bento (95), Ana (80), Cida (70), Davi (60).
+
+      | Candidato | Pediu | Restava | Recebe | Resta |
+      | --------- | ----- | ------- | ------ | ----- |
+      | Bento     | 2     | 5       | 2      | 3     |
+      | Ana       | 2     | 3       | 2      | 1     |
+      | Cida      | 3     | 1       | 1      | 0     |
+      | Davi      | 1     | 0       | 0      | 0     |
+
+      **2.**
+
+      ```sql
+      DO $$
+      DECLARE
+        fila CURSOR FOR
+          SELECT id, pedido FROM candidato ORDER BY nota DESC, id;
+        c     record;
+        resta integer := 5;
+        parte integer;
+      BEGIN
+        OPEN fila;
+        LOOP
+          FETCH fila INTO c;
+          EXIT WHEN NOT FOUND OR resta = 0;
+
+          parte := LEAST(c.pedido, resta);
+          UPDATE candidato SET recebido = parte WHERE id = c.id;
+          resta := resta - parte;
+        END LOOP;
+        CLOSE fila;
+      END;
+      $$;
+
+      SELECT nome, recebido FROM candidato ORDER BY nota DESC;
+      ```
+
+      ```text
+      nome | recebido
+      Bento | 2
+      Ana | 2
+      Cida | 1
+      Davi | 0
+      ```
+
+      O `id` no `ORDER BY` desempata notas iguais e torna o resultado repetível.
+
+      **3.** Como ninguém é pulado, o que resta para cada um é 5 menos a soma dos pedidos **anteriores**, sem
+      ficar negativo. Uma função de janela calcula essa soma:
+
+      ```sql
+      WITH fila AS (
+        SELECT id, pedido,
+               SUM(pedido) OVER (ORDER BY nota DESC, id) - pedido AS anteriores
+        FROM candidato
+      )
+      UPDATE candidato AS c
+      SET recebido = GREATEST(0, LEAST(f.pedido, 5 - f.anteriores))
+      FROM fila AS f
+      WHERE f.id = c.id;
+      ```
+
+      O colega está certo. O laço é mais fácil de explicar passo a passo, e esta versão faz tudo em um
+      comando.
+  - id: trocar-cursor-por-update
+    title: Reescrever sem cursor
+    prompt: |
+      Este bloco classifica clientes pelo total comprado:
+
+      ```sql
+      CREATE TABLE cliente (id integer PRIMARY KEY, nome text NOT NULL, faixa text);
+      CREATE TABLE compra (id integer PRIMARY KEY, cliente_id integer NOT NULL, valor integer NOT NULL);
+      INSERT INTO cliente VALUES (1, 'Ana'), (2, 'Bento'), (3, 'Cida');
+      INSERT INTO compra VALUES (1, 1, 700), (2, 1, 400), (3, 2, 100);
+
+      DO $$
+      DECLARE
+        c     record;
+        total integer;
+      BEGIN
+        FOR c IN SELECT id FROM cliente LOOP
+          SELECT SUM(valor) INTO total FROM compra WHERE cliente_id = c.id;
+          IF total >= 1000 THEN
+            UPDATE cliente SET faixa = 'ouro' WHERE id = c.id;
+          ELSE
+            UPDATE cliente SET faixa = 'comum' WHERE id = c.id;
+          END IF;
+        END LOOP;
+      END;
+      $$;
+      ```
+
+      1. Quantos comandos SQL o laço executa para 100 mil clientes?
+      2. Qual faixa Cida recebe, e por quê? Ela não tem compras.
+      3. Escreva um único `UPDATE` com o mesmo efeito.
+    hints:
+      - Conte os comandos de uma volta do laço e some a consulta que o alimenta.
+      - A soma de nenhuma linha é nula. Como o IF trata uma condição desconhecida?
+      - Use CASE no SET, com uma subconsulta que some as compras do cliente.
+    solution: |
+      **1.** Um `SELECT` e um `UPDATE` por cliente, mais a consulta do laço: 200.001 comandos.
+
+      **2.** Cida recebe `comum`. A soma é `NULL`, `NULL >= 1000` é desconhecido, e o `IF` só entra no primeiro
+      ramo quando a condição é verdadeira. O resultado está certo, mas por um caminho pouco evidente.
+
+      **3.**
+
+      ```sql
+      UPDATE cliente AS c
+      SET faixa = CASE
+        WHEN (SELECT COALESCE(SUM(valor), 0) FROM compra WHERE cliente_id = c.id) >= 1000
+          THEN 'ouro'
+        ELSE 'comum'
+      END;
+
+      SELECT nome, faixa FROM cliente ORDER BY id;
+      ```
+
+      ```text
+      nome | faixa
+      Ana | ouro
+      Bento | comum
+      Cida | comum
+      ```
+
+      O `COALESCE` deixa explícito que "sem compras" conta como zero. Com muitos clientes, um índice em
+      `compra (cliente_id)` ou a agregação prévia em um `WITH` evita ler a tabela de compras a cada linha.

@@ -1,0 +1,161 @@
+quiz:
+  - id: replica-e-exclusao
+    prompt: >-
+      Um `UPDATE` sem `WHERE` estragou uma tabela às 10h. Há uma réplica sincronizada e uma cópia física
+      com o WAL arquivado. O que permite recuperar os dados de 9h59?
+    options:
+      - Promover a réplica, que ainda tem os dados antigos
+      - Restaurar a cópia física e aplicar o WAL até 9h59
+      - Executar ROLLBACK no servidor principal
+      - Executar VACUUM para trazer as linhas antigas
+    answerIndex: 1
+    explanation: >-
+      É a recuperação até um ponto no tempo. A réplica já recebeu o mesmo `UPDATE`. `ROLLBACK` não
+      desfaz uma transação confirmada, e `VACUUM` elimina versões antigas em vez de recuperá-las.
+  - id: significado-do-rpo
+    prompt: >-
+      O negócio aceita perder no máximo 15 minutos de dados. Qual política atende a esse requisito?
+    options:
+      - Cópia lógica diária às 2h, guardada por 30 dias
+      - Cópia lógica a cada 6 horas, em outro servidor
+      - Restauração ensaiada que termina em 15 minutos
+      - Cópia física semanal com arquivamento contínuo do WAL
+    answerIndex: 3
+    explanation: >-
+      O arquivamento contínuo guarda as alterações quase até o momento da falha, com o cuidado de
+      enviar o WAL em intervalos menores que 15 minutos. A terceira opção fala do tempo para voltar, que
+      é o RTO, e não de quanto se perde.
+  - id: funcao-do-vacuum
+    prompt: Qual é o papel do `VACUUM` comum no PostgreSQL?
+    options:
+      - Tornar reutilizável o espaço de versões antigas de linhas
+      - Apagar linhas que não são consultadas há muito tempo
+      - Copiar as tabelas para um local de segurança
+      - Recriar os índices que deixaram de ser usados
+    answerIndex: 0
+    explanation: >-
+      Ele limpa as versões mortas deixadas por `UPDATE` e `DELETE`. Nenhum dado válido é removido. O
+      arquivo normalmente não encolhe, mas o espaço livre passa a ser aproveitado.
+  - id: transacao-aberta
+    prompt: >-
+      Ontem, uma sessão executou `BEGIN` e alterou uma linha. Até hoje ela está aberta, parada. Que
+      problema isso causa no PostgreSQL?
+    options:
+      - Nenhum, pois a sessão parada não consome nada
+      - As demais sessões ficam impedidas de ler a tabela
+      - O VACUUM deixa de limpar linhas mortas recentes
+      - As cópias de segurança passam a falhar
+    answerIndex: 2
+    explanation: >-
+      As versões de que a transação ainda poderia precisar são preservadas, e as tabelas crescem. A linha
+      alterada também fica bloqueada para outras gravações. As leituras continuam, pois quem lê vê a
+      última versão confirmada.
+  - id: pool-de-conexoes
+    prompt: Por que usar um pool de conexões em uma aplicação web?
+    options:
+      - Para que cada usuário tenha a sua própria conexão
+      - Para reaproveitar poucas conexões entre muitas requisições
+      - Para dividir uma consulta pesada entre vários servidores
+      - Para guardar em memória os resultados das consultas
+    answerIndex: 1
+    explanation: >-
+      Abrir conexões custa tempo e memória no servidor. O pool mantém algumas abertas e as empresta. Uma
+      conexão por usuário é justamente o que ele evita, e guardar resultados é papel de um cache.
+code: []
+practice:
+  - id: politica-de-copias
+    title: Política de cópias de uma loja
+    prompt: |
+      Uma loja virtual tem um banco PostgreSQL de 80 GB. O servidor e a única cópia, feita toda noite às 2h
+      com `pg_dump`, ficam na mesma máquina. A direção definiu:
+
+      - perda máxima de 10 minutos de dados;
+      - volta ao ar em até 2 horas;
+      - possibilidade de consultar dados de até 30 dias atrás.
+
+      Um teste mostrou que restaurar o `pg_dump` leva 5 horas.
+
+      1. Aponte por que a situação atual não atende a cada requisito. Se a máquina falhar às 20h, o que se
+         perde?
+      2. Proponha uma política nova.
+      3. Escreva um roteiro de teste de restauração com pelo menos cinco passos.
+    hints:
+      - Separe quanto se perde (RPO) de quanto tempo leva para voltar (RTO).
+      - Qual mecanismo guarda as alterações feitas entre duas cópias completas?
+      - Uma réplica ajuda em um dos requisitos, mas não substitui as cópias.
+    solution: |
+      **1.**
+
+      - **Perda:** a cópia das 2h deixa descoberto o dia inteiro. Uma falha às 20h perderia 18 horas em
+        relação à cópia. Como ela está na mesma máquina, a falha do disco levaria **tudo**, inclusive a cópia.
+      - **Tempo:** 5 horas de restauração passam das 2 permitidas.
+      - **30 dias:** o enunciado fala de uma única cópia. Não há histórico.
+
+      **2. Uma política possível**
+
+      - Cópia física diária com `pg_basebackup` ou uma ferramenta especializada, enviada para outro local, com
+        credenciais que o servidor do banco não possa usar para apagá-la.
+      - Arquivamento contínuo do WAL no mesmo destino, com envio forçado a cada 5 minutos (`archive_timeout`), para
+        respeitar os 10 minutos mesmo em horários de pouco movimento.
+      - Retenção de 30 dias de cópias físicas e do WAL correspondente, o que permite voltar a qualquer
+        instante do período.
+      - Uma réplica em outra máquina, pronta para assumir. Ela atende às 2 horas em caso de falha do servidor.
+      - Alerta quando uma cópia falhar **ou não acontecer**.
+
+      É preciso medir se a restauração física dos 80 GB, mais a aplicação do WAL, cabe em 2 horas. Ela é
+      necessária em caso de erro humano, quando a réplica não ajuda.
+
+      **3. Roteiro**
+
+      1. Criar um servidor isolado, sem acesso aos sistemas reais.
+      2. Buscar a cópia mais recente **a partir do local externo**, anotando a hora de início.
+      3. Restaurar e aplicar o WAL até um instante escolhido, como 14h30 do dia anterior.
+      4. Conferir: contagem das principais tabelas, data do último pedido e ausência de pedidos posteriores ao
+         instante escolhido.
+      5. Rodar a aplicação contra o banco restaurado e abrir as telas principais.
+      6. Anotar o tempo total e os problemas, corrigir o roteiro e apagar o ambiente, que contém dados reais.
+  - id: diagnostico-de-incidente
+    title: Diagnóstico de um banco lento
+    prompt: |
+      Às 11h, todas as telas ficam lentas. Uma consulta a `pg_stat_activity` mostra:
+
+      | pid | aplicação  | state               | duração  | wait_event_type | consulta                                |
+      | --- | ---------- | ------------------- | -------- | --------------- | --------------------------------------- |
+      | 310 | painel     | active              | 00:00:01 |                 | SELECT ... FROM produto                 |
+      | 322 | adm        | idle in transaction | 01:12:40 | Client          | UPDATE produto SET preco = preco * 1.05 |
+      | 335 | site       | active              | 00:18:10 | Lock            | UPDATE produto SET estoque = ...        |
+      | 336 | site       | active              | 00:17:55 | Lock            | UPDATE produto SET estoque = ...        |
+      | ... | site       | active              |          | Lock            | (mais 40 iguais)                        |
+
+      O limite de conexões está quase esgotado.
+
+      1. Explique o que está acontecendo, em sequência.
+      2. O que fazer agora? Qual o risco dessa ação?
+      3. Um colega propõe dobrar o limite de conexões. Comente.
+      4. Sugira duas medidas para evitar a repetição.
+    hints:
+      - O estado idle in transaction significa que a sessão abriu uma transação, terminou o comando e não confirmou.
+      - Observe quem espera por bloqueio e quem não espera nada do banco.
+      - Encerrar uma sessão com transação aberta desfaz o que ela fez.
+    solution: |
+      **1.** A sessão 322, de uma ferramenta de administração, reajustou os preços dentro de uma transação e
+      não executou `COMMIT` nem `ROLLBACK`. As linhas alteradas continuam bloqueadas para gravação há mais de
+      uma hora. As sessões do site tentam baixar o estoque das mesmas linhas e ficam na fila. Cada uma segura
+      uma conexão, e as conexões estão acabando. A leitura do painel continua funcionando, pois no
+      PostgreSQL leituras comuns não esperam por essas gravações.
+
+      **2.** Primeiro, tentar falar com quem abriu a sessão: a pessoa pode confirmar ou desfazer. Se não for
+      possível rapidamente, encerrar a sessão com `SELECT pg_terminate_backend(322);`. `pg_cancel_backend` não
+      adianta, porque não há consulta em execução para cancelar. O risco é **perder o reajuste**, que será
+      desfeito. É preciso avisar a pessoa para refazê-lo.
+
+      **3.** Não resolve. As novas conexões entrariam na mesma fila, com mais uso de memória. O limite esgotado
+      é consequência, não causa.
+
+      **4.** Exemplos:
+
+      - configurar `idle_in_transaction_session_timeout`, que encerra sessões paradas com transação aberta;
+      - configurar `lock_timeout` para a aplicação, para que o site desista com um erro claro em vez de esperar
+        indefinidamente;
+      - fazer alterações manuais por um roteiro revisado, que termine com `COMMIT`;
+      - criar um alerta para transações abertas há mais de alguns minutos.

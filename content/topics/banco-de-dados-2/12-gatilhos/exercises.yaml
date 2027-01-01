@@ -1,0 +1,207 @@
+quiz:
+  - id: disparos-por-linha
+    prompt: >-
+      Um gatilho `AFTER UPDATE ... FOR EACH ROW` existe em `item`. Um `UPDATE` atinge 40 linhas, e outro
+      não atinge nenhuma. Quantas vezes ele dispara ao todo?
+    options: ["2", "41", "1", "40"]
+    answerIndex: 3
+    explanation: >-
+      O gatilho por linha dispara uma vez para cada linha afetada, e nenhuma vez quando não há linhas. A
+      resposta 2 seria a de um gatilho `FOR EACH STATEMENT`, que dispara mesmo sem linhas atingidas.
+  - id: escolha-do-momento
+    prompt: >-
+      No PostgreSQL, você quer gravar o e-mail sempre em minúsculas, alterando a própria linha que está
+      sendo incluída. Qual gatilho usar?
+    options:
+      - BEFORE por linha, alterando NEW
+      - AFTER por linha, alterando NEW
+      - AFTER por linha, com UPDATE na tabela
+      - BEFORE por comando, alterando OLD
+    answerIndex: 0
+    explanation: >-
+      Antes da gravação, o que for mudado em `NEW` é o que será gravado. Em `AFTER`, a linha já foi
+      gravada, e mudar `NEW` não tem efeito. Um `UPDATE` na mesma tabela custa outra gravação e pode
+      disparar gatilhos em cadeia.
+  - id: falha-no-gatilho
+    prompt: >-
+      Um gatilho `AFTER INSERT` em `pedido` grava em `auditoria` e falha porque essa tabela está sem uma
+      coluna. O que acontece com o pedido?
+    options:
+      - O pedido é gravado, e só a auditoria se perde
+      - O pedido é gravado e marcado como pendente
+      - O pedido não é gravado, pois o comando falha
+      - O pedido é gravado após uma nova tentativa
+    answerIndex: 2
+    explanation: >-
+      O gatilho faz parte da mesma transação, e seu erro faz o comando falhar. "Depois" se refere ao
+      momento dentro do comando, e não a uma etapa independente.
+  - id: gatilho-ou-check
+    prompt: Qual regra realmente precisa de mais do que uma restrição `CHECK`?
+    options:
+      - A quantidade deve ser maior que zero
+      - Um chamado fechado não pode ser reaberto
+      - A data final não pode ser anterior à data inicial
+      - A sigla do estado deve ter duas letras
+    answerIndex: 1
+    explanation: >-
+      A regra compara o valor antigo com o novo, e o `CHECK` só enxerga a linha como ficará. As outras
+      dependem apenas dos valores da própria linha.
+  - id: email-no-gatilho
+    prompt: >-
+      Por que não enviar o e-mail de confirmação diretamente de um gatilho em `pedido`?
+    options:
+      - Porque a transação pode ser desfeita depois do envio
+      - Porque gatilhos não conseguem ler a linha nova
+      - Porque gatilhos só disparam em exclusões
+      - Porque o e-mail seria enviado antes do comando
+    answerIndex: 0
+    explanation: >-
+      Um e-mail enviado não volta atrás com o `ROLLBACK`. Além disso, um servidor de e-mail lento
+      prenderia a transação. Grave uma pendência na mesma transação e envie em outro processo.
+code:
+  - id: historico-de-situacao
+    title: Histórico de situação
+    language: sql
+    prompt: >-
+      As tabelas são `chamado (id, titulo, situacao)` e
+      `historico (id, chamado_id, de, para)`. Crie, em SQLite, um gatilho chamado
+      `chamado_registra_situacao` que inclua uma linha em `historico` depois de cada alteração em que a
+      situação realmente mude, com a situação antiga em `de` e a nova em `para`. Mantenha no fim os três
+      comandos `UPDATE` do código inicial, que servem de teste. Exemplo: mudar o chamado 1 de `aberto`
+      para `em análise` gera a linha `1|aberto|em análise`.
+    setup: |
+      CREATE TABLE chamado (
+        id INTEGER PRIMARY KEY, titulo TEXT NOT NULL, situacao TEXT NOT NULL
+      );
+      CREATE TABLE historico (
+        id INTEGER PRIMARY KEY, chamado_id INTEGER NOT NULL, de TEXT NOT NULL, para TEXT NOT NULL
+      );
+      INSERT INTO chamado VALUES (1, 'Sem acesso', 'aberto'), (2, 'Tela lenta', 'aberto');
+    starterCode: |
+      -- Crie o gatilho aqui
+
+      UPDATE chamado SET situacao = 'em análise' WHERE id = 1;
+      UPDATE chamado SET titulo = 'Tela muito lenta', situacao = 'aberto' WHERE id = 2;
+      UPDATE chamado SET situacao = 'fechado';
+    hints:
+      - A estrutura é CREATE TRIGGER nome AFTER UPDATE ON tabela FOR EACH ROW WHEN condição BEGIN ... END;
+      - O segundo UPDATE grava a mesma situação que já existia. A cláusula WHEN deve comparar OLD com NEW.
+      - Dentro do BEGIN e END, faça um INSERT em historico usando OLD.id, OLD.situacao e NEW.situacao.
+    solution: |
+      CREATE TRIGGER chamado_registra_situacao
+      AFTER UPDATE ON chamado
+      FOR EACH ROW
+      WHEN OLD.situacao <> NEW.situacao
+      BEGIN
+        INSERT INTO historico (chamado_id, de, para)
+        VALUES (OLD.id, OLD.situacao, NEW.situacao);
+      END;
+
+      UPDATE chamado SET situacao = 'em análise' WHERE id = 1;
+      UPDATE chamado SET titulo = 'Tela muito lenta', situacao = 'aberto' WHERE id = 2;
+      UPDATE chamado SET situacao = 'fechado';
+    solutionExplanation: >-
+      O último `UPDATE` atinge duas linhas e gera dois registros. O segundo não gera nenhum, por causa do
+      `WHEN`. Como a coluna é obrigatória, `<>` basta. Se aceitasse nulos, seria preciso usar `IS NOT` no
+      SQLite ou `IS DISTINCT FROM` no PostgreSQL.
+    tests:
+      - kind: output
+        name: linhas do histórico
+        query: SELECT chamado_id, de, para FROM historico ORDER BY chamado_id, id;
+        expectedOutput: |
+          1|aberto|em análise
+          1|em análise|fechado
+          2|aberto|fechado
+      - kind: output
+        name: gatilho criado na tabela certa
+        query: >-
+          SELECT name, tbl_name FROM sqlite_master WHERE type = 'trigger';
+        expectedOutput: chamado_registra_situacao|chamado
+practice:
+  - id: limite-de-vagas
+    title: Limite de vagas com gatilho
+    prompt: |
+      No PostgreSQL, uma turma não pode ter mais inscritos do que vagas:
+
+      ```sql
+      CREATE TABLE turma (id integer PRIMARY KEY, vagas integer NOT NULL);
+      CREATE TABLE inscricao (
+        turma_id integer REFERENCES turma (id),
+        aluno    text,
+        PRIMARY KEY (turma_id, aluno)
+      );
+      INSERT INTO turma VALUES (1, 2), (2, 1);
+      ```
+
+      1. Por que um `CHECK` em `inscricao` não resolve?
+      2. Escreva a função e o gatilho que recusam a inscrição quando a turma está cheia.
+      3. Duas pessoas se inscrevem ao mesmo tempo na última vaga. Explique o que evita que as duas entrem na
+         sua solução.
+      4. Que outra operação poderia furar a regra, além de `INSERT` em `inscricao`?
+    hints:
+      - O gatilho precisa rodar antes da inclusão, para poder recusá-la.
+      - Bloqueie a linha da turma com SELECT ... FOR UPDATE antes de contar os inscritos.
+      - Para o item 4, pense em UPDATE nas duas tabelas.
+    solution: |
+      **1.** O `CHECK` só avalia a própria linha, e a regra depende de quantas outras existem e do valor de
+      `vagas` em outra tabela. O PostgreSQL não aceita subconsulta em `CHECK`.
+
+      **2.**
+
+      ```sql
+      CREATE FUNCTION verificar_vaga() RETURNS trigger
+      LANGUAGE plpgsql
+      AS $$
+      DECLARE
+        v_vagas    integer;
+        v_inscritos integer;
+      BEGIN
+        SELECT vagas INTO v_vagas
+        FROM turma
+        WHERE id = NEW.turma_id
+        FOR UPDATE;
+
+        SELECT count(*) INTO v_inscritos
+        FROM inscricao
+        WHERE turma_id = NEW.turma_id;
+
+        IF v_inscritos >= v_vagas THEN
+          RAISE EXCEPTION 'Turma % sem vagas', NEW.turma_id;
+        END IF;
+
+        RETURN NEW;
+      END;
+      $$;
+
+      CREATE TRIGGER inscricao_verifica_vaga
+      BEFORE INSERT ON inscricao
+      FOR EACH ROW
+      EXECUTE FUNCTION verificar_vaga();
+      ```
+
+      Teste:
+
+      ```sql
+      INSERT INTO inscricao VALUES (1, 'Ana'), (1, 'Bento');
+      ```
+
+      ```sql
+      INSERT INTO inscricao VALUES (1, 'Cida');
+      ```
+
+      ```text
+      ERROR:  Turma 1 sem vagas
+      ```
+
+      Se a turma não existir, `v_vagas` fica nula, a condição não é verdadeira, e a chave estrangeira recusa a
+      inclusão em seguida.
+
+      **3.** O `FOR UPDATE` bloqueia a linha da turma. A segunda inscrição espera a primeira transação terminar.
+      Depois, no nível padrão `READ COMMITTED`, a contagem é um comando novo, que já enxerga a primeira
+      inscrição confirmada, e a recusa acontece. Sem o bloqueio, as duas contariam o mesmo número e entrariam.
+      Inscrições em turmas diferentes não se atrapalham.
+
+      **4.** Um `UPDATE inscricao SET turma_id = ...`, que transfere alguém para uma turma cheia, e um
+      `UPDATE turma SET vagas = ...`, que reduz as vagas abaixo do número de inscritos. A primeira se resolve
+      com `BEFORE INSERT OR UPDATE OF turma_id`. A segunda pede um gatilho em `turma` ou uma decisão do negócio,
+      como permitir a redução e apenas impedir novas entradas.

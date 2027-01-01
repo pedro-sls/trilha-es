@@ -1,0 +1,213 @@
+quiz:
+  - id: permissao-por-grupo
+    prompt: >-
+      Dez analistas precisam ler as mesmas vinte tabelas, e a equipe muda todo mês. Qual é a melhor
+      forma de organizar as permissões?
+    options:
+      - Conceder a leitura das tabelas a cada analista
+      - Compartilhar um único usuário entre os dez
+      - Conceder a um papel e pôr os analistas nele
+      - Conceder a leitura a PUBLIC nas vinte tabelas
+    answerIndex: 2
+    explanation: >-
+      Com o papel, entrar ou sair da equipe é uma única mudança. O usuário compartilhado impede saber
+      quem fez o quê, e `PUBLIC` daria acesso a todos os papéis do servidor.
+  - id: revoke-com-dois-caminhos
+    prompt: >-
+      Ivo recebeu `SELECT` em `folha` diretamente e também pelo grupo `rh`. Depois de
+      `REVOKE SELECT ON folha FROM ivo`, o que acontece?
+    options:
+      - Ivo ainda lê a tabela, pela permissão do grupo
+      - Ivo perde o acesso, pois a revogação prevalece
+      - O grupo rh inteiro perde o acesso à tabela
+      - O comando falha enquanto Ivo estiver no grupo
+    answerIndex: 0
+    explanation: >-
+      `REVOKE` só retira a concessão direta. No PostgreSQL, as permissões se somam, e não há uma negação
+      que vença as demais. Para retirar o acesso, é preciso também tirar Ivo do grupo.
+  - id: rls-e-dono
+    prompt: >-
+      A RLS foi ligada em `pedido`, com uma política correta, mas a aplicação continua vendo as linhas de
+      todas as empresas. Qual é a causa mais provável?
+    options:
+      - A política só vale para comandos de gravação
+      - A tabela precisa de um índice na coluna da empresa
+      - A política só passa a valer depois de um REFRESH
+      - A aplicação se conecta com o papel dono da tabela
+    answerIndex: 3
+    explanation: >-
+      O dono normalmente não passa pelas políticas. A aplicação deve usar outro papel, ou a tabela deve
+      ter `FORCE ROW LEVEL SECURITY`. O índice melhora o desempenho, mas não altera o que é visível.
+  - id: defesa-contra-injecao
+    prompt: Qual medida impede que um texto digitado altere o comando SQL de uma busca?
+    options:
+      - Limitar o tamanho do campo a 50 caracteres
+      - Enviar o texto como parâmetro da consulta
+      - Conectar a aplicação com um papel só de leitura
+      - Esconder da tela as mensagens de erro do banco
+    answerIndex: 1
+    explanation: >-
+      O parâmetro separa o valor do comando. As outras medidas podem reduzir o dano ou dificultar o
+      ataque, mas o texto continuaria sendo interpretado como SQL. Há injeções bem curtas.
+  - id: tabelas-futuras
+    prompt: >-
+      Após `GRANT SELECT ON ALL TABLES IN SCHEMA public TO leitura`, uma migração cria a tabela
+      `cupom`. O papel `leitura` consegue lê-la?
+    options:
+      - Sim, pois a concessão vale para o esquema inteiro
+      - Não, pois a concessão só atingiu as tabelas existentes
+      - Sim, desde que a tabela tenha chave primária
+      - Não, pois nenhum papel lê tabelas criadas por outro
+    answerIndex: 1
+    explanation: >-
+      `ALL TABLES` é um atalho para as tabelas daquele momento. Para as futuras existe
+      `ALTER DEFAULT PRIVILEGES`, ou então a própria migração faz o `GRANT`.
+code: []
+practice:
+  - id: papeis-da-escola
+    title: Papéis de uma escola
+    prompt: |
+      Um banco PostgreSQL tem as tabelas:
+
+      ```sql
+      CREATE TABLE aluno (id integer PRIMARY KEY, nome text NOT NULL, cpf text NOT NULL);
+      CREATE TABLE turma (id integer PRIMARY KEY, nome text NOT NULL);
+      CREATE TABLE nota (
+        aluno_id integer REFERENCES aluno (id),
+        turma_id integer REFERENCES turma (id),
+        valor    numeric(4, 2),
+        PRIMARY KEY (aluno_id, turma_id)
+      );
+      ```
+
+      Regras:
+
+      - a **secretaria** consulta, inclui e altera alunos e turmas, mas não vê notas;
+      - os **professores** consultam turmas, veem o nome dos alunos, mas não o CPF, consultam notas e
+        alteram apenas a coluna `valor`;
+      - ninguém dos dois grupos exclui nada.
+
+      1. Escreva os comandos que criam os papéis e dão as permissões.
+      2. Crie o usuário `davi`, professor.
+      3. Liste três testes que deveriam ser **recusados** quando feitos por Davi.
+    hints:
+      - Permissões podem ser dadas por coluna, com GRANT SELECT (coluna1, coluna2) ON tabela.
+      - Outra saída para esconder o CPF é uma visão com as colunas permitidas.
+      - Para os testes, use SET ROLE davi e volte com RESET ROLE.
+    solution: |
+      **1.**
+
+      ```sql
+      CREATE ROLE secretaria;
+      CREATE ROLE professor;
+
+      GRANT SELECT, INSERT, UPDATE ON aluno, turma TO secretaria;
+
+      GRANT SELECT ON turma, nota TO professor;
+      GRANT SELECT (id, nome) ON aluno TO professor;
+      GRANT UPDATE (valor) ON nota TO professor;
+      ```
+
+      Nada foi concedido sobre `nota` à secretaria nem `DELETE` a ninguém. O que não é concedido é negado.
+
+      **2.**
+
+      ```sql
+      CREATE ROLE davi LOGIN;
+      GRANT professor TO davi;
+      ```
+
+      **3.** Com `SET ROLE davi`, devem falhar com erro de permissão:
+
+      ```sql
+      SET ROLE davi;
+      SELECT cpf FROM aluno;
+      ```
+
+      ```sql
+      SET ROLE davi;
+      UPDATE nota SET aluno_id = 2 WHERE aluno_id = 1;
+      ```
+
+      ```sql
+      SET ROLE davi;
+      DELETE FROM nota WHERE aluno_id = 1;
+      ```
+
+      `SELECT * FROM aluno` também falha, porque o asterisco inclui o CPF. Uma visão
+      `aluno_publico (id, nome)` evitaria esse incômodo.
+
+      **Limite da solução:** qualquer professor altera a nota de qualquer turma. Restringir às próprias
+      turmas exige registrar quem ensina cada uma e usar segurança por linha.
+  - id: isolamento-entre-lojas
+    title: Isolamento entre lojas
+    prompt: |
+      Um sistema guarda clientes de várias lojas:
+
+      ```sql
+      CREATE TABLE cliente (
+        id      integer PRIMARY KEY,
+        loja_id integer NOT NULL,
+        nome    text NOT NULL
+      );
+      INSERT INTO cliente VALUES (1, 1, 'Ana'), (2, 1, 'Bento'), (3, 2, 'Cida');
+      ```
+
+      A aplicação se conecta com o papel `app` e define, em cada transação, a configuração `app.loja_id`.
+
+      1. Escreva os comandos para que `app` só veja, inclua e altere clientes da loja atual.
+      2. Mostre como a aplicação lista os clientes da loja 1.
+      3. O que acontece se a loja 1 tentar incluir um cliente com `loja_id` igual a 2? Qual cláusula
+         garante isso?
+      4. O que a aplicação vê se esquecer de definir `app.loja_id`?
+    hints:
+      - Primeiro as permissões comuns com GRANT, depois ENABLE ROW LEVEL SECURITY e a política.
+      - USING trata das linhas que já existem, e WITH CHECK, das linhas gravadas.
+      - current_setting('app.loja_id', true) devolve nulo se a configuração não existir.
+    solution: |
+      **1.**
+
+      ```sql
+      CREATE ROLE app LOGIN;
+      GRANT SELECT, INSERT, UPDATE ON cliente TO app;
+
+      ALTER TABLE cliente ENABLE ROW LEVEL SECURITY;
+
+      CREATE POLICY cliente_da_loja ON cliente
+      TO app
+      USING (loja_id = NULLIF(current_setting('app.loja_id', true), '')::integer)
+      WITH CHECK (loja_id = NULLIF(current_setting('app.loja_id', true), '')::integer);
+      ```
+
+      A RLS não substitui o `GRANT`: os dois são necessários. A tabela pertence a outro papel, o das
+      migrações, pois o dono não passaria pela política.
+
+      **2.**
+
+      ```sql
+      BEGIN;
+      SET LOCAL ROLE app;
+      SET LOCAL app.loja_id = '1';
+      SELECT id, nome FROM cliente ORDER BY id;
+      COMMIT;
+      ```
+
+      O resultado tem Ana e Bento. `SET LOCAL ROLE` só está aqui para o teste. A aplicação já entra como
+      `app`.
+
+      **3.** O banco recusa, por causa do `WITH CHECK`:
+
+      ```sql
+      BEGIN;
+      SET LOCAL ROLE app;
+      SET LOCAL app.loja_id = '1';
+      INSERT INTO cliente VALUES (4, 2, 'Davi');
+      ```
+
+      ```text
+      ERROR:  new row violates row-level security policy for table "cliente"
+      ```
+
+      **4.** Nenhuma linha. A configuração ausente vira nulo, `loja_id = NULL` nunca é verdadeiro, e a
+      política falha do lado seguro. O `NULLIF` trata o caso em que a configuração existe, mas está vazia, e
+      que causaria um erro de conversão.

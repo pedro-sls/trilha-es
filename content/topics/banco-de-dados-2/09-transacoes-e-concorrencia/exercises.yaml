@@ -1,0 +1,171 @@
+quiz:
+  - id: linhas-alteradas
+    prompt: >-
+      Duas sessões executam `UPDATE evento SET vagas = vagas - 1 WHERE id = 1 AND vagas > 0`, e há uma
+      vaga. No nível padrão do PostgreSQL, o que acontece?
+    options:
+      - As duas alteram a linha, e o valor fica em -1
+      - As duas são recusadas por conflito
+      - Uma altera uma linha, e a outra altera zero
+      - A segunda sobrescreve o valor, que fica em 0
+    answerIndex: 2
+    explanation: >-
+      A segunda espera a primeira confirmar, reavalia a condição com o valor novo e não encontra mais a
+      linha. Por isso o programa precisa conferir quantas linhas foram alteradas.
+  - id: transacao-nao-basta
+    prompt: >-
+      Um programa abre uma transação em `READ COMMITTED`, lê o saldo com `SELECT` comum, calcula o novo
+      valor e o grava com `UPDATE`. Qual problema ainda pode ocorrer?
+    options:
+      - Atualização perdida, se outra sessão gravar no meio
+      - Leitura suja de um valor ainda não confirmado
+      - Perda da gravação se o servidor cair após o COMMIT
+      - Gravação pela metade se o programa parar no meio
+    answerIndex: 0
+    explanation: >-
+      Nada impede que outra sessão altere a linha entre a leitura e a gravação. Leitura suja é impedida
+      nesse nível, e as duas últimas são evitadas pela durabilidade e pela atomicidade.
+  - id: prevenir-impasse
+    prompt: >-
+      Transferências bloqueiam a conta de origem e depois a de destino. Às vezes ocorre impasse. Qual
+      mudança o previne?
+    options:
+      - Bloquear primeiro a conta de destino e depois a de origem
+      - Aumentar o tempo máximo de espera por bloqueios
+      - Usar o nível de isolamento mais baixo disponível
+      - Bloquear sempre primeiro a conta de menor número
+    answerIndex: 3
+    explanation: >-
+      Uma ordem única para todos impede o ciclo. Inverter origem e destino mantém o problema: uma
+      transferência de 1 para 2 e outra de 2 para 1 ainda pegariam as contas em ordens opostas.
+  - id: queda-apos-commit
+    prompt: >-
+      O servidor caiu logo após confirmar um `COMMIT`, antes de os arquivos de dados serem atualizados.
+      O que garante que a mudança não se perca?
+    options:
+      - A réplica, que sempre tem os dados mais novos
+      - O registro de alterações gravado antes da confirmação
+      - A memória do servidor, preservada na reinicialização
+      - O programa, que deve repetir a transação
+    answerIndex: 1
+    explanation: >-
+      O registro antecipado já estava em disco quando o `COMMIT` foi confirmado, e a recuperação refaz a
+      mudança a partir dele. A memória se perde na queda, e muitos bancos nem têm réplica.
+  - id: leitura-com-mvcc
+    prompt: >-
+      No PostgreSQL, a sessão A alterou uma linha e ainda não confirmou. A sessão B faz um `SELECT`
+      comum nessa linha. O que B obtém?
+    options:
+      - O valor anterior à alteração, sem esperar
+      - O valor novo, ainda não confirmado
+      - Nada, até que A confirme ou desfaça
+      - Um erro avisando que a linha está bloqueada
+    answerIndex: 0
+    explanation: >-
+      Com versões múltiplas, B lê a última versão confirmada. Esperar seria o comportamento de um SGBD
+      baseado só em bloqueios, ou o de um `SELECT ... FOR UPDATE`. Ver o valor novo seria leitura suja.
+code:
+  - id: transferencia-segura
+    title: Transferência entre contas
+    language: sql
+    prompt: >-
+      Transfira 100 da conta `1` para a conta `2` e registre a operação na tabela
+      `movimento (origem, destino, valor)`, tudo em uma única transação confirmada. O código inicial
+      foi escrito por alguém que leu os saldos 500 e 200 algum tempo atrás. Desde então, outra sessão
+      mudou o saldo da conta 1 para 450, e a gravação de valores fixos apagaria essa mudança. Faça os
+      cálculos com o saldo atual da tabela. Exemplo: se a conta 1 tem 450, deve terminar com 350.
+    setup: |
+      CREATE TABLE conta (id INTEGER PRIMARY KEY, saldo INTEGER NOT NULL CHECK (saldo >= 0));
+      CREATE TABLE movimento (origem INTEGER NOT NULL, destino INTEGER NOT NULL, valor INTEGER NOT NULL);
+      INSERT INTO conta VALUES (1, 450), (2, 200), (3, 900);
+    starterCode: |
+      BEGIN;
+      UPDATE conta SET saldo = 400 WHERE id = 1;
+      UPDATE conta SET saldo = 300 WHERE id = 2;
+      COMMIT;
+    hints:
+      - Em SET, o novo valor pode ser calculado a partir da própria coluna.
+      - Falta o INSERT em movimento. Ele deve ficar antes do COMMIT.
+    solution: |
+      BEGIN;
+      UPDATE conta SET saldo = saldo - 100 WHERE id = 1;
+      UPDATE conta SET saldo = saldo + 100 WHERE id = 2;
+      INSERT INTO movimento (origem, destino, valor) VALUES (1, 2, 100);
+      COMMIT;
+    solutionExplanation: >-
+      O cálculo sobre a coluna usa o valor atual, e a mudança da outra sessão é preservada. A transação
+      garante que débito, crédito e registro aconteçam juntos. Se o saldo fosse insuficiente, o `CHECK`
+      recusaria o débito, e o programa deveria executar `ROLLBACK`.
+    tests:
+      - kind: output
+        name: saldos finais
+        query: SELECT id, saldo FROM conta ORDER BY id;
+        expectedOutput: |
+          1|350
+          2|300
+          3|900
+      - kind: output
+        name: movimento registrado
+        query: SELECT origem, destino, valor FROM movimento;
+        expectedOutput: 1|2|100
+      - kind: output
+        name: transação encerrada com COMMIT
+        query: |
+          BEGIN;
+          ROLLBACK;
+          SELECT COUNT(*) FROM movimento;
+        expectedOutput: "1"
+practice:
+  - id: analisar-escalonamento
+    title: Entrelaçamento de duas transações
+    prompt: |
+      A conta X tem saldo 100. A transação T1 deposita 50, e T2 aplica 10% de rendimento. Cada uma lê X,
+      calcula no programa e grava o resultado:
+
+      | Passo | T1                   | T2                    |
+      | ----- | -------------------- | --------------------- |
+      | 1     | lê X                 |                       |
+      | 2     |                      | lê X                  |
+      | 3     | grava X (lido + 50)  |                       |
+      | 4     | COMMIT               |                       |
+      | 5     |                      | grava X (lido × 1,10) |
+      | 6     |                      | COMMIT                |
+
+      1. Qual é o saldo final?
+      2. Quais seriam os saldos das duas execuções em série?
+      3. A execução é serializável? Que fenômeno ocorreu?
+      4. O que acontece com esses mesmos passos se cada transação ler com `SELECT ... FOR UPDATE`?
+      5. Reescreva T1 e T2 sem precisar ler antes.
+    hints:
+      - No passo 5, T2 usa o valor que leu no passo 2.
+      - Uma execução é serializável se o resultado for igual ao de alguma ordem em série, em qualquer situação inicial.
+      - Com FOR UPDATE, o passo 2 não consegue terminar enquanto T1 estiver aberta.
+    solution: |
+      **1.** T1 grava 150. T2 leu 100 e grava $$100 \cdot 1{,}10 = 110$$. O saldo final é **110**, e o depósito
+      de 50 desapareceu.
+
+      **2.**
+
+      - T1 e depois T2: $$(100 + 50) \cdot 1{,}10 = 165$$.
+      - T2 e depois T1: $$100 \cdot 1{,}10 + 50 = 160$$.
+
+      As duas ordens dão valores diferentes, e ambas são aceitáveis para o critério de serializabilidade.
+
+      **3.** Não é serializável, pois 110 não corresponde a nenhuma das ordens. É uma **atualização perdida**.
+
+      **4.** No passo 2, T2 fica esperando o bloqueio de T1. T1 grava 150 e confirma. Só então T2 lê, já com o
+      valor 150, e grava 165. O resultado é o da ordem T1, T2. Isso vale no nível `READ COMMITTED`. Em
+      `REPEATABLE READ`, o PostgreSQL abortaria T2 com erro de serialização, e ela teria de ser repetida.
+
+      **5.**
+
+      ```sql
+      UPDATE conta SET saldo = saldo + 50 WHERE id = 1;
+      ```
+
+      ```sql
+      UPDATE conta SET saldo = saldo * 1.10 WHERE id = 1;
+      ```
+
+      Cada comando lê e grava em um passo só, com a linha bloqueada. O resultado será 165 ou 160, conforme a
+      ordem de chegada, e nenhuma mudança se perde.
