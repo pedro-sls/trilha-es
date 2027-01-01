@@ -1,0 +1,136 @@
+quiz:
+  - id: classificar-reclamacao
+    prompt: >-
+      "Toda vez que a alíquota muda, precisamos alterar 14 arquivos e sempre esquecemos algum." Qual
+      característica está em falta?
+    options:
+      ["Confiabilidade", "Compatibilidade", "Manutenibilidade", "Adequação funcional"]
+    answerIndex: 2
+    explanation: >-
+      A queixa é sobre a dificuldade de modificar o sistema. Os esquecimentos podem gerar cálculos
+      errados, o que afetaria a adequação funcional, mas essa é a consequência; a causa descrita é a
+      regra espalhada.
+  - id: duas-segurancas
+    prompt: >-
+      Um elevador tem o painel protegido por senha, mas às vezes se move com a porta aberta. O que
+      descreve a situação?
+    options:
+      - "Boa proteção contra acesso indevido e risco de danos às pessoas"
+      - "Boa proteção contra danos e risco de acesso indevido"
+      - "Falha nas duas formas de segurança, que são a mesma característica"
+      - "Falha só de confiabilidade, sem relação com segurança"
+    answerIndex: 0
+    explanation: >-
+      A senha trata de "security", e o movimento com a porta aberta é um problema de "safety". A norma
+      de 2023 trata as duas como características separadas, embora em português a palavra seja a mesma.
+  - id: requisito-verificavel
+    prompt: Qual requisito pode ser conferido por um teste sem discussão?
+    options:
+      - O sistema deve ter um desempenho excelente
+      - A tela de vendas deve abrir quase na hora
+      - O cadastro deve ser simples para qualquer pessoa que o utilize
+      - Com 200 acessos simultâneos, 95% das telas abrem em 2 s
+    answerIndex: 3
+    explanation: >-
+      Ele traz medida, condição e meta. "Quase na hora" parece concreto, mas cada pessoa entende um tempo
+      diferente, e não se diz com quantos acessos.
+  - id: mudancas-de-2023
+    prompt: Sobre a ISO/IEC 25010, o que mudou da edição de 2011 para a de 2023?
+    options:
+      - A confiabilidade foi retirada do modelo de produto
+      - Entrou a segurança contra danos como característica nova
+      - As características passaram a ter metas numéricas
+      - A norma passou a avaliar também o processo de desenvolvimento
+    answerIndex: 1
+    explanation: >-
+      Com ela, são nove características. A confiabilidade permanece. A norma continua sem definir metas,
+      que dependem de cada produto, e continua tratando do produto, e não do processo.
+  - id: qualidade-em-uso
+    prompt: >-
+      Um aplicativo passa em todos os testes de laboratório, mas entregadores não conseguem usá-lo sob
+      sol forte e com uma só mão. O que ficou sem avaliação?
+    options:
+      - A qualidade do código-fonte
+      - A qualidade do processo
+      - A qualidade em uso no contexto real
+      - A qualidade dos dados que ele armazena
+    answerIndex: 2
+    explanation: >-
+      A qualidade em uso depende de quem usa, para quê e em que condições. O produto pode ter boas
+      propriedades no laboratório e não atender ao contexto verdadeiro.
+code: []
+practice:
+  - id: tornar-verificavel
+    title: De desejos a requisitos
+    prompt: |
+      Um hospital encomendou um sistema de marcação de exames e enviou quatro frases:
+
+      1. "O sistema não pode cair."
+      2. "Os dados dos pacientes têm que ficar protegidos."
+      3. "A recepção precisa aprender rápido."
+      4. "Tem que conversar com o sistema do laboratório."
+
+      Para cada uma, indique a característica da ISO/IEC 25010:2023 e reescreva a frase como requisito
+      verificável, com o que se mede, a condição e a meta. Você pode propor números, mas indique que eles
+      precisam ser confirmados com o cliente.
+    hints:
+      - Use a tabela das nove características. Cada frase tem uma que combina melhor do que as outras.
+      - Para verificar se a sua frase funciona, imagine um teste e pergunte que resultado a reprovaria.
+      - Nem todo requisito verificável é um tempo. Uma regra de sim ou não, como quem pode ver o quê, também serve.
+    solution: |
+      Os números são propostas para discutir com o hospital. Outras respostas valem, desde que possam ser
+      reprovadas por um teste.
+
+      | Frase | Característica          | Requisito verificável |
+      | ----- | ----------------------- | --------------------- |
+      | 1     | Confiabilidade          | De segunda a sábado, das 6h às 20h, a soma das interrupções não passa de 30 minutos por mês. Depois de uma queda, nenhuma marcação confirmada é perdida. |
+      | 2     | Segurança da informação | Só profissionais ligados ao atendimento abrem o resultado de um exame. Toda consulta a um resultado registra quem a fez, a data e a hora. |
+      | 3     | Capacidade de interação | Após um treinamento de 1 hora, 9 em cada 10 recepcionistas marcam um exame em até 2 minutos, sem ajuda. |
+      | 4     | Compatibilidade         | Um exame marcado aparece no sistema do laboratório em até 1 minuto. Se o laboratório estiver fora do ar, o envio é repetido até ser concluído, sem duplicar o exame. |
+
+      **Comentários**
+
+      - "Não pode cair" é impossível de garantir. Trocar por um limite de interrupção torna a conversa
+        honesta e permite estimar o custo.
+      - A frase 2 virou duas regras de sim ou não, que se testam com usuários de perfis diferentes.
+      - A frase 4 ficou melhor ao dizer o que ocorre quando o outro sistema falha, situação que costuma ser
+        esquecida.
+  - id: escolher-prioridades
+    title: Prioridades em conflito
+    prompt: |
+      Compare dois produtos:
+
+      - **A:** um aplicativo gratuito de receitas, feito por duas pessoas, que querem lançar logo e mudar o
+        produto conforme as reações do público.
+      - **B:** o programa que controla uma bomba de infusão, equipamento que aplica medicamento na veia do
+        paciente.
+
+      1. Para cada produto, escolha as três características mais importantes e justifique.
+      2. Cite, para cada produto, uma decisão em que melhorar uma característica prejudica outra e diga o
+         que você escolheria.
+    hints:
+      - Pergunte o que acontece de pior em cada produto quando algo dá errado e quem sofre as consequências.
+      - As duas pessoas do produto A vão mudar o código toda semana. Que característica facilita isso?
+      - No produto B, pense em uma confirmação extra antes de alterar a dose. O que ela melhora e o que ela piora?
+    solution: |
+      **1. Prioridades (uma resposta possível)**
+
+      | Produto | Características                                                        | Por quê |
+      | ------- | ---------------------------------------------------------------------- | ------- |
+      | A       | capacidade de interação, manutenibilidade, adequação funcional         | A pessoa desiste fácil de um aplicativo gratuito. O código mudará muito. As funções principais precisam funcionar bem. |
+      | B       | segurança contra danos, confiabilidade, adequação funcional            | Uma dose errada pode ferir ou matar. O equipamento funciona por horas sem parar. O cálculo da dose precisa estar correto. |
+
+      A segurança da informação continua necessária nos dois. Em A, basta um bom mínimo, ainda mais se
+      houver cadastro. Em B, ela sobe de importância se o equipamento estiver ligado à rede, porque um
+      acesso indevido poderia causar dano físico.
+
+      **2. Conflitos**
+
+      - **Produto A:** aceitar fotos em alta resolução deixa as receitas mais atraentes e piora o tempo de
+        carregamento em conexões lentas. Uma escolha razoável é reduzir as imagens e medir se a queda de
+        qualidade incomoda.
+      - **Produto B:** exigir confirmação para alterar a dose acrescenta um passo e torna o uso mais lento,
+        mas evita trocas acidentais. Aqui vale aceitar a perda de rapidez. Ainda assim, a confirmação deve
+        mostrar o valor com clareza, porque avisos repetidos demais acabam aceitos sem leitura.
+
+      O ponto central é que a lista de características é a mesma, e o risco de cada produto define a ordem.

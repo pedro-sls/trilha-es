@@ -1,0 +1,163 @@
+quiz:
+  - id: nivel-que-revela
+    prompt: >-
+      O módulo de estoque informa pesos em gramas, e o de transporte os lê como quilogramas. Cada um passou
+      nos próprios testes. Qual é o primeiro nível que deveria revelar o problema?
+    options: ["Unidade", "Aceitação", "Integração", "Sistema"]
+    answerIndex: 2
+    explanation: >-
+      O defeito está na combinação entre as partes, que o teste de integração examina. O teste de
+      sistema também poderia achá-lo, mas mais tarde e com mais trabalho para localizar a causa.
+  - id: severidade-e-prioridade
+    prompt: >-
+      O sistema trava ao exportar relatórios de 1999, algo que ninguém usa mais. Qual classificação é a
+      mais razoável?
+    options:
+      - Severidade alta e prioridade baixa
+      - Severidade baixa e prioridade alta
+      - Severidade alta e prioridade alta
+      - Severidade baixa e prioridade baixa
+    answerIndex: 0
+    explanation: >-
+      Travar é um dano sério, mas não há urgência em uma função sem uso. A severidade descreve a falha
+      em si, e o fato de ninguém usar a função afeta a prioridade, não o dano.
+  - id: reteste-ou-regressao
+    prompt: >-
+      Depois de corrigir o cálculo de juros, a equipe executa de novo os testes de emissão de boleto,
+      que já passavam. Que atividade é essa?
+    options:
+      - Reteste, pois os casos já existiam
+      - Teste de aceitação, pois o boleto é usado pelo cliente
+      - Depuração, pois procura a causa da falha
+      - Teste de regressão, pois busca efeitos colaterais
+    answerIndex: 3
+    explanation: >-
+      O objetivo é descobrir se a mudança quebrou o que funcionava. Reteste seria repetir o próprio caso
+      de juros que havia falhado, para confirmar a correção.
+  - id: criterio-de-saida
+    prompt: Qual destes é um critério de saída útil?
+    options:
+      - Os testes terminam na sexta-feira às 18 horas
+      - Casos de risco alto executados e sem falha grave aberta
+      - A equipe sente que o sistema já está estável
+      - O ambiente de teste está instalado e com os dados carregados
+    answerIndex: 1
+    explanation: >-
+      Ele é verificável e fala do que foi alcançado. A data é um limite de prazo, a sensação não pode ser
+      conferida, e o ambiente pronto é um critério de entrada.
+  - id: momento-do-projeto
+    prompt: Segundo a ideia do modelo V, quando os casos de aceitação podem começar a ser projetados?
+    options:
+      - Depois que o teste de sistema terminar
+      - Quando a programação das partes estiver concluída
+      - Assim que os requisitos forem conhecidos
+      - Junto com os testes de unidade
+    answerIndex: 2
+    explanation: >-
+      Eles se baseiam nos requisitos, então podem ser escritos cedo, o que ainda ajuda a achar
+      ambiguidades. O que precisa esperar é a execução, que depende do produto pronto.
+code:
+  - id: situacao-dos-requisitos
+    title: Situação de cada requisito
+    prompt: >-
+      Escreva `situacoes(requisitos, casos)`. `requisitos` é uma lista de códigos, e cada caso é uma
+      tupla `(requisito, resultado)`, com resultado `"passou"`, `"falhou"` ou `"pendente"`. Devolva um
+      dicionário com a situação de cada requisito: `"sem teste"` se não houver casos; `"reprovado"` se
+      algum falhou; `"pendente"` se nenhum falhou, mas algum está pendente; `"aprovado"` se todos
+      passaram. Exemplo: `situacoes(["R1", "R2"], [("R1", "passou")])` devolve
+      `{"R1": "aprovado", "R2": "sem teste"}`.
+    starterCode: |
+      def situacoes(requisitos, casos):
+          resultado = {}
+          for requisito, situacao in casos:
+              resultado[requisito] = situacao
+          return resultado
+    hints:
+      - O código inicial guarda só o último caso de cada requisito e ignora os que não têm casos. Por onde o laço principal deveria passar?
+      - Para cada requisito, monte a lista com os resultados dos casos dele.
+      - Teste as situações na ordem do enunciado. Uma falha pesa mais que uma pendência.
+    solution: |
+      def situacoes(requisitos, casos):
+          resultado = {}
+          for requisito in requisitos:
+              obtidos = [r for codigo, r in casos if codigo == requisito]
+              if not obtidos:
+                  resultado[requisito] = "sem teste"
+              elif "falhou" in obtidos:
+                  resultado[requisito] = "reprovado"
+              elif "pendente" in obtidos:
+                  resultado[requisito] = "pendente"
+              else:
+                  resultado[requisito] = "aprovado"
+          return resultado
+    solutionExplanation: >-
+      Partir dos requisitos, e não dos casos, é o que revela os que ninguém testou. A ordem das condições
+      expressa a regra: uma falha reprova mesmo que haja casos aprovados ou pendentes. É a mesma
+      informação da matriz de rastreabilidade, calculada de forma automática.
+    tests:
+      - kind: assertion
+        name: aprovado e sem teste
+        code: |
+          r = situacoes(["R1", "R2"], [("R1", "passou")])
+          assert r == {"R1": "aprovado", "R2": "sem teste"}, f"veio {r}"
+      - kind: assertion
+        name: uma falha reprova em qualquer posição
+        code: |
+          r = situacoes(["R1"], [("R1", "falhou"), ("R1", "pendente"), ("R1", "passou")])
+          assert r == {"R1": "reprovado"}, f"uma falha deveria reprovar, mas veio {r}"
+      - kind: assertion
+        name: pendente impede a aprovação
+        code: |
+          r = situacoes(["R1"], [("R1", "pendente"), ("R1", "passou")])
+          assert r == {"R1": "pendente"}, f"esperado pendente, mas veio {r}"
+      - kind: assertion
+        name: nenhum caso executado
+        code: |
+          r = situacoes(["R1", "R2"], [])
+          assert r == {"R1": "sem teste", "R2": "sem teste"}, f"veio {r}"
+practice:
+  - id: melhorar-registro
+    title: Melhorar um registro de falha
+    prompt: |
+      Uma pessoa registrou: **"Erro no agendamento! Urgente! Não funciona no celular."**
+
+      Conversando com ela, você descobre o seguinte:
+
+      - ela usava a versão 3.1 do aplicativo, em um celular com Android;
+      - escolheu uma consulta para 31 de março e depois mudou o mês para abril;
+      - a tela mostrou "31/04", e o botão Confirmar fechou o aplicativo;
+      - com outras datas, tudo funciona, e no computador ela não testou.
+
+      1. Reescreva o registro com título, ambiente, passos, resultado obtido e resultado esperado.
+      2. Proponha severidade e prioridade, com justificativa.
+      3. Depois da correção, cite um reteste e dois testes de regressão.
+    hints:
+      - O título deve permitir reconhecer o problema em uma lista com cem ocorrências. O que há de especial nessa data?
+      - Escreva os passos como se a pessoa nunca tivesse usado o aplicativo, um por linha.
+      - Regressão procura efeitos em casos vizinhos. Que outras trocas de mês criam datas inexistentes?
+    solution: |
+      **1. Registro reescrito**
+
+      - **Título:** Aplicativo fecha ao confirmar agendamento com data inexistente (31/04) após trocar o mês
+      - **Ambiente:** versão 3.1, Android. Não verificado no computador.
+      - **Passos:**
+        1. Abrir a tela de agendamento.
+        2. Escolher o dia 31 de março.
+        3. Mudar o mês para abril, sem alterar o dia.
+        4. Tocar em Confirmar.
+      - **Obtido:** a tela mostra 31/04, e o aplicativo fecha ao confirmar.
+      - **Esperado:** a tela não deveria aceitar uma data inexistente. O requisito precisa dizer se o dia
+        é ajustado para 30 ou se a pessoa deve escolher outro. Em nenhum caso o aplicativo deveria fechar.
+
+      **2. Severidade e prioridade**
+
+      Uma resposta razoável é severidade **alta**, porque o aplicativo fecha e a pessoa não conclui a
+      tarefa, e prioridade **média**, porque ocorre em uma situação específica e há um contorno, que é
+      escolher outra data. Outra classificação pode estar certa se a justificativa separar dano de
+      urgência.
+
+      **3. Depois da correção**
+
+      - **Reteste:** repetir os mesmos quatro passos na versão corrigida.
+      - **Regressão:** trocar de 31 de janeiro para fevereiro, em ano comum e bissexto; e agendar em uma
+        data válida, como 30 de abril, para confirmar que o caminho normal continua funcionando.

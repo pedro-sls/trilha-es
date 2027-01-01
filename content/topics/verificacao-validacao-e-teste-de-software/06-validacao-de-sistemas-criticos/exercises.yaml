@@ -1,0 +1,199 @@
+quiz:
+  - id: perigo-ou-acidente
+    prompt: >-
+      Em uma prensa industrial, qual destas situações é um perigo, e não um acidente nem uma causa?
+    options:
+      - Um operário fere a mão na prensa
+      - A prensa desce com a grade de proteção aberta
+      - Um fio do sensor da grade de proteção se rompe
+      - A empresa paga uma indenização
+    answerIndex: 1
+    explanation: >-
+      Descer com a grade aberta é a condição que pode levar ao ferimento, mesmo que não haja ninguém ali
+      naquele momento. O ferimento é o acidente, e o fio rompido é uma das causas possíveis do perigo.
+  - id: porta-logica
+    prompt: >-
+      Em uma árvore de falhas, o evento do topo só ocorre se o cálculo errar E o limitador falhar. Os dois
+      são independentes, com probabilidades de 0,01 e 0,02. Qual é a probabilidade do topo?
+    options: ["0,03", "0,02", "0,01", "0,0002"]
+    answerIndex: 3
+    explanation: >-
+      Para eventos independentes ligados por E, multiplica-se: 0,01 × 0,02 = 0,0002. Somar se aproxima do
+      resultado de uma porta OU, em que basta um dos eventos.
+  - id: redundancia-de-copias
+    prompt: >-
+      Três computadores executam o mesmo programa, e vale o resultado da maioria. Contra o que essa
+      solução protege pouco?
+    options:
+      - Defeito de memória em um dos computadores
+      - Queda de energia em um dos computadores
+      - Defeito de lógica existente no programa
+      - Desligamento acidental de um computador
+    answerIndex: 2
+    explanation: >-
+      O mesmo defeito de lógica produz o mesmo erro nos três, e a maioria concorda com a resposta errada.
+      As outras situações atingem uma máquina de cada vez, e as duas restantes a compensam.
+  - id: testes-mcdc
+    prompt: >-
+      Para a decisão `a and b`, qual conjunto de testes (a, b) satisfaz o critério MC/DC?
+    options:
+      - "(V, V), (F, V) e (V, F)"
+      - "(V, V) e (F, F)"
+      - "(F, F), (F, V) e (V, F)"
+      - "(V, V), (F, F) e (F, V)"
+    answerIndex: 0
+    explanation: >-
+      O par (V, V) e (F, V) mostra o efeito isolado de a, e o par (V, V) e (V, F), o de b. O conjunto
+      (V, V) e (F, F) cobre os desvios, mas muda as duas condições juntas e não mostra qual teve efeito.
+  - id: falha-segura
+    prompt: >-
+      O sensor de presença de uma porta automática para de responder. Qual comportamento segue o
+      princípio da falha segura?
+    options:
+      - Fechar normalmente, supondo que não há ninguém
+      - Repetir a última leitura recebida do sensor
+      - Fechar mais rápido para reduzir o tempo de exposição ao risco
+      - Não fechar e avisar que o sensor precisa de reparo
+    answerIndex: 3
+    explanation: >-
+      Sem informação, escolhe-se o estado que não causa dano. Usar a última leitura parece razoável, mas
+      alguém pode ter entrado no caminho depois dela.
+code:
+  - id: testes-de-intertravamento
+    title: Testes para um intertravamento
+    prompt: >-
+      Uma máquina de corte a laser só pode ligar se a porta estiver fechada e a temperatura estiver entre
+      5 e 60 graus, incluindo os limites. Temperatura `None` significa sensor sem resposta, e a máquina não
+      pode ligar. Escreva `testar(pode_ligar)`, que usa `assert` para conferir uma função
+      `pode_ligar(porta_fechada, temperatura)`. A versão correta deve passar, e todas as defeituosas devem
+      ser reprovadas. Exemplo: `assert pode_ligar(True, 25) is True`.
+    starterCode: |
+      def testar(pode_ligar):
+          assert pode_ligar(True, 25) is True
+          assert pode_ligar(False, 90) is False
+    hints:
+      - No segundo caso inicial, as duas condições são ruins. Se a função ignorasse a porta, esse caso perceberia?
+      - Siga a ideia do MC/DC. Parta do caso em que tudo está certo e estrague uma condição de cada vez.
+      - Falta testar os limites, 5 e 60, os vizinhos de fora, 4 e 61, e o sensor sem resposta.
+    solution: |
+      def testar(pode_ligar):
+          assert pode_ligar(True, 25) is True, "tudo certo: deve ligar"
+          assert pode_ligar(False, 25) is False, "porta aberta impede"
+
+          assert pode_ligar(True, 5) is True, "limite inferior é permitido"
+          assert pode_ligar(True, 4) is False, "abaixo do limite impede"
+          assert pode_ligar(True, 60) is True, "limite superior é permitido"
+          assert pode_ligar(True, 61) is False, "acima do limite impede"
+
+          assert pode_ligar(True, None) is False, "sensor sem resposta impede"
+    solutionExplanation: >-
+      Cada caso negativo tem um único problema, por isso mostra que aquela condição, sozinha, impede a
+      máquina de ligar. O caso inicial com porta aberta e 90 graus seria aprovado por uma função que
+      ignorasse a porta. Os limites pegam trocas de sinal, e o `None` confere a falha segura.
+    tests:
+      - kind: assertion
+        name: aceita a versão correta
+        code: |
+          def certa(p, t):
+              return bool(p) and t is not None and 5 <= t <= 60
+          try:
+              testar(certa)
+          except Exception as e:
+              raise AssertionError(f"seus testes reprovaram uma versão correta ({type(e).__name__}: {e})")
+      - kind: assertion
+        name: reprova quem ignora a porta
+        code: |
+          def errada(p, t):
+              return t is not None and 5 <= t <= 60
+          try:
+              testar(errada)
+          except Exception:
+              pass
+          else:
+              raise AssertionError("uma versão que liga com a porta aberta passou pelos seus testes")
+      - kind: assertion
+        name: reprova limites errados
+        code: |
+          erradas = {
+              "não liga em 60": lambda p, t: bool(p) and t is not None and 5 <= t < 60,
+              "não liga em 5": lambda p, t: bool(p) and t is not None and 5 < t <= 60,
+              "não tem limite superior": lambda p, t: bool(p) and t is not None and t >= 5,
+              "não tem limite inferior": lambda p, t: bool(p) and t is not None and t <= 60,
+          }
+          for descricao, errada in erradas.items():
+              try:
+                  testar(errada)
+              except Exception:
+                  continue
+              raise AssertionError(f"uma versão que {descricao} passou pelos seus testes")
+      - kind: assertion
+        name: reprova quem liga sem leitura do sensor
+        code: |
+          def errada(p, t):
+              if t is None:
+                  t = 20
+              return bool(p) and 5 <= t <= 60
+          try:
+              testar(errada)
+          except Exception:
+              pass
+          else:
+              raise AssertionError("uma versão que liga com o sensor sem resposta passou pelos seus testes")
+practice:
+  - id: analise-de-perigo
+    title: Analisar um perigo
+    prompt: |
+      Um portão automático de garagem é controlado por software. Ele fecha 30 segundos depois de abrir. Um
+      sensor de luz na passagem detecta obstáculos, e um sensor no motor percebe esforço acima do normal.
+
+      1. Descreva um acidente possível e o perigo correspondente.
+      2. Desenhe uma árvore de falhas para o perigo, com pelo menos uma porta E e uma OU.
+      3. Indique uma causa única que poderia anular as duas proteções e proponha uma medida contra ela.
+      4. Escreva dois testes de injeção de falha, com o resultado esperado.
+    hints:
+      - O acidente envolve dano a alguém. O perigo é o que o portão está fazendo de errado antes disso.
+      - O portão só continua fechando sobre um obstáculo se as duas proteções falharem. Que porta liga essas duas falhas?
+      - Para a causa única, pense no que os dois sensores compartilham, como energia, cabos ou o próprio programa.
+    solution: |
+      Uma resposta possível:
+
+      **1. Acidente e perigo**
+
+      - **Acidente:** o portão prende uma criança.
+      - **Perigo:** o portão continua fechando com um obstáculo na passagem.
+
+      **2. Árvore de falhas**
+
+      ```text
+              portão fecha sobre um obstáculo
+                           |
+                          (E)
+                 /                    \
+      sensor de luz não          sensor do motor não
+      impede o fechamento        interrompe o movimento
+              |                          |
+            (OU)                       (OU)
+           /     \                    /     \
+      lente     obstáculo       limite de    sensor
+      suja      fora da         esforço      com
+                altura do feixe alto demais  defeito
+      ```
+
+      As proteções estão ligadas por E: é preciso que as duas falhem. Em cada uma, basta uma causa, por
+      isso a porta OU.
+
+      **3. Causa única**
+
+      O programa que lê os dois sensores pode travar com o motor ligado. As duas leituras deixam de ter
+      efeito ao mesmo tempo. Uma medida é um circuito independente do programa que corta a energia do motor
+      se ele deixar de receber um sinal periódico do programa ou se o esforço passar do limite.
+
+      **4. Testes de injeção de falha**
+
+      | Falha provocada                                      | Resultado esperado                                   |
+      | ---------------------------------------------------- | ---------------------------------------------------- |
+      | desconectar o sensor de luz com o portão aberto      | o portão não fecha sozinho e indica defeito          |
+      | travar o programa com o portão em movimento          | o motor para em um tempo máximo definido no requisito |
+
+      Repare que os testes não usam só obstáculos: eles verificam o que acontece quando a própria proteção
+      deixa de funcionar.

@@ -1,0 +1,159 @@
+quiz:
+  - id: identificar-a-falha
+    prompt: >-
+      Uma programadora digitou `*` no lugar de `+`. Ao somar 2 e 2, o sistema mostrou 4. Ao somar 2 e 3,
+      mostrou 6. Qual afirmação está correta?
+    options:
+      - Não há defeito no código, pois o primeiro resultado estava certo
+      - Com 2 e 2 houve falha, embora o resultado pareça certo
+      - O defeito existe sempre, mas só o segundo caso causou falha
+      - O defeito só passou a existir no segundo caso
+    answerIndex: 2
+    explanation: >-
+      O defeito está no código, seja qual for a entrada. A falha é o comportamento incorreto observado,
+      e 2 × 2 dá o mesmo que 2 + 2. É por isso que um teste que passa não prova a ausência de defeitos.
+  - id: verificacao-ou-validacao
+    prompt: >-
+      O sistema cumpre todos os requisitos escritos, mas os atendentes não o usam, porque o fluxo não
+      combina com o trabalho deles. O que faltou?
+    options:
+      - "Validação: o produto não atende à necessidade real"
+      - "Verificação: o produto não segue o que foi especificado"
+      - "Depuração: há um defeito a localizar no código"
+      - "Teste de unidade: as funções não foram executadas"
+    answerIndex: 0
+    explanation: >-
+      Seguir a especificação satisfaz a verificação. O problema está em a especificação não representar
+      o que as pessoas precisam, e é isso que a validação procura descobrir.
+  - id: origem-do-esperado
+    prompt: De onde deve vir o resultado esperado de um caso de teste?
+    options:
+      - Da saída que o próprio programa mostrou na primeira execução
+      - Da leitura do código que está sendo testado
+      - Da média dos resultados de várias execuções
+      - Do requisito ou de outra fonte independente do programa
+    answerIndex: 3
+    explanation: >-
+      O oráculo precisa ser independente do que está sendo testado. Copiar a saída do programa ou deduzir
+      o esperado a partir do código faz o teste confirmar o defeito.
+  - id: melhor-proximo-caso
+    prompt: >-
+      A regra diz que menores de 12 anos não pagam entrada. Já foram testadas as idades 5 e 30. Qual
+      caso novo tem mais chance de revelar um defeito?
+    options: ["6 anos", "12 anos", "40 anos", "31 anos"]
+    answerIndex: 1
+    explanation: >-
+      Trocar `<` por `<=` é um engano frequente, e só a idade 12 o revelaria. As outras idades repetem
+      situações parecidas com as que já foram testadas.
+  - id: teste-e-depuracao
+    prompt: Qual atividade é depuração, e não teste?
+    options:
+      - Comparar o total calculado com o total esperado
+      - Escolher entradas próximas do limite da regra
+      - Procurar no código a causa de um total errado
+      - Executar de novo os casos depois de uma mudança
+    answerIndex: 2
+    explanation: >-
+      Depurar é partir de uma falha conhecida para localizar e corrigir o defeito. As outras atividades
+      fazem parte do teste, que procura revelar falhas.
+code:
+  - id: executar-casos
+    title: Um executor de casos de teste
+    prompt: >-
+      Escreva `executar_casos(funcao, casos)`. Cada caso é uma tupla `(entrada, esperado)`. A função
+      deve chamar `funcao(entrada)` uma única vez para cada caso e devolver uma lista com as falhas, cada
+      uma como a tupla `(entrada, esperado, obtido)`. Se um caso falhar, os seguintes ainda devem ser executados.
+      Exemplo: se `dobro(3)` devolve 7 por engano, `executar_casos(dobro, [(3, 6)])` devolve
+      `[(3, 6, 7)]`.
+    starterCode: |
+      def executar_casos(funcao, casos):
+          for entrada, esperado in casos:
+              assert funcao(entrada) == esperado
+          return []
+    hints:
+      - O `assert` interrompe tudo na primeira falha. Que comando compara sem interromper?
+      - Guarde o valor devolvido por `funcao(entrada)` em uma variável, para comparar e também para relatar.
+      - Crie a lista de falhas antes do laço e acrescente uma tupla sempre que obtido e esperado forem diferentes.
+    solution: |
+      def executar_casos(funcao, casos):
+          falhas = []
+          for entrada, esperado in casos:
+              obtido = funcao(entrada)
+              if obtido != esperado:
+                  falhas.append((entrada, esperado, obtido))
+          return falhas
+    solutionExplanation: >-
+      O executor separa os dados de teste da comparação, ideia presente em ferramentas como o unittest.
+      Registrar entrada, esperado e obtido dá a quem lê tudo o que é preciso para repetir a falha.
+      Continuar depois da primeira falha mostra o quadro completo em uma só execução.
+    tests:
+      - kind: assertion
+        name: relata a falha com os três dados
+        code: |
+          def dobro_errado(x):
+              return x * 2 if x != 3 else 7
+          r = executar_casos(dobro_errado, [(3, 6)])
+          assert r == [(3, 6, 7)], f"esperado [(3, 6, 7)], mas veio {r}"
+      - kind: assertion
+        name: nenhum caso falha
+        code: |
+          r = executar_casos(len, [("abc", 3), ("", 0)])
+          assert r == [], f"nenhum caso deveria falhar, mas veio {r}"
+      - kind: assertion
+        name: continua depois da primeira falha
+        code: |
+          r = executar_casos(abs, [(-1, -1), (2, 2), (-3, 0)])
+          assert r == [(-1, -1, 1), (-3, 0, 3)], f"deveria haver duas falhas, mas veio {r}"
+      - kind: assertion
+        name: chama a função uma vez por caso
+        code: |
+          chamadas = []
+          def espia(x):
+              chamadas.append(x)
+              return 0
+          executar_casos(espia, [(1, 1), (2, 0)])
+          assert chamadas == [1, 2], f"cada caso deveria chamar a função uma vez, mas houve {chamadas}"
+practice:
+  - id: analisar-ocorrencia
+    title: Analisar uma ocorrência
+    prompt: |
+      Leia o relato:
+
+      > O requisito diz: "a biblioteca empresta no máximo 3 livros por pessoa". Rui entendeu que a pessoa
+      > pode pegar outro livro enquanto tiver 3 ou menos, e escreveu `if emprestados <= 3: liberar()`.
+      > Marta, que já estava com 3 livros, tentou pegar mais um. A condição resultou em verdadeiro, e o
+      > sistema registrou o quarto empréstimo.
+
+      1. Identifique o engano, o defeito, o erro e a falha.
+      2. Escreva três casos de teste, com pré-condição, ação e resultado esperado, e diga qual deles
+         revelaria o problema.
+      3. A equipe descobre depois que professores podem levar 10 livros, algo que o requisito não
+         menciona. Isso é um problema de verificação ou de validação?
+    hints:
+      - O engano acontece na cabeça de alguém, o defeito fica no código, o erro ocorre na execução e a falha é percebida por fora.
+      - Pense em quantos livros a pessoa já tem antes de pedir outro. Quais quantidades ficam em volta do limite?
+      - Para o item 3, pergunte se o sistema deixou de seguir o que estava escrito ou se o texto não descrevia a necessidade.
+    solution: |
+      **1. Classificação**
+
+      - **Engano:** Rui interpretou mal a regra e pensou que quem tem 3 livros ainda pode pegar outro.
+      - **Defeito:** a condição `emprestados <= 3`, que deveria ser `emprestados < 3`.
+      - **Erro:** durante o pedido de Marta, a condição vale verdadeiro quando deveria valer falso.
+      - **Falha:** o sistema registra o quarto empréstimo.
+
+      **2. Casos de teste**
+
+      | Caso | Pré-condição             | Ação            | Resultado esperado                         |
+      | ---- | ------------------------ | --------------- | ------------------------------------------ |
+      | CT1  | pessoa com 2 empréstimos | pedir um livro  | empréstimo registrado, total 3             |
+      | CT2  | pessoa com 3 empréstimos | pedir um livro  | pedido recusado, total continua 3          |
+      | CT3  | pessoa sem empréstimos   | pedir um livro  | empréstimo registrado, total 1             |
+
+      O CT2 revela o problema. Os outros dois passam mesmo com o defeito, o que mostra por que o limite
+      precisa ser testado.
+
+      **3. Verificação ou validação**
+
+      É um problema de **validação**. O sistema segue o que estava escrito, mas o requisito não
+      descrevia a necessidade real da biblioteca. Mais testes baseados no mesmo texto não o
+      descobririam; conversar com quem usa o sistema, sim.

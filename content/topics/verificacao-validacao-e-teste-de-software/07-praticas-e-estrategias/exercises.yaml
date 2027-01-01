@@ -1,0 +1,229 @@
+quiz:
+  - id: nivel-para-combinacoes
+    prompt: >-
+      O cálculo de comissão tem 15 combinações de regras, e o valor aparece em uma tela. Qual é a
+      distribuição mais adequada de testes?
+    options:
+      - "As 15 pela tela, por ser o que a pessoa vê"
+      - "As 15 na função e uma ou duas pela tela"
+      - "Só uma pela tela, pois ela executa a função"
+      - "As 15 na função e as mesmas 15 pela tela"
+    answerIndex: 1
+    explanation: >-
+      As regras são conferidas no nível rápido, e a tela só precisa mostrar que está ligada à função.
+      Repetir tudo pela tela custa tempo e manutenção sem revelar outro tipo de defeito.
+  - id: motivo-do-vermelho
+    prompt: No TDD, por que executar o teste e vê-lo falhar antes de escrever o código?
+    options:
+      - Para medir o tempo que o teste leva
+      - Para que a cobertura comece em zero
+      - Para confirmar que ele consegue reprovar
+      - Para registrar um defeito na ferramenta de testes
+    answerIndex: 2
+    explanation: >-
+      Se ele passa sem o código, não está verificando o comportamento novo, talvez por um nome errado ou
+      por falta de conferência. A falha esperada mostra que o teste detecta a ausência da função.
+  - id: escolha-do-duble
+    prompt: >-
+      Uma função converte preços usando a cotação do dia, obtida na internet. Qual é a melhor forma de
+      testar a conversão?
+    options:
+      - Receber a cotação por parâmetro e testar com um valor fixo
+      - Consultar a cotação real e repetir a conta no teste
+      - Executar o teste só nos momentos em que a internet está estável
+      - Substituir a própria função de conversão por um dublê
+    answerIndex: 0
+    explanation: >-
+      Com a cotação controlada, o resultado esperado é conhecido, e o teste não depende da rede.
+      Substituir a função testada é o oposto do desejado: o teste passaria a conferir o dublê.
+  - id: teste-instavel
+    prompt: >-
+      Um teste falha uma vez a cada dez execuções, sem mudança no código. Qual é a melhor atitude?
+    options:
+      - Executar de novo até passar e seguir em frente
+      - Apagar o teste, pois ele não serve para nada
+      - Aumentar o número de testes do mesmo tipo
+      - Investigar a causa, como tempo, ordem ou rede
+    answerIndex: 3
+    explanation: >-
+      A instabilidade pode estar no teste ou revelar um defeito real de concorrência. Repetir até passar
+      ensina a equipe a ignorar falhas, inclusive as verdadeiras.
+  - id: papel-do-setup
+    prompt: >-
+      Uma classe com quatro métodos de teste define `setUp`, que cria uma lista. Quantas vezes `setUp` é
+      executado, e por quê?
+    options:
+      - "Uma vez, antes de todos os testes, para economizar tempo"
+      - "Quatro vezes, para cada teste ter um estado próprio"
+      - "Cinco vezes, contando a criação da classe"
+      - "Só quando algum teste altera a lista"
+    answerIndex: 1
+    explanation: >-
+      O unittest chama `setUp` antes de cada método, e assim nenhum teste depende do que outro deixou.
+      Executar uma só vez é o papel de outro recurso, o `setUpClass`.
+code:
+  - id: testes-de-senha
+    title: Uma classe de testes
+    prompt: >-
+      A função `senha_valida(senha)` já está pronta e correta. Ela devolve `True` se a senha tiver pelo menos
+      8 caracteres e ao menos um algarismo, em qualquer posição, e `False` nos outros casos. Escreva a
+      classe `TestSenhaValida`, com o unittest e pelo menos três métodos de teste. Seus testes devem passar com a versão pronta e
+      falhar quando ela for trocada por versões defeituosas. Exemplo de conferência:
+      `self.assertTrue(senha_valida("abcdefg1"))`.
+    starterCode: |
+      import unittest
+
+
+      def senha_valida(senha):
+          if len(senha) < 8:
+              return False
+          for caractere in senha:
+              if caractere in "0123456789":
+                  return True
+          return False
+
+
+      class TestSenhaValida(unittest.TestCase):
+          def test_senha_boa(self):
+              self.assertTrue(senha_valida("abcdefghij123"))
+    hints:
+      - Cada regra pede ao menos um caso que a viole sozinha. Uma senha curta demais deve ter algarismo, e uma sem algarismo deve ter tamanho suficiente.
+      - Use os limites do tamanho. Quais senhas têm exatamente 7 e exatamente 8 caracteres?
+      - Varie a posição do algarismo. Uma versão defeituosa pode olhar só o primeiro ou só o último caractere.
+    solution: |
+      import unittest
+
+
+      def senha_valida(senha):
+          if len(senha) < 8:
+              return False
+          for caractere in senha:
+              if caractere in "0123456789":
+                  return True
+          return False
+
+
+      class TestSenhaValida(unittest.TestCase):
+          def test_aceita_oito_caracteres_com_algarismo_no_fim(self):
+              self.assertTrue(senha_valida("abcdefg1"))
+
+          def test_aceita_algarismo_no_comeco(self):
+              self.assertTrue(senha_valida("1abcdefg"))
+
+          def test_recusa_sete_caracteres(self):
+              self.assertFalse(senha_valida("abcdef1"))
+
+          def test_recusa_senha_sem_algarismo(self):
+              self.assertFalse(senha_valida("abcdefgh"))
+    solutionExplanation: >-
+      As senhas de 7 e 8 caracteres cercam o limite do tamanho. Cada caso negativo viola uma só regra,
+      então mostra qual delas deixou de ser conferida. As duas posições do algarismo reprovam versões que
+      olham só uma ponta. O nome de cada método já explica a falha para quem a encontrar.
+    tests:
+      - kind: assertion
+        name: três testes que passam com a versão correta
+        code: |
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestSenhaValida)
+          r = unittest.TestResult()
+          suite.run(r)
+          assert r.testsRun >= 3, f"escreva pelo menos três métodos de teste; há {r.testsRun}"
+          assert r.wasSuccessful(), "algum teste seu falha com a versão correta"
+      - kind: assertion
+        name: reprova limites de tamanho errados
+        code: |
+          import unittest
+          def tem_algarismo(s):
+              return any(c in "0123456789" for c in s)
+          for descricao, versao in {
+              "aceita 7 caracteres": lambda s: len(s) >= 7 and tem_algarismo(s),
+              "recusa 8 caracteres": lambda s: len(s) > 8 and tem_algarismo(s),
+          }.items():
+              senha_valida = versao
+              r = unittest.TestResult()
+              unittest.defaultTestLoader.loadTestsFromTestCase(TestSenhaValida).run(r)
+              assert not r.wasSuccessful(), f"uma versão que {descricao} passou pelos seus testes"
+      - kind: assertion
+        name: reprova quem não exige algarismo
+        code: |
+          import unittest
+          senha_valida = lambda s: len(s) >= 8
+          r = unittest.TestResult()
+          unittest.defaultTestLoader.loadTestsFromTestCase(TestSenhaValida).run(r)
+          assert not r.wasSuccessful(), "uma versão que não exige algarismo passou pelos seus testes"
+      - kind: assertion
+        name: reprova quem olha só uma ponta
+        code: |
+          import unittest
+          for descricao, versao in {
+              "olha só o primeiro caractere": lambda s: len(s) >= 8 and s[0] in "0123456789",
+              "olha só o último caractere": lambda s: len(s) >= 8 and s[-1] in "0123456789",
+          }.items():
+              senha_valida = versao
+              r = unittest.TestResult()
+              unittest.defaultTestLoader.loadTestsFromTestCase(TestSenhaValida).run(r)
+              assert not r.wasSuccessful(), f"uma versão que {descricao} passou pelos seus testes"
+  - id: funcao-testavel
+    title: Tornar uma função testável
+    prompt: >-
+      O código inicial consulta a data do computador e mostra os avisos na tela, o que dificulta os testes.
+      Reescreva-o como `avisar_vencidas(faturas, hoje, enviar)`. Cada fatura é uma tupla
+      `(cliente, vencimento, paga)`, com o vencimento do tipo `date`. Para cada fatura não paga com
+      vencimento anterior a `hoje`, chame `enviar(cliente, dias)`, com os dias de atraso. Devolva quantos
+      avisos foram enviados. Exemplo: vencimento em 1º de março e `hoje` em 4 de março chamam `enviar` com
+      3 dias.
+    starterCode: |
+      from datetime import date
+
+
+      def avisar_vencidas(faturas):
+          for cliente, vencimento, paga in faturas:
+              if vencimento <= date.today():
+                  print(cliente, "está em atraso")
+    hints:
+      - A data e o envio agora chegam como parâmetros. O que no código inicial deve ser trocado por eles?
+      - Uma fatura que vence hoje ainda não está atrasada. Confira também o campo `paga`.
+      - Subtrair duas datas produz um intervalo, e o atributo `days` dele informa a quantidade de dias.
+    solution: |
+      from datetime import date
+
+
+      def avisar_vencidas(faturas, hoje, enviar):
+          avisos = 0
+          for cliente, vencimento, paga in faturas:
+              if not paga and vencimento < hoje:
+                  enviar(cliente, (hoje - vencimento).days)
+                  avisos += 1
+          return avisos
+    solutionExplanation: >-
+      Com a data e o envio recebidos de fora, o teste escolhe o dia e troca o envio por uma função que só
+      registra as chamadas. No sistema, quem chama passa `date.today()` e a função real de e-mail. A regra
+      ficou separada do relógio e da rede, e o resultado passou a ser sempre o mesmo para as mesmas
+      entradas.
+    tests:
+      - kind: assertion
+        name: calcula os dias de atraso
+        code: |
+          from datetime import date
+          chamadas = []
+          n = avisar_vencidas([("Ana", date(2024, 3, 1), False)], date(2024, 3, 4), lambda c, d: chamadas.append((c, d)))
+          assert chamadas == [("Ana", 3)], f"esperado um aviso para Ana com 3 dias, mas houve {chamadas}"
+          assert n == 1, f"deveria devolver 1, mas veio {n}"
+      - kind: assertion
+        name: não avisa quem vence hoje nem quem pagou
+        code: |
+          from datetime import date
+          chamadas = []
+          faturas = [("Bia", date(2024, 3, 4), False), ("Caio", date(2024, 1, 1), True), ("Davi", date(2024, 5, 1), False)]
+          n = avisar_vencidas(faturas, date(2024, 3, 4), lambda c, d: chamadas.append((c, d)))
+          assert chamadas == [], f"ninguém deveria ser avisado, mas houve {chamadas}"
+          assert n == 0, f"deveria devolver 0, mas veio {n}"
+      - kind: assertion
+        name: várias faturas, com ano bissexto
+        code: |
+          from datetime import date
+          chamadas = []
+          faturas = [("Eva", date(2024, 2, 28), False), ("Rui", date(2023, 12, 31), False), ("Eva", date(2024, 2, 1), True)]
+          n = avisar_vencidas(faturas, date(2024, 3, 1), lambda c, d: chamadas.append((c, d)))
+          assert chamadas == [("Eva", 2), ("Rui", 61)], f"avisos recebidos: {chamadas}"
+          assert n == 2, f"deveria devolver 2, mas veio {n}"

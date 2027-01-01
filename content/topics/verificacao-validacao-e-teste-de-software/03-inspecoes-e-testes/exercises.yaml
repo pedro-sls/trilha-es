@@ -1,0 +1,268 @@
+quiz:
+  - id: contar-classes
+    prompt: >-
+      Um campo aceita quantidades inteiras de 1 a 50. Quantas classes de equivalência há, considerando
+      só entradas inteiras?
+    options:
+      - "Uma: de 1 a 50"
+      - "Três: menores que 1, de 1 a 50 e maiores que 50"
+      - "Duas: válidas e inválidas"
+      - "Cinquenta: uma para cada valor inteiro que o campo aceita"
+    answerIndex: 1
+    explanation: >-
+      As entradas inválidas formam dois grupos, porque são barradas por condições diferentes. Juntá-las
+      em uma só classe permitiria testar apenas o 0 e nunca descobrir que o 51 é aceito.
+  - id: valores-limite
+    prompt: >-
+      A nota mínima para aprovação é 7,0, com uma casa decimal. Que par de casos testa melhor essa
+      fronteira?
+    options: ["5,0 e 9,0", "6,0 e 7,0", "7,0 e 7,1", "6,9 e 7,0"]
+    answerIndex: 3
+    explanation: >-
+      São os dois vizinhos em lados opostos da fronteira. O par 7,0 e 7,1 fica todo do lado aprovado e,
+      com 6,0, uma versão que aprovasse a partir de 6,5 passaria despercebida.
+  - id: comandos-e-desvios
+    prompt: >-
+      Uma função tem um único `if`, sem `else` e sem `return` dentro dele, e um teste em que a condição é
+      verdadeira. Quais são as coberturas de comandos e de desvios?
+    options:
+      - "Comandos 100% e desvios 50%"
+      - "Comandos 50% e desvios 100%"
+      - "Comandos 100% e desvios 100%"
+      - "Comandos 50% e desvios 50%"
+    answerIndex: 0
+    explanation: >-
+      Entrando no `if`, todas as linhas são executadas, mas o resultado falso da decisão nunca ocorreu.
+      A ausência do `else` não elimina esse desvio: pular o bloco também é um comportamento.
+  - id: limite-da-cobertura
+    prompt: >-
+      Um conjunto de testes atinge 100% de cobertura de desvios. O que se pode afirmar?
+    options:
+      - O programa está livre de defeitos nas decisões
+      - Todos os requisitos foram implementados
+      - Cada decisão foi executada nos dois sentidos
+      - Todos os caminhos possíveis foram percorridos
+    answerIndex: 2
+    explanation: >-
+      Cobertura fala só do que foi executado. Os testes podem não conferir os resultados, um requisito
+      pode nem ter código, e combinações de decisões geram mais caminhos do que desvios.
+  - id: vantagem-da-inspecao
+    prompt: Em qual situação a inspeção leva vantagem sobre o teste?
+    options:
+      - Medir o tempo de resposta com mil acessos
+      - Achar ambiguidades em um requisito ainda sem código
+      - Descobrir se dois serviços trocam dados corretamente
+      - Avaliar se a tela é confortável para quem a usa
+    answerIndex: 1
+    explanation: >-
+      Só a leitura funciona quando não há nada para executar. Desempenho, integração real e experiência
+      de uso dependem do sistema em funcionamento.
+code:
+  - id: testes-do-frete
+    title: Testes que pegam o defeito
+    prompt: >-
+      Escreva `testar_frete(calcular_frete)`, que recebe uma função e usa `assert` para conferi-la. A
+      regra é que compras de 200 ou mais têm frete 0; de 0 até 199,99, frete 20; e valor negativo deve
+      causar `ValueError`. Seus testes serão executados com uma versão correta, que deve passar, e com
+      várias defeituosas, que devem ser reprovadas. Exemplo de conferência:
+      `assert calcular_frete(80) == 20`.
+    starterCode: |
+      def testar_frete(calcular_frete):
+          assert calcular_frete(80) == 20
+          assert calcular_frete(350) == 0
+    hints:
+      - Os casos iniciais ficam no meio das classes. Que valores estão exatamente nas fronteiras?
+      - Para o limite de 200, use 199.99 e 200. Para o limite de 0, use 0 e um valor negativo próximo.
+      - Para conferir a exceção, chame a função dentro de `try`, com `except ValueError` e uma variável que registra se houve recusa.
+    solution: |
+      def testar_frete(calcular_frete):
+          assert calcular_frete(0) == 20, "compra de 0 paga frete"
+          assert calcular_frete(199.99) == 20, "logo abaixo do limite paga frete"
+          assert calcular_frete(200) == 0, "no limite, o frete é grátis"
+          assert calcular_frete(350) == 0, "acima do limite, o frete é grátis"
+
+          recusou = False
+          try:
+              calcular_frete(-0.01)
+          except ValueError:
+              recusou = True
+          assert recusou, "valor negativo deveria ser recusado"
+    solutionExplanation: >-
+      Cada caso existe para reprovar um engano possível. O 200 pega a troca de `>=` por `>`, o 199.99
+      pega um limite menor que o combinado, e o 0 pega a recusa indevida do zero. O `assert recusou`
+      fica fora do `try`: se nenhuma exceção ocorrer, a variável continua falsa, e o teste reprova.
+    tests:
+      - kind: assertion
+        name: aceita a versão correta
+        code: |
+          def certa(v):
+              if v < 0:
+                  raise ValueError("valor negativo")
+              return 0 if v >= 200 else 20
+          try:
+              testar_frete(certa)
+          except Exception as e:
+              raise AssertionError(f"seus testes reprovaram uma versão correta ({type(e).__name__}: {e})")
+      - kind: assertion
+        name: reprova limite com maior em vez de maior ou igual
+        code: |
+          def errada(v):
+              if v < 0:
+                  raise ValueError("valor negativo")
+              return 0 if v > 200 else 20
+          try:
+              testar_frete(errada)
+          except Exception:
+              pass
+          else:
+              raise AssertionError("uma versão que cobra frete em 200 passou pelos seus testes")
+      - kind: assertion
+        name: reprova limite baixo demais
+        code: |
+          def errada(v):
+              if v < 0:
+                  raise ValueError("valor negativo")
+              return 0 if v > 199 else 20
+          try:
+              testar_frete(errada)
+          except Exception:
+              pass
+          else:
+              raise AssertionError("uma versão com frete grátis acima de 199 passou pelos seus testes")
+      - kind: assertion
+        name: reprova quem aceita negativos
+        code: |
+          def errada(v):
+              return 0 if v >= 200 else 20
+          try:
+              testar_frete(errada)
+          except Exception:
+              pass
+          else:
+              raise AssertionError("uma versão que aceita valor negativo passou pelos seus testes")
+      - kind: assertion
+        name: reprova quem recusa o zero
+        code: |
+          def errada(v):
+              if v <= 0:
+                  raise ValueError("valor inválido")
+              return 0 if v >= 200 else 20
+          try:
+              testar_frete(errada)
+          except Exception:
+              pass
+          else:
+              raise AssertionError("uma versão que recusa o valor 0 passou pelos seus testes")
+  - id: cobrir-os-desvios
+    title: Comandos e desvios
+    prompt: >-
+      A função `preco_final(valor, socio, cupom)` já está pronta. Defina duas listas de casos, cada caso
+      como uma tupla `(valor, socio, cupom)`. `casos_comandos` deve ter um único caso que execute todos os
+      comandos. `casos_desvios` deve ter exatamente dois casos que, juntos, façam cada um dos dois `if`
+      resultar uma vez em verdadeiro e uma em falso. Exemplo de caso: `(80, True, False)`.
+    starterCode: |
+      def preco_final(valor, socio, cupom):
+          if socio:
+              valor = valor * 0.9
+          if cupom and valor > 100:
+              valor = valor - 20
+          return valor
+
+
+      casos_comandos = [(80, True, False)]
+      casos_desvios = [(80, True, False)]
+    hints:
+      - Para executar todos os comandos, os dois `if` precisam ser verdadeiros no mesmo caso.
+      - O segundo `if` usa o valor já com o desconto de sócio. Escolha um valor que continue acima de 100.
+      - Para os desvios, combine um caso em que as duas decisões são verdadeiras com outro em que as duas são falsas.
+    solution: |
+      def preco_final(valor, socio, cupom):
+          if socio:
+              valor = valor * 0.9
+          if cupom and valor > 100:
+              valor = valor - 20
+          return valor
+
+
+      casos_comandos = [(200, True, True)]
+      casos_desvios = [(200, True, True), (50, False, False)]
+    solutionExplanation: >-
+      Com sócio, cupom e valor alto, um caso passa por todas as linhas. Ele não basta para os desvios,
+      porque nenhuma decisão foi falsa. O segundo caso completa os dois `if` de uma vez. Dois casos cobrem
+      os desvios, mas não os quatro caminhos possíveis, como sócio sem cupom.
+    tests:
+      - kind: assertion
+        name: um caso cobre todos os comandos
+        code: |
+          assert len(casos_comandos) == 1, "casos_comandos deveria ter um único caso"
+          v, s, c = casos_comandos[0]
+          v2 = v * 0.9 if s else v
+          assert s, "o comando do primeiro if não foi executado"
+          assert c and v2 > 100, "o comando do segundo if não foi executado"
+      - kind: assertion
+        name: dois casos cobrem todos os desvios
+        code: |
+          assert len(casos_desvios) == 2, "casos_desvios deveria ter exatamente dois casos"
+          primeiro, segundo = set(), set()
+          for v, s, c in casos_desvios:
+              v2 = v * 0.9 if s else v
+              primeiro.add(bool(s))
+              segundo.add(bool(c and v2 > 100))
+          assert len(primeiro) == 2, "o primeiro if precisa ser verdadeiro em um caso e falso no outro"
+          assert len(segundo) == 2, "o segundo if precisa ser verdadeiro em um caso e falso no outro"
+practice:
+  - id: inspecionar-funcao
+    title: Inspecionar uma função
+    prompt: |
+      O requisito diz: "A função recebe as notas de uma turma, de 0 a 10, e devolve a porcentagem de
+      aprovados. A nota mínima para aprovação é 7. Uma turma sem notas tem 0% de aprovados."
+
+      Inspecione o código **sem executá-lo**:
+
+      ```python
+      def porcentagem_aprovados(notas):
+          for nota in notas:
+              aprovados = 0
+              if nota > 7:
+                  aprovados += 1
+          return aprovados / len(notas)
+      ```
+
+      1. Liste os defeitos, com a linha, a categoria (dados, decisões, laços ou interface) e o efeito.
+      2. Para cada um, indique uma entrada que o revelaria e o resultado esperado.
+      3. Escreva a versão corrigida.
+    hints:
+      - Acompanhe a variável `aprovados` ao longo de duas repetições do laço.
+      - Compare cada frase do requisito com o código. Há uma frase sobre o limite, uma sobre a turma vazia e uma sobre a unidade do resultado.
+      - Há quatro defeitos. Uma mesma entrada pode falhar por mais de um motivo, então procure entradas que isolem cada um.
+    solution: |
+      **1 e 2. Defeitos encontrados**
+
+      | Trecho                      | Categoria | Efeito                                   | Entrada reveladora | Esperado |
+      | --------------------------- | --------- | ---------------------------------------- | ------------------ | -------- |
+      | `aprovados = 0` no laço     | laços     | só a última nota é considerada           | `[8, 5]`           | 50       |
+      | `nota > 7`                  | decisões  | quem tirou 7 é tratado como reprovado    | `[7]`              | 100      |
+      | falta tratar a lista vazia  | dados     | `aprovados` não existe, e a função falha | `[]`               | 0        |
+      | `aprovados / len(notas)`    | interface | devolve uma fração, e não a porcentagem  | `[8]`              | 100      |
+
+      Com `[8]`, a versão original devolve 1.0 em vez de 100, o que isola o defeito da unidade. Com
+      `[8, 5]`, ela devolve 0.0, quando mesmo como fração deveria ser 0.5. Com `[7]`, devolve 0.0.
+
+      Na lista vazia, a divisão por zero nem chega a ser o primeiro problema: `aprovados` só recebe valor
+      dentro do laço, que não executa.
+
+      **3. Versão corrigida**
+
+      ```python
+      def porcentagem_aprovados(notas):
+          if not notas:
+              return 0
+          aprovados = 0
+          for nota in notas:
+              if nota >= 7:
+                  aprovados += 1
+          return 100 * aprovados / len(notas)
+      ```
+
+      A inspeção achou os quatro de uma vez. Em um teste com `[]`, a execução pararia no primeiro problema
+      e esconderia os demais.

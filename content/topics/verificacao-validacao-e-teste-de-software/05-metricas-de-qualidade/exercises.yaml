@@ -1,0 +1,161 @@
+quiz:
+  - id: comparar-densidades
+    prompt: >-
+      O módulo A tem 20 defeitos em 10 mil linhas, e o B tem 9 defeitos em 3 mil linhas. Qual tem a maior
+      densidade de defeitos?
+    options:
+      - "A, com 20 por mil linhas"
+      - "B, com 3 por mil linhas"
+      - "A, com 2 por mil linhas"
+      - "B, com 9 por mil linhas"
+    answerIndex: 1
+    explanation: >-
+      A tem 20 / 10 = 2, e B tem 9 / 3 = 3 defeitos por mil linhas. Olhar só o total aponta o A, que tem
+      mais defeitos por ser bem maior.
+  - id: contar-complexidade
+    prompt: >-
+      Uma função tem um `for`, dentro dele um `if` com um `else`, e depois do laço outro `if` sem `else`.
+      Não há `and` nem `or`. Qual é a complexidade ciclomática?
+    options: ["3", "5", "2", "4"]
+    answerIndex: 3
+    explanation: >-
+      São três decisões, o `for` e os dois `if`, mais 1. Chega a 5 quem conta o `else`, que não testa
+      nenhuma condição, e a 3 quem esquece de somar 1.
+  - id: melhorar-disponibilidade
+    prompt: >-
+      Um serviço funciona em média 95 horas até falhar e leva 5 horas para voltar. Se a recuperação cair
+      para 1 hora, com o mesmo MTTF, a disponibilidade passa de 95% para cerca de quanto?
+    options: ["99%", "96%", "100%", "90%"]
+    answerIndex: 0
+    explanation: >-
+      95 / (95 + 1) é aproximadamente 0,99. A quantidade de falhas por hora de uso continua igual, mas
+      cada uma dura menos, e isso já melhora bastante a disponibilidade.
+  - id: densidade-zero
+    prompt: >-
+      Um módulo tem densidade zero de defeitos registrados. O que é preciso saber antes de concluir que
+      ele tem boa qualidade?
+    options:
+      - Quantas pessoas trabalharam no módulo
+      - Em qual linguagem o módulo foi escrito
+      - Quanto ele foi testado e usado
+      - Se ele tem mais de mil linhas de código
+    answerIndex: 2
+    explanation: >-
+      Só se contam os defeitos encontrados. Sem testes nem uso, ninguém teve a chance de encontrá-los, e
+      o zero mostra falta de informação, e não ausência de problemas.
+  - id: metrica-como-meta
+    prompt: >-
+      Uma empresa passa a dar bônus a quem atinge 100% de cobertura. Qual é o efeito mais provável?
+    options:
+      - Os defeitos desaparecem dos módulos que atingem a meta
+      - Surgem testes que executam o código sem conferir nada
+      - A complexidade das funções diminui sozinha
+      - A cobertura deixa de poder ser calculada
+    answerIndex: 1
+    explanation: >-
+      A cobertura sobe com qualquer execução, mesmo sem verificação. Quando o número vira meta, é mais
+      fácil melhorar o número do que a qualidade que ele deveria indicar.
+code:
+  - id: ranking-de-densidade
+    title: Onde revisar primeiro
+    prompt: >-
+      Escreva `prioridades(modulos)`. Cada módulo é uma tupla `(nome, defeitos, linhas)`. Devolva uma lista
+      de tuplas `(nome, densidade)`, com a densidade em defeitos por mil linhas, arredondada para 2 casas
+      com `round`, da maior para a menor. Ignore módulos com 0 linhas. Em caso de empate, mantenha a
+      ordem recebida. Exemplo: `prioridades([("vendas", 30, 60000), ("relatorios", 12, 4000)])` devolve
+      `[("relatorios", 3.0), ("vendas", 0.5)]`.
+    starterCode: |
+      def prioridades(modulos):
+          resultado = []
+          for nome, defeitos, linhas in modulos:
+              resultado.append((nome, defeitos))
+          return sorted(resultado, reverse=True)
+    hints:
+      - Se 60000 linhas são 60 KLOC, como obter a densidade a partir de defeitos e linhas?
+      - Um módulo com 0 linhas causaria divisão por zero. Pule-o antes da conta.
+      - Ordene pela densidade, e não pelo nome. O parâmetro `key` de `sorted` recebe a função que extrai o valor.
+    solution: |
+      def densidade_do_par(par):
+          return par[1]
+
+
+      def prioridades(modulos):
+          resultado = []
+          for nome, defeitos, linhas in modulos:
+              if linhas == 0:
+                  continue
+              densidade = round(defeitos / (linhas / 1000), 2)
+              resultado.append((nome, densidade))
+          return sorted(resultado, key=densidade_do_par, reverse=True)
+    solutionExplanation: >-
+      Dividir as linhas por 1000 converte para KLOC. Sem `key`, a ordenação compararia primeiro os nomes.
+      A função `sorted` é estável, inclusive com `reverse=True`, então os empatados mantêm a ordem
+      recebida.
+    tests:
+      - kind: assertion
+        name: exemplo do enunciado
+        code: |
+          r = prioridades([("vendas", 30, 60000), ("relatorios", 12, 4000)])
+          assert r == [("relatorios", 3.0), ("vendas", 0.5)], f"veio {r}"
+      - kind: assertion
+        name: arredondamento e módulo vazio
+        code: |
+          r = prioridades([("a", 1, 3000), ("vazio", 0, 0), ("b", 2, 3000)])
+          assert r == [("b", 0.67), ("a", 0.33)], f"veio {r}"
+      - kind: assertion
+        name: empate mantém a ordem
+        code: |
+          r = prioridades([("m", 2, 1000), ("z", 4, 2000), ("a", 6, 3000)])
+          assert r == [("m", 2.0), ("z", 2.0), ("a", 2.0)], f"veio {r}"
+practice:
+  - id: analisar-complexidade
+    title: Complexidade e caminhos básicos
+    prompt: |
+      Considere a função:
+
+      ```python
+      def valor_da_multa(dias_atraso, estudante, perdeu_livro):
+          multa = 0
+          if dias_atraso > 0:
+              multa = dias_atraso * 2
+              if estudante:
+                  multa = multa / 2
+          if perdeu_livro:
+              multa += 50
+          return multa
+      ```
+
+      1. Calcule a complexidade ciclomática pela contagem de decisões.
+      2. Proponha um conjunto de caminhos básicos com esse tamanho, cada um com entrada e resultado
+         esperado.
+      3. Quantos caminhos completos existem ao todo? Por que esse número é diferente do anterior?
+    hints:
+      - Conte cada `if` como uma decisão. Um `if` dentro de outro conta normalmente.
+      - Comece por um caso em que todas as condições são falsas e mude uma decisão de cada vez.
+      - Para o total de caminhos, veja quantas possibilidades há na primeira parte, com os dois `if` aninhados, e multiplique pelas possibilidades do último `if`.
+    solution: |
+      **1. Complexidade**
+
+      Há três decisões: `dias_atraso > 0`, `estudante` e `perdeu_livro`. Portanto, V(G) = 3 + 1 = 4.
+
+      **2. Um conjunto de caminhos básicos**
+
+      | Caso | dias_atraso | estudante | perdeu_livro | Decisões percorridas | Esperado |
+      | ---- | ----------- | --------- | ------------ | -------------------- | -------- |
+      | 1    | 0           | não       | não          | falsa; falsa         | 0        |
+      | 2    | 3           | não       | não          | verdadeira, falsa; falsa | 6    |
+      | 3    | 3           | sim       | não          | verdadeira, verdadeira; falsa | 3 |
+      | 4    | 0           | não       | sim          | falsa; verdadeira    | 50       |
+
+      Cada caso acrescenta um desvio que os anteriores não tinham percorrido. No caso 1, o valor de
+      `estudante` não importa, porque essa decisão nem é avaliada.
+
+      **3. Total de caminhos**
+
+      A primeira parte tem 3 possibilidades: sem atraso, com atraso de estudante e com atraso de não
+      estudante. A última decisão tem 2. São 3 × 2 = 6 caminhos completos.
+
+      Os caminhos básicos são só os linearmente independentes: os outros dois são combinações deles, como
+      atraso de estudante com livro perdido. Quatro casos cobrem todos os desvios, mas uma falha que só
+      aparece na combinação exigiria um caso a mais. Aqui valeria incluir `(3, True, True)`, com resultado
+      esperado 53.
