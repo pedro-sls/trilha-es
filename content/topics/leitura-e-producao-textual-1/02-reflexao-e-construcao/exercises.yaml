@@ -1,0 +1,128 @@
+quiz:
+  - id: primeira-informacao
+    prompt: >-
+      Você vai avisar os clientes de que o sistema ficará fora do ar no domingo, das 6h às 8h, para a
+      troca de um servidor. Qual abertura atende melhor ao leitor?
+    options:
+      - No domingo, das 6h às 8h, o sistema ficará fora do ar
+      - Nossa equipe trabalha para oferecer sempre o melhor
+      - Vimos por meio desta comunicar uma importante informação
+      - Um dos servidores que usamos precisa ser substituído
+    answerIndex: 0
+    explanation: >-
+      O cliente precisa saber quando ficará sem o sistema, e essa informação deve vir primeiro. A
+      troca do servidor é a causa e interessa mais a quem escreve do que a quem lê, por isso pode vir
+      depois. As outras aberturas não informam nada.
+  - id: topico-frasal
+    prompt: >-
+      Um parágrafo traz estas informações: a busca demorava 8 segundos; agora leva 1; a mudança foi
+      criar um índice no banco. Qual frase funciona melhor como tópico frasal?
+    options:
+      - O índice foi criado há pouco no banco de dados da empresa
+      - A busca, que é uma parte do sistema, usa um banco
+      - A criação de um índice deixou a busca mais rápida
+      - Oito segundos era o tempo que a busca demorava
+    answerIndex: 2
+    explanation: >-
+      O tópico frasal anuncia a ideia que o restante desenvolve, e aqui ela reúne a causa e o efeito.
+      As frases sobre o índice e sobre os 8 segundos trazem informações corretas, mas são parte do
+      desenvolvimento: sozinhas, não dizem aonde o parágrafo quer chegar.
+  - id: fala-e-escrita
+    prompt: Qual afirmação sobre fala e escrita está correta?
+    options:
+      - A fala é sempre informal, e a escrita é sempre formal
+      - A escrita correta é a que reproduz a fala palavra por palavra
+      - A fala não pode ser planejada, ao contrário da escrita
+      - Há falas bem formais e textos escritos bem informais
+    answerIndex: 3
+    explanation: >-
+      Uma defesa de trabalho é oral e formal, e uma mensagem entre amigos é escrita e informal. O
+      grau de formalidade depende da situação, e não da modalidade. Associar fala a informalidade é
+      o engano mais comum. Palestras mostram que a fala também se planeja.
+  - id: retextualizar-bem
+    prompt: >-
+      Uma pessoa contou: "Aí eu botei a senha certinha, juro, e ele falou que tava errada." Qual
+      versão serve melhor para um relato de defeito?
+    options:
+      - O usuário jura que botou a senha certinha no sistema
+      - O sistema recusou a senha, embora o usuário afirme tê-la digitado corretamente
+      - O sistema está com defeito, pois recusa todas as senhas corretas dos usuários
+      - O usuário errou a senha e reclamou do sistema para o suporte
+    answerIndex: 1
+    explanation: >-
+      Essa versão mantém os fatos e atribui ao usuário o que é afirmação dele, sem tomar partido. A
+      terceira opção generaliza um caso único para todos os usuários, e a última conclui o contrário
+      do que foi relatado. Nenhuma das duas está na fala.
+  - id: ordem-da-revisao
+    prompt: Por que convém revisar o conteúdo e a ordem antes da gramática?
+    options:
+      - Porque trechos já corrigidos podem ser cortados ou mudar de lugar
+      - Porque erros de gramática não atrapalham a compreensão do leitor
+      - Porque o corretor automático resolve sozinho todos os erros da frase
+      - Porque a gramática só tem importância nos textos literários e oficiais
+    answerIndex: 0
+    explanation: >-
+      Não vale a pena polir uma frase que talvez saia do texto. Isso não quer dizer que a gramática
+      seja dispensável: ela fica para a última passada. O corretor automático ajuda, mas não percebe,
+      por exemplo, uma palavra existente usada no lugar de outra.
+code: []
+practice:
+  - id: reescrever-o-aviso
+    title: Do enrolado ao direto
+    prompt: |
+      Reescreva o aviso para os funcionários de uma empresa, em até 60 palavras:
+
+      > Venho por meio deste comunicado informar a todos os colaboradores que, tendo em vista a necessidade de realização de melhorias, será efetuada a atualização do sistema de ponto, sendo que a mesma ocorrerá na próxima quarta-feira, dia 12, a partir das 18h, motivo pelo qual se faz necessário que o registro de saída seja realizado até esse horário, caso contrário o registro deverá ser feito manualmente com o setor de pessoal.
+
+      Depois, liste três mudanças que você fez e o motivo de cada uma.
+
+      Exemplo de mudança: "'ocorreu uma indisponibilidade' virou 'ficou fora do ar', porque o verbo é mais direto que o nome".
+    hints:
+      - O que o funcionário precisa fazer? Essa é a informação mais importante.
+      - Procure nomes que escondem verbos, como realização e atualização.
+      - Quem não conseguir registrar a tempo também precisa de uma instrução. Dê a ela uma frase própria.
+    solution: |
+      Uma versão possível, com cerca de 40 palavras:
+
+      > **Registre sua saída até as 18h na quarta-feira, dia 12.**
+      >
+      > A partir desse horário, o sistema de ponto será atualizado e ficará indisponível. Se você sair depois das 18h, procure o setor de pessoal para fazer o registro manual.
+
+      **Mudanças e motivos.**
+
+      1. A ação que se espera do leitor passou para o começo e virou uma frase imperativa. Antes, ela estava perdida no meio de uma frase longa.
+      2. Saíram "venho por meio deste comunicado informar" e "tendo em vista a necessidade de realização de melhorias". As duas expressões não ajudam o leitor a agir.
+      3. "Será efetuada a atualização" virou "será atualizado": o verbo faz o trabalho do nome.
+      4. A frase única foi dividida, e a exceção ganhou uma frase própria. Também saiu "a mesma", usada como pronome, construção pesada e desnecessária.
+
+      Ao revisar a sua versão, confira se ficaram o dia, o horário, a ação e o que fazer em caso de exceção. Encurtar não pode apagar informação necessária.
+  - id: roteiro-de-fala
+    title: Prepare uma fala de dois minutos
+    prompt: |
+      Você vai apresentar à turma um aplicativo que lembra os alunos das datas de prova. Informações disponíveis, fora de ordem:
+
+      - usa notificações no celular;
+      - muitos alunos já perderam prazos por não verem o aviso no mural;
+      - o aluno cadastra a disciplina e a data em duas telas;
+      - o grupo procura dez voluntários para testar;
+      - foi feito em quatro semanas.
+
+      Escreva um roteiro em tópicos com abertura, desenvolvimento e fechamento. Indique uma informação que você deixaria de fora e por quê.
+
+      Exemplo de abertura para outro tema: "Vou mostrar como reduzir pela metade o tempo do cadastro".
+    hints:
+      - Qual das informações mostra ao público por que o assunto interessa a ele?
+      - O fechamento deve dizer o que você espera de quem ouviu.
+      - Pergunte, para cada item, se o ouvinte sentiria falta dele.
+    solution: |
+      Um roteiro possível:
+
+      1. **Abertura.** "Quem aqui já perdeu um prazo porque não viu o aviso no mural? Vou mostrar um aplicativo que resolve isso."
+      2. **Desenvolvimento.**
+         - Primeiro, como cadastrar: disciplina e data, em duas telas.
+         - Depois, como avisa: uma notificação no celular.
+      3. **Fechamento.** "O aplicativo lembra você das provas sem depender do mural. Procuramos dez voluntários para testar. Quem quiser participar, fale comigo no fim da aula."
+
+      **O que ficou de fora.** O prazo de quatro semanas. Ele interessa ao grupo e talvez a quem avalia o projeto, mas não ajuda o público a entender ou usar o aplicativo. Se a apresentação fosse para a professora da disciplina, a informação poderia voltar: a escolha depende do público.
+
+      São tópicos, e não um texto para decorar. Só a abertura e o fechamento estão escritos por inteiro, porque são os momentos em que mais se costuma travar.

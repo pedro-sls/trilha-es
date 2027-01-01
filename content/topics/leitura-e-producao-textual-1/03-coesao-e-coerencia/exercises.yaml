@@ -1,0 +1,121 @@
+quiz:
+  - id: distinguir-os-conceitos
+    prompt: >-
+      "Nenhum aluno faltou à prova. Os três que faltaram farão a segunda chamada." Qual é o problema do
+      trecho?
+    options:
+      - Falta de coesão, pois não há pronomes nem conectivos
+      - Repetição, pois o verbo "faltar" aparece duas vezes
+      - Falta de progressão, pois a segunda frase repete a primeira
+      - Incoerência, pois a segunda frase contradiz a primeira
+    answerIndex: 3
+    explanation: >-
+      Se nenhum aluno faltou, não pode haver três que faltaram. É uma contradição, portanto um
+      problema de coerência. A ligação entre as frases existe: "os três que faltaram" retoma "aluno".
+      Por isso, mexer em conectivos ou trocar o verbo não resolveria.
+  - id: conectivo-adequado
+    prompt: >-
+      Qual conectivo completa bem "______ o prazo seja curto, a equipe vai entregar todas as telas"?
+    options:
+      - Embora
+      - Porque
+      - Portanto
+      - Mas
+    answerIndex: 0
+    explanation: >-
+      O prazo curto faria esperar o contrário, e "seja" está no subjuntivo: "embora" atende às duas
+      condições. "Mas" também indica oposição, e por isso confunde, porém ligaria a segunda oração:
+      "O prazo é curto, mas a equipe vai entregar".
+  - id: resumo-com-avaliacao
+    prompt: >-
+      "A empresa mudou o plano sem avisar os clientes. ______ gerou reclamações." Qual opção retoma a
+      frase anterior e também expressa uma crítica?
+    options:
+      - Essa mudança
+      - Esse fato
+      - Esse desrespeito
+      - Essa medida
+    answerIndex: 2
+    explanation: >-
+      "Desrespeito" retoma o que foi dito e julga a atitude da empresa. "Mudança", "fato" e "medida"
+      também fazem a retomada, mas de forma mais neutra. Perceber essa diferença ajuda a reconhecer a
+      opinião em textos que parecem só informar.
+  - id: conclusao-sem-apoio
+    prompt: >-
+      "O aplicativo foi baixado por mil pessoas; portanto, mil pessoas o usam todos os dias." Como
+      avaliar o trecho?
+    options:
+      - É coerente, pois "portanto" liga a causa à consequência
+      - Tem conectivo correto na forma, mas a conclusão não se sustenta
+      - Tem erro de coesão, pois "portanto" indica oposição entre ideias
+      - É incoerente, pois mil downloads são impossíveis para um aplicativo
+    answerIndex: 1
+    explanation: >-
+      Baixar não é usar todos os dias, então a conclusão vai além do dado. O conectivo está bem
+      empregado quanto à forma e até ajuda a disfarçar a falha. "Portanto" indica conclusão, não
+      oposição.
+  - id: desfazer-ambiguidade
+    prompt: >-
+      Qual reescrita elimina a ambiguidade de "O gerente falou com o técnico sobre o seu erro", se o
+      erro foi do técnico?
+    options:
+      - O gerente falou com o técnico sobre o erro dele
+      - O gerente falou com o técnico sobre o próprio erro
+      - O gerente falou sobre o seu erro com o técnico
+      - O gerente falou com o técnico sobre o erro que este cometeu
+    answerIndex: 3
+    explanation: >-
+      "Este" retoma o último citado, o técnico, e desfaz a dúvida. "Dele" é a troca mais comum, mas
+      aqui não basta, porque gerente e técnico são masculinos. "O próprio erro" tende a apontar para o
+      gerente, e mudar a ordem mantém o "seu" ambíguo.
+code: []
+practice:
+  - id: reescrever-com-coesao
+    title: Una as frases soltas
+    prompt: |
+      Reescreva o trecho em um parágrafo de até 60 palavras, eliminando as repetições e mostrando as relações entre as ideias. Não acrescente fatos.
+
+      > A loja abriu um site. O site recebeu muitas visitas no primeiro dia. O site ficou fora do ar por duas horas. O servidor do site era pequeno. A loja contratou um servidor maior. O site não caiu mais.
+
+      Depois, indique três recursos de coesão que você usou.
+
+      Exemplo: "O servidor caiu às 9h. O servidor voltou às 9h15." vira "O servidor caiu às 9h e voltou às 9h15." (elipse).
+    hints:
+      - Descubra primeiro qual fato é causa de qual. O que explica a queda do site?
+      - Para retomar o site, use um pronome, a omissão do sujeito ou um termo como a página.
+      - Verifique se cada conectivo expressa uma relação que o texto original permite.
+    solution: |
+      Uma versão possível:
+
+      > A loja abriu um site, **que** recebeu muitas visitas no primeiro dia. **Como** o servidor era pequeno, a página ficou fora do ar por duas horas. **Depois disso**, a loja contratou um servidor maior, e **o problema** não se repetiu.
+
+      **Recursos usados.**
+
+      - O pronome relativo _que_ retoma "site" e une duas frases.
+      - _Como_ mostra que o servidor pequeno foi a causa da queda.
+      - _A página_ retoma "site" por um termo próximo.
+      - _O problema_ resume "a página ficou fora do ar por duas horas".
+
+      **Cuidado com a causa.** O original não diz com todas as letras que a queda se deveu ao servidor, mas a ordem das informações e a solução adotada sustentam essa leitura. Já escrever "a loja perdeu muitas vendas" acrescentaria um fato que não está ali.
+  - id: diagnosticar-e-corrigir
+    title: Diagnóstico e conserto
+    prompt: |
+      Cada trecho tem um problema. Diga se é de coesão ou de coerência, explique e reescreva.
+
+      1. "O relatório está pronto, porém todos os gráficos foram conferidos."
+      2. "O curso é totalmente a distância. As aulas de segunda-feira acontecem no laboratório do campus."
+      3. "Paula disse a Renata que ela tinha sido escolhida para o projeto." (a escolhida foi Renata)
+
+      Exemplo: "O teste falhou, por isso publicamos a versão": o conectivo não expressa a relação pretendida; correção: "O teste falhou, mas publicamos a versão".
+    hints:
+      - No trecho 1, há alguma oposição entre as duas informações?
+      - No trecho 2, imagine que você é o aluno. Onde deve estar na segunda-feira?
+      - No trecho 3, tente reproduzir a fala de Paula com aspas ou mudar a construção.
+    solution: |
+      **1. Coesão.** _Porém_ indica oposição, mas gráficos conferidos combinam com um relatório pronto. Reescrita: "O relatório está pronto, **e** todos os gráficos foram conferidos." O conectivo errado também prejudica o sentido, o que mostra como os dois conceitos se tocam.
+
+      **2. Coerência.** As frases se contradizem: um curso totalmente a distância não tem aulas no campus. Nenhum conectivo resolve. É preciso descobrir o que é verdade. Uma possibilidade: "O curso é a distância, **exceto** pelas aulas de segunda-feira, que acontecem no laboratório do campus."
+
+      **3. Coesão.** _Ela_ pode ser Paula ou Renata. Reescrita: "Paula disse a Renata: 'Você foi escolhida para o projeto.'" Outra opção: "Renata foi escolhida para o projeto, e Paula lhe deu a notícia."
+
+      Repare que, no trecho 2, reescrever exige uma informação que só o autor tem. Escolher por conta própria deixaria o texto coerente, mas talvez falso.

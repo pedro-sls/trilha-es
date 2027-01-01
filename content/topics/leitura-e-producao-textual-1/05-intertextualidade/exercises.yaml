@@ -1,0 +1,122 @@
+quiz:
+  - id: parodia-ou-parafrase
+    prompt: >-
+      Uma loja de cadeiras usa o slogan "Sento, logo existo", inspirado em "Penso, logo existo", do
+      filósofo Descartes. Que forma de intertextualidade é essa?
+    options:
+      - Paráfrase, pois a frase mantém a ideia do filósofo
+      - Citação direta, pois a frase repete palavras do original
+      - Paródia, pois a frase imita o original e desvia o sentido
+      - Plágio, pois a loja não informou o nome do filósofo
+    answerIndex: 2
+    explanation: >-
+      O slogan conserva a forma da frase conhecida e muda o sentido, com humor. Uma paráfrase
+      manteria a ideia. Também não é plágio: a graça depende de o público reconhecer o original,
+      portanto ninguém finge ter criado a frase do zero.
+  - id: reconhecer-plagio
+    prompt: >-
+      Um estudante leu um artigo, reescreveu bem uma ideia dele com suas próprias palavras e não
+      indicou a fonte. Como avaliar?
+    options:
+      - É plágio, pois a ideia de outra pessoa aparece como dele
+      - Está correto, pois nenhuma frase do artigo foi copiada
+      - Está correto, desde que ele concorde com a ideia do artigo
+      - É citação direta, só que faltaram as aspas no trecho
+    answerIndex: 0
+    explanation: >-
+      O plágio não se limita à cópia de palavras: apresentar como sua uma ideia alheia também é
+      plágio. Pensar que basta reescrever é o engano mais comum. Também não é citação direta, já que
+      as palavras são do estudante. Faltou a fonte, e não as aspas.
+  - id: citacao-direta
+    prompt: Quando a citação direta é preferível à paráfrase?
+    options:
+      - Quando não se entendeu bem o trecho original
+      - Quando se quer aumentar o número de páginas do texto
+      - Quando não se sabe quem escreveu o trecho
+      - Quando as palavras exatas do original importam
+    answerIndex: 3
+    explanation: >-
+      Uma definição precisa, o texto de uma regra ou uma frase que será analisada pedem as palavras
+      exatas. Citar por não ter entendido é arriscado, porque você não conseguirá comentar o trecho.
+      E, sem saber a autoria, é preciso primeiro procurar a fonte.
+  - id: funcao-das-aspas-no-hino
+    prompt: >-
+      No Hino Nacional, trechos da "Canção do exílio", de Gonçalves Dias, aparecem entre aspas. O que
+      elas indicam?
+    options:
+      - Que as palavras foram usadas com ironia pelo autor
+      - Que as palavras foram retomadas de outro texto
+      - Que as palavras devem ser cantadas com mais força
+      - Que as palavras foram acrescentadas depois à letra
+    answerIndex: 1
+    explanation: >-
+      As aspas marcam a citação do poema. Elas também podem indicar ironia em outros textos, mas nada
+      no hino sugere isso: a citação reforça o elogio à terra. O contexto é que decide a função das
+      aspas.
+  - id: alusao-e-publico
+    prompt: >-
+      Você escreve um manual para usuários de várias idades e regiões e pensou em incluir uma alusão a
+      uma série de TV. Qual é a melhor decisão?
+    options:
+      - Manter a alusão, pois a intertextualidade melhora todo texto
+      - Manter a alusão e pôr as aspas para indicar uma citação
+      - Evitá-la ou explicá-la, pois parte do público não a reconhecerá
+      - Trocar por uma alusão a um livro, que todos reconhecerão
+    answerIndex: 2
+    explanation: >-
+      A alusão só cumpre seu papel se o leitor a reconhece. Em um manual, a clareza vem primeiro.
+      Aspas não explicam a referência, e trocar a série por um livro mantém o problema: também não há
+      garantia de que todos o conheçam.
+code: []
+practice:
+  - id: parafrasear-e-citar
+    title: Cite e parafraseie
+    prompt: |
+      O trecho abaixo foi escrito para este exercício e atribuído a um autor fictício, Marcos Tavares, na página 8 de um texto de 2021:
+
+      > A documentação envelhece mais depressa que o código, porque ninguém é avisado quando ela deixa de ser verdadeira. Um programa errado falha; um manual errado continua em silêncio.
+
+      1. Escreva uma citação direta da segunda frase, integrada a uma frase sua.
+      2. Escreva uma paráfrase do trecho inteiro, com indicação da fonte.
+      3. Explique por que este texto não serve como paráfrase: "A documentação envelhece mais rápido que o código, porque ninguém é avisado quando ela deixa de ser verdade (Tavares, 2021)."
+
+      Exemplo de abertura para a citação: "Para Prado (2020, p. 12), ...".
+    hints:
+      - Na citação direta, as palavras entre aspas devem ser idênticas às do original.
+      - Para a paráfrase, feche o original e explique a comparação entre programa e manual.
+      - No item 3, compare a sequência de palavras das duas versões. O que mudou?
+    solution: |
+      **1. Citação direta.** Tavares (2021, p. 8) compara os dois casos: "Um programa errado falha; um manual errado continua em silêncio."
+
+      **2. Paráfrase.** Segundo Tavares (2021), é mais fácil notar um defeito no código do que no manual. O programa deixa de funcionar e chama a atenção, enquanto a documentação desatualizada não dá nenhum sinal e, por isso, perde a validade antes.
+
+      **3. Por que não serve.** A frase repete a estrutura e quase todas as palavras do original. Só trocou "mais depressa" por "mais rápido" e "verdadeira" por "verdade". A fonte está indicada, o que afasta a ideia de esconder a autoria, mas o leitor pensará que a redação é sua. Há duas saídas: pôr o trecho original entre aspas, sem alterações, ou reescrevê-lo de fato.
+
+      Confira a sua paráfrase com duas perguntas: ela mantém a comparação e a causa? Há alguma sequência longa igual à do original?
+  - id: criar-uma-parodia
+    title: Brinque com um provérbio
+    prompt: |
+      Provérbios são de domínio comum e bons para paródias.
+
+      1. Escolha um dos provérbios e crie uma paródia ligada à vida de quem programa ou estuda:
+         - "Quem não tem cão caça com gato."
+         - "Água mole em pedra dura tanto bate até que fura."
+         - "De grão em grão, a galinha enche o papo."
+      2. Explique o que você manteve, o que mudou e o efeito produzido.
+      3. Faça uma paráfrase do mesmo provérbio e mostre a diferença em relação à paródia.
+
+      Exemplo com outra frase: "Testar ou não testar, eis a questão" mantém a estrutura de "Ser ou não ser, eis a questão" e troca o verbo.
+    hints:
+      - Mantenha o ritmo e o começo ou o fim do provérbio, para que ele seja reconhecido.
+      - Troque os elementos concretos, como o cão, a pedra ou o grão, por coisas do seu cotidiano.
+      - A paráfrase explica o ensinamento do provérbio com outras palavras, sem mudar a ideia.
+    solution: |
+      Uma resposta possível, com o terceiro provérbio:
+
+      **1. Paródia.** "De aviso em aviso, o log enche o disco."
+
+      **2. Análise.** Mantive a construção "de ... em ..., ... enche o ...", que permite reconhecer o provérbio. Troquei o grão por aviso, a galinha pelo log (o registro de eventos do sistema) e o papo pelo disco. O provérbio elogia a persistência, e a paródia inverte o valor: o acúmulo de coisas pequenas vira problema. O humor vem dessa inversão.
+
+      **3. Paráfrase.** "Quem avança um pouco de cada vez acaba alcançando o que quer." O ensinamento é o mesmo do original, sem a imagem da galinha.
+
+      **Diferença.** A paráfrase preserva o sentido e muda a forma. A paródia preserva a forma e muda o sentido. Ao avaliar a sua, verifique se alguém que não leu o enunciado reconheceria o provérbio de origem.

@@ -1,0 +1,133 @@
+quiz:
+  - id: fator-de-variacao
+    prompt: >-
+      A mesma engenheira diz "a gente testou" no café e escreve "testamos" no relatório. Que fator
+      explica melhor essa variação?
+    options:
+      - A região em que ela nasceu
+      - A época em que ela aprendeu a escrever
+      - A situação em que ela usa a língua
+      - A falta de domínio da norma-padrão
+    answerIndex: 2
+    explanation: >-
+      A pessoa é a mesma, com a mesma origem e idade. O que mudou foi a situação: conversa informal e
+      documento. O relatório mostra que ela domina a norma-padrão, e usar "a gente" no café é uma
+      escolha adequada, não uma falha.
+  - id: conceito-de-norma-padrao
+    prompt: Qual afirmação sobre a norma-padrão é correta?
+    options:
+      - É um modelo de referência, esperado em situações formais
+      - É a única forma do português que segue regras gramaticais
+      - É a forma como falam as pessoas escolarizadas o tempo todo
+      - É uma variedade inútil, que só serve para excluir pessoas
+    answerIndex: 0
+    explanation: >-
+      A norma-padrão serve de referência comum em leis, trabalhos e documentos. As outras variedades
+      também têm regras, embora diferentes, e ninguém fala segundo as gramáticas o tempo todo. Já
+      considerá-la inútil ignora o acesso a estudo e trabalho que ela facilita.
+  - id: preconceito-em-entrevista
+    prompt: >-
+      Em uma seleção, alguém diz: "Tecnicamente foi ótima, mas com esse sotaque não passa seriedade."
+      Como avaliar o comentário?
+    options:
+      - É adequado, pois entrevistas exigem a norma-padrão
+      - É uma crítica à formalidade, e não à pessoa
+      - É válido, se a vaga envolver conversas frequentes com clientes
+      - É preconceito linguístico, pois julga a pessoa pela origem
+    answerIndex: 3
+    explanation: >-
+      Sotaque é marca de região, e todas as pessoas têm um. Ele não diz nada sobre seriedade nem sobre
+      competência. A norma-padrão não define uma pronúncia única, e uma pessoa pode ser formal com
+      qualquer sotaque. O contato com clientes não torna o julgamento justo.
+  - id: registro-adequado
+    prompt: >-
+      Você responde ao primeiro e-mail de um cliente, que escreveu: "Prezados, gostaria de informações
+      sobre o plano anual." Qual abertura é a mais adequada?
+    options:
+      - Fala, tudo joia? Bora ver esse plano anual aí
+      - Olá! Obrigado pelo contato. Seguem as informações do plano anual
+      - Acusamos o recebimento da vossa missiva acerca do plano anual
+      - "Plano anual: ver arquivo anexo, com todos os valores e condições"
+    answerIndex: 1
+    explanation: >-
+      Essa abertura é cordial, clara e próxima do tom do cliente. A que fala em "missiva" confunde
+      formalidade com palavras raras. A primeira é íntima demais para um primeiro contato, e a última,
+      embora informe, pode soar ríspida.
+  - id: regra-na-variedade
+    prompt: >-
+      Em muitas variedades faladas, ouve-se "os menino", mas não "o meninos". O que isso mostra?
+    options:
+      - Que a marcação do plural nessas variedades segue um padrão
+      - Que essas variedades não têm nenhuma forma de marcar plural
+      - Que as pessoas escolhem ao acaso onde colocar a marca de plural
+      - Que a norma-padrão deixou de exigir a marca de plural nos nomes
+    answerIndex: 0
+    explanation: >-
+      Se a escolha fosse ao acaso, as duas formas apareceriam. O plural é marcado na primeira palavra
+      do grupo, o que revela uma regra. É uma regra diferente da norma-padrão, que continua a pedir
+      "os meninos" em textos formais.
+code: []
+practice:
+  - id: adequar-o-registro
+    title: O mesmo recado, três leitores
+    prompt: |
+      Situação: você não poderá participar da reunião de amanhã, às 10h, porque tem uma consulta médica. Pode mandar suas anotações hoje.
+
+      Escreva o recado, em até 40 palavras cada, para:
+
+      1. uma colega próxima, por mensagem;
+      2. a equipe, no canal de trabalho;
+      3. a diretora de uma empresa cliente, por e-mail.
+
+      Depois, aponte três diferenças de linguagem entre os textos e explique cada uma.
+
+      Exemplo de diferença: "'a gente' no texto para a equipe e 'nós' no e-mail formal, porque a formalidade aumenta".
+    hints:
+      - O conteúdo principal é o mesmo nos três. O que muda é o que cada pessoa precisa saber.
+      - O motivo da ausência precisa ser detalhado para todos?
+      - Releia o terceiro texto e troque qualquer palavra que você não usaria em uma conversa séria.
+    solution: |
+      Uma resposta possível:
+
+      1. **Colega:** "Oi! Amanhã não vou conseguir ir na reunião das 10h, tenho médico. Te mando minhas anotações hoje, tá? Me conta depois como foi."
+      2. **Equipe:** "Pessoal, não vou participar da reunião de amanhã, às 10h, por causa de uma consulta. Envio minhas anotações aqui ainda hoje. Se precisarem de algo antes, me avisem."
+      3. **Diretora:** "Prezada Sra. Márcia, não poderei participar da reunião de amanhã, às 10h, por um compromisso de saúde. Enviarei minhas anotações ainda hoje, para que possam ser consideradas na conversa. Fico à disposição."
+
+      **Diferenças.**
+
+      - **Tratamento:** "Oi", "Pessoal" e "Prezada Sra. Márcia" acompanham o grau de proximidade.
+      - **Construções:** "ir na reunião" e "tá?" são comuns na conversa. No e-mail formal, usei "participar da reunião" e retirei as marcas de fala.
+      - **Informação:** a colega sabe que é médico. À diretora basta "um compromisso de saúde", porque o detalhe é pessoal e não muda nada para ela.
+
+      Nenhum dos textos é "o certo". Troque o primeiro com o terceiro e verá que ambos passam a soar estranhos.
+  - id: linguagem-simples-na-interface
+    title: Texto para todo mundo
+    prompt: |
+      Um aplicativo de transporte público, usado por pessoas de todas as idades e escolaridades, mostra esta mensagem:
+
+      > Falha na autenticação do usuário. Credenciais inválidas ou inexistentes. Efetue novamente o procedimento de login ou proceda ao reset da senha mediante o link.
+
+      1. Liste as palavras ou construções que podem dificultar a leitura e explique o motivo.
+      2. Reescreva a mensagem em até 25 palavras.
+      3. Um colega sugeriu: "Eita! Deu ruim no login, parça. Tenta de novo aí!" Avalie a sugestão.
+
+      Exemplo de troca: "cópia de segurança" no lugar de _backup_ para um público geral.
+    hints:
+      - Separe os termos técnicos, as palavras estrangeiras e as construções pesadas.
+      - A pessoa precisa saber o que aconteceu e o que pode fazer. São duas saídas possíveis.
+      - Uma gíria é entendida da mesma forma em todas as regiões e idades?
+    solution: |
+      **1. Dificuldades.**
+
+      - "Autenticação" e "credenciais" são termos técnicos. O usuário pensa em "entrar" e em "e-mail e senha".
+      - "Login" é conhecido por muitos, mas não por todos, e "reset", por menos gente ainda.
+      - "Efetue o procedimento de" e "proceda ao" são rodeios para "tente" e "crie".
+      - "Mediante" é pouco usado na conversa.
+
+      **2. Reescrita.**
+
+      > E-mail ou senha incorretos. Tente de novo ou toque em "Esqueci minha senha" para criar uma nova.
+
+      São 17 palavras, com o que aconteceu e as duas saídas. O nome entre aspas deve ser igual ao do botão na tela.
+
+      **3. Avaliação.** A sugestão é simpática, mas inadequada. "Parça" e "deu ruim" são gírias que nem todas as regiões e idades usam, e a intimidade pode incomodar quem está com pressa para pegar o ônibus. Além disso, falta informação: não diz que o e-mail ou a senha estão errados nem oferece a troca da senha. Linguagem simples não é linguagem íntima.

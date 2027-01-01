@@ -1,0 +1,133 @@
+quiz:
+  - id: criterio-decisivo
+    prompt: >-
+      A palavra "SILÊNCIO" funciona como texto na parede de uma biblioteca, mas não em uma folha caída
+      na rua. Que critério explica melhor a diferença?
+    options:
+      - A coesão, pois faltam conectivos na folha
+      - A situacionalidade, pois o lugar dá sentido à palavra
+      - A gramática, pois uma palavra sozinha não forma uma frase
+      - A intertextualidade, pois a placa cita outro texto
+    answerIndex: 1
+    explanation: >-
+      A palavra é a mesma, e só a situação mudou. Na biblioteca, ela é entendida como pedido. Culpar a
+      falta de conectivos não explica a diferença, porque eles faltam nos dois casos. A placa também
+      não depende de nenhum outro texto para ser entendida.
+  - id: informatividade-adequada
+    prompt: >-
+      Um manual para iniciantes explica: "Compile o fonte com as flags padrão e linke as libs." Qual é
+      o problema principal?
+    options:
+      - Informatividade excessiva para esse leitor
+      - Falta de informação para qualquer leitor
+      - Contradição entre as duas instruções
+      - Intenção do autor impossível de descobrir
+    answerIndex: 0
+    explanation: >-
+      Há muitos termos novos de uma vez para quem está começando. Para uma pessoa experiente, a mesma
+      frase seria clara, então não se pode dizer que falta informação para todos. A informatividade
+      depende sempre de quem lê.
+  - id: intencao-que-falhou
+    prompt: >-
+      Querendo que a janela fosse fechada, Tiago disse: "Está frio aqui, né?" O colega respondeu "Está
+      mesmo" e não se levantou. O que ocorreu?
+    options:
+      - A frase de Tiago não é coerente com a temperatura da sala
+      - A resposta do colega mostra que a frase não tem coesão
+      - A frase de Tiago tem informação demais para a situação
+      - A intenção de Tiago não foi reconhecida pelo colega
+    answerIndex: 3
+    explanation: >-
+      Tiago tinha a intenção de fazer um pedido, mas a frase foi tomada como comentário. Ela é
+      coerente, bem formada e simples, então os outros critérios não explicam o desencontro. Um pedido
+      direto, como "pode fechar a janela?", evitaria a dúvida.
+  - id: uso-dos-criterios
+    prompt: Qual afirmação descreve melhor o papel dos sete critérios de textualidade?
+    options:
+      - São regras gramaticais, e o texto que quebra uma delas está errado
+      - São etapas da escrita, que devem ser cumpridas na ordem da lista
+      - São perguntas para entender por que um texto funciona ou falha
+      - São exigências dos textos longos, que não valem para bilhetes
+    answerIndex: 2
+    explanation: >-
+      Os critérios ajudam a analisar um texto em uso, e um pode compensar o outro, como acontece em
+      placas de uma palavra. Tratá-los como regras a cumprir uma a uma levaria a rejeitar textos que
+      funcionam muito bem.
+  - id: dependencia-de-outro-texto
+    prompt: >-
+      Uma funcionária nova recebe a mensagem: "Siga o que definimos na ata de abril, menos o item 2."
+      Ela não tem acesso à ata. O que falta resolver em primeiro lugar?
+    options:
+      - A coesão, trocando "menos" por um conectivo mais formal
+      - A intertextualidade, enviando a ata ou resumindo o que vale
+      - A informatividade, cortando dados que ela já conhece
+      - A situacionalidade, enviando a mensagem em outro horário
+    answerIndex: 1
+    explanation: >-
+      A mensagem depende de outro texto, e a leitora não o conhece. Enviar a ata ou resumir os itens
+      válidos resolve. A troca de "menos" só mexeria na forma, e o problema de informação é de falta,
+      e não de excesso.
+code: []
+practice:
+  - id: consertar-o-aviso
+    title: Conserte o aviso
+    prompt: |
+      Este aviso foi enviado por e-mail a todos os alunos de um curso:
+
+      > Informamos que, conforme já dito, haverá alteração no local. Os interessados devem tomar as providências cabíveis no prazo.
+
+      Situação real: a aula de Banco de Dados da quinta-feira, dia 20, às 14h, passou da sala 12 para o laboratório 3. Quem precisa de um computador adaptado deve avisar a secretaria até terça-feira, dia 18.
+
+      1. Escolha três critérios de textualidade e explique como cada um foi prejudicado.
+      2. Reescreva o aviso em até 50 palavras.
+
+      Exemplo de diagnóstico: "Informatividade: quase nula para quem não sabe do que se trata".
+    hints:
+      - Leia o aviso como se você fosse um aluno que não recebeu nenhuma mensagem anterior.
+      - A expressão conforme já dito remete a quê? E providências cabíveis, quer dizer o quê?
+      - No novo aviso, diga primeiro o que muda para todos e depois o que vale só para alguns.
+    solution: |
+      **1. Diagnóstico.** Três critérios, entre outros possíveis:
+
+      - **Informatividade:** não se sabe que aula mudou, para onde, em que dia nem até quando se deve agir.
+      - **Intertextualidade:** "conforme já dito" depende de uma mensagem que muitos podem não ter recebido.
+      - **Intencionalidade:** o objetivo era levar os alunos à sala certa e receber pedidos de adaptação. O texto não permite nenhuma das duas coisas.
+
+      Também se poderia citar a situacionalidade: "os interessados" não diz quem, entre todos os que receberam o e-mail, precisa agir.
+
+      **2. Reescrita.**
+
+      > A aula de Banco de Dados de quinta-feira, dia 20, às 14h, será no **laboratório 3**, e não na sala 12.
+      >
+      > Se você precisa de um computador adaptado, avise a secretaria até terça-feira, dia 18.
+
+      São pouco mais de 30 palavras. Um bom assunto para o e-mail seria "Banco de Dados, dia 20: aula no laboratório 3", que já resolve a dúvida de quem nem abrir a mensagem.
+  - id: dois-leitores
+    title: Um fato, dois leitores
+    prompt: |
+      Fato: um defeito no cálculo do frete cobrou valores errados em 85 pedidos feitos no dia 3, entre 8h e 11h. O defeito foi corrigido às 11h. A diferença será devolvida em até cinco dias úteis.
+
+      Escreva dois textos curtos:
+
+      1. para um cliente afetado (até 60 palavras);
+      2. para a equipe técnica, no canal interno (até 60 palavras).
+
+      Depois, explique em duas ou três frases o que mudou entre eles, citando ao menos dois critérios de textualidade.
+
+      Exemplo de adequação: em uma queda do sistema, a equipe precisa saber quem investiga; o cliente precisa saber quando poderá usar o serviço.
+    hints:
+      - O cliente quer saber se foi afetado, quando receberá a diferença e se precisa fazer algo.
+      - O número total de pedidos interessa a quem?
+      - Não invente a causa técnica. Se ela não está nos dados, indique que falta apurar.
+    solution: |
+      **1. Para o cliente.**
+
+      > Olá! O frete do seu pedido, feito no dia 3, foi calculado com um valor errado. O defeito já foi corrigido, e a diferença será devolvida em até cinco dias úteis. Você não precisa fazer nada. Pedimos desculpas pelo transtorno.
+
+      **2. Para a equipe.**
+
+      > Defeito no cálculo do frete: 85 pedidos com valor errado, criados no dia 3, das 8h às 11h. Correção no ar desde as 11h. Devoluções em até cinco dias úteis. Pendente: registrar a causa e criar um teste para esse caso.
+
+      **O que mudou.** Pela **informatividade**, o cliente recebe o que afeta o pedido dele, e a equipe recebe quantidade, intervalo e pendências. Pela **intencionalidade**, o primeiro texto quer tranquilizar e reparar, e o segundo, organizar o trabalho. A **aceitabilidade** também pesa: o pedido de desculpas é esperado pelo cliente e dispensável no canal interno.
+
+      A pendência no segundo texto é uma sugestão de redação. Os dados não informam a causa, e o texto deixa isso claro em vez de supor uma.

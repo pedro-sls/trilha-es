@@ -1,0 +1,135 @@
+quiz:
+  - id: assunto-ou-ideia-central
+    prompt: >-
+      Um texto mostra, com vários exemplos, que reuniões sem pauta tomam mais tempo e geram menos
+      decisões. Qual alternativa expressa a ideia central dele?
+    options:
+      - As reuniões de trabalho e o uso do tempo nas empresas
+      - Reuniões sem pauta gastam mais tempo e decidem menos
+      - Os exemplos de reuniões demoradas citados pelo autor
+      - Reuniões são inúteis e deveriam ser trocadas por e-mails
+    answerIndex: 1
+    explanation: >-
+      A ideia central é uma afirmação completa, que os exemplos sustentam. "As reuniões de trabalho e
+      o uso do tempo" é só o assunto, sem dizer nada sobre ele. A última opção exagera: o texto
+      critica a falta de pauta, e não toda reunião.
+  - id: identificar-pressuposto
+    prompt: 'Que informação está pressuposta em "A equipe voltou a atrasar as entregas"?'
+    options:
+      - A equipe vai atrasar a próxima entrega
+      - A equipe é menos competente que as outras
+      - A equipe tem poucas pessoas para o trabalho
+      - A equipe já tinha atrasado entregas antes
+    answerIndex: 3
+    explanation: >-
+      "Voltou a" só faz sentido se o fato já ocorreu. Mesmo na negação, "a equipe não voltou a
+      atrasar", essa informação se mantém. As demais opções são suposições de quem lê, sem nenhuma
+      palavra da frase que as sustente.
+  - id: fato-ou-opiniao
+    prompt: Qual das frases, tiradas de chamados de suporte, relata um fato verificável?
+    options:
+      - A tela de login exibiu a mensagem "senha inválida" às 9h
+      - A tela de login é difícil de entender para quem é novo
+      - O servidor deve estar com defeito, porque o login falhou
+      - O sistema antigo era muito melhor do que o atual
+    answerIndex: 0
+    explanation: >-
+      A mensagem e o horário podem ser conferidos nos registros. A frase sobre o servidor parece
+      técnica, e por isso engana, mas é uma hipótese da pessoa para explicar o que viu. As outras
+      duas são julgamentos.
+  - id: subentendido-na-conversa
+    prompt: >-
+      Em uma reunião, a cliente diz: "Nosso contador fecha o mês no dia 5." O time discute a entrega
+      do módulo financeiro. Qual é a atitude mais adequada?
+    options:
+      - Ignorar a frase, pois ela não contém um pedido claro
+      - Registrar no contrato que a entrega será no dia 5
+      - Perguntar se ela precisa do módulo antes do dia 5
+      - Explicar à cliente como funciona o fechamento contábil
+    answerIndex: 2
+    explanation: >-
+      A frase sugere um prazo, mas não o afirma: é um subentendido, que deve ser confirmado. Ignorá-la
+      pode custar o prazo, e registrá-la como acordo transforma uma suposição em compromisso que
+      ninguém assumiu.
+  - id: anotacao-de-reuniao
+    prompt: >-
+      Bruno diz: "Entrego a tela na quinta, se o texto chegar até terça." Qual anotação é a mais fiel?
+    options:
+      - Bruno vai entregar a tela na quinta-feira
+      - Bruno vai entregar o texto até terça-feira
+      - A tela está atrasada porque falta o texto prometido para terça
+      - Bruno entrega a tela na quinta se tiver o texto até terça
+    answerIndex: 3
+    explanation: >-
+      A promessa tem uma condição, e omiti-la muda o compromisso. A primeira opção é o engano mais
+      comum: guarda o prazo e perde o "se". Quanto ao texto, a fala não diz quem vai enviá-lo, e isso
+      merece uma pergunta.
+code: []
+practice:
+  - id: analisar-uma-mensagem
+    title: O que o cliente está dizendo?
+    prompt: |
+      Leia a mensagem, escrita para este exercício:
+
+      > Boa tarde! Usei o aplicativo de agendamento na semana passada. As cores são agradáveis. Dois pacientes marcaram consulta para o mesmo horário, e tive de ligar para um deles pedindo desculpas. Minha secretária voltou a usar a agenda de papel. Vocês atendem aos sábados?
+
+      1. Escreva a ideia central em uma frase.
+      2. Dê um exemplo de fato, um de opinião e um pressuposto (com a marca).
+      3. Que subentendido pode haver na pergunta final? Escreva uma resposta curta que o confirme.
+
+      Exemplo de pressuposto: em "O sistema voltou a falhar", _voltou a_ indica que ele já tinha falhado.
+    hints:
+      - As cores são o assunto principal ou uma gentileza de abertura?
+      - Procure na frase sobre a secretária a palavra que indica o que ela fazia antes.
+      - Por que alguém com esse problema perguntaria sobre o sábado?
+    solution: |
+      **1. Ideia central.** O aplicativo permitiu dois agendamentos no mesmo horário, e isso prejudicou o atendimento.
+
+      **2. Exemplos.**
+
+      - Fato: dois pacientes marcaram consulta para o mesmo horário. Dá para verificar nos registros.
+      - Opinião: as cores são agradáveis.
+      - Pressuposto: a secretária já usava a agenda de papel antes. A marca é _voltou a_.
+
+      **3. Subentendido.** A pergunta sobre o sábado sugere que a pessoa quer ajuda logo, talvez fora do horário em que atende pacientes. Também pode ser só uma dúvida, e por isso convém confirmar. Uma resposta possível:
+
+      > Boa tarde! Sentimos muito pelo transtorno com os dois agendamentos. Já estamos investigando a causa. Você gostaria que falássemos no sábado? Se preferir, podemos ligar ainda hoje.
+
+      Essa resposta trata da ideia central primeiro e transforma o implícito em pergunta. Responder só "Não atendemos aos sábados" seria correto no detalhe e desastroso no conjunto.
+  - id: da-conversa-a-ata
+    title: Da conversa ao registro
+    prompt: |
+      Transforme a conversa em um registro com três partes: **Decisões**, **Tarefas** (quem e até quando) e **Pendências**. Use no máximo 80 palavras.
+
+      > **Rita:** Gente, a página de cadastro. Acho que dá pra tirar o campo de telefone fixo, ninguém usa.
+      >
+      > **Caio:** Concordo. Tira.
+      >
+      > **Rita:** Beleza, então sai. Caio, tu faz isso?
+      >
+      > **Caio:** Faço até quinta. Agora, o CPF... tem que ver se é obrigatório mesmo.
+      >
+      > **Rita:** Hum, isso é com o pessoal do jurídico. Eu pergunto. Não sei quando respondem.
+
+      Exemplo de tarefa bem registrada: "Davi envia os números de fevereiro na terça".
+    hints:
+      - O que foi acertado pelos dois e não depende de mais ninguém?
+      - Uma tarefa precisa de responsável. Quais frases mostram alguém assumindo algo?
+      - Diferencie a tarefa de perguntar da decisão que depende da resposta.
+    solution: |
+      Um registro possível:
+
+      > **Decisões**
+      >
+      > - O campo de telefone fixo sai da página de cadastro.
+      >
+      > **Tarefas**
+      >
+      > - Caio remove o campo até quinta.
+      > - Rita pergunta ao jurídico se o CPF deve ser obrigatório (sem prazo definido).
+      >
+      > **Pendências**
+      >
+      > - Obrigatoriedade do CPF: depende da resposta do jurídico.
+
+      O que mudou da fala para o registro: saíram os marcadores da conversa ("gente", "beleza", "hum") e a hesitação "acho que", pois a dúvida se resolveu quando Caio concordou. Ficou a incerteza que continua valendo, a do prazo do jurídico. Escrever "o CPF será obrigatório" seria registrar uma decisão que ninguém tomou.
