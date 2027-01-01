@@ -1,0 +1,186 @@
+quiz:
+  - id: tamanho-do-produto
+    prompt: $$A$$ é $$3 \times 2$$ e $$B$$ é $$2 \times 4$$. O que se pode dizer dos produtos?
+    options:
+      - $$AB$$ é $$2 \times 2$$, e $$BA$$ não existe
+      - $$AB$$ é $$3 \times 4$$, e $$BA$$ não existe
+      - $$AB$$ é $$3 \times 4$$, e $$BA$$ é $$4 \times 3$$
+      - Nenhum dos dois existe
+    answerIndex: 1
+    explanation: >-
+      Em $$(3 \times 2)(2 \times 4)$$ os números de dentro coincidem, e os de fora dão $$3 \times 4$$. Em
+      $$(2 \times 4)(3 \times 2)$$, 4 é diferente de 3. O tamanho $$2 \times 2$$ usa os números de dentro.
+  - id: transposta-do-produto
+    prompt: A que é sempre igual $$(AB)^T$$, quando o produto $$AB$$ existe?
+    options:
+      - $$A^T B^T$$
+      - $$AB$$
+      - $$BA$$
+      - $$B^T A^T$$
+    answerIndex: 3
+    explanation: >-
+      A ordem se inverte. Os tamanhos ajudam a perceber: se $$A$$ é $$3 \times 2$$ e $$B$$ é
+      $$2 \times 4$$, o produto $$A^T B^T$$ seria $$(2 \times 3)(4 \times 2)$$, que nem existe.
+  - id: produto-nulo
+    prompt: Se $$A$$ e $$B$$ são matrizes $$2 \times 2$$ e $$AB = 0$$, o que se conclui?
+    options:
+      - $$A = 0$$ ou $$B = 0$$
+      - $$BA = 0$$
+      - Pelo menos uma delas não é invertível
+      - As duas são matrizes diagonais
+    answerIndex: 2
+    explanation: >-
+      Como $$\det A \cdot \det B = 0$$, um dos determinantes é zero. A primeira opção vale para números,
+      mas há matrizes não nulas com produto nulo. Também pode ocorrer $$AB = 0$$ com $$BA \neq 0$$.
+  - id: determinante-com-escalar
+    prompt: Se $$A$$ é $$3 \times 3$$ e $$\det A = 5$$, quanto vale $$\det(2A)$$?
+    options: ["40", "10", "30", "80"]
+    answerIndex: 0
+    explanation: >-
+      O fator 2 sai de cada uma das três linhas, então $$2^3 \cdot 5 = 40$$. Responder 10 considera só uma
+      linha, e 30 multiplica por $$2 \cdot 3$$ em vez de elevar.
+  - id: elemento-do-produto
+    prompt: >-
+      Em $$\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}\begin{pmatrix} 0 & 5 \\ 6 & 7 \end{pmatrix}$$, qual é o
+      elemento da linha 2 e coluna 1?
+    options: ["19", "18", "24", "12"]
+    answerIndex: 2
+    explanation: >-
+      É a linha $$(3, 4)$$ pela coluna $$(0, 6)$$, que dá $$0 + 24 = 24$$. O valor 19 está na linha 1 e
+      coluna 2, posição trocada, e 18 é $$3 \cdot 6$$, que não faz parte da conta.
+code:
+  - id: multiplicar-matrizes
+    title: Multiplicação de matrizes
+    prompt: >-
+      A primeira linha traz o número de linhas e o de colunas da matriz A, e as linhas seguintes trazem os
+      elementos dela. Depois vêm, no mesmo formato, o tamanho e os elementos da matriz B. Os números são
+      inteiros separados por espaço. Mostre o produto AB, com uma linha de saída para cada linha da matriz e os valores
+      separados por um espaço. Se o produto não existir, mostre `incompatíveis`. Exemplo: para `2 2`,
+      `2 1`, `0 3`, `2 2`, `1 4` e `2 5`, a saída é `4 13` e, na linha seguinte, `6 15`.
+    starterCode: |
+      def ler_matriz():
+          linhas, colunas = [int(valor) for valor in input().split()]
+          return [[int(valor) for valor in input().split()] for _ in range(linhas)]
+
+
+      a = ler_matriz()
+      b = ler_matriz()
+
+      for i in range(len(a)):
+          linha = [a[i][j] * b[i][j] for j in range(len(a[0]))]
+          print(*linha)
+    hints:
+      - O código inicial multiplica elemento por elemento. No produto, cada resultado combina uma linha inteira de A com uma coluna inteira de B.
+      - Antes de calcular, compare a quantidade de colunas de A com a quantidade de linhas de B.
+      - Fixe a linha i e a coluna j e use um terceiro laço, com índice k, para acumular a[i][k] * b[k][j].
+    solution: |
+      def ler_matriz():
+          linhas, colunas = [int(valor) for valor in input().split()]
+          return [[int(valor) for valor in input().split()] for _ in range(linhas)]
+
+
+      a = ler_matriz()
+      b = ler_matriz()
+
+      if len(a[0]) != len(b):
+          print("incompatíveis")
+      else:
+          for i in range(len(a)):
+              linha = []
+              for j in range(len(b[0])):
+                  soma = 0
+                  for k in range(len(b)):
+                      soma += a[i][k] * b[k][j]
+                  linha.append(soma)
+              print(*linha)
+    solutionExplanation: >-
+      O índice `k` percorre ao mesmo tempo as colunas de A e as linhas de B, e por isso essas quantidades
+      precisam ser iguais. O acumulador `soma` recomeça em 0 para cada posição do resultado. A instrução
+      `print(*linha)` mostra os elementos da lista separados por espaço.
+    tests:
+      - kind: output
+        name: matrizes quadradas
+        stdin: ["2 2", "2 1", "0 3", "2 2", "1 4", "2 5"]
+        expectedOutput: |
+          4 13
+          6 15
+      - kind: output
+        name: quantidades por valores
+        stdin: ["2 3", "10 5 2", "4 8 6", "3 2", "20 1", "50 2", "100 5"]
+        expectedOutput: |
+          650 30
+          1080 50
+      - kind: output
+        name: tamanhos incompatíveis
+        stdin: ["1 3", "1 2 3", "2 2", "1 0", "0 1"]
+        expectedOutput: incompatíveis
+      - kind: output
+        name: linha por coluna
+        stdin: ["1 3", "1 2 3", "3 1", "4", "5", "6"]
+        expectedOutput: "32"
+practice:
+  - id: faturamento-das-lojas
+    title: Faturamento e peso por loja
+    prompt: |
+      Duas lojas venderam três produtos nestas quantidades:
+
+      | | Produto 1 | Produto 2 | Produto 3 |
+      | --- | --- | --- | --- |
+      | Loja A | 10 | 5 | 2 |
+      | Loja B | 4 | 8 | 6 |
+
+      Os preços são R$ 20, R$ 50 e R$ 100, e os pesos são 1 kg, 2 kg e 5 kg, nessa ordem.
+
+      Escreva o faturamento e o peso total de cada loja como um produto de matrizes e calcule-o.
+    hints:
+      - A matriz das quantidades é 2 por 3. Quantas linhas deve ter a matriz dos valores unitários?
+      - Coloque os produtos nas linhas da segunda matriz, com preço e peso nas colunas.
+    solution: |
+      A matriz de quantidades $$Q$$ é $$2 \times 3$$. A de valores unitários $$V$$ deve ter 3 linhas, uma por produto, e 2 colunas, preço e peso:
+
+      $$
+      QV = \begin{pmatrix} 10 & 5 & 2 \\ 4 & 8 & 6 \end{pmatrix}\begin{pmatrix} 20 & 1 \\ 50 & 2 \\ 100 & 5 \end{pmatrix} = \begin{pmatrix} 650 & 30 \\ 1080 & 50 \end{pmatrix}
+      $$
+
+      Por exemplo, o faturamento da loja A é $$10 \cdot 20 + 5 \cdot 50 + 2 \cdot 100 = 650$$.
+
+      A loja A faturou R$ 650 e transportou 30 kg. A loja B faturou R$ 1080 e transportou 50 kg. O tamanho do resultado, 2 por 2, corresponde a lojas nas linhas e medidas nas colunas.
+  - id: sistema-pela-inversa
+    title: Usar a inversa
+    prompt: |
+      Seja $$A = \begin{pmatrix} 3 & 2 \\ 4 & 3 \end{pmatrix}$$.
+
+      1. Calcule $$A^{-1}$$ e confira com um produto.
+      2. Use a inversa para encontrar $$x$$ e $$y$$ tais que $$3x + 2y = 7$$ e $$4x + 3y = 10$$.
+    hints:
+      - Escreva o sistema como A vezes a coluna das incógnitas igual à coluna dos resultados.
+      - Multiplique os dois lados pela inversa, sempre à esquerda.
+    solution: |
+      **1.** $$\det A = 9 - 8 = 1$$, então
+
+      $$
+      A^{-1} = \begin{pmatrix} 3 & -2 \\ -4 & 3 \end{pmatrix}, \qquad AA^{-1} = \begin{pmatrix} 9 - 8 & -6 + 6 \\ 12 - 12 & -8 + 9 \end{pmatrix} = I
+      $$
+
+      **2.** O sistema é $$AX = B$$, com $$B = \begin{pmatrix} 7 \\ 10 \end{pmatrix}$$. Multiplicando à esquerda por $$A^{-1}$$:
+
+      $$
+      X = A^{-1}B = \begin{pmatrix} 3 \cdot 7 - 2 \cdot 10 \\ -4 \cdot 7 + 3 \cdot 10 \end{pmatrix} = \begin{pmatrix} 1 \\ 2 \end{pmatrix}
+      $$
+
+      Assim, $$x = 1$$ e $$y = 2$$. Conferindo: $$3 + 4 = 7$$ e $$4 + 6 = 10$$.
+  - id: ordem-que-economiza
+    title: Os parênteses que economizam trabalho
+    prompt: |
+      As matrizes $$A$$, $$B$$ e $$C$$ têm tamanhos $$10 \times 100$$, $$100 \times 5$$ e $$5 \times 50$$. Multiplicar uma matriz $$m \times n$$ por uma $$n \times p$$ pelo método usual exige $$m \cdot n \cdot p$$ multiplicações de números.
+
+      Compare a quantidade de multiplicações de $$(AB)C$$ e de $$A(BC)$$. Os resultados são iguais? Qual ordem você usaria?
+    hints:
+      - Calcule primeiro o tamanho do resultado intermediário em cada caso.
+      - Some o custo das duas multiplicações de cada ordem.
+    solution: |
+      **$$(AB)C$$**: $$AB$$ custa $$10 \cdot 100 \cdot 5 = 5000$$ e é $$10 \times 5$$. Multiplicar por $$C$$ custa $$10 \cdot 5 \cdot 50 = 2500$$. Total: 7500.
+
+      **$$A(BC)$$**: $$BC$$ custa $$100 \cdot 5 \cdot 50 = 25000$$ e é $$100 \times 50$$. Multiplicar $$A$$ por ele custa $$10 \cdot 100 \cdot 50 = 50000$$. Total: 75000.
+
+      Os resultados são iguais, porque o produto é associativo. A primeira ordem faz dez vezes menos multiplicações e deve ser a escolhida. A diferença vem do tamanho do resultado intermediário: $$10 \times 5$$ em um caso e $$100 \times 50$$ no outro.

@@ -1,0 +1,117 @@
+quiz:
+  - id: reconhecer-autovalor
+    prompt: >-
+      O vetor $$(1, 2)$$ é autovetor de $$\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$$. Qual é o autovalor
+      associado?
+    options: ["5", "2", "0", "1"]
+    answerIndex: 0
+    explanation: >-
+      A multiplicação dá $$(1 + 4,\ 2 + 8) = (5, 10)$$, que é $$5(1, 2)$$. O outro autovalor é 0, porque o
+      determinante é zero, mas ele está associado a $$(2, -1)$$.
+  - id: autovalor-do-quadrado
+    prompt: Se $$Av = 3v$$, com $$v \neq 0$$, então $$v$$ é autovetor de $$A^2$$ com qual autovalor?
+    options: ["6", "3", "9", "Não é autovetor de A²"]
+    answerIndex: 2
+    explanation: >-
+      $$A^2 v = A(3v) = 3(Av) = 9v$$. A cada aplicação, o vetor é multiplicado por 3. O valor 6 soma os
+      fatores em vez de multiplicá-los.
+  - id: autovalor-zero
+    prompt: O que se conclui quando 0 é autovalor de uma matriz quadrada $$A$$?
+    options:
+      - $$A$$ é a matriz nula
+      - O vetor nulo é o único autovetor
+      - Todos os autovalores são zero
+      - $$A$$ não é invertível
+    answerIndex: 3
+    explanation: >-
+      Existe $$v \neq 0$$ com $$Av = 0$$, então o determinante é zero. A matriz não precisa ser nula, como
+      mostra $$\begin{pmatrix} 1 & 2 \\ 2 & 4 \end{pmatrix}$$, e o vetor nulo nunca é autovetor.
+  - id: autovalores-da-triangular
+    prompt: Quais são os autovalores de $$\begin{pmatrix} 2 & 7 \\ 0 & 5 \end{pmatrix}$$?
+    options:
+      - 2 e 7
+      - 2 e 5
+      - 7 e 10
+      - 0 e 7
+    answerIndex: 1
+    explanation: >-
+      Em uma matriz triangular, os autovalores são os elementos da diagonal. O par 7 e 10 traz o traço e o
+      determinante, que são a soma e o produto dos autovalores.
+  - id: traco-e-determinante
+    prompt: Uma matriz $$2 \times 2$$ tem traço 6 e determinante 8. Quais são seus autovalores?
+    options:
+      - 6 e 8
+      - 1 e 8
+      - -2 e -4
+      - 2 e 4
+    answerIndex: 3
+    explanation: >-
+      Eles somam 6 e têm produto 8, então são 2 e 4. O par 1 e 8 tem o produto certo, mas soma 9, e o par
+      negativo somaria $$-6$$.
+code: []
+practice:
+  - id: autovalores-dois-por-dois
+    title: Autovalores e autovetores 2 por 2
+    prompt: |
+      Encontre os autovalores de $$A = \begin{pmatrix} 2 & 2 \\ 1 & 3 \end{pmatrix}$$ e um autovetor para cada um. Confira multiplicando.
+    hints:
+      - Use o traço e o determinante para escrever o polinômio característico.
+      - Para cada autovalor, resolva o sistema homogêneo com a matriz A menos lambda vezes a identidade.
+    solution: |
+      O traço é 5, e o determinante é $$6 - 2 = 4$$. O polinômio é $$\lambda^2 - 5\lambda + 4 = (\lambda - 1)(\lambda - 4)$$. Os autovalores são 1 e 4.
+
+      - **$$\lambda = 4$$**: $$-2x + 2y = 0$$, então $$y = x$$. Autovetor: $$(1, 1)$$.
+      - **$$\lambda = 1$$**: $$x + 2y = 0$$, então $$x = -2y$$. Autovetor: $$(2, -1)$$.
+
+      Conferindo:
+
+      $$
+      A\begin{pmatrix} 1 \\ 1 \end{pmatrix} = \begin{pmatrix} 4 \\ 4 \end{pmatrix} = 4\begin{pmatrix} 1 \\ 1 \end{pmatrix}, \qquad A\begin{pmatrix} 2 \\ -1 \end{pmatrix} = \begin{pmatrix} 2 \\ -1 \end{pmatrix}
+      $$
+  - id: autoespaco-de-dimensao-dois
+    title: Um autovalor repetido
+    prompt: |
+      Encontre os autovalores e uma base de cada autoespaço de
+
+      $$
+      A = \begin{pmatrix} 1 & 2 & 0 \\ 2 & 1 & 0 \\ 0 & 0 & 3 \end{pmatrix}
+      $$
+    hints:
+      - Desenvolva o determinante de A menos lambda vezes I pela terceira linha, que tem dois zeros.
+      - Para o autovalor repetido, conte quantas variáveis livres o sistema tem.
+    solution: |
+      Desenvolvendo pela terceira linha:
+
+      $$
+      \det(A - \lambda I) = (3 - \lambda)\big[(1 - \lambda)^2 - 4\big] = (3 - \lambda)(\lambda - 3)(\lambda + 1)
+      $$
+
+      Os autovalores são 3, raiz dupla, e $$-1$$. Conferindo: $$3 + 3 - 1 = 5$$, igual ao traço.
+
+      - **$$\lambda = 3$$**: as duas primeiras equações se reduzem a $$x = y$$, e a terceira é $$0 = 0$$. As variáveis $$y$$ e $$z$$ são livres. Uma base é $$\{(1, 1, 0), (0, 0, 1)\}$$, e o autoespaço tem dimensão 2.
+      - **$$\lambda = -1$$**: $$2x + 2y = 0$$ e $$4z = 0$$, então $$y = -x$$ e $$z = 0$$. Uma base é $$\{(1, -1, 0)\}$$.
+
+      No total, são três autovetores independentes, tantos quantos a dimensão do espaço.
+  - id: migracao-entre-planos
+    title: Equilíbrio entre dois planos
+    prompt: |
+      A cada mês, 20% dos clientes do plano Mensal passam para o Anual, e 30% dos clientes do Anual passam para o Mensal. São 1000 clientes, todos no Mensal no início, e o total não muda.
+
+      1. Escreva a matriz de transição.
+      2. Quantos clientes há em cada plano depois de um e de dois meses?
+      3. Qual é a divisão de equilíbrio?
+    hints:
+      - Cada coluna da matriz mostra para onde vão os clientes de um plano, por isso soma 1.
+      - No equilíbrio, multiplicar pela matriz não muda o vetor.
+    solution: |
+      **1.** Com a primeira coordenada para o Mensal:
+
+      $$
+      A = \begin{pmatrix} 0{,}8 & 0{,}3 \\ 0{,}2 & 0{,}7 \end{pmatrix}
+      $$
+
+      **2.** Um mês: $$A(1000, 0) = (800, 200)$$. Dois meses: as coordenadas de $$A(800, 200)$$ são $$640 + 60 = 700$$ e $$160 + 140 = 300$$.
+
+      **3.** O equilíbrio é um autovetor de $$\lambda = 1$$: $$-0{,}2x + 0{,}3y = 0$$, então $$x = 1{,}5y$$. Como $$x + y = 1000$$, temos $$2{,}5y = 1000$$, $$y = 400$$ e $$x = 600$$.
+
+      A divisão se aproxima de 600 no Mensal e 400 no Anual. O outro autovalor é $$1{,}5 - 1 = 0{,}5$$, então a distância até o equilíbrio cai pela metade a cada mês: 400, 200, 100. Isso confere com 1000, 800 e 700 clientes no Mensal.

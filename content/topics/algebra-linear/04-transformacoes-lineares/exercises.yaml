@@ -1,0 +1,127 @@
+quiz:
+  - id: identificar-linear
+    prompt: Qual destas funções de $$\mathbb{R}^2$$ em $$\mathbb{R}^2$$ é uma transformação linear?
+    options:
+      - $$T(x, y) = (x + 1,\ y)$$
+      - $$T(x, y) = (x - y,\ 3x)$$
+      - $$T(x, y) = (xy,\ x)$$
+      - $$T(x, y) = (x^2,\ y)$$
+    answerIndex: 1
+    explanation: >-
+      Só a segunda usa apenas somas de variáveis multiplicadas por números. A primeira move a origem, e as
+      duas últimas levam $$(0, 0)$$ em $$(0, 0)$$, mas falham quando o vetor é multiplicado por 2.
+  - id: dimensao-do-nucleo
+    prompt: >-
+      $$T: \mathbb{R}^5 \to \mathbb{R}^3$$ é linear e sobrejetora. Qual é a dimensão do núcleo?
+    options: ["2", "3", "5", "0"]
+    answerIndex: 0
+    explanation: >-
+      A imagem tem dimensão 3, e a soma das dimensões é a do domínio, 5. Então o núcleo tem dimensão
+      $$5 - 3 = 2$$. O valor 3 é a dimensão da imagem.
+  - id: calcular-pela-matriz
+    prompt: >-
+      Uma transformação linear tem $$T(1, 0) = (2, 0, 1)$$ e $$T(0, 1) = (-1, 3, 4)$$. Quanto vale
+      $$T(2, 1)$$?
+    options:
+      - $$(1, 3, 5)$$
+      - $$(0, 6, 9)$$
+      - $$(4, 3, 6)$$
+      - $$(3, 3, 6)$$
+    answerIndex: 3
+    explanation: >-
+      A conta é $$2(2, 0, 1) + (-1, 3, 4)$$, que dá $$(3, 3, 6)$$. O resultado $$(1, 3, 5)$$ é $$T(1, 1)$$, e
+      $$(0, 6, 9)$$ multiplica por 2 a imagem errada.
+  - id: ordem-da-composicao
+    prompt: >-
+      Primeiro aplica-se uma rotação de matriz $$R$$ e depois uma escala de matriz $$S$$. Qual matriz
+      representa o efeito total sobre um vetor coluna?
+    options:
+      - $$RS$$
+      - $$R + S$$
+      - $$SR$$
+      - $$S^{-1}R$$
+    answerIndex: 2
+    explanation: >-
+      O vetor fica à direita, então a primeira transformação é a mais próxima dele, em $$S(Rv) = (SR)v$$.
+      A resposta $$RS$$ lê as operações da esquerda para a direita e aplicaria a escala primeiro.
+  - id: injetora-impossivel
+    prompt: Por que nenhuma transformação linear de $$\mathbb{R}^3$$ em $$\mathbb{R}^2$$ é injetora?
+    options:
+      - Porque a imagem sempre é todo o $$\mathbb{R}^2$$
+      - Porque o vetor nulo vai para o vetor nulo
+      - Porque a matriz dela não tem determinante
+      - Porque o núcleo tem dimensão de pelo menos 1
+    answerIndex: 3
+    explanation: >-
+      A imagem tem dimensão no máximo 2, então o núcleo tem dimensão no mínimo $$3 - 2 = 1$$ e contém
+      vetores não nulos. A falta de determinante não é o motivo: matrizes $$3 \times 2$$ também não têm
+      um e podem representar transformações injetoras.
+code: []
+practice:
+  - id: nucleo-e-imagem
+    title: Núcleo e imagem
+    prompt: |
+      Para a transformação $$T: \mathbb{R}^3 \to \mathbb{R}^3$$ dada por
+
+      $$
+      T(x, y, z) = (x + y,\ y + z,\ x + 2y + z)
+      $$
+
+      1. encontre uma base do núcleo e uma base da imagem;
+      2. confira o teorema do núcleo e da imagem;
+      3. decida se $$T$$ é invertível.
+    hints:
+      - Resolva T(x, y, z) = (0, 0, 0). A terceira equação é a soma das outras duas.
+      - A imagem é gerada pelas colunas da matriz. Escolha as que forem independentes.
+    solution: |
+      **1.** Do sistema, $$x = -y$$ e $$z = -y$$. A terceira equação, $$-y + 2y - y = 0$$, é automática. Tomando $$y = -1$$, uma base do núcleo é $$\{(1, -1, 1)\}$$.
+
+      A matriz é
+
+      $$
+      [T] = \begin{pmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 2 & 1 \end{pmatrix}
+      $$
+
+      As colunas são $$(1, 0, 1)$$, $$(1, 1, 2)$$ e $$(0, 1, 1)$$. A segunda é a soma das outras duas. Uma base da imagem é $$\{(1, 0, 1), (0, 1, 1)\}$$, e a imagem é formada pelos vetores $$(a, b, a + b)$$.
+
+      **2.** $$1 + 2 = 3$$, a dimensão do domínio.
+
+      **3.** $$T$$ não é invertível, porque o núcleo tem vetores não nulos. O determinante da matriz é zero.
+  - id: transformacao-por-valores
+    title: Descobrir a transformação
+    prompt: |
+      Encontre a transformação linear $$T: \mathbb{R}^2 \to \mathbb{R}^2$$ tal que $$T(1, 2) = (4, 1)$$ e $$T(2, 3) = (7, 3)$$.
+    hints:
+      - Escreva (1, 0) e (0, 1) como combinações de (1, 2) e (2, 3).
+      - Aplique T às combinações usando a linearidade.
+    solution: |
+      Primeiro, escrevemos os vetores canônicos com os vetores dados:
+
+      - $$(1, 0) = -3(1, 2) + 2(2, 3)$$, pois $$-3 + 4 = 1$$ e $$-6 + 6 = 0$$;
+      - $$(0, 1) = 2(1, 2) - (2, 3)$$, pois $$2 - 2 = 0$$ e $$4 - 3 = 1$$.
+
+      Aplicando $$T$$:
+
+      - $$T(1, 0) = -3(4, 1) + 2(7, 3)$$, que dá $$(2, 3)$$;
+      - $$T(0, 1) = 2(4, 1) - (7, 3)$$, que dá $$(1, -1)$$.
+
+      Logo, $$T(x, y) = (2x + y,\ 3x - y)$$. Conferindo: $$T(1, 2) = (4, 1)$$ e $$T(2, 3) = (7, 3)$$.
+  - id: rotacao-em-torno-de-pivo
+    title: Rotação em torno de um ponto
+    prompt: |
+      Usando coordenadas homogêneas, monte uma única matriz 3 por 3 que gira o plano $$90°$$ no sentido anti-horário em torno do ponto $$(4, 2)$$. Aplique-a ao ponto $$(6, 3)$$ e verifique o que acontece com o próprio $$(4, 2)$$.
+    hints:
+      - Combine três etapas, que são levar (4, 2) para a origem, girar e voltar.
+      - A primeira etapa fica mais à direita no produto.
+    solution: |
+      As etapas são deslocar por $$(-4, -2)$$, girar e deslocar por $$(4, 2)$$. A primeira fica à direita:
+
+      $$
+      M = \begin{pmatrix} 1 & 0 & 4 \\ 0 & 1 & 2 \\ 0 & 0 & 1 \end{pmatrix}\begin{pmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{pmatrix}\begin{pmatrix} 1 & 0 & -4 \\ 0 & 1 & -2 \\ 0 & 0 & 1 \end{pmatrix} = \begin{pmatrix} 0 & -1 & 6 \\ 1 & 0 & -2 \\ 0 & 0 & 1 \end{pmatrix}
+      $$
+
+      Para $$(6, 3)$$: $$x' = -3 + 6 = 3$$ e $$y' = 6 - 2 = 4$$. O resultado é $$(3, 4)$$.
+
+      Para $$(4, 2)$$: $$x' = -2 + 6 = 4$$ e $$y' = 4 - 2 = 2$$. O ponto não se move, como deve acontecer com o centro da rotação.
+
+      Com a matriz pronta, o programa faz um só produto por ponto, em vez de três operações.

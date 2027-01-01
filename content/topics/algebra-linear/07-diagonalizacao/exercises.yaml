@@ -1,0 +1,133 @@
+quiz:
+  - id: autovalores-distintos
+    prompt: Uma matriz $$3 \times 3$$ tem autovalores reais 1, 2 e 5. O que se pode afirmar?
+    options:
+      - Ela é simétrica
+      - Ela é diagonalizável
+      - Ela só é diagonalizável se for simétrica
+      - É preciso calcular os autovetores para saber se é diagonalizável
+    answerIndex: 1
+    explanation: >-
+      Três autovalores diferentes dão três autovetores LI, o suficiente em dimensão 3. Calcular os
+      autovetores só é necessário para decidir quando há repetição. A simetria garante a diagonalização,
+      mas não é exigida.
+  - id: nao-diagonalizavel
+    prompt: Qual destas matrizes não é diagonalizável?
+    options:
+      - $$\begin{pmatrix} 3 & 0 \\ 0 & 3 \end{pmatrix}$$
+      - $$\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$$
+      - $$\begin{pmatrix} 1 & 1 \\ 0 & 2 \end{pmatrix}$$
+      - $$\begin{pmatrix} 3 & 1 \\ 0 & 3 \end{pmatrix}$$
+    answerIndex: 3
+    explanation: >-
+      O autovalor 3 é raiz dupla, mas o autoespaço só tem os múltiplos de $$(1, 0)$$. A primeira também
+      tem autovalor repetido, porém já é diagonal, a segunda é simétrica, e a terceira tem autovalores
+      diferentes.
+  - id: montar-p-e-d
+    prompt: >-
+      $$A$$ tem autovetor $$(1, 1)$$ com autovalor 5 e autovetor $$(1, -2)$$ com autovalor 2. Se
+      $$P = \begin{pmatrix} 1 & 1 \\ -2 & 1 \end{pmatrix}$$, qual é a matriz $$D = P^{-1}AP$$?
+    options:
+      - $$\begin{pmatrix} 2 & 0 \\ 0 & 5 \end{pmatrix}$$
+      - $$\begin{pmatrix} 5 & 0 \\ 0 & 2 \end{pmatrix}$$
+      - $$\begin{pmatrix} 0 & 2 \\ 5 & 0 \end{pmatrix}$$
+      - $$\begin{pmatrix} 7 & 0 \\ 0 & 10 \end{pmatrix}$$
+    answerIndex: 0
+    explanation: >-
+      A primeira coluna de $$P$$ é $$(1, -2)$$, de autovalor 2, então o 2 vem primeiro na diagonal. A
+      segunda opção seria correta se as colunas de $$P$$ estivessem na outra ordem.
+  - id: determinante-da-potencia
+    prompt: >-
+      $$A$$ é diagonalizável, com autovalores 2 e $$-1$$. Quais são os autovalores e o determinante de
+      $$A^4$$?
+    options:
+      - Autovalores 8 e -4, determinante -32
+      - Autovalores 16 e -1, determinante -16
+      - Autovalores 16 e 1, determinante 16
+      - Autovalores 2 e -1, determinante -2
+    answerIndex: 2
+    explanation: >-
+      Cada autovalor é elevado à quarta potência, $$2^4 = 16$$ e $$(-1)^4 = 1$$, e o determinante é o
+      produto. A primeira opção multiplica os autovalores por 4 em vez de elevá-los.
+  - id: propriedade-das-simetricas
+    prompt: O que é garantido para toda matriz simétrica real?
+    options:
+      - Todos os autovalores são positivos
+      - Ela é invertível
+      - Todos os autovalores são diferentes
+      - Existe uma base ortonormal de autovetores
+    answerIndex: 3
+    explanation: >-
+      É o teorema espectral. Os autovalores são reais, mas podem ser negativos, nulos ou repetidos, como
+      em $$\begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$$, que tem 3 e $$-1$$.
+code: []
+practice:
+  - id: potencia-de-matriz
+    title: Calcular uma potência
+    prompt: |
+      Diagonalize $$A = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$$ e use o resultado para calcular $$A^5$$.
+    hints:
+      - O traço é 2 e o determinante é -3.
+      - Depois de achar P e D, eleve só a diagonal e faça dois produtos de matrizes.
+    solution: |
+      O polinômio é $$\lambda^2 - 2\lambda - 3 = (\lambda - 3)(\lambda + 1)$$. Os autovalores são 3, com autovetor $$(1, 1)$$, e $$-1$$, com autovetor $$(1, -1)$$.
+
+      $$
+      P = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}, \qquad D = \begin{pmatrix} 3 & 0 \\ 0 & -1 \end{pmatrix}, \qquad P^{-1} = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}
+      $$
+
+      Como $$3^5 = 243$$ e $$(-1)^5 = -1$$:
+
+      $$
+      A^5 = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}\begin{pmatrix} 243 & 0 \\ 0 & -1 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} = \frac{1}{2}\begin{pmatrix} 242 & 244 \\ 244 & 242 \end{pmatrix} = \begin{pmatrix} 121 & 122 \\ 122 & 121 \end{pmatrix}
+      $$
+
+      Conferência: a soma da primeira linha é 243, o que combina com $$A^5(1, 1) = 3^5(1, 1)$$.
+  - id: decidir-diagonalizacao
+    title: Diagonalizável ou não?
+    prompt: |
+      Decida se cada matriz é diagonalizável. Em caso afirmativo, dê $$P$$ e $$D$$.
+
+      $$
+      A = \begin{pmatrix} 2 & 0 & 0 \\ 0 & 3 & 1 \\ 0 & 0 & 3 \end{pmatrix}, \qquad B = \begin{pmatrix} 3 & 0 & 0 \\ 0 & 2 & 1 \\ 0 & 1 & 2 \end{pmatrix}
+      $$
+    hints:
+      - As duas têm um autovalor repetido. Qual é a dimensão do autoespaço em cada caso?
+      - A segunda matriz é simétrica. O que isso garante?
+    solution: |
+      **Matriz A.** É triangular, com autovalores 2, 3 e 3. Para $$\lambda = 3$$, o sistema $$(A - 3I)v = 0$$ dá $$-x = 0$$ e $$z = 0$$. Só $$y$$ é livre, e o autoespaço, gerado por $$(0, 1, 0)$$, tem dimensão 1. Como 3 é raiz dupla, falta um autovetor. $$A$$ **não é diagonalizável**.
+
+      **Matriz B.** É simétrica, então **é diagonalizável**. O bloco $$\begin{pmatrix} 2 & 1 \\ 1 & 2 \end{pmatrix}$$ tem autovalores 3 e 1, e o elemento isolado dá outro 3.
+
+      - $$\lambda = 3$$: a condição é $$y = z$$, com $$x$$ livre. Base: $$(1, 0, 0)$$ e $$(0, 1, 1)$$.
+      - $$\lambda = 1$$: $$x = 0$$ e $$z = -y$$. Base: $$(0, 1, -1)$$.
+
+      $$
+      P = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 1 & 1 \\ 0 & 1 & -1 \end{pmatrix}, \qquad D = \begin{pmatrix} 3 & 0 & 0 \\ 0 & 3 & 0 \\ 0 & 0 & 1 \end{pmatrix}
+      $$
+  - id: formula-para-o-mes-n
+    title: Uma fórmula para o mês n
+    prompt: |
+      Em um serviço, os clientes mudam de plano todo mês conforme $$A = \begin{pmatrix} 0{,}8 & 0{,}3 \\ 0{,}2 & 0{,}7 \end{pmatrix}$$, em que a primeira coordenada é o plano Mensal, e a segunda, o Anual. No mês 0, os 1000 clientes estão no Mensal.
+
+      Encontre uma fórmula para o número de clientes no Mensal no mês $$n$$ e descubra a partir de qual mês esse número fica a menos de 10 do equilíbrio.
+    hints:
+      - Os autovalores são 1 e 0,5. Encontre um autovetor para cada um.
+      - Escreva (1000, 0) como combinação dos autovetores e aplique a matriz n vezes.
+    solution: |
+      O traço é 1,5, e o determinante é $$0{,}56 - 0{,}06 = 0{,}5$$, então os autovalores são 1 e 0,5.
+
+      - $$\lambda = 1$$: $$-0{,}2x + 0{,}3y = 0$$. Autovetor: $$(3, 2)$$.
+      - $$\lambda = 0{,}5$$: $$0{,}3x + 0{,}3y = 0$$. Autovetor: $$(1, -1)$$.
+
+      De $$(1000, 0) = c_1(3, 2) + c_2(1, -1)$$ vêm $$3c_1 + c_2 = 1000$$ e $$2c_1 - c_2 = 0$$. Somando, $$5c_1 = 1000$$, então $$c_1 = 200$$ e $$c_2 = 400$$.
+
+      Aplicar $$A$$ um total de $$n$$ vezes multiplica cada parcela pelo autovalor elevado a $$n$$:
+
+      $$
+      A^n\begin{pmatrix} 1000 \\ 0 \end{pmatrix} = 200\begin{pmatrix} 3 \\ 2 \end{pmatrix} + 400 \cdot 0{,}5^n\begin{pmatrix} 1 \\ -1 \end{pmatrix}
+      $$
+
+      No Mensal, há $$600 + 400 \cdot 0{,}5^n$$ clientes. Conferindo: $$n = 0$$ dá 1000, $$n = 1$$ dá 800 e $$n = 2$$ dá 700.
+
+      A distância até o equilíbrio é $$400 \cdot 0{,}5^n$$. Para $$n = 5$$, ela vale 12,5, e para $$n = 6$$, 6,25. A partir do **mês 6**, o número está a menos de 10 de 600.

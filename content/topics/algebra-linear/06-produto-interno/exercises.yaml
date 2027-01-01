@@ -1,0 +1,133 @@
+quiz:
+  - id: nao-e-produto-interno
+    prompt: Qual destas expressões não define um produto interno em $$\mathbb{R}^2$$?
+    options:
+      - $$x_1 x_2 + y_1 y_2$$
+      - $$4x_1 x_2 + y_1 y_2$$
+      - $$x_1 x_2 - y_1 y_2$$
+      - $$2x_1 x_2 + 3y_1 y_2$$
+    answerIndex: 2
+    explanation: >-
+      Para $$v = (0, 1)$$, a expressão daria $$\langle v, v \rangle = -1$$, o que viola a positividade. As
+      outras têm só coeficientes positivos, e pesos diferentes são permitidos.
+  - id: norma-ponderada
+    prompt: >-
+      Com o produto interno $$\langle u, v \rangle = 4x_1 x_2 + y_1 y_2$$, qual é a norma de $$(1, 2)$$?
+    options:
+      - $$2\sqrt{2}$$
+      - $$\sqrt{5}$$
+      - $$8$$
+      - $$\sqrt{17}$$
+    answerIndex: 0
+    explanation: >-
+      $$\langle v, v \rangle = 4 \cdot 1 + 4 = 8$$, e a raiz é $$2\sqrt{2}$$. O valor $$\sqrt{5}$$ usa o
+      produto usual, e $$\sqrt{17}$$ aplica o peso à coordenada errada.
+  - id: segundo-vetor-ortogonal
+    prompt: >-
+      Aplicando Gram-Schmidt a $$v_1 = (1, 1)$$ e $$v_2 = (3, 1)$$, com o produto usual, qual é o segundo
+      vetor da base ortogonal?
+    options:
+      - $$(2, 2)$$
+      - $$(2, 0)$$
+      - $$(-1, -3)$$
+      - $$(1, -1)$$
+    answerIndex: 3
+    explanation: >-
+      A projeção de $$v_2$$ sobre $$v_1$$ é $$\frac{4}{2}(1, 1) = (2, 2)$$, e a diferença é $$(1, -1)$$. O
+      vetor $$(2, 0)$$ subtrai $$v_1$$ sem calcular o coeficiente e não é ortogonal a ele.
+  - id: limite-de-cauchy-schwarz
+    prompt: Se $$\lVert u \rVert = 3$$ e $$\lVert v \rVert = 4$$, qual valor $$\langle u, v \rangle$$ não pode ter?
+    options: ["12", "13", "0", "-12"]
+    answerIndex: 1
+    explanation: >-
+      Por Cauchy-Schwarz, $$\lvert \langle u, v \rangle \rvert \leq 12$$. Os valores 12 e $$-12$$ são
+      atingidos quando os vetores têm a mesma direção, e 0, quando são ortogonais.
+  - id: residuo-do-ajuste
+    prompt: >-
+      No ajuste por mínimos quadrados, o que caracteriza o vetor de erros $$Y - X\beta$$ da melhor
+      solução?
+    options:
+      - Ele é o vetor nulo
+      - Ele é ortogonal às colunas de $$X$$
+      - Ele tem todas as coordenadas positivas
+      - Ele é paralelo a $$Y$$
+    answerIndex: 1
+    explanation: >-
+      $$X\beta$$ é a projeção de $$Y$$ no subespaço gerado pelas colunas, e o erro de uma projeção é
+      ortogonal ao subespaço. Ele só é nulo quando os pontos estão exatamente na reta.
+code: []
+practice:
+  - id: projecao-em-plano
+    title: Projeção em um plano
+    prompt: |
+      Seja $$W$$ o plano $$x + y + z = 0$$, com base $$\{(1, -1, 0), (0, 1, -1)\}$$, e considere o produto usual.
+
+      1. Encontre uma base ortogonal de $$W$$.
+      2. Calcule a projeção de $$v = (1, 2, 6)$$ sobre $$W$$.
+      3. Qual é a distância de $$v$$ ao plano?
+    hints:
+      - Aplique Gram-Schmidt aos dois vetores e elimine as frações.
+      - A distância é a norma da diferença entre v e a projeção.
+    solution: |
+      **1.** $$w_1 = (1, -1, 0)$$. Como $$\langle (0, 1, -1), w_1 \rangle = -1$$ e $$\langle w_1, w_1 \rangle = 2$$:
+
+      $$
+      (0, 1, -1) + \tfrac{1}{2}(1, -1, 0) = \left(\tfrac{1}{2}, \tfrac{1}{2}, -1\right)
+      $$
+
+      Multiplicando por 2, $$w_2 = (1, 1, -2)$$. A base ortogonal é $$\{(1, -1, 0), (1, 1, -2)\}$$.
+
+      **2.** $$\langle v, w_1 \rangle = 1 - 2 = -1$$ e $$\langle v, w_2 \rangle = 1 + 2 - 12 = -9$$, com $$\langle w_2, w_2 \rangle = 6$$:
+
+      $$
+      \operatorname{proj}_W v = -\tfrac{1}{2}(1, -1, 0) - \tfrac{3}{2}(1, 1, -2) = (-2, -1, 3)
+      $$
+
+      A soma das coordenadas é zero, então o vetor está em $$W$$.
+
+      **3.** A diferença é $$(1, 2, 6) - (-2, -1, 3) = (3, 3, 3)$$, paralela à normal $$(1, 1, 1)$$, como esperado. A distância é $$3\sqrt{3}$$. Pela fórmula do ponto ao plano, $$\frac{\lvert 1 + 2 + 6 \rvert}{\sqrt{3}} = 3\sqrt{3}$$.
+  - id: reta-de-tempos
+    title: Reta de mínimos quadrados
+    prompt: |
+      Um processo foi medido com 1, 2, 3 e 4 mil registros e levou 2, 3, 5 e 6 segundos. Encontre a reta $$y = a + bx$$ de mínimos quadrados e estime o tempo para 5 mil registros.
+    hints:
+      - As equações normais usam a quantidade de pontos, a soma dos x, a soma dos quadrados dos x, a soma dos y e a soma dos produtos xy.
+      - Depois de achar a reta, confira se os erros somam zero.
+    solution: |
+      As somas são: $$n = 4$$, $$\sum x = 10$$, $$\sum x^2 = 30$$, $$\sum y = 16$$ e $$\sum xy = 2 + 6 + 15 + 24 = 47$$. As equações normais ficam
+
+      $$
+      \begin{cases} 4a + 10b = 16 \\ 10a + 30b = 47 \end{cases}
+      $$
+
+      Multiplicando a primeira por 3 e subtraindo a segunda, $$2a = 1$$, então $$a = 0{,}5$$. Voltando à primeira, $$b = \frac{16 - 2}{10} = 1{,}4$$.
+
+      A reta é $$y = 0{,}5 + 1{,}4x$$. Os valores previstos são 1,9; 3,3; 4,7; 6,1, e os erros, 0,1; -0,3; 0,3; -0,1, que somam zero.
+
+      Para 5 mil registros, a estimativa é $$0{,}5 + 7 = 7{,}5$$ segundos. O valor está fora da faixa medida, então a previsão depende de o comportamento continuar linear.
+  - id: aproximar-parabola
+    title: Aproximar uma função
+    prompt: |
+      No espaço das funções contínuas em $$[0, 1]$$, com $$\langle f, g \rangle = \int_0^1 f(t)g(t)\,dt$$:
+
+      1. mostre que $$1$$ e $$t - \frac{1}{2}$$ são ortogonais;
+      2. encontre o polinômio de grau no máximo 1 mais próximo de $$t^2$$ nesse produto interno.
+    hints:
+      - O polinômio procurado é a projeção de t² no subespaço gerado por 1 e t - 1/2.
+      - Calcule quatro integrais, que são os dois produtos com t² e os dois quadrados das normas.
+    solution: |
+      **1.** $$\int_0^1 \left(t - \tfrac{1}{2}\right)dt = \tfrac{1}{2} - \tfrac{1}{2} = 0$$.
+
+      **2.** Com $$w_1 = 1$$ e $$w_2 = t - \frac{1}{2}$$:
+
+      - $$\langle t^2, w_1 \rangle = \int_0^1 t^2\,dt = \frac{1}{3}$$ e $$\langle w_1, w_1 \rangle = 1$$;
+      - $$\langle t^2, w_2 \rangle = \int_0^1 \left(t^3 - \tfrac{t^2}{2}\right)dt$$, que dá $$\frac{1}{4} - \frac{1}{6} = \frac{1}{12}$$;
+      - $$\langle w_2, w_2 \rangle = \int_0^1 \left(t^2 - t + \tfrac{1}{4}\right)dt$$, que dá $$\frac{1}{3} - \frac{1}{2} + \frac{1}{4} = \frac{1}{12}$$.
+
+      A projeção é
+
+      $$
+      \frac{1}{3} \cdot 1 + \frac{1/12}{1/12}\left(t - \tfrac{1}{2}\right) = t - \frac{1}{6}
+      $$
+
+      Entre todas as retas, $$t - \frac{1}{6}$$ é a que tem a menor integral do quadrado do erro em $$[0, 1]$$. É o mesmo raciocínio dos mínimos quadrados, com infinitos pontos em vez de três.

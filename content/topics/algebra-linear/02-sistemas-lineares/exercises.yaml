@@ -1,0 +1,134 @@
+quiz:
+  - id: linha-contraditoria
+    prompt: >-
+      Depois do escalonamento, a última linha da matriz ampliada é $$(0\ 0\ 0 \mid 5)$$. O que isso
+      significa?
+    options:
+      - A terceira incógnita vale 5
+      - A terceira incógnita é livre
+      - A equação é redundante e pode ser descartada
+      - O sistema não tem solução
+    answerIndex: 3
+    explanation: >-
+      A linha representa $$0 = 5$$, que é falso para quaisquer valores. Ela só seria descartável se o
+      último número também fosse zero. Para a incógnita valer 5, haveria um 1 na terceira posição.
+  - id: variaveis-livres
+    prompt: >-
+      Um sistema com 4 incógnitas tem posto 2 tanto na matriz dos coeficientes quanto na ampliada. Quantas
+      variáveis livres ele tem?
+    options: ["0", "2", "4", "Não tem solução"]
+    answerIndex: 1
+    explanation: >-
+      Os postos são iguais, então há solução, e as variáveis livres são $$4 - 2 = 2$$. O sistema só seria
+      impossível se o posto da ampliada fosse maior.
+  - id: homogeneo-com-mais-incognitas
+    prompt: Um sistema homogêneo tem 3 equações e 5 incógnitas. O que se pode afirmar?
+    options:
+      - Tem infinitas soluções
+      - Tem somente a solução trivial
+      - Pode ser impossível
+      - Tem exatamente duas soluções
+    answerIndex: 0
+    explanation: >-
+      Há no máximo 3 pivôs, então sobram pelo menos 2 variáveis livres. Um sistema homogêneo nunca é
+      impossível, porque a solução trivial sempre serve, e nenhum sistema linear tem exatamente duas
+      soluções.
+  - id: parametro-do-sistema
+    prompt: O que acontece com o sistema $$x + ky = 1$$, $$kx + y = 1$$ quando $$k = -1$$?
+    options:
+      - Tem uma única solução
+      - Tem infinitas soluções
+      - É impossível
+      - Tem só a solução trivial
+    answerIndex: 2
+    explanation: >-
+      As equações viram $$x - y = 1$$ e $$-x + y = 1$$. Somando, $$0 = 2$$, uma contradição. As infinitas
+      soluções ocorrem com $$k = 1$$, quando as duas equações são iguais.
+  - id: operacao-proibida
+    prompt: Qual destas operações pode mudar o conjunto de soluções de um sistema?
+    options:
+      - Trocar a primeira linha com a terceira
+      - Multiplicar uma linha por zero
+      - Somar a uma linha o triplo de outra
+      - Multiplicar uma linha por $$-\frac{1}{2}$$
+    answerIndex: 1
+    explanation: >-
+      Multiplicar por zero apaga uma equação, e podem surgir soluções novas. As outras três são
+      operações elementares e podem ser desfeitas, inclusive a multiplicação por um número negativo.
+code: []
+practice:
+  - id: escalonar-sistema
+    title: Resolver por escalonamento
+    prompt: |
+      Resolva por escalonamento e confira a resposta:
+
+      $$
+      \begin{cases} x + 2y + z = 8 \\ 2x + y - z = 1 \\ 3x - y + 2z = 7 \end{cases}
+      $$
+    hints:
+      - Zere a primeira coluna abaixo do pivô com L2 - 2L1 e L3 - 3L1.
+      - A segunda linha resultante pode ser dividida por -3 para simplificar as contas.
+    solution: |
+      Com $$L_2 \leftarrow L_2 - 2L_1$$ e $$L_3 \leftarrow L_3 - 3L_1$$:
+
+      $$
+      \left(\begin{array}{ccc|c} 1 & 2 & 1 & 8 \\ 0 & -3 & -3 & -15 \\ 0 & -7 & -1 & -17 \end{array}\right)
+      $$
+
+      Dividindo a segunda linha por $$-3$$, ela vira $$(0\ 1\ 1 \mid 5)$$. Com $$L_3 \leftarrow L_3 + 7L_2$$:
+
+      $$
+      \left(\begin{array}{ccc|c} 1 & 2 & 1 & 8 \\ 0 & 1 & 1 & 5 \\ 0 & 0 & 6 & 18 \end{array}\right)
+      $$
+
+      De baixo para cima: $$z = 3$$; $$y = 5 - 3 = 2$$; $$x = 8 - 4 - 3 = 1$$.
+
+      Conferindo no sistema original: $$1 + 4 + 3 = 8$$, $$2 + 2 - 3 = 1$$ e $$3 - 2 + 6 = 7$$. A solução é $$(1, 2, 3)$$.
+  - id: discutir-sistema
+    title: Discutir em função de um parâmetro
+    prompt: |
+      Para quais valores de $$a$$ o sistema abaixo tem uma única solução, infinitas soluções ou nenhuma?
+
+      $$
+      \begin{cases} x + y - z = 1 \\ 2x + 3y + az = 3 \\ x + ay + 3z = 2 \end{cases}
+      $$
+    hints:
+      - Escalone normalmente, tratando a como um número.
+      - Na última linha, o coeficiente de z se fatora em (2 - a)(a + 3).
+      - Estude separadamente os valores de a que anulam esse coeficiente.
+    solution: |
+      Com $$L_2 - 2L_1$$ e $$L_3 - L_1$$:
+
+      $$
+      \left(\begin{array}{ccc|c} 1 & 1 & -1 & 1 \\ 0 & 1 & a + 2 & 1 \\ 0 & a - 1 & 4 & 1 \end{array}\right)
+      $$
+
+      Com $$L_3 - (a - 1)L_2$$, a última linha tem:
+
+      - coeficiente de $$z$$: $$4 - (a - 1)(a + 2) = 6 - a - a^2$$, que se fatora em $$(2 - a)(a + 3)$$;
+      - termo independente: $$1 - (a - 1) = 2 - a$$.
+
+      A última equação é $$(2 - a)(a + 3)z = 2 - a$$.
+
+      - Se $$a \neq 2$$ e $$a \neq -3$$, há três pivôs e **uma única solução**.
+      - Se $$a = 2$$, ela vira $$0 = 0$$. Há dois pivôs e três incógnitas: **infinitas soluções**.
+      - Se $$a = -3$$, ela vira $$0 = 5$$: **nenhuma solução**.
+
+      Cancelar o fator $$2 - a$$ sem examinar o caso $$a = 2$$ faria você perder uma das respostas.
+  - id: escolha-de-servidores
+    title: Quantos servidores de cada tipo
+    prompt: |
+      Uma equipe vai contratar 10 servidores. O pequeno tem 2 processadores e custa 1 unidade por hora, o médio tem 4 e custa 3, e o grande tem 8 e custa 5. No total, são necessários 38 processadores, com custo de 24 unidades por hora. Quantos servidores de cada tipo devem ser contratados?
+    hints:
+      - Escreva uma equação para a quantidade, uma para os processadores e uma para o custo.
+      - Depois de achar a solução, verifique se os valores são inteiros e não negativos.
+    solution: |
+      Sejam $$x$$, $$y$$ e $$z$$ as quantidades de servidores pequenos, médios e grandes:
+
+      $$
+      \begin{cases} x + y + z = 10 \\ 2x + 4y + 8z = 38 \\ x + 3y + 5z = 24 \end{cases}
+      $$
+
+      Com $$L_2 - 2L_1$$ e $$L_3 - L_1$$, obtemos $$2y + 6z = 18$$ e $$2y + 4z = 14$$. Subtraindo a segunda da primeira, $$2z = 4$$, então $$z = 2$$. Depois, $$2y = 14 - 8 = 6$$ dá $$y = 3$$, e $$x = 10 - 3 - 2 = 5$$.
+
+      São 5 pequenos, 3 médios e 2 grandes. Conferindo: $$10 + 12 + 16 = 38$$ processadores e $$5 + 9 + 10 = 24$$ unidades por hora. Os valores são inteiros e não negativos, então a solução é viável. Se não fossem, as exigências precisariam ser revistas.

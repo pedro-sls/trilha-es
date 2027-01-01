@@ -1,0 +1,118 @@
+quiz:
+  - id: reconhecer-subespaco
+    prompt: Qual destes conjuntos é um subespaço de $$\mathbb{R}^2$$?
+    options:
+      - '$$\{(x, y) : y = x^2\}$$'
+      - '$$\{(x, y) : x \geq 0\}$$'
+      - '$$\{(x, y) : y = 3x\}$$'
+      - '$$\{(x, y) : y = 3x + 1\}$$'
+    answerIndex: 2
+    explanation: >-
+      $$y = 3x$$ é uma reta pela origem, fechada para as duas operações. No conjunto com $$x \geq 0$$,
+      multiplicar $$(1, 0)$$ por $$-1$$ leva para fora, e a última reta não contém o vetor nulo.
+  - id: dimensao-do-hiperplano
+    prompt: 'Qual é a dimensão de $$\{(x, y, z, w) : x + y + z + w = 0\}$$?'
+    options: ["3", "4", "1", "2"]
+    answerIndex: 0
+    explanation: >-
+      São 4 incógnitas e uma condição, então sobram 3 variáveis livres. O valor 4 conta coordenadas, e
+      não parâmetros livres.
+  - id: dimensao-das-simetricas
+    prompt: Qual é a dimensão do espaço das matrizes simétricas $$2 \times 2$$?
+    options: ["4", "2", "1", "3"]
+    answerIndex: 3
+    explanation: >-
+      Uma matriz simétrica 2 por 2 tem os elementos $$a$$ e $$d$$ na diagonal e $$b$$ repetido fora dela,
+      ou seja, três escolhas livres. O espaço de todas as matrizes 2 por 2 é que tem dimensão 4.
+  - id: geradores-em-excesso
+    prompt: Quatro vetores geram $$\mathbb{R}^3$$. O que se pode afirmar?
+    options:
+      - Eles formam uma base
+      - Eles são LD, e três deles formam uma base
+      - Eles são LI
+      - Quaisquer três deles formam uma base
+    answerIndex: 1
+    explanation: >-
+      Em dimensão 3, quatro vetores são sempre LD, e é possível descartar um redundante até obter uma
+      base. Mas não serve qualquer escolha de três, pois dois deles podem ser paralelos.
+  - id: base-de-polinomios
+    prompt: Qual conjunto é uma base de $$P_2$$, o espaço dos polinômios de grau no máximo 2?
+    options:
+      - $$\{1 + t,\ 1 - t\}$$
+      - $$\{1,\ t,\ 1 + t\}$$
+      - $$\{1,\ t,\ t^2,\ 1 + t^2\}$$
+      - $$\{1 + t,\ 1 - t,\ t^2\}$$
+    answerIndex: 3
+    explanation: >-
+      A dimensão é 3, o que elimina conjuntos com 2 ou 4 elementos. Em $$\{1, t, 1 + t\}$$, o terceiro é a
+      soma dos outros, e $$t^2$$ não pode ser obtido.
+code: []
+practice:
+  - id: subespaco-gerado
+    title: Descrever um subespaço gerado
+    prompt: |
+      Seja $$W$$ o subespaço de $$\mathbb{R}^3$$ gerado por $$(1, 1, 2)$$ e $$(2, 1, 3)$$.
+
+      1. Encontre uma equação que descreva $$W$$.
+      2. Verifique se $$(4, 1, 5)$$ e $$(1, 0, 0)$$ pertencem a $$W$$.
+      3. Para o vetor que pertence, encontre as coordenadas na base dada.
+    hints:
+      - W é um plano pela origem. Um vetor normal pode ser obtido pelo produto vetorial dos geradores.
+      - Também dá para escalonar o sistema a(1,1,2) + b(2,1,3) = (x, y, z) e ver quando ele tem solução.
+    solution: |
+      **1.** Uma normal do plano é $$(1, 1, 2) \times (2, 1, 3) = (1, 1, -1)$$. Como $$W$$ passa pela origem, a equação é $$x + y - z = 0$$.
+
+      **2.** Para $$(4, 1, 5)$$: $$4 + 1 - 5 = 0$$, então pertence. Para $$(1, 0, 0)$$: $$1 \neq 0$$, então não pertence.
+
+      **3.** Queremos $$a(1, 1, 2) + b(2, 1, 3) = (4, 1, 5)$$. Das duas primeiras coordenadas, $$a + 2b = 4$$ e $$a + b = 1$$. Subtraindo, $$b = 3$$ e $$a = -2$$. A terceira confirma: $$-4 + 9 = 5$$.
+
+      As coordenadas são $$(-2, 3)$$. O vetor tem três componentes em $$\mathbb{R}^3$$, mas só duas coordenadas na base de $$W$$, porque $$\dim W = 2$$.
+  - id: base-do-espaco-solucao
+    title: Base das soluções de um sistema
+    prompt: |
+      Encontre uma base e a dimensão do subespaço de $$\mathbb{R}^4$$ formado pelas soluções de
+
+      $$
+      \begin{cases} x + 2y - z + w = 0 \\ x + 3y + 2w = 0 \end{cases}
+      $$
+    hints:
+      - Escalone e identifique as variáveis livres.
+      - Escreva a solução geral e separe as parcelas de cada variável livre.
+    solution: |
+      Com $$L_2 - L_1$$, a segunda equação vira $$y + z + w = 0$$, então $$y = -z - w$$. As variáveis $$z$$ e $$w$$ são livres.
+
+      Na primeira equação, $$x = -2y + z - w$$. Trocando $$y$$ por $$-z - w$$, $$x = 2z + 2w + z - w = 3z + w$$.
+
+      A solução geral é
+
+      $$
+      (3z + w,\ -z - w,\ z,\ w) = z(3, -1, 1, 0) + w(1, -1, 0, 1)
+      $$
+
+      Uma base é $$\{(3, -1, 1, 0),\ (1, -1, 0, 1)\}$$, e a dimensão é 2. Os vetores são LI porque, nas duas últimas posições, um tem $$(1, 0)$$ e o outro, $$(0, 1)$$.
+
+      Conferindo o primeiro no sistema original: $$3 - 2 - 1 + 0 = 0$$ e $$3 - 3 + 0 = 0$$. O segundo: $$1 - 2 - 0 + 1 = 0$$ e $$1 - 3 + 2 = 0$$.
+  - id: mudanca-de-base
+    title: Mudança de base com matriz
+    prompt: |
+      Em $$\mathbb{R}^2$$, considere a base $$\mathcal{B} = \{(2, 1), (1, 1)\}$$.
+
+      1. Escreva a matriz $$P$$ que transforma coordenadas na base $$\mathcal{B}$$ em coordenadas na base canônica.
+      2. Use $$P^{-1}$$ para encontrar as coordenadas de $$(5, 3)$$ na base $$\mathcal{B}$$.
+    hints:
+      - As colunas de P são os vetores da base.
+      - A inversa faz o caminho contrário, da base canônica para a base nova.
+    solution: |
+      **1.** Se as coordenadas em $$\mathcal{B}$$ são $$(a, b)$$, o vetor é $$a(2, 1) + b(1, 1)$$. Em matrizes:
+
+      $$
+      \begin{pmatrix} x \\ y \end{pmatrix} = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}\begin{pmatrix} a \\ b \end{pmatrix}, \qquad P = \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix}
+      $$
+
+      **2.** $$\det P = 1$$ e $$P^{-1} = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}$$. Então
+
+      $$
+      \begin{pmatrix} a \\ b \end{pmatrix} = \begin{pmatrix} 1 & -1 \\ -1 & 2 \end{pmatrix}\begin{pmatrix} 5 \\ 3 \end{pmatrix} = \begin{pmatrix} 2 \\ 1 \end{pmatrix}
+      $$
+
+      Conferindo: $$2(2, 1) + 1(1, 1) = (5, 3)$$.
