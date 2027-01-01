@@ -1,0 +1,145 @@
+quiz:
+  - id: ler-a-matriz
+    prompt: >-
+      Na matriz de rastreabilidade, a regra RN-08 está ligada a RF-02, RF-09 e RF-15, e RF-15 não tem
+      teste associado. A regra mudou. O que a matriz permite concluir?
+    options:
+      - Só RF-15 precisa mudar, pois é o único sem teste
+      - Nenhum requisito é afetado, pois a regra é que mudou
+      - Os três precisam de análise, e RF-15 está sem verificação
+      - Os três estão com defeito e devem ser refeitos do zero
+    answerIndex: 2
+    explanation: >-
+      A ligação indica o que deve ser analisado, e a falta de teste é um risco à parte. A matriz não diz
+      que haverá defeito: a análise pode concluir que algum dos três não precisa de alteração.
+  - id: requisito-de-origem
+    prompt: >-
+      Ninguém sabe se um requisito antigo ainda é necessário. Qual atributo ajuda mais a decidir?
+    options:
+      - O motivo e a origem registrados
+      - O identificador usado nas tarefas
+      - O número de vezes em que foi alterado
+      - O nome de quem escreveu o código
+    answerIndex: 0
+    explanation: >-
+      Conhecendo o motivo, dá para verificar se ele ainda existe, e a origem diz a quem perguntar. Quem
+      programou sabe como foi feito, mas pode não saber por que foi pedido.
+  - id: volatilidade
+    prompt: >-
+      Um projeto começou o mês com 50 requisitos. Foram incluídos 4, alterados 9 e removidos 2. Qual é a
+      volatilidade do mês?
+    options: ["4%", "18%", "26%", "30%"]
+    answerIndex: 3
+    explanation: >-
+      São 4 + 9 + 2 = 15 mudanças em 50 requisitos, ou 30%. O valor 18% considera só os alterados, e 26%
+      esquece os removidos, que também mexem no que havia sido combinado.
+  - id: pedido-no-corredor
+    prompt: >-
+      Um vendedor pede a você, que programa, uma mudança "de cinco minutos" no cálculo da comissão. O que
+      fazer?
+    options:
+      - Fazer logo, pois registrar levaria mais tempo que programar
+      - Registrar o pedido e levá-lo a quem prioriza o trabalho
+      - Recusar, pois mudanças não são aceitas depois da aprovação
+      - Fazer fora do horário, para não atrasar o que foi planejado
+    answerIndex: 1
+    explanation: >-
+      Comissão mexe com dinheiro e pode afetar relatórios e pagamentos já feitos. Um registro curto basta
+      para permitir a decisão. Fazer fora do horário preserva o prazo, mas a mudança segue invisível.
+  - id: linha-de-base
+    prompt: Para que serve marcar uma linha de base de requisitos?
+    options:
+      - Para impedir qualquer mudança a partir daquela data
+      - Para ter uma referência acordada e comparar mudanças
+      - Para apagar as versões antigas e manter só a atual
+      - Para indicar que todos os requisitos foram testados
+    answerIndex: 1
+    explanation: >-
+      A linha de base registra o que foi combinado naquele momento. Ela não congela o projeto: as
+      mudanças continuam possíveis, agora com um ponto de comparação e uma decisão explícita.
+code: []
+practice:
+  - id: analisar-impacto
+    title: Analise o impacto de uma mudança
+    prompt: |
+      Uma clínica usa esta regra: `RN-02: o paciente pode cancelar a consulta até 24 horas antes`. A direção pede para mudar para 48 horas.
+
+      Ligações conhecidas:
+
+      | Regra ou requisito | Ligado a |
+      | --- | --- |
+      | RN-02 | RF-04 cancelar pelo aplicativo; RF-06 mensagem de lembrete; RF-11 cobrança por falta |
+      | RF-04 | teste T-10 |
+      | RF-06 | teste T-15 |
+      | RF-11 | nenhum teste |
+
+      Hoje, o lembrete é enviado 30 horas antes da consulta e diz: "Se não puder vir, cancele pelo aplicativo."
+
+      1. Explique o que acontece com cada requisito se só o número da regra for alterado.
+      2. Que pergunta precisa ser feita sobre as consultas já marcadas?
+      3. Escreva o registro da mudança, com motivo, impacto e uma recomendação.
+    hints:
+      - Coloque os horários em uma linha do tempo, com a consulta no fim.
+      - Quem marcou ontem concordou com qual regra?
+      - A falta de teste em um dos requisitos também deve entrar na recomendação.
+    solution: |
+      **1. Efeito em cada requisito**
+
+      - **RF-04**: passa a recusar cancelamentos com menos de 48 horas. O T-10 precisa ser atualizado, com testes em 47 e em 48 horas.
+      - **RF-06**: o lembrete sai 30 horas antes, quando o prazo de 48 horas **já terminou**. A mensagem convidaria o paciente a fazer algo que o aplicativo recusaria. O envio precisa ser antecipado, por exemplo para 72 horas (a confirmar). O T-15 também muda.
+      - **RF-11**: mais pessoas serão cobradas, pois quem cancelava entre 48 e 24 horas perde esse direito. É o ponto mais delicado e não tem teste.
+
+      **2.** "A regra nova vale para quem já tem consulta marcada ou só para consultas marcadas a partir de agora?" Cobrar alguém por uma regra que não existia quando a consulta foi marcada causa conflito.
+
+      **3. Registro**
+
+      ```text
+      Mudança: RN-02, de 24 para 48 horas.
+      Solicitante: direção. Motivo: a confirmar com a direção.
+      Impacto: RF-04, RF-06 e RF-11; testes T-10 e T-15; aviso aos pacientes.
+      Dúvida em aberto: aplicação às consultas já marcadas.
+      Recomendação: aprovar só em conjunto com a antecipação do lembrete e com
+      a criação de testes para a cobrança.
+      ```
+
+      O enunciado não traz o motivo, e isso precisa ser perguntado. Se a intenção for ter tempo de chamar outro paciente, talvez antecipar o lembrete já resolva, sem alterar a regra.
+  - id: decidir-a-troca
+    title: Decida o que entra e o que sai
+    prompt: |
+      Faltam 10 dias úteis para a entrega de um sistema de eventos. O plano:
+
+      | Item | Dias | Situação |
+      | --- | --- | --- |
+      | Inscrição on-line | 4 | Em andamento, faltam 2 |
+      | Lista de presença | 3 | Não iniciado |
+      | Certificado | 4 | Não iniciado |
+      | Mudar as cores do tema | 1 | Não iniciado |
+
+      A organização pede uma novidade: **pagamento da inscrição**, estimado em 5 dias. O evento será pago, e isso só foi decidido agora.
+
+      1. Calcule quantos dias faltam no plano atual e com o novo item.
+      2. Apresente duas alternativas viáveis, com o que se ganha e o que se perde.
+      3. Escreva a mensagem que você enviaria à organização, em até 6 linhas.
+    hints:
+      - Considere só o que falta da inscrição, e não o total original.
+      - O que precisa existir no dia do evento e o que pode ficar para depois dele?
+      - Alguma parte pode ser feita de forma manual por enquanto?
+    solution: |
+      **1.** Plano atual: $$2 + 3 + 4 + 1 = 10$$ dias, sem nenhuma folga. Com o pagamento: $$10 + 5 = 15$$ dias, 5 além do prazo.
+
+      **2. Alternativas**
+
+      | Alternativa | Dias | Ganha | Perde |
+      | --- | --- | --- | --- |
+      | A. Adiar certificado e cores | 2 + 3 + 5 = 10 | Pagamento e presença prontos | Certificados saem alguns dias após o evento, e não há folga |
+      | B. Receber por Pix, com conferência manual | 10 | O plano original inteiro | Alguém da organização confere cada pagamento |
+
+      Trabalhar em dobro para fazer os 15 dias em 10 não aparece como alternativa, porque aumentaria os defeitos justamente na parte que lida com dinheiro.
+
+      A alternativa A combina com a ordem natural do evento: o certificado só é necessário depois. A B depende do número de inscritos. Com 40 pessoas, é razoável. Com 2 mil, não.
+
+      **3. Mensagem**
+
+      > Olá! O pagamento da inscrição leva cerca de 5 dias, e o plano atual já ocupa os 10 que temos. Há duas saídas. Na primeira, o pagamento entra agora, e os certificados ficam prontos alguns dias depois do evento. Na segunda, mantemos tudo e recebemos por Pix, com vocês conferindo os comprovantes. Se forem esperadas muitas inscrições, recomendo a primeira. Podem nos responder até amanhã? Depois disso, a primeira opção deixa de caber no prazo.
+
+      A mensagem traz o custo, as opções, uma recomendação e uma data para decidir. Dizer só "não dá tempo" seria verdade, mas deixaria a organização sem saída.

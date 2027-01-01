@@ -1,0 +1,148 @@
+quiz:
+  - id: detalhe-na-hora-certa
+    prompt: Em qual item do backlog vale mais a pena escrever critérios de aceite detalhados nesta semana?
+    options:
+      - No épico previsto para o próximo ano
+      - Em todos, para que o backlog fique uniforme
+      - No item mais antigo, por estar há mais tempo na lista
+      - No item que deve entrar no próximo ciclo
+    answerIndex: 3
+    explanation: >-
+      O detalhe é útil quando o trabalho está próximo e as informações são recentes. Detalhar tudo por
+      igual gasta esforço em itens que ainda podem mudar ou sair da lista.
+  - id: falha-no-invest
+    prompt: >-
+      "Como cliente, quero que o site seja agradável para gostar de usá-lo." Qual qualidade do INVEST
+      está mais claramente ausente?
+    options: [Testável, Negociável, Independente, Valiosa]
+    answerIndex: 0
+    explanation: >-
+      Não há como dizer se "agradável" foi atingido. A história até deixa espaço para negociar, não
+      depende de outra e aponta para algo que interessa ao cliente. O que falta é um critério
+      verificável.
+  - id: boa-divisao
+    prompt: >-
+      A história "pagar a compra" é grande demais. Qual divisão mantém valor em cada parte?
+    options:
+      - Primeiro a tela de pagamento, depois as regras, depois o banco de dados
+      - Primeiro pagamento por Pix, depois com cartão, depois parcelado
+      - Primeiro o desenho, depois o código, depois os testes do pagamento
+      - Primeiro metade dos campos, depois a outra metade dos campos
+    answerIndex: 1
+    explanation: >-
+      Com o Pix pronto, já se vende. As demais divisões seguem camadas ou etapas internas, e nenhuma
+      parte isolada permite que alguém pague.
+  - id: cenario-bem-escrito
+    prompt: >-
+      Qual "Então" completa melhor o cenário "Dado que o cupom venceu ontem, quando o cliente o aplica à
+      compra"?
+    options:
+      - Então o sistema funciona corretamente
+      - Então o total não muda, e aparece o aviso de cupom vencido
+      - Então a função `validar_cupom` devolve `False`
+      - Então o cliente fica satisfeito com a loja
+    answerIndex: 1
+    explanation: >-
+      O resultado precisa ser observável por quem usa. Citar a função descreve o interior do sistema, e
+      o cenário deixaria de valer se o código mudasse de nome, embora o comportamento fosse o mesmo.
+  - id: lugar-do-nao-funcional
+    prompt: >-
+      Um time decidiu que todas as telas devem funcionar com leitor de tela. Onde registrar isso para
+      que não seja esquecido?
+    options:
+      - No título de cada história, em letras maiúsculas
+      - Em uma história única, a ser feita no fim do projeto
+      - Na Definição de Pronto, que vale para todos os itens
+      - No mapa de histórias, como última etapa da jornada
+    answerIndex: 2
+    explanation: >-
+      O que vale para tudo fica na Definição de Pronto e é conferido em cada entrega. Uma história no
+      fim obrigaria a refazer todas as telas de uma vez, justamente quando sobra menos tempo.
+code: []
+practice:
+  - id: dividir-e-exemplificar
+    title: Divida a história e escreva cenários
+    prompt: |
+      História: "Como morador, quero reservar o salão de festas do prédio."
+
+      Regras conhecidas: a reserva é por dia inteiro; custa R$ 80, cobrados no condomínio; só pode reservar quem não tem dívida; o cancelamento é gratuito até 7 dias antes.
+
+      1. Divida a história em 3 ou 4 histórias menores, em ordem de entrega. Cada uma deve ter valor.
+      2. Para a primeira, escreva dois cenários com Dado, Quando e Então, sendo um de exceção.
+      3. Escreva um cenário para a fronteira do cancelamento.
+      4. Que pergunta sobre os 7 dias precisa ser feita à administração?
+    hints:
+      - Use as regras como critério de divisão. O que pode continuar manual no começo?
+      - Um cenário de exceção óbvio envolve duas pessoas querendo o mesmo dia.
+      - Escreva datas concretas no cenário do cancelamento. A pergunta aparecerá sozinha.
+    solution: |
+      **1. Histórias menores**
+
+      1. Como morador, quero reservar um dia livre do salão para garantir a data da minha festa. A administração confere as dívidas e lança a cobrança à mão.
+      2. Como morador, quero cancelar minha reserva para liberar a data e não pagar à toa.
+      3. Como administradora, quero que moradores com dívida não consigam reservar para não ter de desfazer reservas.
+      4. Como administradora, quero que os R$ 80 sejam lançados automaticamente para não digitar cada cobrança.
+
+      **2. Cenários da primeira história**
+
+      ```text
+      Cenário: reservar um dia livre
+        Dado que o salão está livre em 20 de junho
+        Quando reservo o dia 20 de junho
+        Então vejo a confirmação da reserva em meu nome
+        E o dia 20 de junho aparece como ocupado para os outros moradores
+
+      Cenário: dia já reservado
+        Dado que o apartamento 302 reservou o dia 20 de junho
+        Quando tento reservar o dia 20 de junho
+        Então a reserva não é feita
+        E vejo que o dia está ocupado
+      ```
+
+      **3. Fronteira do cancelamento**
+
+      ```text
+      Cenário: cancelar no último dia sem custo
+        Dado que reservei o dia 20 de junho
+        Quando cancelo no dia 13 de junho
+        Então nenhum valor é cobrado
+      ```
+
+      **4. Pergunta.** "Até 7 dias antes" inclui o próprio dia 13, a qualquer hora? Pode ser até as 23h59 do dia 13 ou até completar exatamente 7 dias de 24 horas. O cenário mostra a primeira interpretação, e a administração pode confirmar ou corrigir. Falta também saber se o cancelamento tardio paga os R$ 80 inteiros.
+
+      Confira a sua divisão: se a primeira história for "criar a tela de reserva", ela não entrega valor sozinha.
+  - id: mapa-de-historias
+    title: Monte um mapa de histórias
+    prompt: |
+      Um hemocentro quer um sistema para doadores. Ideias coletadas:
+
+      - agendar doação; ver horários livres; remarcar;
+      - responder a um questionário prévio;
+      - receber lembrete na véspera;
+      - ver o endereço e as orientações para o dia;
+      - registrar que a doação foi feita;
+      - saber quando poderá doar de novo; ver o histórico; ganhar medalhas.
+
+      1. Defina de 3 a 5 etapas da jornada, em ordem.
+      2. Distribua as ideias nas etapas e em duas entregas.
+      3. Justifique por que a entrega 1 forma uma jornada completa.
+      4. Aponte um item que exige cuidado especial e explique o motivo.
+    hints:
+      - "Pense no tempo: antes de marcar, até o dia, no dia, depois."
+      - Na entrega 1, escolha o mínimo de cada etapa, e não o máximo de uma etapa.
+      - Um dos itens lida com informações de saúde.
+    solution: |
+      **1 e 2. Mapa**
+
+      | | Marcar | Preparar-se | Doar | Voltar |
+      | --- | --- | --- | --- | --- |
+      | **Entrega 1** | Ver horários livres; agendar | Ver endereço e orientações | Registrar a doação | Saber quando poderá doar de novo |
+      | **Entrega 2** | Remarcar | Lembrete na véspera; questionário prévio | | Histórico; medalhas |
+
+      **3.** Na entrega 1, uma pessoa consegue marcar, saber aonde ir e o que fazer, doar e descobrir quando voltar. Todas as etapas têm algo, mesmo que simples. Quem precisar remarcar telefona, como já faz hoje.
+
+      Uma entrega com ver horários, agendar, remarcar e lembrete, sem o registro da doação, deixaria a jornada interrompida.
+
+      **4.** O **questionário prévio** coleta dados de saúde, que exigem proteção reforçada: quem pode ver, por quanto tempo ficam guardados e se é mesmo necessário coletá-los antes do dia. Além disso, a decisão de aceitar ou não um doador cabe à equipe de saúde, e o sistema não deve passar a impressão de que substitui a triagem.
+
+      O lembrete é um bom candidato a subir para a entrega 1 se as faltas forem o maior problema do hemocentro. O mapa ajuda a enxergar a troca: para ele subir, algo pode ter de descer.

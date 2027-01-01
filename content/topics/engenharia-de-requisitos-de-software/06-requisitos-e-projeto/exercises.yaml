@@ -1,0 +1,146 @@
+quiz:
+  - id: classe-da-ligacao
+    prompt: >-
+      Alunos se matriculam em várias turmas e recebem uma nota em cada uma. Onde deve ficar a nota?
+    options:
+      - Em Aluno, já que a nota pertence a uma pessoa da escola
+      - Em Matrícula, que liga um aluno a uma turma
+      - Em Turma, já que o professor lança as notas da turma
+      - Em Professor, que é o responsável por avaliar
+    answerIndex: 1
+    explanation: >-
+      A nota depende do par aluno e turma, por isso pertence à ligação. Com um único atributo em Aluno,
+      a nota de uma turma ocuparia o lugar da nota de outra.
+  - id: preco-historico
+    prompt: >-
+      Uma nota antiga passou a mostrar outro total depois do reajuste de um produto. Qual decisão de
+      projeto causou isso?
+    options:
+      - Guardar no item o preço cobrado no dia da venda
+      - Separar a venda e o produto em duas classes diferentes
+      - Calcular o total a partir do preço atual do produto
+      - Fazer cada item da venda calcular o próprio subtotal
+    answerIndex: 2
+    explanation: >-
+      O preço atual muda, e o total antigo muda junto. Guardar no item o preço da venda evita o
+      problema. Calcular o subtotal no item é adequado, desde que ele use esse preço guardado.
+  - id: impacto-estrutural
+    prompt: Qual requisito tende a exigir a maior mudança se for descoberto só no fim?
+    options:
+      - O aplicativo deve funcionar por horas sem conexão
+      - O relatório deve incluir também o telefone do cliente
+      - A mensagem de boas-vindas deve citar o nome da pessoa
+      - A lista de pedidos deve abrir ordenada pela data
+    answerIndex: 0
+    explanation: >-
+      Trabalhar sem conexão envolve guardar dados no aparelho, sincronizar e resolver conflitos em quase
+      todas as funções. As demais mudanças ficam restritas a uma consulta ou a uma tela.
+  - id: lacuna-no-projeto
+    prompt: >-
+      Ao projetar, você nota que os requisitos não dizem se um pedido pago pode ser alterado. Qual é a
+      melhor atitude?
+    options:
+      - Permitir a alteração, pois nenhum requisito a proíbe
+      - Proibir a alteração, pois é a escolha mais segura para todos
+      - Deixar que quem programar decida quando chegar a essa parte
+      - Perguntar aos interessados e registrar a resposta obtida
+    answerIndex: 3
+    explanation: >-
+      A regra afeta dinheiro e clientes, e quem conhece o negócio deve decidir. Proibir parece prudente,
+      mas ainda é inventar uma regra que pode atrapalhar o trabalho da loja.
+  - id: elemento-sem-requisito
+    prompt: >-
+      A tabela de ligação mostra um módulo de tradução que não corresponde a nenhum requisito. O que isso
+      indica?
+    options:
+      - Que o módulo é um requisito funcional já atendido
+      - Que a tabela está errada e deve ser descartada
+      - Que é preciso perguntar por que ele existe
+      - Que os testes desse módulo podem ser dispensados
+    answerIndex: 2
+    explanation: >-
+      Pode ser trabalho desnecessário ou um requisito real que ninguém registrou. A tabela aponta a
+      dúvida, e só a investigação diz qual é o caso.
+code: []
+practice:
+  - id: classes-de-uma-locadora
+    title: Do texto ao diagrama de classes
+    prompt: |
+      Requisitos de uma empresa que aluga instrumentos musicais:
+
+      > O cliente aluga um ou mais instrumentos em um mesmo contrato. Cada instrumento tem um número de série e pertence a um modelo, como "violão clássico". O valor da diária é definido por modelo e pode mudar, mas contratos assinados não são afetados. O contrato tem data de início e data prevista de devolução. Os instrumentos de um contrato podem ser devolvidos em dias diferentes.
+
+      1. Liste os candidatos a classe e diga quais você descartou e por quê.
+      2. Escreva as classes com atributos e as associações com multiplicidades.
+      3. Que frase do texto obriga a criar uma classe que não é citada pelo nome?
+      4. Quem deve calcular o valor de cada instrumento alugado? Justifique.
+    hints:
+      - Compare modelo e instrumento. Se houver dois violões iguais, é preciso distingui-los?
+      - Onde guardar a data de devolução se cada instrumento volta em um dia?
+      - O valor da diária aparece em dois lugares, com significados diferentes.
+    solution: |
+      **1. Candidatos**
+
+      - Ficam: cliente, contrato, instrumento e modelo.
+      - Descartados como classe: número de série, valor da diária e datas, que são atributos. "Empresa" é o contexto do sistema.
+
+      **2. Classes**
+
+      | Classe | Atributos |
+      | --- | --- |
+      | Cliente | nome, contato |
+      | Contrato | data de início, data prevista de devolução |
+      | Item do contrato | diária combinada, data de devolução |
+      | Instrumento | número de série |
+      | Modelo | nome, diária atual |
+
+      ```text
+      Cliente          1 --- *    Contrato
+      Contrato         1 --- 1..* Item do contrato
+      Instrumento      1 --- *    Item do contrato
+      Modelo           1 --- *    Instrumento
+      ```
+
+      Nome e contato do cliente são suposições, pois o texto não traz atributos para ele. O `1..*` vem de "um ou mais instrumentos".
+
+      **3.** "Os instrumentos de um contrato podem ser devolvidos em dias diferentes." A data não cabe no contrato, que tem vários instrumentos, nem no instrumento, que passa por vários contratos. A frase sobre contratos assinados reforça a necessidade: a diária combinada também precisa ficar no item.
+
+      **4.** O **item do contrato**. Ele tem a diária combinada e a data de devolução e obtém a data de início pelo contrato. O contrato, por sua vez, soma os itens.
+
+      Fica uma pergunta para a empresa: uma devolução no mesmo dia conta como uma diária?
+  - id: decisoes-por-requisito
+    title: Do requisito não funcional à decisão
+    prompt: |
+      Um sistema para agentes de saúde que visitam casas tem estes requisitos:
+
+      - RNF-1: o agente deve registrar a visita mesmo sem internet.
+      - RNF-2: só a equipe da unidade de saúde pode ver os dados de seus pacientes.
+      - RNF-3: o registro de uma visita deve levar no máximo 3 minutos.
+
+      1. Para cada um, proponha uma decisão de projeto e uma forma de verificar.
+      2. RNF-1 e RNF-2 geram uma tensão. Explique qual é e proponha uma forma de reduzi-la.
+      3. Que situação o RNF-1 cria e os requisitos não resolvem? Escreva a pergunta que faria aos interessados.
+    hints:
+      - Se não há internet, onde ficam os dados até a sincronização?
+      - Imagine que o aparelho seja perdido na rua.
+      - Pense em dois agentes que registram algo sobre a mesma casa no mesmo dia.
+    solution: |
+      **1. Decisões**
+
+      | Requisito | Decisão | Verificação |
+      | --- | --- | --- |
+      | RNF-1 | Gravar a visita no aparelho e enviá-la quando houver conexão, mostrando o que está pendente | Registrar três visitas em modo avião, reconectar e conferir se as três chegaram uma única vez |
+      | RNF-2 | O servidor confere a unidade do usuário em cada consulta | Tentar abrir o registro de um paciente de outra unidade e verificar a recusa |
+      | RNF-3 | Trazer preenchidos os dados conhecidos e pedir só o que mudou | Medir o tempo com agentes reais em visitas simuladas |
+
+      **2. Tensão.** Para trabalhar sem internet, o aparelho guarda dados de saúde fora do servidor. Se for perdido, alguém pode vê-los. Formas de reduzir o risco:
+
+      - levar só os pacientes das visitas do dia;
+      - guardar os dados criptografados e exigir senha para abrir o aplicativo;
+      - apagar do aparelho o que já foi enviado.
+
+      Nenhuma elimina o risco. Quem responde pelos dados na unidade precisa participar da decisão.
+
+      **3.** Dois agentes podem alterar o mesmo cadastro sem conexão. Ao sincronizar, qual versão vale? Pergunta: "Se duas pessoas atualizarem o endereço da mesma família no mesmo dia, o sistema deve ficar com a última alteração ou pedir que alguém escolha?"
+
+      Usar a última é simples, mas pode apagar uma informação correta sem que ninguém perceba.

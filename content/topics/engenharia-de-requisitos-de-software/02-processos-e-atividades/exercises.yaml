@@ -1,0 +1,147 @@
+quiz:
+  - id: posicao-e-interesse
+    prompt: >-
+      O financeiro quer bloquear a entrada de quem atrasar um dia. O que representa o interesse por trás
+      dessa posição?
+    options:
+      - Bloquear a entrada a partir do primeiro dia de atraso
+      - Instalar uma catraca integrada ao sistema de cobrança
+      - Diminuir o total de mensalidades que não são pagas
+      - Impedir que a recepção libere alunos manualmente
+    answerIndex: 2
+    explanation: >-
+      O interesse é o motivo do pedido e admite outras soluções, como avisar antes do vencimento. As
+      demais opções são formas específicas de agir, ou seja, posições.
+  - id: limite-da-formula
+    prompt: >-
+      Um requisito exigido por lei recebeu valor 2 e tem esforço 10, a pior razão da lista. O que fazer?
+    options:
+      - Deixá-lo por último, pois a razão mostra baixo retorno
+      - Incluí-lo, pois a obrigação legal não depende da nota
+      - Retirá-lo, pois os interessados não o consideram útil
+      - Aumentar a nota para 100 e refazer o cálculo da lista
+    answerIndex: 1
+    explanation: >-
+      A razão entre valor e esforço apoia a decisão, mas não enxerga obrigações nem dependências.
+      Falsificar a nota chegaria ao mesmo lugar, só que esconderia de todos o verdadeiro motivo.
+  - id: melhor-validacao
+    prompt: Qual ação tem mais chance de revelar que um requisito foi mal compreendido?
+    options:
+      - Enviar o documento por e-mail e pedir a assinatura
+      - Perguntar, no fim da reunião, se alguém tem dúvidas
+      - Pedir à equipe técnica que releia o que ela escreveu
+      - Pedir a um usuário que faça uma tarefa em um protótipo
+    answerIndex: 3
+    explanation: >-
+      Ao tentar realizar a tarefa, o usuário mostra o que esperava. A releitura por quem escreveu
+      mantém as mesmas suposições, e perguntas gerais costumam receber um "não" por educação.
+  - id: ordem-das-atividades
+    prompt: >-
+      Ao escrever um requisito, você nota que ninguém explicou o que ocorre com alunos menores de idade.
+      O que o processo recomenda?
+    options:
+      - Voltar aos interessados e perguntar, pois as atividades se repetem
+      - Seguir em frente, pois a etapa de elicitação já foi encerrada
+      - Criar a regra mais comum em outros sistemas e não comentar
+      - Suspender o projeto até que todos os requisitos estejam completos
+    answerIndex: 0
+    explanation: >-
+      As atividades se alternam, e descobrir lacunas ao documentar é esperado. Inventar a regra esconde
+      uma suposição, e parar tudo é desproporcional, já que o restante pode avançar enquanto se busca a
+      resposta.
+  - id: moscow
+    prompt: >-
+      Em uma loja virtual, a primeira entrega precisa permitir compras. Pelo MoSCoW, como classificar "o
+      cliente pode salvar produtos em uma lista de desejos"?
+    options:
+      - Must, porque os clientes costumam gostar da função
+      - Must, porque lojas concorrentes oferecem a função
+      - Could, porque é desejável e a compra ocorre sem ela
+      - Won't, porque a função nunca poderá ser incluída
+    answerIndex: 2
+    explanation: >-
+      A entrega cumpre o papel sem a lista, então ela não é obrigatória agora. Won't também não quer
+      dizer nunca: significa que se combinou deixar o item fora desta entrega.
+code: []
+practice:
+  - id: priorizar-com-restricoes
+    title: Priorize com dependência e prazo
+    prompt: |
+      Uma clínica veterinária tem 15 dias de desenvolvimento e estes requisitos:
+
+      | Código | Requisito | Valor | Esforço (dias) |
+      | --- | --- | --- | --- |
+      | R1 | Cadastrar tutores e animais | 5 | 4 |
+      | R2 | Agendar consultas | 9 | 5 |
+      | R3 | Lembrar o tutor da vacina | 8 | 3 |
+      | R4 | Loja de rações | 7 | 12 |
+      | R5 | Registrar o histórico de atendimentos | 9 | 5 |
+
+      R2, R3 e R5 dependem de R1.
+
+      1. Calcule valor / esforço de cada um.
+      2. Escolha o que entra nos 15 dias, respeitando as dependências, e calcule o total de dias e de valor.
+      3. Existe outra combinação possível com o mesmo valor? E melhor?
+      4. Escreva uma frase para explicar à clínica por que R4 ficou de fora.
+    hints:
+      - R1 tem razão baixa, mas veja quantos itens dependem dele.
+      - Depois de incluir R1, sobram 11 dias. Que pares ou trios cabem neles?
+      - Quando faltar pouco para caber mais um item, conte isso à clínica.
+    solution: |
+      **1.** R1: 5/4 = 1,25. R2: 9/5 = 1,8. R3: 8/3 ≈ 2,67. R4: 7/12 ≈ 0,58. R5: 9/5 = 1,8.
+
+      **2.** R1 é obrigatório para os demais, exceto R4, e usa 4 dias. Restam 11. As opções:
+
+      | Combinação | Dias | Valor |
+      | --- | --- | --- |
+      | R1 + R2 + R5 | 14 | 23 |
+      | R1 + R2 + R3 | 12 | 22 |
+      | R1 + R3 + R5 | 12 | 22 |
+      | R1 + R2 + R3 + R5 | 17 | 31 |
+
+      A última passa do prazo. A melhor que cabe é **R1 + R2 + R5**, com 14 dias e valor 23.
+
+      **3.** Nenhuma outra que caiba alcança 23. Mas note que escolher sempre a maior razão levaria a R3 primeiro e ao valor 22, usando 12 dias. Seguir a razão item a item nem sempre dá o melhor conjunto. A diferença é de só 1 ponto em notas aproximadas, então a clínica pode preferir R3 por economizar 2 dias.
+
+      Vale levar a ela outra informação: com 2 dias a mais, entrariam os quatro, com valor 31.
+
+      **4.** "A loja de rações é uma boa ideia, mas sozinha ocuparia 12 dos 15 dias, e a clínica ficaria sem a agenda e sem o histórico, que receberam notas maiores."
+  - id: validar-por-cenario
+    title: Encontre lacunas com um cenário
+    prompt: |
+      Requisitos de um sistema de empréstimo de bicicletas de um campus:
+
+      1. O estudante libera uma bicicleta informando a matrícula e o número da bicicleta.
+      2. O empréstimo dura no máximo 2 horas.
+      3. O estudante devolve a bicicleta em qualquer estação.
+      4. Quem atrasa fica 3 dias sem poder usar o serviço.
+
+      Percorra este cenário: "Às 14h, Bruno libera a bicicleta 12. Às 15h30, o pneu fura longe das estações. Ele empurra a bicicleta e chega à estação mais próxima às 16h20. A estação está cheia."
+
+      a) Aponte pelo menos três perguntas que os requisitos não respondem.
+
+      b) Escreva dois requisitos novos, marcando os valores "(a confirmar)".
+
+      c) Há risco de alguém usar o serviço em nome de outra pessoa? Em qual requisito?
+    hints:
+      - Pare em cada frase do cenário e pergunte o que o sistema faria naquele momento.
+      - A bicicleta furada pode ser oferecida ao próximo estudante?
+      - O que é preciso saber para liberar uma bicicleta no nome de um colega?
+    solution: |
+      **a) Perguntas**
+
+      - Como Bruno informa o defeito, e o que acontece com o tempo dele a partir daí?
+      - Ele será suspenso por atraso mesmo com o pneu furado?
+      - Como devolver se a estação está cheia?
+      - Quem retira a bicicleta 12 de circulação até o conserto?
+
+      **b) Requisitos novos**
+
+      - O estudante deve poder registrar um defeito durante o empréstimo. A partir do registro, a contagem do prazo é suspensa por até 60 minutos (a confirmar).
+      - Ao receber o registro de defeito, o sistema deve impedir novos empréstimos daquela bicicleta até que a manutenção a libere.
+
+      Para a estação cheia, uma alternativa é o sistema indicar a estação com vaga mais próxima e conceder 15 minutos adicionais (a confirmar).
+
+      **c)** Sim, no requisito 1. A matrícula não é secreta: aparece em listas e crachás. Alguém poderia liberar uma bicicleta em nome de um colega, que ainda seria suspenso pelo atraso. É preciso uma confirmação que só o próprio estudante tenha, como uma senha.
+
+      Repare que os quatro requisitos pareciam suficientes quando lidos isoladamente. As lacunas apareceram quando uma história completa passou por eles.

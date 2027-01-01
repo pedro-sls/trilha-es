@@ -1,0 +1,173 @@
+quiz:
+  - id: validar-na-ultima-semana
+    prompt: >-
+      O plano de um grupo prevê a única validação com interessados na décima e última semana. Qual é o
+      principal problema?
+    options:
+      - Os interessados podem achar o documento longo demais
+      - Não sobra tempo para corrigir o que for descoberto
+      - A validação deveria ser feita só pelo próprio grupo
+      - O protótipo ficará desatualizado depois da entrega
+    answerIndex: 1
+    explanation: >-
+      Validar serve para corrigir, e isso exige uma segunda volta. O grupo se conhece bem demais para
+      substituir os interessados: ele compartilha as mesmas suposições.
+  - id: fato-contra-relato
+    prompt: >-
+      Na entrevista, a pessoa disse que confere todos os lotes. Na observação, ela conferiu dois de dez. O
+      que o grupo deve fazer?
+    options:
+      - Ficar com a entrevista, pois ela conhece melhor o trabalho
+      - Denunciar a diferença à direção antes de continuar
+      - Descartar as duas fontes e entrevistar outra pessoa
+      - Entender, sem acusar, o que impede a conferência completa
+    answerIndex: 3
+    explanation: >-
+      A diferença costuma ter um motivo, como falta de tempo, e ele pode ser o melhor requisito do
+      projeto. Expor a pessoa encerraria a confiança, e descartar as fontes jogaria fora a descoberta.
+  - id: escolher-tema
+    prompt: Qual tema é mais adequado para um grupo de cinco estudantes em dez semanas?
+    options:
+      - Controle de empréstimo de instrumentos da banda da escola
+      - Um sistema completo para todos os hospitais do estado
+      - Um diagnóstico automático de doenças a partir de fotos
+      - Uma rede social nova, sem público definido até o momento
+    answerIndex: 0
+    explanation: >-
+      A banda tem pessoas acessíveis, um processo que já existe e tamanho limitado. A rede social parece
+      livre de restrições, mas sem público definido não há quem entrevistar nem com quem validar.
+  - id: escopo-crescendo
+    prompt: >-
+      Na sexta semana, o banco de alimentos pede também um módulo de voluntários. Como o grupo deve
+      responder?
+    options:
+      - Aceitar, para não prejudicar a relação com o parceiro
+      - Ignorar o pedido, já que o escopo foi definido no início
+      - Registrar, avaliar o custo e propor uma troca, se couber
+      - Aceitar e dispensar a segunda rodada de validação
+    answerIndex: 2
+    explanation: >-
+      O pedido recebe resposta e a decisão é tomada com o custo à vista. Dispensar a validação abre
+      espaço no calendário, mas entrega duas partes sem confirmação em vez de uma confiável.
+  - id: requisito-sem-origem
+    prompt: >-
+      Na revisão, ninguém sabe de onde veio o requisito "exportar em três formatos". O que fazer primeiro?
+    options:
+      - Procurar quem precisa dele e para qual objetivo
+      - Criar um caso de teste para cada um dos formatos
+      - Mantê-lo, pois já está escrito no documento
+      - Reduzir para um formato, por ser mais barato
+    answerIndex: 0
+    explanation: >-
+      Sem origem nem objetivo, o item pode ser palpite do grupo. Reduzir para um formato diminui o custo,
+      mas ainda pode ser trabalho que ninguém pediu.
+code: []
+practice:
+  - id: plano-de-elicitacao
+    title: Planeje a primeira volta
+    prompt: |
+      Seu grupo vai trabalhar com a biblioteca comunitária de um bairro. Ela tem duas voluntárias, cerca de 200 leitores e fichas de papel. A responsável reclama que "muitos livros não voltam". Vocês têm 4 semanas para a primeira volta.
+
+      Entregue:
+
+      1. o tema em até duas frases e um objetivo mensurável, com "(a medir)" onde faltar dado;
+      2. os interessados e a técnica escolhida para cada um, com justificativa;
+      3. um plano de 4 semanas, com uma entrega verificável por semana;
+      4. dois riscos, com sinal e resposta.
+    hints:
+      - As fichas de papel são uma fonte de dados. O que dá para calcular com elas?
+      - Leitores que não devolveram também são interessados, embora sejam mais difíceis de alcançar.
+      - Uma entrega é verificável quando alguém de fora consegue dizer se ela existe.
+    solution: |
+      **1. Tema e objetivo.** Registrar empréstimos e lembrar os leitores do prazo de devolução. Objetivo: reduzir os livros com mais de 30 dias de atraso de X (a medir nas fichas) para metade em 4 meses.
+
+      **2. Interessados e técnicas**
+
+      | Interessado | Técnica | Por quê |
+      | --- | --- | --- |
+      | Responsável | Entrevista | Conhece o histórico e decide as regras |
+      | Voluntárias | Observação durante um turno | Mostram as exceções do atendimento |
+      | Leitores em geral | Questionário curto no balcão | São muitos, e basta medir hábitos e meio de contato |
+      | Leitores em atraso | 3 ou 4 conversas por telefone, feitas pela biblioteca ou com autorização deles | Só eles sabem por que o livro não voltou |
+
+      Além das pessoas, há as **fichas**: uma amostra de 50 já indica quantos empréstimos atrasam e por quanto tempo.
+
+      **3. Plano**
+
+      | Semana | Entrega |
+      | --- | --- |
+      | 1 | Tema, contexto e contagem de atrasos em 50 fichas |
+      | 2 | Resumo da entrevista e da observação, confirmado pela responsável |
+      | 3 | Respostas dos leitores e lista de requisitos candidatos com origem |
+      | 4 | Lista priorizada e um protótipo de papel testado com uma voluntária |
+
+      **4. Riscos**
+
+      | Risco | Sinal | Resposta |
+      | --- | --- | --- |
+      | As voluntárias têm pouco tempo | A visita é remarcada duas vezes | Observar durante o atendimento, sem reunião à parte |
+      | O problema não é esquecimento | Leitores dizem que o horário não permite devolver | Rever o tema: uma caixa de devolução pode resolver mais que um sistema |
+
+      O segundo risco é o mais importante. "Muitos livros não voltam" é um sintoma, e o plano precisa descobrir a causa antes de assumir que um lembrete resolve.
+  - id: revisar-especificacao
+    title: Revise a especificação de outro grupo
+    prompt: |
+      Outro grupo pediu a sua revisão desta especificação de um sistema de caronas do campus:
+
+      ```text
+      Objetivo: melhorar a mobilidade dos estudantes.
+      RF-01 O motorista cadastra a carona com origem, destino e horário.
+      RF-02 O usuário reserva uma vaga.
+      RF-03 O sistema deve ser seguro.
+      RF-04 O passageiro é avisado se ele cancelar.
+      RF-05 O sistema deve ter mapa em tempo real.
+      Validação: o grupo leu tudo e aprovou.
+      ```
+
+      1. Aponte pelo menos seis problemas e diga como corrigir cada um.
+      2. Reescreva RF-02 e RF-04.
+      3. Escreva um cenário para a última vaga disputada por duas pessoas.
+      4. Que três perguntas você levaria a estudantes reais?
+    hints:
+      - Confira o objetivo, os termos usados, os pronomes, a classificação e a origem de cada item.
+      - RF-01 não informa um dado sem o qual RF-02 não funciona.
+      - Quem deveria participar da validação?
+    solution: |
+      **1. Problemas**
+
+      | Problema | Correção |
+      | --- | --- |
+      | O objetivo não pode ser medido | Definir indicador, valor atual, meta e prazo, como o número de caronas por semana |
+      | RF-01 não informa o número de vagas | Incluir vagas oferecidas |
+      | "Usuário" e "passageiro" para a mesma pessoa | Adotar "passageiro" e defini-lo no glossário |
+      | RF-03 é vago e não é funcional | Trocar por requisitos verificáveis, como exigir conta institucional confirmada |
+      | RF-04 tem um "ele" ambíguo | Dizer quem cancela |
+      | RF-05 não tem origem nem motivo | Perguntar quem precisa e para qual decisão; pode sair da primeira entrega |
+      | A validação foi feita só pelo grupo | Testar um protótipo com motoristas e passageiros |
+
+      Também faltam prioridades e casos de exceção, como o atraso do motorista.
+
+      **2. Nova redação**
+
+      - RF-02: Quando houver vaga em uma carona futura, o sistema deve permitir que o passageiro reserve uma vaga nela.
+      - RF-04: Se o motorista cancelar a carona, o sistema deve avisar todos os passageiros com reserva em até 2 minutos (a confirmar).
+
+      O que ocorre quando o **passageiro** cancela é outro requisito: a vaga volta a ficar disponível, e o motorista é avisado.
+
+      **3. Cenário**
+
+      ```text
+      Cenário: disputa pela última vaga
+        Dado que uma carona tem uma única vaga livre
+        Quando Lia e Davi confirmam a reserva ao mesmo tempo
+        Então só uma das reservas é aceita
+        E a outra pessoa é informada de que não há mais vagas
+      ```
+
+      **4. Perguntas**
+
+      - Conte a última vez em que você pegou ou deu carona para o campus. Como combinaram?
+      - O que já fez você recusar uma carona?
+      - O que acontece quando alguém se atrasa ou desiste?
+
+      A segunda pergunta pode revelar o que "seguro" significa para os estudantes, o que o RF-03 tentou dizer e não conseguiu.

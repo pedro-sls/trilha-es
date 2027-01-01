@@ -1,0 +1,154 @@
+quiz:
+  - id: frase-sem-ambiguidade
+    prompt: Qual frase tem uma única leitura razoável?
+    options:
+      - O médico deve avisar o paciente quando ele faltar à consulta marcada
+      - O cadastro deverá ser aprovado em alguns dias, conforme o caso
+      - Se o paciente faltar, a recepção deve ligar para ele no mesmo dia
+      - Devem ser aceitos documentos como RG, CNH e outros equivalentes
+    answerIndex: 2
+    explanation: >-
+      Há condição, responsável, ação e prazo. Na primeira frase, "ele" pode ser o médico ou o paciente.
+      A segunda não diz quem aprova nem em quantos dias, e a última deixa a lista aberta.
+  - id: contar-combinacoes
+    prompt: >-
+      Uma regra depende de 4 condições de sim ou não. Quantas combinações a tabela de decisão precisa
+      cobrir, antes de juntar as equivalentes?
+    options: ["16", "8", "4", "24"]
+    answerIndex: 0
+    explanation: >-
+      São 2 × 2 × 2 × 2 = 16. Multiplicar 4 por 2 e responder 8 supõe que cada condição acrescenta dois
+      casos, quando ela dobra os que já existiam.
+  - id: medida-do-desempenho
+    prompt: >-
+      O requisito diz "tempo médio de resposta de 2 segundos". Em um teste, 9 respostas levaram 0,5
+      segundo e uma levou 15,5 segundos. O que se conclui?
+    options:
+      - O requisito não foi atendido, pois uma resposta passou de 2 segundos
+      - O teste é inválido, pois os tempos deveriam ser todos iguais
+      - O requisito foi atendido, e todos os usuários tiveram boa experiência
+      - O requisito foi atendido, mas esconde uma espera muito longa
+    answerIndex: 3
+    explanation: >-
+      A média é (9 × 0,5 + 15,5) / 10 = 2 segundos, então o texto foi cumprido. Um percentual, como 95%
+      das respostas em até 2 segundos, exporia o problema que a média esconde.
+  - id: fluxo-alternativo
+    prompt: >-
+      No caso de uso "Sacar dinheiro", o passo 3 é "o sistema verifica o saldo". Como registrar a falta
+      de saldo?
+    options:
+      - Como uma pré-condição, exigindo que todo cliente tenha saldo
+      - Como um desvio 3a, com a resposta do sistema e o que vem depois
+      - Como um novo ator, chamado cliente sem saldo
+      - Como uma pós-condição, dizendo que o saque não ocorreu
+    answerIndex: 1
+    explanation: >-
+      O desvio nasce no passo 3 e precisa dizer o que o sistema faz. Transformá-lo em pré-condição
+      suporia que alguém já verificou o saldo antes, e é o próprio caso de uso que faz a verificação.
+  - id: regra-repetida
+    prompt: >-
+      A mesma regra de desconto está escrita por extenso em seis requisitos. Qual é a melhor correção?
+    options:
+      - Manter as cópias e revisar todas a cada mudança da regra
+      - Apagar a regra, já que ela pode ser consultada no código
+      - Escrevê-la uma vez, com identificador, e citá-la nos seis
+      - Juntar os seis requisitos em um só para ter uma cópia
+    answerIndex: 2
+    explanation: >-
+      Com uma única definição, a mudança é feita em um lugar. Juntar os requisitos elimina as cópias,
+      mas cria um item enorme, difícil de priorizar e de testar.
+code: []
+practice:
+  - id: tabela-de-decisao
+    title: Monte uma tabela de decisão
+    prompt: |
+      Política de reembolso de um curso on-line:
+
+      > Quem pede em até 7 dias após a compra recebe tudo de volta. Depois disso, recebe 50% se tiver assistido a menos de 25% das aulas. Se a compra foi feita com cupom promocional, o reembolso só é possível nos 7 primeiros dias.
+
+      1. Identifique as condições de sim ou não e calcule o número de combinações.
+      2. Monte a tabela, juntando colunas equivalentes, e confira se todas as combinações foram cobertas.
+      3. Aponte uma fronteira que o texto deixa em dúvida.
+      4. Escreva um critério de aceite para uma das colunas, com valores concretos.
+    hints:
+      - São três condições. Uma delas, quando verdadeira, torna as outras irrelevantes.
+      - Para conferir, some quantas combinações cada coluna representa.
+      - A contagem dos 7 dias começa no dia da compra ou no seguinte?
+    solution: |
+      **1.** Condições: pediu em até 7 dias? Usou cupom? Assistiu a menos de 25%? São $$2^3 = 8$$ combinações.
+
+      **2. Tabela**
+
+      | Condição ou ação | R1 | R2 | R3 | R4 |
+      | --- | --- | --- | --- | --- |
+      | Até 7 dias? | Sim | Não | Não | Não |
+      | Usou cupom? | - | Sim | Não | Não |
+      | Assistiu a menos de 25%? | - | - | Sim | Não |
+      | **Reembolso** | 100% | 0% | 50% | 0% |
+
+      Conferência: R1 cobre 4 combinações, R2 cobre 2, R3 e R4 cobrem 1 cada. Total: $$4 + 2 + 1 + 1 = 8$$.
+
+      O texto não diz o que ocorre em R4. O zero é uma dedução e deve ser confirmado.
+
+      **3.** O dia da compra conta como dia 1 ou como dia 0? Quem comprou no dia 10 pode pedir até o dia 16 ou até o dia 17? Os 25% são claros: "menos de 25%" exclui exatamente 25%. O que falta é definir como se mede, por número de aulas ou por minutos.
+
+      **4. Critério para R3**
+
+      ```text
+      Dado que comprei sem cupom, há 20 dias, um curso de R$ 200
+      E assisti a 10% das aulas
+      Quando peço o reembolso
+      Então recebo R$ 100
+      ```
+
+      Uma política real também precisa respeitar a lei de defesa do consumidor. Quem especifica deve pedir que o setor jurídico valide a regra.
+  - id: descrever-caso-de-uso
+    title: Descreva um caso de uso
+    prompt: |
+      Em uma academia de escalada, a recepcionista registra a entrada do aluno. O aluno precisa ter plano ativo e termo de responsabilidade assinado no último ano. O local comporta 60 pessoas.
+
+      1. Escreva a descrição do caso de uso **Registrar entrada**, com ator, pré-condição, fluxo principal de 4 ou 5 passos, pelo menos três desvios numerados e pós-condição.
+      2. Reescreva com o molde "Quando..., o sistema deve..." o requisito sobre a lotação.
+      3. Escreva um requisito não funcional para esse caso, com estímulo, ambiente, resposta e medida.
+    hints:
+      - O que deve ser verificado pelo sistema não pode aparecer como pré-condição.
+      - Cada restrição do enunciado gera um desvio em algum passo.
+      - Para o não funcional, imagine o horário de maior movimento.
+    solution: |
+      **1. Caso de uso**
+
+      ```text
+      Caso de uso: Registrar entrada
+      Ator: Recepcionista
+      Pré-condição: a recepcionista está identificada no sistema
+      Fluxo principal:
+        1. A recepcionista informa o nome ou o documento do aluno.
+        2. O sistema localiza o aluno e verifica o plano e o termo.
+        3. O sistema verifica a lotação.
+        4. A recepcionista confirma a entrada.
+        5. O sistema registra o horário e atualiza o número de presentes.
+      Desvios:
+        1a. Mais de um aluno com o mesmo nome: o sistema lista os alunos com
+            foto, e a recepcionista escolhe um.
+        2a. Plano inativo: o sistema informa o motivo e encerra sem registrar.
+        2b. Termo ausente ou vencido: o sistema pede a assinatura. Depois
+            dela, continua no passo 3.
+        3a. Local com 60 presentes: o sistema informa a lotação e encerra
+            sem registrar.
+      Pós-condição: o aluno consta como presente
+      ```
+
+      "O plano está ativo" não é pré-condição, porque é o próprio caso de uso que o verifica.
+
+      **2.** "Quando houver 60 pessoas presentes, o sistema deve impedir o registro de novas entradas e informar a lotação à recepcionista."
+
+      A regra revela outra necessidade: para saber quantos estão presentes, é preciso registrar também a **saída**.
+
+      **3.** Um exemplo, com valores a confirmar:
+
+      | Parte | Descrição |
+      | --- | --- |
+      | Estímulo | A recepcionista busca um aluno |
+      | Ambiente | Horário de pico, com 5 mil alunos cadastrados |
+      | Resposta | O sistema mostra a situação do plano e do termo |
+      | Medida | Em até 2 segundos em 95% das buscas |

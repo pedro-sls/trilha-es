@@ -1,0 +1,135 @@
+quiz:
+  - id: pergunta-sem-vies
+    prompt: Qual pergunta tende a trazer a informação mais confiável sobre o controle de prazos?
+    options:
+      - Você gostaria de receber alertas de prazo no celular?
+      - Os prazos são um problema para vocês, não são?
+      - Que funções um sistema de prazos deveria ter?
+      - Como foi a última vez em que um prazo foi perdido?
+    answerIndex: 3
+    explanation: >-
+      Um fato recente traz causas, pessoas e consequências. Perguntar se a pessoa gostaria de alertas é
+      convidá-la a concordar, e uma intenção declarada não garante uso.
+  - id: tecnica-para-quantidade
+    prompt: >-
+      Em entrevistas, cinco estudantes contaram que imprimem o comprovante de matrícula. Você quer saber
+      quantos dos 3 mil fazem isso. Qual técnica usar agora?
+    options:
+      - Questionário, pois a pergunta já é conhecida e falta medir
+      - Observação, pois é preciso ver cada estudante imprimir
+      - Entrevista, pois só a conversa revela o comportamento
+      - Oficina, pois o grupo chegará a um número por consenso
+    answerIndex: 0
+    explanation: >-
+      As entrevistas descobriram o assunto, e o questionário mede a frequência em muita gente. Observar
+      ou entrevistar 3 mil pessoas é inviável, e o consenso de um grupo não substitui a medida.
+  - id: caracteristica-basica
+    prompt: >-
+      Nenhum entrevistado disse que o aplicativo do banco deve mostrar o saldo correto. Como interpretar
+      isso pelo modelo de Kano?
+    options:
+      - O saldo correto não interessa aos clientes entrevistados
+      - É uma característica atrativa, que surpreenderia os clientes
+      - É uma característica básica, tão óbvia que ninguém menciona
+      - É uma falha dos entrevistados, que devem ser substituídos
+    answerIndex: 2
+    explanation: >-
+      O básico só chama atenção quando falta. Concluir que o silêncio significa desinteresse é o engano
+      que faz requisitos essenciais aparecerem tarde.
+  - id: versoes-diferentes
+    prompt: >-
+      O turno da manhã diz que confere toda devolução. O da noite diz que confere só as de valor alto. O
+      que fazer?
+    options:
+      - Registrar a versão da manhã, por ser a mais cuidadosa
+      - Investigar as duas práticas e levar a diferença a quem decide
+      - Registrar uma média, como conferir metade das devoluções
+      - Ignorar a diferença, pois o sistema definirá o processo
+    answerIndex: 1
+    explanation: >-
+      As duas práticas podem ser reais e ter motivos, como menos pessoas à noite. Adotar a versão mais
+      correta no papel esconde a situação e leva a um sistema que um dos turnos vai contornar.
+  - id: fato-ou-interpretacao
+    prompt: Qual anotação registra um fato, e não uma interpretação de quem entrevistou?
+    options:
+      - A atendente precisa de uma tela de busca por telefone
+      - A atendente está insatisfeita com o sistema atual
+      - A atendente anotou três telefones em papel durante a visita
+      - A atendente não recebeu treinamento suficiente
+    answerIndex: 2
+    explanation: >-
+      A anotação descreve algo observado e abre a pergunta sobre o motivo. A tela de busca é uma solução
+      imaginada, e insatisfação ou falta de treinamento são conclusões que ainda precisam ser
+      confirmadas.
+code: []
+practice:
+  - id: roteiro-de-entrevista
+    title: Prepare um roteiro de entrevista
+    prompt: |
+      Uma escola de música quer um sistema para reposição de aulas. Hoje os alunos avisam a falta por mensagem, e a secretária tenta achar um horário com o professor. Você terá 30 minutos com a **secretária**.
+
+      1. Escreva o objetivo da entrevista em uma frase.
+      2. Escreva 6 perguntas em ordem. Inclua pelo menos duas sobre exceções e uma que peça para ver algo.
+      3. Reescreva esta pergunta ruim: "Seria bom se o aluno marcasse a reposição sozinho pelo aplicativo, né?"
+      4. Que outra pessoa você ouviria em seguida e com que técnica?
+    hints:
+      - Comece por algo que a secretária saiba contar sem esforço, como o último caso.
+      - As perguntas não devem mencionar a solução que você tem em mente.
+      - Quem é afetado pelo horário da reposição e não é a secretária nem o aluno?
+    solution: |
+      **1. Objetivo.** Entender como a reposição é combinada hoje, onde o processo trava e quais exceções existem.
+
+      **2. Perguntas**
+
+      1. Conte a última reposição que você marcou, desde o aviso do aluno.
+      2. O que mais demorou nesse caso?
+      3. Você pode me mostrar onde anota as faltas e os horários?
+      4. Quando não aparece um horário comum, o que acontece?
+      5. Em que situação o aluno perde o direito à reposição? Já houve discussão sobre isso?
+      6. Quem mais participa e o que devo perguntar a essa pessoa?
+
+      As perguntas 4 e 5 buscam exceções. A 3 pede para ver o material real.
+
+      **3. Versão melhor.** "Como o aluno fica sabendo dos horários possíveis hoje?" A original sugere a resposta e apresenta uma solução. Se a marcação pelo próprio aluno for uma boa ideia, ela deve ser avaliada depois, talvez com um protótipo.
+
+      **4. Próxima pessoa.** Um **professor**, porque a reposição ocupa a agenda dele, e a secretária só conhece parte das restrições. Uma entrevista curta serve para começar. Observar uma manhã na secretaria também ajudaria, porque mostraria quantas mensagens são trocadas em cada caso.
+
+      Revise o seu roteiro: se alguma pergunta puder ser respondida com "sim", troque-a por um pedido de relato.
+  - id: analisar-transcricao
+    title: Extraia requisitos de uma conversa
+    prompt: |
+      Trecho de uma entrevista com o gerente de uma pousada:
+
+      > "A reserva chega por telefone ou por mensagem. Eu anoto na agenda. Na alta temporada, peço metade adiantado, senão a pessoa some. Já aconteceu de eu e minha irmã reservarmos o mesmo quarto, cada um no seu telefone. O quarto 3 eu não alugo quando chove, porque tem goteira. Ah, e tem hóspede antigo que eu nem peço adiantado."
+
+      1. Liste os fatos.
+      2. Escreva três requisitos ou regras de negócio candidatos.
+      3. Escreva três perguntas para a próxima conversa.
+      4. O quarto 3 deve virar uma função "bloquear quarto quando chover"? Argumente.
+    hints:
+      - Cuidado para não misturar o que ele disse com o que você concluiu.
+      - Procure termos vagos, como "alta temporada" e "hóspede antigo".
+      - No item 4, pense no problema por trás do caso e em outras situações parecidas.
+    solution: |
+      **1. Fatos**
+
+      - As reservas chegam por telefone e por mensagem e são anotadas em uma agenda.
+      - Duas pessoas fazem reservas, e já houve reserva dupla do mesmo quarto.
+      - Na alta temporada, pede-se metade do valor adiantado, com exceção de alguns hóspedes.
+      - O quarto 3 não é alugado quando chove.
+
+      **2. Candidatos**
+
+      - Requisito: o sistema deve impedir duas reservas do mesmo quarto com datas que se sobreponham, mesmo que feitas por pessoas diferentes.
+      - Regra de negócio: na alta temporada, a reserva só é confirmada após o pagamento de 50% do valor.
+      - Requisito: o gerente deve poder dispensar um hóspede do adiantamento.
+
+      **3. Perguntas**
+
+      - Em que datas começa e termina a alta temporada? Isso muda todo ano?
+      - O que faz de alguém um "hóspede antigo"? A sua irmã também pode dispensar o adiantamento?
+      - Em quanto tempo o adiantamento deve ser pago antes de o quarto ser liberado?
+
+      **4.** Não. A função dependeria da previsão do tempo para resolver uma goteira, que deveria ser consertada. O problema mais geral é que um quarto pode ficar **indisponível por um período**, por conserto, pintura ou limpeza especial. Um bloqueio manual com motivo e datas cobre a goteira e os outros casos.
+
+      Esse item mostra a diferença entre atender ao pedido ao pé da letra e entender a necessidade. Ainda assim, confirme com o gerente se o bloqueio manual resolve o dia a dia dele.

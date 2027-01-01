@@ -1,0 +1,134 @@
+quiz:
+  - id: voltar-ao-problema
+    prompt: >-
+      Uma escola pede "um painel com as notas em tempo real". Qual pergunta ajuda mais a chegar ao
+      problema?
+    options:
+      - De quantos em quantos segundos o painel deve atualizar?
+      - O que vocês fariam de diferente se tivessem esse painel hoje?
+      - Quais cores combinam com a identidade visual da escola?
+      - O painel deve ficar no computador ou em uma televisão?
+    answerIndex: 1
+    explanation: >-
+      A resposta revela a decisão que o painel apoiaria, como procurar cedo um aluno em dificuldade. As
+      outras perguntas aceitam a solução como certa e só refinam detalhes dela.
+  - id: interessado-esquecido
+    prompt: >-
+      Uma transportadora terá um sistema que define a rota dos motoristas. A equipe conversou com a
+      direção, os motoristas e a área de tecnologia. Quem está sendo afetado e ficou de fora?
+    options:
+      - O fabricante dos caminhões, que vende para muitas empresas
+      - Os concorrentes, que podem criar um sistema parecido
+      - Os programadores da equipe, que vão escrever o código
+      - Os clientes que recebem as cargas em horários combinados
+    answerIndex: 3
+    explanation: >-
+      Mudar a rota muda o horário de chegada, e quem recebe a carga sente o efeito mesmo sem usar o
+      sistema. É fácil lembrar só de quem usa ou paga e esquecer quem é afetado indiretamente.
+  - id: nivel-do-requisito
+    prompt: >-
+      "Reduzir de 12% para 6%, até dezembro, as entregas devolvidas por endereço errado." Em que nível
+      está essa frase?
+    options:
+      - Negócio, pois expressa o resultado que justifica o investimento
+      - Sistema, pois traz números que podem ser verificados
+      - Usuário, pois descreve uma tarefa do entregador
+      - Projeto, pois indica como o endereço será validado
+    answerIndex: 0
+    explanation: >-
+      A frase diz por que vale a pena agir e não menciona o que o sistema fará. Ter números não a torna
+      um requisito de sistema: bons objetivos de negócio também são mensuráveis.
+  - id: fora-da-fronteira
+    prompt: >-
+      Um sistema de avisos usa o telefone que vem do cadastro geral da empresa, mantido por outra área.
+      Como descrever o cadastro?
+    options:
+      - Uma função do sistema de avisos, já que ele usa os dados
+      - Um item sem importância, já que pertence a outra área
+      - Uma parte do contexto, com a qual o sistema se comunica
+      - Um requisito não funcional sobre a origem dos dados
+    answerIndex: 2
+    explanation: >-
+      O cadastro está fora da fronteira, pois não será construído nem alterado pela equipe, mas importa
+      para o sistema. Ignorá-lo por ser de outra área esconderia a dependência de telefones corretos.
+  - id: suposicao-critica
+    prompt: >-
+      Um aplicativo para agricultores supõe que haja internet no campo. O que fazer com essa suposição?
+    options:
+      - Registrá-la no fim do projeto, junto com o manual do usuário
+      - Descartá-la, pois a internet não faz parte do sistema
+      - Transformá-la em regra, proibindo o uso onde não há sinal
+      - Verificá-la cedo, pois se for falsa os requisitos mudam
+    answerIndex: 3
+    explanation: >-
+      Se não houver sinal, o aplicativo precisará funcionar sem conexão, o que afeta requisitos e
+      projeto. A internet está fora da fronteira, mas o sucesso do sistema depende dela.
+code: []
+practice:
+  - id: contexto-da-feira
+    title: Delimite o sistema de uma feira
+    prompt: |
+      A associação de uma feira livre relata:
+
+      > Queremos um sistema de encomendas. O freguês escolhe os produtos na véspera, e o feirante separa. O pagamento continua na banca, em dinheiro ou na maquininha que cada feirante já tem. Usaremos a lista de feirantes que a prefeitura mantém e atualiza. A ideia é diminuir a sobra: hoje muita verdura vai para o lixo.
+
+      1. Escreva o objetivo de negócio em formato mensurável. Marque com "(a medir)" o que você não sabe.
+      2. Desenhe em texto o contexto, com quem troca informações com o sistema e o que é trocado.
+      3. Liste dois itens fora do escopo e duas suposições.
+    hints:
+      - O objetivo está na última frase do relato, e não na primeira.
+      - Cada seta do diagrama precisa ter uma informação escrita nela.
+      - Uma suposição é algo de que o sistema depende e que ninguém confirmou.
+    solution: |
+      **1. Objetivo.** Reduzir a quantidade de verdura descartada por feira de X kg (a medir) para metade desse valor em 4 meses. Antes de começar, a associação precisa pesar as sobras em algumas feiras. Sem esse número, ninguém saberá se houve melhora.
+
+      **2. Contexto**
+
+      ```text
+      Freguês    --- encomenda ----------------> [ Sistema de encomendas ]
+      Freguês    <-- confirmação --------------- [ Sistema de encomendas ]
+      Feirante   --- produtos disponíveis -----> [ Sistema de encomendas ]
+      Feirante   <-- lista para separar -------- [ Sistema de encomendas ]
+      Prefeitura --- lista de feirantes -------> [ Sistema de encomendas ]
+      ```
+
+      A maquininha não aparece, porque não troca informação com o sistema.
+
+      **3. Fora do escopo**
+
+      - pagamento, que continua na banca;
+      - cadastro de feirantes, mantido pela prefeitura.
+
+      **Suposições**
+
+      - A lista da prefeitura está atualizada e pode ser fornecida em um formato utilizável.
+      - Quem encomenda vai buscar. Se muita gente faltar, a sobra pode até aumentar. Essa merece um teste antes do restante, por exemplo com encomendas anotadas em papel durante duas feiras.
+  - id: objetivo-e-requisitos
+    title: Ligue requisitos a objetivos
+    prompt: |
+      Uma rede de lavanderias tem este objetivo: "Reduzir de 30 para 10, por mês, as peças entregues ao cliente errado."
+
+      Foram sugeridos:
+
+      1. O sistema deve imprimir uma etiqueta com código para cada peça recebida.
+      2. O sistema deve permitir que o cliente escolha a cor de fundo do aplicativo.
+      3. O sistema deve conferir o código da peça com o do pedido no momento da entrega.
+      4. O sistema deve enviar cupons no aniversário do cliente.
+
+      a) Quais contribuem para o objetivo? Explique o encadeamento.
+
+      b) O que fazer com os outros?
+
+      c) Com os requisitos escolhidos, que situação ainda poderia causar uma troca? Que interessado ajudaria a descobri-la?
+    hints:
+      - Para cada item, complete a frase "isso reduz as trocas porque...".
+      - Não atender a este objetivo não significa que a ideia seja ruim.
+      - Pense no trabalho de quem recebe, lava, passa e embala.
+    solution: |
+      **a)** Os itens **1 e 3**, e um depende do outro. A etiqueta identifica a peça desde a chegada, e a conferência usa essa identificação para impedir a entrega errada. Só a etiqueta não impediria nada. Só a conferência não teria o que comparar.
+
+      **b)** O item 4 pode servir a outro objetivo, como aumentar o retorno de clientes. Ele deve ser registrado e avaliado quando esse objetivo for discutido. O item 2 não tem objetivo aparente. Vale perguntar a quem sugeriu que problema ele resolve antes de descartá-lo.
+
+      **c)** A etiqueta pode ser colocada na peça errada logo no recebimento ou se soltar durante a lavagem. O sistema acusaria tudo certo, e o cliente receberia a roupa de outra pessoa. Quem trabalha na lavagem e na embalagem sabe com que frequência isso ocorre e o que já se faz para evitar.
+
+      A situação mostra um limite importante: o sistema cumpre os requisitos, e o objetivo depende também do que acontece fora dele.
