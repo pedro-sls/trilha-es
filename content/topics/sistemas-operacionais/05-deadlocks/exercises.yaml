@@ -1,0 +1,187 @@
+quiz:
+  - id: condicao-quebrada-pela-ordem
+    prompt: >-
+      Todo o código passa a pedir as travas em ordem crescente de número. Qual condição do deadlock essa
+      regra elimina?
+    options:
+      - "Exclusão mútua"
+      - "Espera circular"
+      - "Não preempção"
+      - "Posse e espera"
+    answerIndex: 1
+    explanation: >-
+      Em um ciclo, alguém que possui um recurso de número maior teria de esperar por um menor, o que a
+      regra proíbe. Os processos ainda mantêm uma trava enquanto pedem a próxima, portanto a posse e
+      espera continua existindo.
+  - id: estado-inseguro
+    prompt: >-
+      O algoritmo do banqueiro conclui que atender um pedido levaria a um estado inseguro. O que isso
+      significa?
+    options:
+      - "Já existe um deadlock, e um processo precisa ser encerrado"
+      - "Não há unidades livres suficientes para atender o pedido"
+      - "O processo pediu mais do que o máximo que havia declarado"
+      - "Não há garantia de que todos possam terminar no pior caso"
+    answerIndex: 3
+    explanation: >-
+      O estado inseguro permite o deadlock, mas não o torna certo: os processos podem não pedir o
+      máximo. O pedido pode até caber no que está livre, e ainda assim o banqueiro o adia.
+  - id: ciclo-com-varias-unidades
+    prompt: >-
+      Um recurso tem 2 unidades iguais. O grafo de alocação mostra um ciclo que passa por ele. O que se
+      pode concluir?
+    options:
+      - "Pode haver deadlock, mas é preciso analisar quem detém as unidades"
+      - "Há deadlock com certeza, porque todo ciclo indica um impasse"
+      - "Não há deadlock, porque recursos repetidos o tornam impossível"
+      - "Há inanição, porque uma das unidades nunca será usada"
+    answerIndex: 0
+    explanation: >-
+      A outra unidade pode estar com um processo fora do ciclo, que vai devolvê-la e desfazer a espera. O
+      ciclo só prova o deadlock quando cada recurso tem uma única unidade.
+  - id: deadlock-ou-inanicao
+    prompt: >-
+      Um processo de baixa prioridade espera a impressora há horas. Ela é usada e liberada o tempo todo
+      por processos mais importantes. Qual é o problema?
+    options:
+      - "Deadlock, porque a espera já dura horas e não tem prazo para acabar"
+      - "Condição de corrida, porque vários disputam a impressora"
+      - "Inanição, porque o recurso é liberado, mas ele nunca é escolhido"
+      - "Livelock, porque a impressora repete sempre as mesmas tarefas"
+    answerIndex: 2
+    explanation: >-
+      O recurso circula, então não há espera circular nem deadlock. Falta uma política que dê a vez a
+      quem espera há muito tempo, como o envelhecimento da prioridade.
+  - id: tudo-ou-nada
+    prompt: >-
+      Um programa passa a pedir todas as travas de uma vez e, se alguma estiver ocupada, espera sem
+      segurar nenhuma. Qual é a principal desvantagem?
+    options:
+      - "O deadlock continua possível entre dois programas"
+      - "A exclusão mútua deixa de valer durante o uso"
+      - "O sistema precisa procurar ciclos com mais frequência"
+      - "Recursos ficam reservados antes de serem necessários"
+    answerIndex: 3
+    explanation: >-
+      A posse e espera é eliminada, e com ela o deadlock entre essas travas. O preço é reservar recursos
+      desde o começo, mesmo os que só serão usados no fim, o que reduz a concorrência.
+code:
+  - id: estado-seguro
+    title: O banqueiro com um tipo de recurso
+    prompt: >-
+      Um sistema tem um só tipo de recurso. Leia a quantidade de unidades livres, a quantidade de
+      processos e, para cada um, uma linha com o que ele tem alocado e o máximo que pode usar. Repita:
+      procure, do primeiro ao último, um processo que ainda não terminou e que possa terminar com as
+      unidades livres; ele devolve o que tinha. Mostre `seguro:` seguido da ordem de término, como
+      `seguro: P2 P1 P3`, ou `inseguro`. A cada término, a busca recomeça do P1. Exemplo: com 2 livres e as
+      linhas `4 9`, `2 4` e `1 6`, P2 termina e deixa 4 livres, mas P1 e P3 ainda precisam de 5. A saída é
+      `inseguro`.
+    starterCode: |
+      livres = int(input())
+      quantidade = int(input())
+      processos = []
+      for _ in range(quantidade):
+          alocado, maximo = input().split()
+          processos.append([int(alocado), int(maximo)])
+      print("seguro:")
+    hints:
+      - O que um processo ainda pode pedir é o máximo menos o que já está alocado. Compare isso com as unidades livres.
+      - Quando um processo termina, some o que ele tinha alocado às unidades livres e guarde o nome dele na ordem.
+      - Use um laço externo que continue enquanto alguém terminar. Se uma busca completa não encontrar ninguém, pare e veja se todos terminaram.
+    solution: |
+      def proximo_a_terminar(processos, terminados, livres):
+          for indice, (alocado, maximo) in enumerate(processos):
+              if indice not in terminados and maximo - alocado <= livres:
+                  return indice
+          return None
+
+
+      livres = int(input())
+      quantidade = int(input())
+      processos = []
+      for _ in range(quantidade):
+          alocado, maximo = input().split()
+          processos.append([int(alocado), int(maximo)])
+
+      ordem = []
+      indice = proximo_a_terminar(processos, ordem, livres)
+      while indice is not None:
+          livres += processos[indice][0]
+          ordem.append(indice)
+          indice = proximo_a_terminar(processos, ordem, livres)
+
+      if len(ordem) == quantidade:
+          print("seguro:", *[f"P{i + 1}" for i in ordem])
+      else:
+          print("inseguro")
+    solutionExplanation: >-
+      A função procura alguém cuja necessidade restante caiba no que está livre. Cada término só aumenta
+      as unidades livres, por isso nunca é preciso voltar atrás em uma escolha: se existe alguma ordem
+      completa, esta busca encontra uma. Se ninguém pode terminar e ainda resta alguém, o estado é
+      inseguro. Comparar o máximo inteiro com as unidades livres seria um engano, pois o processo já
+      possui uma parte.
+    tests:
+      - kind: output
+        name: estado inseguro
+        stdin: ["2", "3", "4 9", "2 4", "1 6"]
+        expectedOutput: inseguro
+      - kind: output
+        name: estado seguro
+        stdin: ["3", "3", "3 9", "2 4", "2 7"]
+        expectedOutput: "seguro: P2 P3 P1"
+      - kind: output
+        name: ninguém pode terminar
+        stdin: ["1", "2", "2 5", "3 6"]
+        expectedOutput: inseguro
+      - kind: output
+        name: a busca recomeça do primeiro
+        stdin: ["2", "3", "1 5", "3 5", "0 2"]
+        expectedOutput: "seguro: P2 P1 P3"
+practice:
+  - id: analisar-impasse
+    title: Há deadlock neste sistema?
+    prompt: |
+      Quatro processos usam cinco recursos. Cada recurso tem uma única unidade.
+
+      | Processo | Possui | Espera |
+      | -------- | ------ | ------ |
+      | P1       | R1     | R2     |
+      | P2       | R2, R5 | R3     |
+      | P3       | R3     | R1     |
+      | P4       | R4     | R5     |
+
+      1. Escreva as setas do grafo, como em `R1 -> P1` (posse) e `P1 -> R2` (espera).
+      2. Há deadlock? Quais processos fazem parte do ciclo? O que acontece com P4?
+      3. Encerrar qual processo permite que todos os outros terminem? Dê a ordem.
+      4. Se todos pedissem os recursos em ordem crescente de número, quais pedidos da tabela não teriam sido feitos nessa ordem?
+    hints:
+      - Comece em P1 e siga as setas. Você volta ao ponto de partida?
+      - P4 espera um recurso que está com alguém do ciclo, mas alguém do ciclo espera por P4?
+      - Para a pergunta 4, compare o número do recurso que cada processo possui com o do que ele espera.
+    solution: |
+      **1. Setas**
+
+      ```text
+      R1 -> P1    P1 -> R2
+      R2 -> P2    R5 -> P2    P2 -> R3
+      R3 -> P3    P3 -> R1
+      R4 -> P4    P4 -> R5
+      ```
+
+      **2. Ciclo**
+
+      Seguindo de P1: P1, R2, P2, R3, P3, R1, P1. Há um ciclo e cada recurso tem uma unidade, portanto há **deadlock** entre P1, P2 e P3.
+
+      P4 não faz parte do ciclo, porque ninguém espera por R4. Mesmo assim, ele fica bloqueado: espera R5, que está com P2, e P2 nunca vai avançar.
+
+      **3. Recuperação**
+
+      Encerrar qualquer um dos três do ciclo resolve. Se a vítima for P2, ficam livres R2 e R5. P1 recebe R2, termina e libera R1 e R2. P3 recebe R1 e termina. P4 recebe R5 e termina. Uma ordem possível é P1, P3, P4.
+
+      Encerrar P2 tem a vantagem de liberar P4 imediatamente. Encerrar P4 não adiantaria, pois o ciclo continuaria igual.
+
+      **4. Ordem crescente**
+
+      P1 possui R1 e pede R2: respeita. P4 possui R4 e pede R5: respeita. P3 possui R3 e pede R1: **não respeita**. P2 também não respeita, pois já possui R5 e pede R3.
+
+      O ciclo se fecha por causa do pedido de P3. Se ele pedisse R1 antes de R3, esperaria sem segurar R3, e P2 poderia avançar. Para valer como garantia, a regra teria de ser seguida também por P2.

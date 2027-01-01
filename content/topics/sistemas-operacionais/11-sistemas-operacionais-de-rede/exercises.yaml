@@ -1,0 +1,183 @@
+quiz:
+  - id: bind-no-loopback
+    prompt: >-
+      Um servidor escuta em `127.0.0.1:8080`. No próprio computador, tudo funciona. De outro computador da
+      mesma rede, a conexão falha. Qual é a causa mais provável?
+    options:
+      - "A porta 8080 só pode ser usada pelo administrador"
+      - "O servidor só aceita conexões da própria máquina"
+      - "O cliente deveria usar UDP em vez de TCP"
+      - "O outro computador já usa a porta 8080"
+    answerIndex: 1
+    explanation: >-
+      O endereço 127.0.0.1 é o loopback e não é alcançado de fora. O servidor precisa escutar em outra
+      interface. Cada máquina tem as próprias portas, então o uso da 8080 no cliente não interfere.
+  - id: muitos-clientes-uma-porta
+    prompt: >-
+      Dois navegadores do mesmo computador acessam a porta 443 do mesmo servidor. Como o servidor sabe a
+      qual conexão pertence cada pacote?
+    options:
+      - "Pelo nome do programa, incluído em cada pacote"
+      - "Pela ordem em que as conexões foram abertas"
+      - "Pelo endereço IP, que é diferente em cada navegador"
+      - "Pela porta de origem, que é diferente em cada conexão"
+    answerIndex: 3
+    explanation: >-
+      A conexão é identificada por IP e porta dos dois lados. Aqui, os dois IPs e a porta de destino são
+      iguais, e a porta temporária do cliente faz a diferença. O IP é da máquina, e não do navegador.
+  - id: refused-ou-timeout
+    prompt: >-
+      Ao conectar a um servidor, a resposta imediata é "Connection refused". O que isso indica?
+    options:
+      - "O nome do servidor não foi encontrado pelo DNS"
+      - "O servidor está desligado ou fora da rede e, por isso, não respondeu"
+      - "Houve resposta, mas nenhum processo escuta naquela porta"
+      - "A senha enviada pelo cliente foi rejeitada"
+    answerIndex: 2
+    explanation: >-
+      A recusa é uma resposta ativa. Uma máquina desligada não responderia, e o resultado seria um tempo
+      esgotado. A senha só seria avaliada depois de a conexão existir. Alguns firewalls também enviam essa
+      recusa, por isso confira também as regras.
+  - id: fluxo-de-bytes
+    prompt: >-
+      Um cliente faz dois envios por TCP, `AB` e depois `CD`. O que o servidor pode receber no primeiro
+      `recv(1024)`?
+    options:
+      - "`AB`, `ABCD` ou até só `A`"
+      - "Somente `AB`, porque cada envio é uma mensagem"
+      - "`CD`, se o segundo envio chegar primeiro"
+      - "Somente `ABCD`, porque o buffer tem espaço"
+    answerIndex: 0
+    explanation: >-
+      O TCP preserva a ordem dos bytes, mas não os limites entre os envios. Por isso `CD` nunca vem antes
+      de `AB`, e contar com um `recv` por envio é um defeito que pode só aparecer em produção.
+  - id: escolha-do-transporte
+    prompt: >-
+      Um jogo envia a posição de cada jogador 30 vezes por segundo. Uma posição perdida é logo substituída
+      pela seguinte. Qual transporte se ajusta melhor?
+    options:
+      - "TCP, porque toda posição precisa ser confirmada"
+      - "TCP, porque ele mantém as mensagens separadas"
+      - "UDP, porque ele garante a ordem com menos custo"
+      - "UDP, porque reenviar uma posição antiga só atrasaria"
+    answerIndex: 3
+    explanation: >-
+      No TCP, a perda de um trecho segura os dados seguintes até o reenvio chegar. No UDP, a posição mais
+      nova é entregue sem essa espera. O UDP não garante a ordem: o jogo deve numerar as mensagens e
+      ignorar as velhas.
+code:
+  - id: cache-de-dns
+    title: Cache de DNS com validade
+    prompt: >-
+      Simule um cache de nomes. Todo registro vale por um TTL, em segundos, contado a partir da consulta
+      ao servidor DNS. Leia o TTL, a quantidade de pedidos e, para cada um, uma linha com o instante e o
+      nome. Os instantes estão em ordem crescente. Mostre `cache` se o nome estiver guardado e válido, ou
+      `consulta` se for preciso perguntar ao servidor. No instante exato em que o TTL se completa, o
+      registro já não vale. Exemplo: com TTL 60 e os pedidos `0 a.com`, `30 a.com` e `60 a.com`, a saída é
+      `consulta`, `cache` e `consulta`.
+    starterCode: |
+      ttl = int(input())
+      quantidade = int(input())
+      conhecidos = []
+      for _ in range(quantidade):
+          instante, nome = input().split()
+          if nome in conhecidos:
+              print("cache")
+          else:
+              print("consulta")
+              conhecidos.append(nome)
+    hints:
+      - O código inicial guarda os nomes para sempre. Que informação falta para saber se um registro venceu?
+      - Um dicionário pode associar cada nome ao instante em que ele deixa de valer.
+      - Só uma consulta ao servidor renova a validade. Um acerto no cache deve mudar o instante guardado?
+    solution: |
+      ttl = int(input())
+      quantidade = int(input())
+      validade = {}
+      for _ in range(quantidade):
+          instante, nome = input().split()
+          instante = int(instante)
+          if nome in validade and instante < validade[nome]:
+              print("cache")
+          else:
+              print("consulta")
+              validade[nome] = instante + ttl
+    solutionExplanation: >-
+      O dicionário guarda até quando cada nome vale. A validade só muda em uma consulta. Se cada acerto a
+      renovasse, um nome muito acessado nunca seria atualizado, e o programa continuaria usando o endereço
+      antigo de um servidor que mudou.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["60", "3", "0 a.com", "30 a.com", "60 a.com"]
+        expectedOutput: |
+          consulta
+          cache
+          consulta
+      - kind: output
+        name: acerto não renova a validade
+        stdin: ["10", "4", "0 a.com", "9 a.com", "12 a.com", "21 a.com"]
+        expectedOutput: |
+          consulta
+          cache
+          consulta
+          cache
+      - kind: output
+        name: nomes têm validades separadas
+        stdin: ["10", "4", "0 a.com", "5 b.com", "11 b.com", "11 a.com"]
+        expectedOutput: |
+          consulta
+          consulta
+          cache
+          consulta
+practice:
+  - id: diagnosticar-servico
+    title: Onde está o problema?
+    prompt: |
+      Uma API deveria atender em `http://api.exemplo.com:8000`. O servidor tem o IP `192.0.2.10`. No servidor, `ss -tln` mostra (sem as colunas das filas):
+
+      ```text
+      State   Local Address:Port   Peer Address:Port
+      LISTEN        0.0.0.0:22           0.0.0.0:*
+      LISTEN      127.0.0.1:8000         0.0.0.0:*
+      LISTEN      127.0.0.1:5432         0.0.0.0:*
+      ```
+
+      1. De quais lugares cada um dos três serviços pode ser alcançado, sem considerar o firewall?
+      2. A API responde quando é chamada de dentro do servidor? E de fora? Que mensagem você espera em cada caso?
+      3. Que mudança você faria? Você mudaria também o serviço da porta 5432, que é o banco de dados? Justifique.
+      4. Depois da mudança, o cliente recebe um tempo esgotado em vez de uma recusa. O que investigar agora?
+
+      Exemplo para a pergunta 1: um serviço em `127.0.0.1:9000` só é alcançado por processos do próprio servidor.
+    hints:
+      - Olhe primeiro o endereço local de cada linha, e só depois a porta.
+      - De fora, o cliente tenta `192.0.2.10:8000`. Existe alguma linha que atenda nesse endereço?
+      - Quem precisa conversar com o banco de dados, os clientes da internet ou a API?
+    solution: |
+      **1. Alcance**
+
+      | Porta | Endereço    | Quem alcança                                   |
+      | ----- | ----------- | ---------------------------------------------- |
+      | 22    | `0.0.0.0`   | Qualquer máquina que chegue ao servidor (SSH)  |
+      | 8000  | `127.0.0.1` | Só processos do próprio servidor               |
+      | 5432  | `127.0.0.1` | Só processos do próprio servidor               |
+
+      **2. Comportamento da API**
+
+      De dentro, `curl http://127.0.0.1:8000` funciona. De fora, o esperado é "Connection refused": a máquina responde, mas nenhum processo escuta em `192.0.2.10:8000`. Se um firewall descartar os pacotes, o cliente verá um tempo esgotado.
+
+      **3. Mudança**
+
+      Uma opção é fazer a API escutar em `0.0.0.0:8000` ou só em `192.0.2.10:8000`. Outra, comum em produção, é mantê-la no loopback e colocar na frente um servidor web, que recebe as conexões em HTTPS e as repassa. Nesse caso, o endereço público deixa de usar a porta 8000.
+
+      O banco de dados deve **continuar** no loopback. Só a API conversa com ele, e ela está na mesma máquina. Expor a porta 5432 criaria um alvo sem nenhum ganho.
+
+      **4. Tempo esgotado**
+
+      Ninguém respondeu, nem para recusar. Verifique, em ordem:
+
+      1. O nome `api.exemplo.com` aponta para `192.0.2.10`? Um registro antigo levaria a outra máquina.
+      2. O firewall do servidor permite a porta 8000?
+      3. Há um firewall do provedor ou da rede antes do servidor?
+
+      Outras respostas são boas se separarem as etapas: nome, rota, firewall, porta e aplicação.

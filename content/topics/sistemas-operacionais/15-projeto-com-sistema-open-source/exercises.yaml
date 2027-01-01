@@ -1,0 +1,250 @@
+quiz:
+  - id: por-que-emulador
+    prompt: >-
+      Por que é recomendável testar um núcleo modificado no QEMU ou em uma máquina virtual?
+    options:
+      - "Porque o núcleo executa mais rápido no emulador"
+      - "Porque o código do núcleo só compila dentro de uma VM"
+      - "Porque um defeito fica contido e é fácil recomeçar"
+      - "Porque o emulador corrige acessos inválidos à memória"
+    answerIndex: 2
+    explanation: >-
+      Um erro no núcleo pode travar a máquina ou danificar dados. No ambiente isolado, basta reiniciar ou
+      voltar ao snapshot. O emulador não corrige nada e costuma ser mais lento que o hardware.
+  - id: entrada-faltando-na-tabela
+    prompt: >-
+      No xv6, você criou o número, a função, a declaração e a linha em `usys.pl`, mas esqueceu a entrada no
+      vetor de `syscall.c`. O que acontece?
+    options:
+      - "Compila, e a chamada devolve -1 com um aviso do núcleo"
+      - "Não compila, porque o número não tem uma função"
+      - "Compila, e a chamada funciona, pois a função existe"
+      - "Compila, mas o xv6 não inicia"
+    answerIndex: 0
+    explanation: >-
+      O núcleo consulta a tabela durante a execução. Sem a entrada, ele mostra `unknown sys call` e
+      devolve -1. Ter a função não basta, porque nada liga o número a ela. O compilador não tem como
+      perceber a falta.
+  - id: ponteiro-do-usuario
+    prompt: >-
+      Uma nova chamada recebe o endereço onde deve gravar um resultado. Por que o núcleo deve usar uma
+      função como `copyout`, e não gravar direto nesse endereço?
+    options:
+      - "Porque a gravação direta é mais lenta para dados pequenos"
+      - "Porque `copyout` converte o resultado para texto"
+      - "Porque o programa pode estar em outro computador"
+      - "Porque o endereço pode ser inválido ou não pertencer ao processo"
+    answerIndex: 3
+    explanation: >-
+      Um programa poderia passar um endereço do núcleo e fazê-lo sobrescrever dados críticos. A função
+      confere o endereço e usa a tabela de páginas daquele processo. O motivo é a segurança, e não o
+      desempenho.
+  - id: mensagem-do-modulo
+    prompt: >-
+      Você carregou um módulo com `insmod`, sem erros, mas a mensagem de `pr_info` não apareceu no
+      terminal. O que fazer primeiro?
+    options:
+      - "Trocar `pr_info` por `printf` e recompilar"
+      - "Consultar o log do núcleo com `dmesg`"
+      - "Carregar o módulo de novo como usuário comum"
+      - "Recompilar o núcleo inteiro com o módulo incluído"
+    answerIndex: 1
+    explanation: >-
+      O `pr_info` grava no log do núcleo, e o `dmesg` o mostra. O `printf` pertence à biblioteca padrão,
+      que não existe dentro do núcleo. Carregar módulos exige privilégio de administrador.
+  - id: distribuir-modificado
+    prompt: >-
+      Uma empresa modifica o núcleo Linux e vende aparelhos com ele. O que a GPLv2 exige?
+    options:
+      - "Que a mudança seja aceita antes no projeto oficial"
+      - "Que o aparelho seja vendido sem lucro"
+      - "Que todos os programas instalados no aparelho também tenham o código aberto"
+      - "Que o código-fonte correspondente do núcleo seja oferecido a quem o recebe"
+    answerIndex: 3
+    explanation: >-
+      Quem distribui o núcleo modificado deve oferecer o código correspondente sob a mesma licença. Não é
+      preciso contribuir com o projeto oficial, e vender é permitido. Programas que apenas usam as chamadas
+      de sistema podem ter outra licença.
+code: []
+practice:
+  - id: contar-chamadas-no-xv6
+    title: Contar chamadas de sistema no xv6
+    prompt: |
+      Acrescente ao xv6 a chamada `syscount`, que devolve quantas chamadas de sistema o processo atual já fez, contando ela própria. Um processo criado por `fork` começa do zero.
+
+      O programa de teste é este, em `user/counttest.c`:
+
+      ```c
+      #include "kernel/types.h"
+      #include "kernel/stat.h"
+      #include "user/user.h"
+
+      int
+      main(void)
+      {
+        int inicio = syscount();
+        getpid();
+        getpid();
+        int fim = syscount();
+        printf("diferenca: %d\n", fim - inicio);
+        exit(0);
+      }
+      ```
+
+      1. Onde guardar o contador e onde aumentá-lo?
+      2. Escreva as mudanças em cada arquivo.
+      3. Qual é a saída esperada do teste? Explique a conta.
+
+      Exemplo: se o contador de um processo está em 5 e ele chama `syscount`, o resultado é 6.
+    hints:
+      - O contador pertence a cada processo. Qual estrutura do núcleo existe uma vez por processo?
+      - Todas as chamadas passam pela mesma função, `syscall`, em `kernel/syscall.c`. Aumente o contador ali, antes de executar a chamada.
+      - As posições de `struct proc` são reaproveitadas depois que um processo termina. A função `allocproc`, em `kernel/proc.c`, prepara a posição para o novo processo.
+    solution: |
+      **1. Onde guardar e aumentar**
+
+      O contador é um campo de `struct proc`. Ele aumenta em `syscall`, por onde passam todas as chamadas, e é zerado em `allocproc`. Sem zerar, um processo novo herdaria a contagem de quem usou aquela posição antes.
+
+      **2. Mudanças**
+
+      Em `kernel/proc.h`, junto dos campos privados do processo:
+
+      ```c
+      uint64 nsyscalls;            // System calls made so far
+      ```
+
+      Em `kernel/proc.c`, na função `allocproc`, logo depois de `found:`:
+
+      ```c
+      found:
+        p->pid = allocpid();
+        p->state = USED;
+        p->nsyscalls = 0;
+      ```
+
+      Em `kernel/syscall.c`, a declaração, a entrada no vetor e o aumento:
+
+      ```c
+      extern uint64 sys_syscount(void);
+
+        [SYS_syscount] = sys_syscount,
+
+        // in syscall(), after reading the number
+        num = p->trapframe->a7;
+        p->nsyscalls++;
+      ```
+
+      Em `kernel/syscall.h`, use o próximo número livre. Se você já acrescentou `memsize` como 23:
+
+      ```c
+      #define SYS_syscount 24
+      ```
+
+      Em `kernel/sysproc.c`:
+
+      ```c
+      uint64
+      sys_syscount(void)
+      {
+        return myproc()->nsyscalls;
+      }
+      ```
+
+      Em `user/user.h`, acrescente `int syscount(void);`. Em `user/usys.pl`, acrescente `entry("syscount");`. No `Makefile`, acrescente `$U/_counttest\` a `UPROGS`.
+
+      **3. Saída esperada**
+
+      ```text
+      diferenca: 3
+      ```
+
+      Entre as duas leituras ocorrem dois `getpid` e o segundo `syscount`, que conta a si mesmo porque o aumento vem antes da execução.
+
+      O `printf` ficou depois da segunda leitura de propósito. No xv6, ele faz uma chamada `write` por caractere. Se estivesse no meio, o resultado seria bem maior.
+
+      Não foi preciso usar uma trava. Cada processo do xv6 tem uma única thread, e só ele altera o próprio contador enquanto executa.
+  - id: modulo-com-parametro
+    title: Um módulo com parâmetro
+    prompt: |
+      Em uma **máquina virtual** Linux com *snapshot*, parta do módulo `ola.c` do texto e faça estas mudanças:
+
+      1. Acrescente um parâmetro inteiro `vezes`, com valor padrão 1.
+      2. Ao carregar, mostre a mensagem `ola: mensagem N`, com N de 1 até `vezes`.
+      3. Recuse o carregamento se `vezes` for menor que 1 ou maior que 5, devolvendo um erro.
+
+      Exemplo de uso: `sudo insmod ola.ko vezes=3` deve gravar três mensagens no log do núcleo.
+
+      Escreva o código, os comandos de teste e o resultado esperado de três testes: valor padrão, valor 3 e valor 9.
+    hints:
+      - A macro `module_param(nome, tipo, permissao)` liga uma variável estática a um parâmetro. Ela está em `linux/moduleparam.h`.
+      - A função de carregamento devolve 0 em caso de sucesso e um número negativo em caso de erro. Para argumento inválido, o núcleo usa `-EINVAL`.
+      - Faça a conferência antes de qualquer mensagem. Se o carregamento falhar, a função de saída não será executada.
+    solution: |
+      ```c
+      #include <linux/errno.h>
+      #include <linux/init.h>
+      #include <linux/module.h>
+      #include <linux/moduleparam.h>
+      #include <linux/printk.h>
+
+      #define MAX_VEZES 5
+
+      static int vezes = 1;
+      module_param(vezes, int, 0444);
+      MODULE_PARM_DESC(vezes, "Quantidade de mensagens, de 1 a 5");
+
+      static int __init ola_init(void)
+      {
+      	int i;
+
+      	if (vezes < 1 || vezes > MAX_VEZES) {
+      		pr_err("ola: vezes deve estar entre 1 e %d\n", MAX_VEZES);
+      		return -EINVAL;
+      	}
+
+      	for (i = 1; i <= vezes; i++)
+      		pr_info("ola: mensagem %d\n", i);
+      	return 0;
+      }
+
+      static void __exit ola_exit(void)
+      {
+      	pr_info("ola: removido\n");
+      }
+
+      module_init(ola_init);
+      module_exit(ola_exit);
+
+      MODULE_LICENSE("GPL");
+      MODULE_DESCRIPTION("Modulo com parametro");
+      ```
+
+      O valor 0444 permite que todos leiam o parâmetro em `/sys/module/ola/parameters/vezes`, mas ninguém o altere depois do carregamento.
+
+      **Testes**
+
+      ```bash
+      make -C /lib/modules/$(uname -r)/build M=$PWD
+
+      sudo insmod ola.ko
+      sudo dmesg | tail -n 3
+      sudo rmmod ola
+
+      sudo insmod ola.ko vezes=3
+      cat /sys/module/ola/parameters/vezes
+      sudo dmesg | tail -n 5
+      sudo rmmod ola
+
+      sudo insmod ola.ko vezes=9
+      lsmod | grep ola
+      ```
+
+      | Teste     | Resultado esperado                                                                    |
+      | --------- | ------------------------------------------------------------------------------------- |
+      | Padrão    | Uma linha: `ola: mensagem 1`                                                          |
+      | `vezes=3` | O `cat` mostra 3, e o log tem as mensagens 1, 2 e 3                                   |
+      | `vezes=9` | O `insmod` falha por parâmetro inválido, o log tem a mensagem de erro, e o módulo não aparece em `lsmod` |
+
+      Cada linha do log vem com o instante na frente. Em alguns sistemas, o `dmesg` mostra também um aviso de que o módulo é externo ao núcleo ou não está assinado, o que é esperado aqui.
+
+      O limite de 5 não é exagero. O código do núcleo não deve confiar em valores vindos de fora: sem ele, `vezes=2000000000` ocuparia a CPU por muito tempo e encheria o log.

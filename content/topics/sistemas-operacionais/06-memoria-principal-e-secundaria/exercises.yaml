@@ -1,0 +1,172 @@
+quiz:
+  - id: traducao-base-limite
+    prompt: >-
+      Um processo tem base 8000 e limite 3000. O que acontece quando ele acessa o endereço lógico 3500?
+    options:
+      - "Acessa o endereço físico 11500"
+      - "Acessa o endereço físico 4500"
+      - "A CPU gera uma exceção"
+      - "O SO aumenta o limite para 3501"
+    answerIndex: 2
+    explanation: >-
+      A conferência vem antes da soma: 3500 não é menor que 3000, então o acesso é recusado. Somar e
+      chegar a 11500 ignora a proteção, e esse endereço pode pertencer a outro processo.
+  - id: identificar-fragmentacao
+    prompt: >-
+      Cada processo recebe uma partição fixa de 16 MiB. Um deles usa apenas 9 MiB. Como se chama a perda
+      dos 7 MiB?
+    options:
+      - "Fragmentação interna"
+      - "Fragmentação externa"
+      - "Swapping"
+      - "Compactação"
+    answerIndex: 0
+    explanation: >-
+      Os 7 MiB estão dentro da área entregue ao processo e ninguém mais pode usá-los. Na fragmentação
+      externa, o espaço está livre entre as áreas, dividido em pedaços pequenos.
+  - id: pedido-recusado
+    prompt: >-
+      Na alocação contígua, as lacunas são de 150, 80, 200 e 120 KiB. Qual pedido é recusado, apesar de
+      haver memória livre suficiente no total?
+    options:
+      - "120 KiB"
+      - "160 KiB"
+      - "200 KiB"
+      - "240 KiB"
+    answerIndex: 3
+    explanation: >-
+      O total livre é 550 KiB, mas a maior lacuna tem 200 KiB. O pedido de 200 cabe exatamente. Olhar só
+      para o total leva a achar que 240 seria atendido.
+  - id: mover-o-processo
+    prompt: >-
+      Durante a compactação, o SO move um processo para outra região da RAM. Por que o programa continua
+      funcionando sem ser recompilado?
+    options:
+      - "O SO percorre o código do programa e reescreve todos os endereços usados"
+      - "Ele usa endereços lógicos, e basta atualizar o registrador base"
+      - "Ele volta a ser lido do disco na nova posição"
+      - "Os endereços físicos dele não mudam com a compactação"
+    answerIndex: 1
+    explanation: >-
+      A tradução é feita pela MMU a cada acesso, somando a base. Mudando a base, os mesmos endereços
+      lógicos apontam para a nova região. Os endereços físicos mudam, sim, mas o programa nunca os vê.
+  - id: free-baixo
+    prompt: >-
+      Em um servidor Linux, `free` mostra pouca memória na coluna `free`, muita em `available` e nenhum
+      uso de swap. Qual é a melhor interpretação?
+    options:
+      - "Falta memória, e é preciso encerrar processos"
+      - "Há um vazamento de memória em algum programa"
+      - "A RAM está sendo usada como cache, e não há falta de memória"
+      - "O disco está cheio, e por isso o swap não é usado"
+    answerIndex: 2
+    explanation: >-
+      O sistema aproveita a RAM ociosa para guardar conteúdo de arquivos e a libera sob demanda, o que
+      aparece em `available`. Olhar só a coluna `free` leva ao diagnóstico errado de falta de memória.
+code:
+  - id: juntar-lacunas
+    title: Juntar lacunas vizinhas
+    prompt: >-
+      Leia a quantidade de lacunas e, para cada uma, uma linha com o início e o tamanho em KiB, em
+      qualquer ordem. Junte as que são vizinhas, ou seja, quando uma termina exatamente onde a outra
+      começa. Mostre as lacunas resultantes em ordem de início, uma por linha, com início e tamanho, e
+      depois `maior: X`. As lacunas nunca se sobrepõem. Exemplo: para `300 50`, `100 200` e `400 80`, a
+      saída é `100 250`, `400 80` e `maior: 250`.
+    starterCode: |
+      quantidade = int(input())
+      lacunas = []
+      for _ in range(quantidade):
+          inicio, tamanho = input().split()
+          lacunas.append([int(inicio), int(tamanho)])
+
+      for inicio, tamanho in lacunas:
+          print(inicio, tamanho)
+      print("maior:", max(tamanho for _, tamanho in lacunas))
+    hints:
+      - Fica mais fácil achar vizinhas se as lacunas estiverem em ordem de início. O método `sort` compara primeiro o início.
+      - Uma lacuna termina em início mais tamanho. Compare esse valor com o início da próxima.
+      - Percorra a lista montando outra. Se a lacuna atual começa onde a última da nova lista termina, aumente o tamanho da última; senão, acrescente a atual.
+    solution: |
+      quantidade = int(input())
+      lacunas = []
+      for _ in range(quantidade):
+          inicio, tamanho = input().split()
+          lacunas.append([int(inicio), int(tamanho)])
+
+      lacunas.sort()
+      juntas = []
+      for inicio, tamanho in lacunas:
+          if juntas and juntas[-1][0] + juntas[-1][1] == inicio:
+              juntas[-1][1] += tamanho
+          else:
+              juntas.append([inicio, tamanho])
+
+      for inicio, tamanho in juntas:
+          print(inicio, tamanho)
+      print("maior:", max(tamanho for _, tamanho in juntas))
+    solutionExplanation: >-
+      Com a lista ordenada, só a lacuna anterior pode ser vizinha da atual. Comparar com a última da nova
+      lista, e não com a da lista original, permite juntar três ou mais em sequência. No exemplo, a
+      lacuna que começa em 100 termina em 300, onde começa a outra. O maior trecho passa de 200 para 250
+      KiB, e um pedido de 220 KiB, antes recusado, passa a caber.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["3", "300 50", "100 200", "400 80"]
+        expectedOutput: |
+          100 250
+          400 80
+          maior: 250
+      - kind: output
+        name: três vizinhas em sequência
+        stdin: ["3", "20 10", "0 20", "30 5"]
+        expectedOutput: |
+          0 35
+          maior: 35
+      - kind: output
+        name: nenhuma vizinha, fora de ordem
+        stdin: ["3", "500 90", "0 100", "200 40"]
+        expectedOutput: |
+          0 100
+          200 40
+          500 90
+          maior: 100
+      - kind: output
+        name: uma lacuna só
+        stdin: ["1", "64 128"]
+        expectedOutput: |
+          64 128
+          maior: 128
+practice:
+  - id: comparar-criterios-de-alocacao
+    title: Qual critério atende a todos?
+    prompt: |
+      A memória tem lacunas de 250, 90, 400 e 180 KiB, nessa ordem. Chegam pedidos de 170, 240 e 200 KiB, nessa ordem. Cada pedido ocupa o começo da lacuna escolhida, e o resto continua livre.
+
+      1. Aplique first-fit, best-fit e worst-fit. Mostre a lacuna escolhida e a sobra de cada passo.
+      2. Algum critério recusa um pedido? Quanto de memória livre havia no momento?
+      3. Compare com o exemplo do texto, em que o worst-fit falhou. O que se conclui sobre o melhor critério?
+
+      Exemplo de passo: pedido de 50 com lacunas 80 e 60; o best-fit usa a de 60, e sobram 10.
+    hints:
+      - Depois de cada pedido, reescreva a lista inteira de lacunas, já com a sobra no lugar da lacuna usada.
+      - No first-fit, a lacuna de 250 é usada logo no primeiro pedido. Qual sobra para o pedido de 240?
+      - Para a pergunta 2, some todas as lacunas que restam no momento da recusa.
+    solution: |
+      **1. Passo a passo**
+
+      | Pedido | First-fit                | Best-fit                 | Worst-fit                |
+      | ------ | ------------------------ | ------------------------ | ------------------------ |
+      | 170    | usa a de 250, sobram 80  | usa a de 180, sobram 10  | usa a de 400, sobram 230 |
+      | 240    | usa a de 400, sobram 160 | usa a de 250, sobram 10  | usa a de 250, sobram 10  |
+      | 200    | **não cabe**             | usa a de 400, sobram 200 | usa a de 230, sobram 30  |
+
+      **2. A recusa**
+
+      O first-fit recusa o pedido de 200 KiB. Nesse momento, as lacunas são 80, 90, 160 e 180 KiB. Há 510 KiB livres, mas a maior lacuna tem 180. É fragmentação externa.
+
+      Nos outros dois critérios, todos são atendidos. O best-fit termina com lacunas de 10, 90, 200 e 10 KiB, e o worst-fit, com 10, 90, 30 e 180 KiB. O total é o mesmo, 310 KiB, mas o best-fit preservou a maior lacuna.
+
+      **3. Conclusão**
+
+      Aqui quem falhou foi o first-fit, e no exemplo do texto foi o worst-fit. O resultado depende da sequência de pedidos, e nenhum critério é o melhor em todos os casos. A solução definitiva é não exigir um trecho contínuo, como faz a paginação.

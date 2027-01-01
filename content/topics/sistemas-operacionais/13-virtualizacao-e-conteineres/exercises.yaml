@@ -1,0 +1,237 @@
+quiz:
+  - id: nucleo-do-conteiner
+    prompt: >-
+      Um servidor Linux executa um contêiner criado a partir de uma imagem de outra distribuição Linux. Qual
+      núcleo atende às chamadas de sistema do contêiner?
+    options:
+      - "O núcleo que veio dentro da imagem"
+      - "O núcleo do servidor hospedeiro"
+      - "Um núcleo reduzido, iniciado pelo Docker"
+      - "O núcleo do hipervisor instalado no servidor"
+    answerIndex: 1
+    explanation: >-
+      A imagem traz programas e bibliotecas da distribuição, mas não um núcleo em execução. O contêiner é
+      um grupo de processos do hospedeiro. Um núcleo próprio é característica da máquina virtual.
+  - id: dados-perdidos
+    prompt: >-
+      Um banco de dados em contêiner grava em `/var/lib/dados`, sem volume. O que acontece com os dados
+      quando o contêiner é removido e outro é criado da mesma imagem?
+    options:
+      - "Permanecem, porque foram gravados na imagem"
+      - "Permanecem, porque os dois contêineres têm a mesma imagem"
+      - "Ficam no cache e voltam na próxima construção"
+      - "São perdidos, porque estavam na camada de escrita"
+    answerIndex: 3
+    explanation: >-
+      A imagem não muda durante a execução. Cada contêiner tem a própria camada de escrita, que some
+      quando ele é removido. Parar e iniciar o mesmo contêiner preserva os dados, o que costuma dar uma
+      falsa sensação de segurança.
+  - id: namespace-ou-cgroup
+    prompt: >-
+      Um contêiner não pode usar mais de 512 MiB de memória. Qual função do núcleo Linux garante isso?
+    options:
+      - "Cgroups"
+      - "Namespace de PID"
+      - "Namespace de mount"
+      - "Cópia na escrita"
+    answerIndex: 0
+    explanation: >-
+      Cgroups limitam quanto se usa, e namespaces limitam o que se vê. Um processo em outro namespace
+      ainda poderia consumir toda a memória da máquina.
+  - id: ordem-do-dockerfile
+    prompt: >-
+      Em um Dockerfile, `COPY . .` vem antes de `RUN pip install -r requirements.txt`. Qual é a
+      consequência?
+    options:
+      - "As bibliotecas não ficam disponíveis para a aplicação"
+      - "A imagem final não pode ser executada por um usuário comum"
+      - "Qualquer mudança no código faz as bibliotecas serem reinstaladas"
+      - "As bibliotecas são instaladas a cada início do contêiner"
+    answerIndex: 2
+    explanation: >-
+      Quando uma camada muda, todas as seguintes são refeitas. Copiar só o `requirements.txt` antes da
+      instalação evita isso. O resultado funciona nas duas ordens, e a diferença aparece no tempo de
+      construção. O `RUN` ocorre na construção, e não no início do contêiner.
+  - id: escolher-vm
+    prompt: >-
+      Em qual caso uma máquina virtual é necessária, e um contêiner sozinho não atende?
+    options:
+      - "Executar duas versões de uma biblioteca no mesmo servidor"
+      - "Limitar a CPU usada por uma aplicação"
+      - "Entregar a mesma configuração a toda a equipe"
+      - "Executar um sistema Windows em um servidor com Linux"
+    answerIndex: 3
+    explanation: >-
+      O Windows precisa do próprio núcleo, e o contêiner usa o do hospedeiro. Os outros casos são usos
+      típicos de contêineres.
+code:
+  - id: camadas-da-imagem
+    title: O tamanho das camadas
+    prompt: >-
+      Simule as camadas de uma imagem. Leia a quantidade de comandos e um comando por linha: `camada` inicia
+      uma nova camada; `grava NOME TAMANHO` grava um arquivo na camada atual; `apaga NOME` apaga um arquivo.
+      Apagar algo de uma camada anterior só o esconde. O primeiro comando é sempre `camada`. Mostre
+      `visíveis:` com os nomes em ordem alfabética (só `visíveis:` se não houver nenhum) e, na linha
+      seguinte, `tamanho:` com a soma do que está guardado em todas as camadas. Exemplo: para `camada`,
+      `grava app 10`, `grava tmp 90`, `camada` e `apaga tmp`, a saída é `visíveis: app` e `tamanho: 100`.
+    starterCode: |
+      quantidade = int(input())
+      arquivos = {}
+      for _ in range(quantidade):
+          partes = input().split()
+          if partes[0] == "grava":
+              arquivos[partes[1]] = int(partes[2])
+          elif partes[0] == "apaga":
+              arquivos.pop(partes[1], None)
+      print("visíveis:", *sorted(arquivos))
+      print("tamanho:", sum(arquivos.values()))
+    hints:
+      - O código inicial guarda tudo em um só dicionário, como se houvesse uma única camada. Use uma lista com um dicionário por camada.
+      - Ao apagar, marque o nome na camada atual com `None`. Isso esconde o arquivo de baixo e descarta o que foi gravado na própria camada.
+      - Para achar os visíveis, percorra as camadas de baixo para cima, sobrepondo os valores. Para o tamanho, some tudo que não é `None` em todas elas.
+    solution: |
+      quantidade = int(input())
+      camadas = []
+      for _ in range(quantidade):
+          partes = input().split()
+          if partes[0] == "camada":
+              camadas.append({})
+          elif partes[0] == "grava":
+              camadas[-1][partes[1]] = int(partes[2])
+          else:
+              camadas[-1][partes[1]] = None
+
+      resultado = {}
+      tamanho = 0
+      for camada in camadas:
+          for nome, valor in camada.items():
+              resultado[nome] = valor
+              if valor is not None:
+                  tamanho += valor
+
+      visiveis = sorted(nome for nome, valor in resultado.items() if valor is not None)
+      print("visíveis:", *visiveis)
+      print("tamanho:", tamanho)
+    solutionExplanation: >-
+      Cada camada guarda só as próprias mudanças, e a de cima vence. Um arquivo apagado em outra camada some
+      da vista, mas continua ocupando espaço e pode ser recuperado. Por isso, em um Dockerfile, a limpeza de
+      arquivos temporários deve ficar no mesmo `RUN` que os criou.
+    tests:
+      - kind: output
+        name: apagar em outra camada não reduz
+        stdin: ["5", "camada", "grava app 10", "grava tmp 90", "camada", "apaga tmp"]
+        expectedOutput: |
+          visíveis: app
+          tamanho: 100
+      - kind: output
+        name: apagar na mesma camada reduz
+        stdin: ["4", "camada", "grava app 10", "grava tmp 90", "apaga tmp"]
+        expectedOutput: |
+          visíveis: app
+          tamanho: 10
+      - kind: output
+        name: regravar em outra camada soma os dois
+        stdin: ["4", "camada", "grava conf 5", "camada", "grava conf 7"]
+        expectedOutput: |
+          visíveis: conf
+          tamanho: 12
+      - kind: output
+        name: apagar e gravar de novo
+        stdin:
+          [
+            "7",
+            "camada",
+            "grava b 3",
+            "grava a 2",
+            "camada",
+            "apaga b",
+            "camada",
+            "grava b 4",
+          ]
+        expectedOutput: |
+          visíveis: a b
+          tamanho: 9
+practice:
+  - id: revisar-dockerfile
+    title: Revisão de um Dockerfile
+    prompt: |
+      Um colega pediu sua revisão. A aplicação escuta em `0.0.0.0:8000` e grava os arquivos enviados pelos clientes em `/dados`.
+
+      ```dockerfile
+      FROM python:latest
+      COPY . /app
+      WORKDIR /app
+      COPY chave-producao.pem /app/chave.pem
+      RUN pip install -r requirements.txt
+      RUN rm /app/chave.pem
+      EXPOSE 8000
+      CMD python app.py
+      ```
+
+      Ele executa com:
+
+      ```bash
+      docker run -d loja
+      ```
+
+      1. Aponte ao menos cinco problemas do Dockerfile e do comando, com a consequência de cada um.
+      2. Escreva a versão corrigida dos dois.
+
+      Exemplo de item: "`FROM python:latest`: a versão pode mudar de uma construção para outra, e a aplicação pode deixar de funcionar sem que o código tenha mudado".
+    hints:
+      - Pense em quem tem acesso à imagem. O arquivo apagado com `rm` deixou mesmo de existir?
+      - Com qual usuário a aplicação executa, já que nenhum foi definido?
+      - No comando, de onde se acessa a porta 8000, e para onde vão os arquivos de `/dados` quando o contêiner é removido?
+    solution: |
+      **1. Problemas**
+
+      | Trecho                        | Consequência                                                                        |
+      | ----------------------------- | ----------------------------------------------------------------------------------- |
+      | `python:latest`               | A versão muda sem aviso                                                             |
+      | `COPY` da chave seguido de `rm` | A chave continua em uma camada anterior e pode ser extraída da imagem             |
+      | `COPY . /app` antes do `pip`  | Toda mudança no código reinstala as bibliotecas; também copia `chave-producao.pem`, que o `rm` não apaga, e pode copiar `.git` |
+      | Falta de `USER`               | A aplicação executa como administradora dentro do contêiner                         |
+      | `CMD python app.py`           | Um shell fica no meio, e o sinal de encerramento pode não chegar à aplicação        |
+      | `docker run` sem `-p`         | A porta não é publicada no endereço da máquina: `EXPOSE` só documenta               |
+      | `docker run` sem `-v`         | Os arquivos dos clientes somem quando o contêiner é removido                        |
+      | Sem limites                   | Um vazamento de memória pode afetar toda a máquina                                  |
+
+      **2. Versão corrigida**
+
+      ```dockerfile
+      FROM python:3.14-slim
+      WORKDIR /app
+      COPY requirements.txt .
+      RUN pip install --no-cache-dir -r requirements.txt
+      COPY . .
+      RUN useradd --create-home loja && mkdir /dados && chown loja:loja /dados
+      USER loja
+      EXPOSE 8000
+      CMD ["python", "app.py"]
+      ```
+
+      Um arquivo `.dockerignore` evita copiar o que não deve entrar na imagem:
+
+      ```text
+      .git
+      *.pem
+      .env
+      ```
+
+      A chave é entregue só na execução, montada como somente leitura, e o usuário `loja` precisa ter permissão para lê-la:
+
+      ```bash
+      docker build -t loja:1.0 .
+      docker run -d --name loja \
+        -p 127.0.0.1:8080:8000 \
+        --memory=256m --cpus=0.5 \
+        -v dados-loja:/dados \
+        -v /etc/loja/chave.pem:/run/chave.pem:ro \
+        loja:1.0
+      ```
+
+      A pasta `/dados` é criada na imagem com o dono certo, e um volume novo e vazio herda esse conteúdo e essas permissões ao ser montado nela.
+
+      A chave que já esteve em uma imagem deve ser considerada **exposta**. Corrigir o Dockerfile não basta: é preciso gerar outra e invalidar a antiga.
+
+      Outras observações são válidas, como fixar as versões das bibliotecas ou definir uma política de reinício.

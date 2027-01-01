@@ -1,0 +1,176 @@
+quiz:
+  - id: onde-fica-o-nome
+    prompt: >-
+      Em um sistema de arquivos do tipo Unix, onde fica guardado o nome de um arquivo?
+    options:
+      - "No inode, junto do dono, das permissões e do tamanho"
+      - "Na entrada do diretório, junto do número do inode"
+      - "No primeiro bloco de dados do arquivo"
+      - "No mapa de bits que controla os blocos"
+    answerIndex: 1
+    explanation: >-
+      O diretório associa nomes a números de inode. É isso que permite vários nomes para o mesmo
+      arquivo. Se o nome estivesse no inode, como muita gente supõe, links físicos não seriam possíveis.
+  - id: link-fisico-apos-rm
+    prompt: >-
+      O arquivo `a.txt` tem um link físico chamado `b.txt`. Você executa `rm a.txt`. O que acontece com o
+      conteúdo?
+    options:
+      - "É apagado, e `b.txt` fica quebrado"
+      - "É copiado para `b.txt` antes da remoção"
+      - "Fica inacessível até `a.txt` ser recriado"
+      - "Continua acessível por `b.txt`"
+    answerIndex: 3
+    explanation: >-
+      O `rm` remove uma entrada de diretório. Como ainda há outra para o mesmo inode, os dados
+      permanecem, e nada precisa ser copiado. Ficar quebrado é o que ocorre com um link simbólico.
+  - id: acesso-direto-encadeada
+    prompt: >-
+      Um programa lê posições aleatórias de um arquivo muito grande. Qual método de alocação é o menos
+      indicado?
+    options:
+      - "Encadeada, com cada elo guardado no próprio bloco"
+      - "Contígua, com o início e o tamanho no diretório"
+      - "Indexada, com um inode por arquivo"
+      - "Por extents, com trechos contínuos anotados"
+    answerIndex: 0
+    explanation: >-
+      Na encadeada, chegar ao meio do arquivo exige ler todos os blocos anteriores para seguir os elos.
+      Nas outras, a posição do bloco é calculada ou consultada em um índice.
+  - id: espaco-que-nao-volta
+    prompt: >-
+      Um log de 30 GB foi apagado com `rm`, mas `df` ainda mostra o disco cheio. O serviço que grava o log
+      continua em execução. Qual é a explicação?
+    options:
+      - "O comando `df` só atualiza os valores depois de reiniciar"
+      - "O journaling guarda uma cópia completa do arquivo apagado"
+      - "O serviço mantém o arquivo aberto, e os blocos ainda estão em uso"
+      - "O espaço virou fragmentação externa e precisa ser compactado"
+    answerIndex: 2
+    explanation: >-
+      O nome foi removido, mas o inode só é liberado quando ninguém mais o usa. Reiniciar o serviço
+      devolve o espaço. O journaling registra operações, e não guarda uma cópia do arquivo para
+      recuperação.
+  - id: leitura-de-registro
+    prompt: >-
+      Um arquivo tem registros de 80 bytes, numerados a partir de 0, e o bloco tem 4096 bytes. Em qual
+      bloco do arquivo, também contado a partir de 0, começa o registro 100?
+    options:
+      - "Bloco 0"
+      - "Bloco 1"
+      - "Bloco 2"
+      - "Bloco 100"
+    answerIndex: 1
+    explanation: >-
+      O registro começa no byte 100 × 80 = 8000. Como 8000 ÷ 4096 dá 1, com resto 3904, ele está no bloco
+      1. Arredondar 1,95 para 2 é o engano mais comum: conta-se a parte inteira.
+code:
+  - id: seguir-a-fat
+    title: Seguir um arquivo na FAT
+    prompt: >-
+      Leia uma FAT em uma linha, com números separados por espaço: o valor na posição B é o bloco que vem
+      depois do bloco B. O valor -1 indica o fim do arquivo, e -2 indica bloco livre. Na linha seguinte,
+      leia o primeiro bloco de um arquivo. Mostre `blocos:` com a sequência do arquivo. Se a sequência
+      chegar a um bloco livre ou voltar a um bloco já visitado, mostre só `FAT corrompida`. Os números de
+      bloco são sempre posições válidas. Exemplo: para `-2 3 -1 2` e início 1, a saída é `blocos: 1 3 2`.
+    starterCode: |
+      fat = [int(b) for b in input().split()]
+      bloco = int(input())
+      blocos = []
+      while bloco != -1:
+          blocos.append(bloco)
+          bloco = fat[bloco]
+          if len(blocos) == len(fat):
+              break
+      print("blocos:", *blocos)
+    hints:
+      - O código inicial segue a sequência certa, mas não percebe quando ela está estragada. Quais são os dois sinais de problema?
+      - Antes de acrescentar um bloco, veja se ele já está em `blocos` e se `fat[bloco]` vale -2.
+      - Use uma variável booleana para lembrar que houve problema e decida a mensagem depois do laço.
+    solution: |
+      FIM = -1
+      LIVRE = -2
+
+      fat = [int(b) for b in input().split()]
+      bloco = int(input())
+      blocos = []
+      corrompida = False
+      while bloco != FIM and not corrompida:
+          if bloco in blocos or fat[bloco] == LIVRE:
+              corrompida = True
+          else:
+              blocos.append(bloco)
+              bloco = fat[bloco]
+
+      if corrompida:
+          print("FAT corrompida")
+      else:
+          print("blocos:", *blocos)
+    solutionExplanation: >-
+      Cada bloco é conferido antes de entrar na lista. Um bloco repetido indica um ciclo, que prenderia a
+      leitura para sempre. Um bloco livre no meio do caminho indica que o arquivo aponta para uma área que
+      pode ser entregue a outro. Programas como `fsck` e `chkdsk` fazem conferências desse tipo.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["-2 3 -1 2", "1"]
+        expectedOutput: "blocos: 1 3 2"
+      - kind: output
+        name: tabela do texto
+        stdin: ["-2 -2 5 -2 7 -1 -2 2", "4"]
+        expectedOutput: "blocos: 4 7 2 5"
+      - kind: output
+        name: ciclo
+        stdin: ["-2 2 3 1 -1", "1"]
+        expectedOutput: FAT corrompida
+      - kind: output
+        name: aponta para um bloco livre
+        stdin: ["-2 2 0 -1", "1"]
+        expectedOutput: FAT corrompida
+      - kind: output
+        name: arquivo de um bloco
+        stdin: ["-1 0 -2", "0"]
+        expectedOutput: "blocos: 0"
+practice:
+  - id: alcance-do-inode
+    title: Do byte ao bloco, passando pelo inode
+    prompt: |
+      Um sistema de arquivos usa blocos de 1 KiB (1024 bytes) e ponteiros de 4 bytes. Cada inode tem 12 ponteiros diretos, 1 indireto simples e 1 indireto duplo.
+
+      1. Qual é o maior arquivo possível, em KiB?
+      2. Um arquivo tem exatamente 300 KiB. Quantos blocos de dados ele usa? Quantos blocos de ponteiros, além do inode?
+      3. O inode já está na memória, e nada mais está. Quantos blocos do disco são lidos para obter o byte 5000? E os bytes 100000 e 280000?
+
+      Os blocos do arquivo e os bytes são contados a partir de 0. Exemplo: o byte 2000 está no bloco 1 do arquivo, porque 2000 ÷ 1024 dá 1, com resto 976.
+    hints:
+      - Calcule quantos ponteiros de 4 bytes cabem em um bloco de 1024 bytes.
+      - Os diretos cobrem os blocos 0 a 11 do arquivo. O indireto simples cobre quantos a partir do 12?
+      - Na pergunta 3, descubra o bloco do arquivo e em qual faixa ele cai. Cada nível de ponteiros é uma leitura a mais.
+    solution: |
+      Cada bloco de ponteiros guarda 1024 ÷ 4 = **256 ponteiros**.
+
+      | Parte            | Quantidade de blocos | Blocos do arquivo |
+      | ---------------- | -------------------- | ----------------- |
+      | Diretos          | 12                   | 0 a 11            |
+      | Indireto simples | 256                  | 12 a 267          |
+      | Indireto duplo   | 256 × 256 = 65536    | 268 a 65803       |
+
+      **1. Maior arquivo**
+
+      12 + 256 + 65536 = 65804 blocos de 1 KiB, ou **65804 KiB**, pouco mais de 64 MiB.
+
+      **2. Arquivo de 300 KiB**
+
+      São 300 blocos de dados. Os diretos e o indireto simples cobrem 268. Restam 32, que ficam no indireto duplo.
+
+      Blocos de ponteiros: 1 do indireto simples, 1 do primeiro nível do duplo e 1 do segundo nível, que sobra para 32 ponteiros. São **3 blocos de ponteiros**, e o total no disco é de 303 blocos, além do inode.
+
+      **3. Leituras**
+
+      | Byte   | Bloco do arquivo             | Faixa            | Leituras                       |
+      | ------ | ---------------------------- | ---------------- | ------------------------------ |
+      | 5000   | 5000 ÷ 1024 = 4, resto 904   | Direto           | 1: o dado                      |
+      | 100000 | 97, resto 672                | Indireto simples | 2: ponteiros e dado            |
+      | 280000 | 273, resto 448               | Indireto duplo   | 3: dois níveis de ponteiros e dado |
+
+      Na prática, os blocos de ponteiros ficam no cache de disco depois do primeiro uso, e as leituras seguintes da mesma região custam só uma.

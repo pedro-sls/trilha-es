@@ -1,0 +1,193 @@
+quiz:
+  - id: traduzir-endereco
+    prompt: >-
+      Com páginas de 1000 bytes, valor escolhido só para facilitar a conta, a página 3 está no quadro 7.
+      Qual é o endereço físico do endereço lógico 3250?
+    options:
+      - "10250"
+      - "7250"
+      - "7325"
+      - "3257"
+    answerIndex: 1
+    explanation: >-
+      O endereço 3250 está na página 3, com deslocamento 250. O quadro 7 começa em 7000, e o resultado é
+      7250. Chegar a 10250 é somar o endereço lógico inteiro ao início do quadro, contando a página duas
+      vezes.
+  - id: fragmentacao-na-paginacao
+    prompt: >-
+      Um processo de 9 KiB é carregado em um sistema com páginas de 4 KiB. O que se perde?
+    options:
+      - "3 KiB de fragmentação interna, na última página"
+      - "1 KiB de fragmentação interna, na última página"
+      - "3 KiB de fragmentação externa, entre os quadros"
+      - "Nada, porque a paginação elimina toda fragmentação"
+    answerIndex: 0
+    explanation: >-
+      São necessárias 3 páginas, ou 12 KiB, e a última usa só 1 KiB dos 4. A paginação elimina a
+      fragmentação externa, porque qualquer quadro serve, mas não a interna.
+  - id: vitima-no-lru
+    prompt: >-
+      Com 3 quadros, os acessos foram 5, 6, 7, 5, 6, e agora vem o acesso à página 8. Qual página o LRU
+      retira?
+    options:
+      - "A 5, porque foi a primeira a entrar"
+      - "A 6, porque foi a última a ser usada"
+      - "Nenhuma, porque ainda há um quadro livre"
+      - "A 7, porque está há mais tempo sem uso"
+    answerIndex: 3
+    explanation: >-
+      Depois da carga, 5 e 6 foram usadas de novo, e a 7 não. Retirar a 5 é o que o FIFO faria, já que
+      ele ignora os acertos.
+  - id: sentido-da-falta
+    prompt: >-
+      Um programa acessa um endereço válido, mas a página está ausente da RAM. O que o sistema faz?
+    options:
+      - "Encerra o programa com erro de segmentação"
+      - "Devolve zero e deixa o programa continuar"
+      - "Traz a página para a RAM e repete a instrução"
+      - "Aumenta o tamanho da página até incluir o endereço"
+    answerIndex: 2
+    explanation: >-
+      É uma falta de página comum. O núcleo resolve a ausência, e a instrução é executada de novo, sem
+      que o programa perceba. O encerramento só ocorre quando o endereço não pertence ao processo ou a
+      operação não é permitida.
+  - id: remedio-para-thrashing
+    prompt: >-
+      Um servidor está em thrashing: o disco não para, e o uso útil da CPU é baixo. Qual ação ajuda?
+    options:
+      - "Iniciar mais processos para ocupar a CPU ociosa"
+      - "Reduzir a quantidade de processos ativos"
+      - "Aumentar o quantum do escalonador"
+      - "Aumentar a área de swap no disco"
+    answerIndex: 1
+    explanation: >-
+      Com menos processos, as páginas em uso cabem na RAM, e as trocas diminuem. A CPU parece ociosa
+      porque todos esperam o disco, e iniciar mais processos agrava a disputa. Mais swap dá espaço, mas
+      não velocidade.
+code:
+  - id: contar-faltas-lru
+    title: Faltas de página com LRU
+    prompt: >-
+      Leia a quantidade de quadros e, na linha seguinte, a sequência de páginas acessadas, separadas por
+      espaço. Simule o LRU com a memória inicialmente vazia e mostre `faltas: N` e, na linha seguinte,
+      `memória:` com as páginas que ficaram, da usada há mais tempo para a mais recente. Exemplo: para 3
+      quadros e `1 2 3 1 4`, a saída é `faltas: 4` e `memória: 3 1 4`.
+    starterCode: |
+      quadros = int(input())
+      acessos = input().split()
+      memoria = []
+      faltas = 0
+      for pagina in acessos:
+          if pagina not in memoria:
+              faltas += 1
+              if len(memoria) == quadros:
+                  memoria.pop(0)
+              memoria.append(pagina)
+      print("faltas:", faltas)
+      print("memória:", *memoria)
+    hints:
+      - O código inicial é um FIFO. Em `1 2 3 1 4`, qual página ele retira? Qual o LRU retiraria?
+      - Mantenha a lista em ordem de uso, com a mais recente no fim. O que deve acontecer com a posição da página em um acerto?
+      - Em um acerto, remova a página da posição atual e coloque-a no fim da lista.
+    solution: |
+      quadros = int(input())
+      acessos = input().split()
+      memoria = []
+      faltas = 0
+      for pagina in acessos:
+          if pagina in memoria:
+              memoria.remove(pagina)
+          else:
+              faltas += 1
+              if len(memoria) == quadros:
+                  memoria.pop(0)
+          memoria.append(pagina)
+      print("faltas:", faltas)
+      print("memória:", *memoria)
+    solutionExplanation: >-
+      A lista fica sempre em ordem de uso, então a vítima é a primeira posição. A única diferença para o
+      FIFO é o tratamento do acerto, que leva a página para o fim. O `append` ficou fora do `if` porque é
+      feito nos dois casos: a página acessada passa a ser sempre a mais recente.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["3", "1 2 3 1 4"]
+        expectedOutput: |
+          faltas: 4
+          memória: 3 1 4
+      - kind: output
+        name: sequência do texto
+        stdin: ["3", "1 2 3 1 4 1 2 5 1 2"]
+        expectedOutput: |
+          faltas: 6
+          memória: 5 1 2
+      - kind: output
+        name: um quadro só
+        stdin: ["1", "7 7 8 7"]
+        expectedOutput: |
+          faltas: 3
+          memória: 7
+      - kind: output
+        name: todas as páginas cabem
+        stdin: ["4", "1 2 1 3 2"]
+        expectedOutput: |
+          faltas: 3
+          memória: 1 3 2
+practice:
+  - id: traducao-e-substituicao
+    title: Tradução de endereços e escolha da vítima
+    prompt: |
+      **Parte A.** Um sistema usa páginas de 4096 bytes. A tabela de um processo é esta:
+
+      | Página | Quadro | Presente |
+      | ------ | ------ | -------- |
+      | 0      | 6      | sim      |
+      | 1      | 2      | sim      |
+      | 2      |        | não      |
+      | 3      | 11     | sim      |
+
+      O processo tem só essas 4 páginas. Diga o que acontece ao acessar os endereços lógicos 100, 5000, 9000, 12288 e 17000. Quando houver endereço físico, calcule-o.
+
+      Exemplo: com a página 0 no quadro 6, o endereço 0 corresponde a 6 × 4096 = 24576.
+
+      **Parte B.** Com 3 quadros vazios e a sequência 7, 1, 2, 7, 3, 7, 1, 4, 7, 1, conte as faltas de página com FIFO, LRU e o algoritmo ótimo. Mostre o conteúdo da memória após cada falta.
+    hints:
+      - Na parte A, divida cada endereço por 4096. O quociente é a página, e o resto é o deslocamento.
+      - Compare o número da página com as linhas da tabela. Não existir é diferente de existir e estar ausente.
+      - Na parte B, as três primeiras são faltas em todos os algoritmos, e o quarto acesso é um acerto. As diferenças começam na página 3.
+    solution: |
+      **Parte A**
+
+      | Endereço | Página | Deslocamento | Resultado                                        |
+      | -------- | ------ | ------------ | ------------------------------------------------ |
+      | 100      | 0      | 100          | 6 × 4096 + 100 = 24676                           |
+      | 5000     | 1      | 904          | 2 × 4096 + 904 = 9096                            |
+      | 9000     | 2      | 808          | Falta de página: o núcleo traz a página e repete |
+      | 12288    | 3      | 0            | 11 × 4096 + 0 = 45056                            |
+      | 17000    | 4      | 616          | Acesso inválido: a página 4 não existe           |
+
+      Nos endereços 9000 e 17000 há uma exceção, mas o tratamento é diferente. No primeiro, o programa continua depois da carga. No segundo, ele é encerrado.
+
+      **Parte B**
+
+      Cada célula mostra a memória depois de uma falta. As vazias são acertos.
+
+      | Acesso | FIFO    | LRU     | Ótimo   |
+      | ------ | ------- | ------- | ------- |
+      | 7      | 7       | 7       | 7       |
+      | 1      | 7, 1    | 7, 1    | 7, 1    |
+      | 2      | 7, 1, 2 | 7, 1, 2 | 7, 1, 2 |
+      | 7      |         |         |         |
+      | 3      | 1, 2, 3 | 2, 7, 3 | 7, 1, 3 |
+      | 7      | 2, 3, 7 |         |         |
+      | 1      | 3, 7, 1 | 3, 7, 1 |         |
+      | 4      | 7, 1, 4 | 7, 1, 4 | 7, 1, 4 |
+      | 7      |         |         |         |
+      | 1      |         |         |         |
+      | Faltas | **7**   | **6**   | **5**   |
+
+      - No FIFO, a página 3 expulsa a 7, que é usada no acesso seguinte.
+      - No LRU, a 7 tinha acabado de ser usada, e sai a 1, sem uso há mais tempo.
+      - O ótimo olha para a frente: a 2 nunca mais aparece, então é ela que sai.
+
+      Há 5 páginas diferentes na sequência (7, 1, 2, 3 e 4), e nenhum algoritmo poderia ter menos de 5 faltas.

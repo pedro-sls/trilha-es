@@ -1,0 +1,180 @@
+quiz:
+  - id: sem-resposta
+    prompt: >-
+      Um cliente envia um pedido de pagamento e não recebe resposta no prazo. O que ele pode concluir?
+    options:
+      - "O servidor falhou antes de receber o pedido"
+      - "O pagamento foi feito, e só a resposta se perdeu"
+      - "O servidor recusou o pagamento em silêncio"
+      - "Nada certo: o pagamento pode ou não ter sido feito"
+    answerIndex: 3
+    explanation: >-
+      O pedido pode ter se perdido, o servidor pode estar lento, ou a resposta pode ter sumido depois da
+      execução. Do lado do cliente, os casos são iguais. Por isso a repetição só é segura se a operação
+      for idempotente.
+  - id: relogio-menor
+    prompt: >-
+      Em dois processos, o evento A tem relógio de Lamport 3, e o evento B tem 7. O que é possível afirmar?
+    options:
+      - "A aconteceu antes de B"
+      - "B não aconteceu antes de A"
+      - "A e B são concorrentes"
+      - "Houve ao menos quatro mensagens entre eles"
+    answerIndex: 1
+    explanation: >-
+      Se B tivesse acontecido antes de A, o relógio de B seria menor. Com 7 e 3, isso está descartado.
+      Continuam possíveis duas situações: A veio antes de B, ou os dois são concorrentes. Concluir que A
+      veio antes é o engano mais comum.
+  - id: maioria-em-seis
+    prompt: >-
+      Um grupo tem 6 servidores e decide por maioria. Quantos podem falhar sem impedir as decisões?
+    options:
+      - "2"
+      - "3"
+      - "4"
+      - "5"
+    answerIndex: 0
+    explanation: >-
+      A maioria de 6 é 4, então é preciso ter 4 ativos, e 2 podem falhar. Com 3 ativos há só metade, o que
+      não basta: os outros 3 poderiam estar vivos do outro lado da rede. Um grupo de 5 tolera a mesma
+      quantidade.
+  - id: estimativa-de-cristian
+    prompt: >-
+      Um cliente pede a hora quando seu relógio marca 200 ms e recebe a resposta quando ele marca 260 ms. O
+      servidor informou 500 ms. Para quanto o cliente deve ajustar o relógio nesse momento?
+    options:
+      - "500 ms"
+      - "560 ms"
+      - "530 ms"
+      - "470 ms"
+    answerIndex: 2
+    explanation: >-
+      A ida e a volta levaram 60 ms, e a estimativa para a volta é 30 ms. A hora agora é 500 + 30 = 530.
+      Usar 560 supõe que a resposta sozinha levou os 60 ms, e usar 500 ignora o tempo de viagem.
+  - id: rede-dividida
+    prompt: >-
+      Cinco réplicas exigem maioria para gravar. A rede se divide em um grupo de 3 e outro de 2. O que
+      acontece?
+    options:
+      - "Os dois grupos gravam, e as diferenças são unidas depois"
+      - "Nenhum grupo grava até a rede voltar"
+      - "O grupo de 3 grava, e o de 2 recusa gravações"
+      - "O grupo que tiver o antigo líder grava, mesmo sendo o de 2"
+    answerIndex: 2
+    explanation: >-
+      Só o grupo de 3 alcança a maioria de 5. Se o antigo líder ficou no lado menor, ele não consegue mais
+      confirmar gravações, e é isso que evita dois líderes ativos. Permitir que os dois gravem é escolher
+      disponibilidade em vez de consistência.
+code:
+  - id: relogio-de-lamport
+    title: Relógios de Lamport
+    prompt: >-
+      Leia a quantidade de eventos e, para cada um, uma linha: `P local`, `P envia M` ou `P recebe M`, em
+      que P é o processo e M é a mensagem. Todos os relógios começam em 0. Mostre, para cada evento, o
+      processo e seu novo relógio. O envio de uma mensagem sempre aparece antes do recebimento dela.
+      Exemplo: para `P1 local`, `P1 envia m1` e `P2 recebe m1`, a saída é `P1 1`, `P1 2` e `P2 3`.
+    starterCode: |
+      quantidade = int(input())
+      relogios = {}
+      for _ in range(quantidade):
+          partes = input().split()
+          processo = partes[0]
+          relogios[processo] = relogios.get(processo, 0) + 1
+          print(processo, relogios[processo])
+    hints:
+      - O código inicial trata todos os eventos como locais. Que valor uma mensagem precisa carregar?
+      - Guarde em outro dicionário o relógio de cada mensagem no momento do envio, depois de somar 1.
+      - No recebimento, use `max` entre o relógio do processo e o da mensagem, e só então some 1.
+    solution: |
+      quantidade = int(input())
+      relogios = {}
+      mensagens = {}
+      for _ in range(quantidade):
+          partes = input().split()
+          processo = partes[0]
+          acao = partes[1]
+          relogio = relogios.get(processo, 0)
+          if acao == "recebe":
+              relogio = max(relogio, mensagens[partes[2]])
+          relogio += 1
+          if acao == "envia":
+              mensagens[partes[2]] = relogio
+          relogios[processo] = relogio
+          print(processo, relogio)
+    solutionExplanation: >-
+      A soma de 1 é comum aos três eventos. O recebimento só acrescenta a comparação antes dela, e o envio
+      só guarda o valor depois dela. Um engano comum é usar sempre o relógio da mensagem mais 1: se o
+      processo já estiver adiantado, o relógio dele voltaria, e a ordem dos eventos locais se perderia.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["3", "P1 local", "P1 envia m1", "P2 recebe m1"]
+        expectedOutput: |
+          P1 1
+          P1 2
+          P2 3
+      - kind: output
+        name: três processos do texto
+        stdin:
+          [
+            "6",
+            "P1 local",
+            "P1 envia m1",
+            "P2 local",
+            "P2 recebe m1",
+            "P2 envia m2",
+            "P3 recebe m2",
+          ]
+        expectedOutput: |
+          P1 1
+          P1 2
+          P2 1
+          P2 3
+          P2 4
+          P3 5
+      - kind: output
+        name: quem recebe já está adiantado
+        stdin: ["5", "A envia x", "B local", "B local", "B local", "B recebe x"]
+        expectedOutput: |
+          A 1
+          B 1
+          B 2
+          B 3
+          B 4
+practice:
+  - id: relogio-e-quorum
+    title: Hora estimada e grupos de decisão
+    prompt: |
+      **Parte A.** Um cliente usa o algoritmo de Cristian. Ele envia o pedido quando seu relógio marca 10:00:00,000 e recebe a resposta quando ele marca 10:00:00,080. O servidor informou 10:00:05,120.
+
+      1. Qual é a hora estimada na chegada da resposta?
+      2. Quanto o relógio do cliente está adiantado ou atrasado?
+      3. Qual é o maior erro possível dessa estimativa?
+
+      Exemplo: com ida e volta de 40 ms, soma-se 20 ms à hora informada.
+
+      **Parte B.** Um banco de dados mantém 5 cópias de cada registro, com número de versão. Uma gravação só é confirmada quando W cópias a aceitam. Uma leitura consulta R cópias e fica com a versão mais nova.
+
+      4. Com W = 3 e R = 3, por que a leitura sempre encontra a última gravação confirmada?
+      5. Com W = 2 e R = 2, mostre uma situação em que a leitura devolve um valor antigo.
+      6. Se W = 5 e R = 1, a leitura é correta e rápida. Qual é o preço?
+    hints:
+      - O tempo de ida e volta é medido só com o relógio do cliente, por isso o erro dele não atrapalha essa conta.
+      - O maior erro ocorre se um dos trechos tiver demorado quase nada e o outro, quase todo o tempo.
+      - Na parte B, numere as cópias de 1 a 5 e tente escolher um grupo de gravação e um de leitura sem nenhuma cópia em comum.
+    solution: |
+      **Parte A**
+
+      1. A ida e a volta levaram 80 ms. A volta é estimada em 40 ms. A hora é 10:00:05,120 + 0,040 = **10:00:05,160**.
+      2. O relógio do cliente marcava 10:00:00,080. A diferença é 5,160 - 0,080 = **5,080 s de atraso**.
+      3. A volta pode ter levado de 0 a 80 ms. A estimativa usou 40, então o erro é de no máximo **40 ms** para mais ou para menos.
+
+      **Parte B**
+
+      4. Os dois grupos somam 3 + 3 = 6 cópias, mas só existem 5. Ao menos uma pertence aos dois. Ela tem a versão mais nova, e a leitura a reconhece pelo número. A regra geral é R + W > N.
+
+      5. A gravação da versão 2 é aceita pelas cópias 1 e 2. A leitura consulta as cópias 4 e 5, que ainda têm a versão 1, e devolve o valor antigo. Como 2 + 2 não passa de 5, os grupos podem não se cruzar.
+
+      6. A leitura consulta uma só cópia, e todas estão atualizadas. O preço está na gravação: ela espera a cópia mais lenta, e basta **uma** cópia fora do ar para que nenhuma gravação seja confirmada.
+
+      A escolha de W e R depende do uso. Um sistema com muito mais leituras que gravações pode preferir R pequeno. Quem precisa gravar mesmo com máquinas paradas precisa de W menor.

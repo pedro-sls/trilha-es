@@ -1,0 +1,207 @@
+quiz:
+  - id: valores-possiveis-da-corrida
+    prompt: >-
+      Uma variável `x` vale 5. Duas threads executam `x = x + 1` uma vez cada, sem sincronização, e cada
+      uma lê, soma e grava em passos separados. Quais valores finais são possíveis?
+    options:
+      - "Somente 7"
+      - "Somente 6"
+      - "6 ou 7"
+      - "5, 6 ou 7"
+    answerIndex: 2
+    explanation: >-
+      Se uma termina antes de a outra ler, o resultado é 7. Se as duas leem 5, ambas gravam 6 e um
+      incremento se perde. O valor 5 é impossível, porque toda gravação feita é de 6 ou 7.
+  - id: conexoes-com-semaforo
+    prompt: >-
+      Um semáforo começa em 3 e controla o uso de conexões. Cinco threads executam P e nenhuma executou
+      V ainda. Qual é a situação?
+    options:
+      - "3 threads usam conexões e 2 estão bloqueadas"
+      - "As 5 usam conexões, revezando-se nas 3 disponíveis"
+      - "1 thread usa uma conexão e 4 estão bloqueadas"
+      - "2 threads usam conexões e 3 estão bloqueadas"
+    answerIndex: 0
+    explanation: >-
+      Cada P bem-sucedido diminui o contador: 3, 2, 1, 0. As duas threads seguintes encontram zero e
+      bloqueiam até haver um V. Só um semáforo iniciado em 1 limitaria o uso a uma thread.
+  - id: wait-dentro-de-while
+    prompt: >-
+      Por que uma thread que espera em uma variável de condição deve testar a condição de novo ao
+      acordar?
+    options:
+      - "Porque o aviso apaga o valor das variáveis protegidas pela trava"
+      - "Porque outra thread pode ter alterado o estado antes de ela retomar a trava"
+      - "Porque a thread acorda sem a trava e precisa pedi-la outra vez no código"
+      - "Porque o teste repetido substitui o uso da trava nas outras threads"
+    answerIndex: 1
+    explanation: >-
+      Entre o aviso e a retomada, outra thread pode entrar e consumir o item. Com `if`, a thread
+      seguiria com uma informação velha. A trava é readquirida pelo próprio `wait`, e não por um novo
+      pedido no código.
+  - id: mutex-em-dois-servidores
+    prompt: >-
+      Uma aplicação protege o estoque com um mutex em memória. Ela passa a executar em dois servidores,
+      com o mesmo banco de dados. O que acontece?
+    options:
+      - "Continua correta, pois os dois servidores executam exatamente o mesmo código"
+      - "Trava, pois o mutex não pode ser criado duas vezes"
+      - "Continua correta, desde que os relógios estejam sincronizados"
+      - "Pode vender o mesmo item duas vezes, pois há um mutex em cada servidor"
+    answerIndex: 3
+    explanation: >-
+      Cada processo tem a própria memória e, portanto, o próprio mutex. Um não sabe do outro. O código
+      ser igual não faz a trava ser a mesma. A proteção precisa ficar em algo comum aos dois, como o
+      banco.
+  - id: escolha-do-mecanismo
+    prompt: >-
+      Dois processos sem parentesco, em máquinas diferentes, precisam trocar dados nos dois sentidos.
+      Qual mecanismo serve?
+    options:
+      - "Um pipe comum criado por um dos processos"
+      - "Uma região de memória compartilhada pelo SO"
+      - "Um socket ligado aos dois processos"
+      - "Um sinal enviado de um processo ao outro"
+    answerIndex: 2
+    explanation: >-
+      O socket funciona pela rede e nos dois sentidos. Pipe, memória compartilhada e sinais dependem de
+      um mesmo núcleo. O sinal, além disso, avisa que algo ocorreu, mas não transporta os dados.
+code:
+  - id: simular-semaforo
+    title: Simulador de semáforo
+    prompt: >-
+      Simule um semáforo com fila de espera. Leia o valor inicial, a quantidade de operações e uma
+      operação por linha, como `P A` ou `V A`, em que a letra é a thread. Em P, mostre `A entra` ou
+      `A espera`. Em V, mostre `A sai` e, se houver alguém esperando, libere o primeiro da fila,
+      mostrando na linha seguinte `B entra`. Suponha que só faz V quem já entrou. Exemplo: com valor 1 e as
+      operações `P A`, `P B` e `V A`, a saída é `A entra`, `B espera`, `A sai` e `B entra`.
+    starterCode: |
+      valor = int(input())
+      quantidade = int(input())
+      for _ in range(quantidade):
+          operacao, thread = input().split()
+          if operacao == "P":
+              valor -= 1
+              print(thread, "entra")
+          else:
+              valor += 1
+              print(thread, "sai")
+    hints:
+      - O código inicial nunca faz ninguém esperar. O que P deve fazer quando o valor é zero?
+      - Guarde em uma lista as threads que esperam. P acrescenta no fim, e V retira do começo.
+      - Se V liberar alguém da fila, a vaga passa direto para essa thread. O valor deve mudar nesse caso?
+    solution: |
+      valor = int(input())
+      quantidade = int(input())
+      fila = []
+      for _ in range(quantidade):
+          operacao, thread = input().split()
+          if operacao == "P":
+              if valor > 0:
+                  valor -= 1
+                  print(thread, "entra")
+              else:
+                  fila.append(thread)
+                  print(thread, "espera")
+          else:
+              print(thread, "sai")
+              if fila:
+                  print(fila.pop(0), "entra")
+              else:
+                  valor += 1
+    solutionExplanation: >-
+      O valor só aumenta em V quando ninguém espera. Se ele aumentasse também ao liberar alguém da fila,
+      a mesma vaga seria contada duas vezes, e uma thread a mais entraria depois. A fila por ordem de
+      chegada garante a espera limitada.
+    tests:
+      - kind: output
+        name: exclusão mútua com valor 1
+        stdin: ["1", "3", "P A", "P B", "V A"]
+        expectedOutput: |
+          A entra
+          B espera
+          A sai
+          B entra
+      - kind: output
+        name: vaga repassada não é contada de novo
+        stdin: ["1", "4", "P A", "P B", "V A", "P C"]
+        expectedOutput: |
+          A entra
+          B espera
+          A sai
+          B entra
+          C espera
+      - kind: output
+        name: duas vagas e fila por ordem de chegada
+        stdin: ["2", "6", "P A", "P B", "P C", "P D", "V B", "V A"]
+        expectedOutput: |
+          A entra
+          B entra
+          C espera
+          D espera
+          B sai
+          C entra
+          A sai
+          D entra
+      - kind: output
+        name: vaga livre volta ao semáforo
+        stdin: ["1", "3", "P A", "V A", "P B"]
+        expectedOutput: |
+          A entra
+          A sai
+          B entra
+practice:
+  - id: ordem-dos-semaforos
+    title: O produtor que trava o buffer
+    prompt: |
+      Um colega escreveu o produtor com as duas primeiras operações trocadas. O buffer tem 1 posição. Os valores iniciais são `vagas = 1`, `itens = 0` e `mutex = 1`.
+
+      ```text
+      Produtor:                  Consumidor:
+        P(mutex)                   P(itens)
+        P(vagas)                   P(mutex)
+        insere o item              retira o item
+        V(mutex)                   V(mutex)
+        V(itens)                   V(vagas)
+      ```
+
+      1. Encontre uma sequência de execução em que os dois ficam bloqueados para sempre. Monte uma tabela com o passo, quem executa, a operação e os valores dos três semáforos.
+      2. Corrija o código e explique por que a correção funciona.
+      3. A ordem das operações V também precisa ser trocada?
+
+      Exemplo de linha da tabela: passo 1, produtor, `P(mutex)`, `vagas = 1`, `itens = 0`, `mutex = 0`.
+    hints:
+      - Deixe o produtor inserir o primeiro item e voltar ao começo antes de o consumidor executar.
+      - Ao tentar inserir o segundo item, o produtor bloqueia em `P(vagas)`. O que ele está segurando nesse momento?
+      - Uma operação V nunca bloqueia quem a executa. O que isso diz sobre a pergunta 3?
+    solution: |
+      **1. A sequência que trava**
+
+      | Passo | Quem       | Operação    | `vagas` | `itens` | `mutex` |
+      | ----- | ---------- | ----------- | ------- | ------- | ------- |
+      | 1     | Produtor   | `P(mutex)`  | 1       | 0       | 0       |
+      | 2     | Produtor   | `P(vagas)`  | 0       | 0       | 0       |
+      | 3     | Produtor   | `V(mutex)`  | 0       | 0       | 1       |
+      | 4     | Produtor   | `V(itens)`  | 0       | 1       | 1       |
+      | 5     | Produtor   | `P(mutex)`  | 0       | 1       | 0       |
+      | 6     | Produtor   | `P(vagas)`: bloqueia | 0 | 1    | 0       |
+      | 7     | Consumidor | `P(itens)`  | 0       | 0       | 0       |
+      | 8     | Consumidor | `P(mutex)`: bloqueia | 0 | 0    | 0       |
+
+      O produtor segura o `mutex` e espera uma vaga. Só o consumidor pode criar a vaga, mas ele precisa do `mutex`. Um espera pelo outro, e isso é um **deadlock**.
+
+      **2. A correção**
+
+      ```text
+      P(vagas)
+      P(mutex)
+      insere o item
+      V(mutex)
+      V(itens)
+      ```
+
+      Agora o produtor espera por uma vaga **antes** de pegar o `mutex`. Enquanto está bloqueado, não segura nada de que o consumidor precise. A regra geral é não esperar por uma condição enquanto se mantém a trava necessária para que ela se torne verdadeira.
+
+      **3. As operações V**
+
+      Não é necessário, porque V nunca bloqueia. Com `V(itens)` antes de `V(mutex)`, o consumidor poderia acordar e logo parar em `P(mutex)`, mas o produtor liberaria a trava em seguida. O resultado seria correto, só com uma espera a mais.

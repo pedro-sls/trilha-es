@@ -1,0 +1,200 @@
+quiz:
+  - id: retorno-do-disco
+    prompt: >-
+      Um processo estava bloqueado à espera do disco, e os dados chegaram. A CPU está com outro
+      processo. Qual é o novo estado do primeiro?
+    options:
+      - "Executando, porque já esperou o suficiente"
+      - "Bloqueado, até que a CPU fique livre"
+      - "Novo, porque precisa ser carregado outra vez"
+      - "Pronto, porque agora só lhe falta a CPU"
+    answerIndex: 3
+    explanation: >-
+      O evento esperado já ocorreu, então ele deixa de estar bloqueado e entra na fila de prontos. Quem
+      espera pela CPU está pronto, e não bloqueado. A passagem para executando depende do escalonador.
+  - id: memoria-das-threads
+    prompt: >-
+      Duas threads do mesmo processo executam a mesma função. O que cada uma tem só para si?
+    options:
+      - "O código da função e os arquivos abertos por ela"
+      - "A pilha, com as variáveis locais daquela execução"
+      - "As variáveis globais do programa e o heap"
+      - "O espaço de endereços completo, copiado do processo"
+    answerIndex: 1
+    explanation: >-
+      Cada thread tem pilha e registradores próprios, por isso as variáveis locais não se misturam.
+      Código, globais, heap e arquivos são compartilhados. Espaços de endereços separados existem entre
+      processos diferentes.
+  - id: quantum-enorme
+    prompt: >-
+      No round robin, o quantum passa a ser maior que a duração de todos os processos. O que ocorre?
+    options:
+      - "Ele se comporta como o FCFS, sem nenhuma preempção"
+      - "Ele se comporta como o SJF, com os curtos na frente"
+      - "O número de trocas de contexto aumenta muito"
+      - "Os processos longos passam a sofrer inanição"
+    answerIndex: 0
+    explanation: >-
+      Se todos terminam antes do fim da fatia, ninguém é interrompido, e a ordem é a de chegada. As
+      trocas aumentam quando o quantum diminui. O round robin não olha a duração, por isso nunca se
+      torna um SJF.
+  - id: espera-no-fcfs
+    prompt: >-
+      No FCFS, A chega em 0 e dura 4; B chega em 1 e dura 2; C chega em 3 e dura 1. Qual é o tempo de
+      espera de C?
+    options:
+      - "6"
+      - "4"
+      - "3"
+      - "2"
+    answerIndex: 2
+    explanation: >-
+      A usa a CPU de 0 a 4 e B de 4 a 6. C começa em 6 e chegou em 3, então espera 3. Responder 6
+      esquece de descontar a chegada, e 4 é o tempo de retorno de C.
+  - id: remedio-para-inanicao
+    prompt: >-
+      Em um sistema com prioridades, um processo pouco importante nunca executa porque sempre há outros
+      mais importantes prontos. Qual medida resolve sem abandonar as prioridades?
+    options:
+      - "Aumentar a prioridade do processo conforme o tempo que ele espera"
+      - "Diminuir o quantum dos processos de maior prioridade"
+      - "Colocar o processo no estado bloqueado até a fila esvaziar"
+      - "Trocar o disco por outro mais rápido para reduzir a fila"
+    answerIndex: 0
+    explanation: >-
+      É o envelhecimento: cedo ou tarde, o processo alcança prioridade suficiente. Diminuir o quantum
+      só alterna mais depressa entre os mais importantes, que continuam na frente.
+code:
+  - id: simular-round-robin
+    title: Simulador de round robin
+    prompt: >-
+      Simule o round robin para processos que chegam todos no instante 0. Leia o quantum e, na linha
+      seguinte, as durações separadas por espaço. Os processos se chamam P1, P2 e assim por diante, na
+      ordem da fila. Mostre uma linha por término, na ordem em que acontecem, com o nome e o instante.
+      Exemplo: para quantum 2 e durações `3 5 2`, a saída é `P3 terminou em 6`, `P1 terminou em 7` e
+      `P2 terminou em 10`.
+    starterCode: |
+      quantum = int(input())
+      restantes = [int(d) for d in input().split()]
+      fila = list(range(len(restantes)))
+      instante = 0
+      while fila:
+          atual = fila.pop(0)
+          instante += restantes[atual]
+          print(f"P{atual + 1} terminou em {instante}")
+    hints:
+      - O código inicial deixa cada processo executar até o fim, como no FCFS. Quanto tempo ele deveria executar por vez?
+      - Execute o menor valor entre o quantum e o tempo restante, e desconte isso do tempo restante.
+      - Se ainda sobrar tempo, o processo volta para o fim da fila com `append`. Só mostre a linha quando o restante chegar a 0.
+    solution: |
+      quantum = int(input())
+      restantes = [int(d) for d in input().split()]
+      fila = list(range(len(restantes)))
+      instante = 0
+      while fila:
+          atual = fila.pop(0)
+          executado = min(quantum, restantes[atual])
+          instante += executado
+          restantes[atual] -= executado
+          if restantes[atual] > 0:
+              fila.append(atual)
+          else:
+              print(f"P{atual + 1} terminou em {instante}")
+    solutionExplanation: >-
+      A fila guarda os índices dos processos prontos. O `min` evita que a CPU fique ociosa quando o
+      processo precisa de menos que um quantum. Voltar ao fim da fila é o que dá a vez aos demais. No
+      exemplo, a CPU executa P1 (0 a 2), P2 (2 a 4), P3 (4 a 6), P1 (6 a 7) e P2 (7 a 9 e 9 a 10).
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["2", "3 5 2"]
+        expectedOutput: |
+          P3 terminou em 6
+          P1 terminou em 7
+          P2 terminou em 10
+      - kind: output
+        name: um processo sozinho
+        stdin: ["3", "7"]
+        expectedOutput: P1 terminou em 7
+      - kind: output
+        name: quantum maior que as durações
+        stdin: ["10", "4 1 3"]
+        expectedOutput: |
+          P1 terminou em 4
+          P2 terminou em 5
+          P3 terminou em 8
+      - kind: output
+        name: quantum de uma unidade
+        stdin: ["1", "2 2 2"]
+        expectedOutput: |
+          P1 terminou em 4
+          P2 terminou em 5
+          P3 terminou em 6
+practice:
+  - id: comparar-escalonadores
+    title: Diagramas de Gantt e tempos médios
+    prompt: |
+      Considere processos que só usam a CPU e despreze o custo da troca de contexto.
+
+      | Processo | Chegada | Duração |
+      | -------- | ------- | ------- |
+      | P1       | 0       | 6       |
+      | P2       | 1       | 4       |
+      | P3       | 3       | 2       |
+      | P4       | 5       | 1       |
+
+      Para FCFS, SJF sem preempção e round robin com quantum 3:
+
+      1. Monte a linha do tempo, no formato `P1: 0 a 6 | P2: 6 a 10`.
+      2. Calcule a espera média e a resposta média.
+      3. Diga qual você escolheria para um sistema interativo e por quê.
+
+      No round robin, se alguém chega no instante em que a fatia de outro termina, quem chega entra antes na fila.
+    hints:
+      - No SJF, no instante 6 todos já chegaram. Qual é o mais curto?
+      - No round robin, anote a fila a cada troca. No instante 3, P2 já está nela, P3 está chegando e P1 volta para o fim.
+      - A espera é o término menos a chegada menos a duração. A resposta é o primeiro início menos a chegada.
+    solution: |
+      **FCFS**
+
+      ```text
+      P1: 0 a 6 | P2: 6 a 10 | P3: 10 a 12 | P4: 12 a 13
+      ```
+
+      Esperas: 0, 5, 7 e 7, com média 19/4 = 4,75. Sem preempção, a resposta é igual à espera: 4,75.
+
+      **SJF**
+
+      ```text
+      P1: 0 a 6 | P4: 6 a 7 | P3: 7 a 9 | P2: 9 a 13
+      ```
+
+      Esperas de P1 a P4: 0, 8, 4 e 1, com média 13/4 = 3,25. A resposta média também é 3,25.
+
+      **Round robin, quantum 3**
+
+      | Instante | Executa | Fila depois da troca |
+      | -------- | ------- | -------------------- |
+      | 0        | P1      | vazia                |
+      | 3        | P2      | P3, P1               |
+      | 6        | P3      | P1, P4, P2           |
+      | 8        | P1      | P4, P2               |
+      | 11       | P4      | P2                   |
+      | 12       | P2      | vazia                |
+
+      ```text
+      P1: 0 a 3 | P2: 3 a 6 | P3: 6 a 8 | P1: 8 a 11 | P4: 11 a 12 | P2: 12 a 13
+      ```
+
+      | Processo | Término | Espera         | Resposta   |
+      | -------- | ------- | -------------- | ---------- |
+      | P1       | 11      | 11 - 0 - 6 = 5 | 0          |
+      | P2       | 13      | 13 - 1 - 4 = 8 | 3 - 1 = 2  |
+      | P3       | 8       | 8 - 3 - 2 = 3  | 6 - 3 = 3  |
+      | P4       | 12      | 12 - 5 - 1 = 6 | 11 - 5 = 6 |
+
+      A espera média é 22/4 = 5,5, e a resposta média é 11/4 = 2,75.
+
+      **Escolha**
+
+      Para um sistema interativo, o round robin é a melhor opção das três. Ele tem a menor resposta média e garante que ninguém monopolize a CPU, mesmo com a pior espera média neste caso. O SJF espera menos em média, mas depende de conhecer as durações e pode adiar os processos longos sem limite.

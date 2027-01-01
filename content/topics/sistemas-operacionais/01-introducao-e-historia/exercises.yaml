@@ -1,0 +1,185 @@
+quiz:
+  - id: papel-da-chamada-de-sistema
+    prompt: >-
+      Um programa em modo usuário precisa ler um arquivo do disco. O que acontece?
+    options:
+      - "Ele acessa o disco diretamente, porque a leitura não altera nada"
+      - "Ele pede a leitura ao núcleo, que confere a permissão e a executa"
+      - "Ele passa a CPU para o modo núcleo e então executa seu próprio código nela"
+      - "Ele espera a próxima interrupção do relógio para poder usar o disco"
+    answerIndex: 1
+    explanation: >-
+      O pedido é uma chamada de sistema. A CPU muda de modo, mas desvia para um código do núcleo, e
+      não do programa. Se o programa pudesse executar o próprio código em modo núcleo, nenhuma
+      proteção funcionaria.
+  - id: laco-infinito-e-relogio
+    prompt: >-
+      Em uma máquina com uma única CPU, um programa entra em `while True: pass`. Por que os outros
+      programas continuam funcionando?
+    options:
+      - "O interpretador detecta o laço infinito e encerra o programa"
+      - "O laço vazio não usa a CPU, então ela fica livre para os demais"
+      - "O núcleo executa em paralelo ao programa e o retira quando quer"
+      - "A interrupção do relógio devolve o controle ao núcleo, que troca de programa"
+    answerIndex: 3
+    explanation: >-
+      O relógio interrompe a CPU de tempos em tempos, e o núcleo aproveita para dar a vez a outro
+      programa. Com uma só CPU, o núcleo não executa ao lado do programa: sem a interrupção, ele não
+      teria como agir. O laço vazio, aliás, usa a CPU sem parar.
+  - id: administrador-e-modo
+    prompt: >-
+      O administrador da máquina executa um editor de texto. Em que modo da CPU ficam as instruções
+      do editor?
+    options:
+      - "Modo usuário, como as de qualquer outro programa"
+      - "Modo núcleo, porque o administrador tem todas as permissões"
+      - "Modo núcleo ao gravar arquivos e modo usuário ao mostrar a tela"
+      - "Um terceiro modo, reservado aos programas administrativos"
+    answerIndex: 0
+    explanation: >-
+      O código do editor sempre executa em modo usuário. Quando ele grava um arquivo, quem executa em
+      modo núcleo é o próprio núcleo. Ser administrador muda a resposta que o núcleo dá aos pedidos, e
+      não o modo da CPU.
+  - id: ganho-da-multiprogramacao
+    prompt: >-
+      Em qual situação a multiprogramação traz o maior ganho de uso para uma única CPU?
+    options:
+      - "Vários programas que só fazem cálculos, sem acessar dispositivos"
+      - "Um único programa que lê do disco uma grande quantidade de dados por vez"
+      - "Vários programas que passam boa parte do tempo esperando dispositivos"
+      - "Um único programa que só faz cálculos com muitos dados em memória"
+    answerIndex: 2
+    explanation: >-
+      O ganho vem de usar a CPU enquanto outro programa espera. Programas que só calculam já a mantêm
+      ocupada, e alternar entre eles não a aproveita melhor. Com um único programa, não há quem
+      preencha a espera.
+  - id: funcao-sem-chamada
+    prompt: >-
+      Qual destas operações pode ser concluída sem nenhuma chamada de sistema?
+    options:
+      - "Criar um arquivo vazio em uma pasta do próprio usuário"
+      - "Somar os elementos de um vetor que já está na memória"
+      - "Enviar um único byte para outro computador pela rede"
+      - "Mostrar uma letra na janela do terminal"
+    answerIndex: 1
+    explanation: >-
+      Somar valores que já estão na memória do programa usa só instruções comuns da CPU. Arquivos, rede
+      e terminal são recursos controlados pelo núcleo, por menor que seja a quantidade de dados.
+code:
+  - id: tabela-de-descritores
+    title: Tabela de descritores de arquivo
+    prompt: >-
+      Em sistemas do tipo Unix, `open` devolve o menor descritor livre do processo. Os números 0, 1 e 2
+      já estão ocupados. Simule isso. Leia a quantidade de pedidos e, depois, um pedido por linha:
+      `abrir` ou `fechar N`. Para `abrir`, mostre o descritor escolhido. Para `fechar N`, mostre `ok`
+      se N estiver aberto ou `erro` se não estiver. Exemplo: para os pedidos `abrir`, `abrir`,
+      `fechar 3` e `abrir`, a saída é 3, 4, ok e 3, um por linha.
+    starterCode: |
+      abertos = [0, 1, 2]
+      proximo = 3
+      quantidade = int(input())
+      for _ in range(quantidade):
+          pedido = input().split()
+          if pedido[0] == "abrir":
+              abertos.append(proximo)
+              print(proximo)
+              proximo += 1
+    hints:
+      - O código inicial nunca reaproveita um número. O que deveria acontecer depois de fechar o 3?
+      - Para achar o menor livre, comece em 0 e avance enquanto o número estiver em `abertos`.
+      - Em `fechar`, converta o segundo pedaço do pedido para inteiro e confira se ele está na lista antes de remover.
+    solution: |
+      abertos = [0, 1, 2]
+      quantidade = int(input())
+      for _ in range(quantidade):
+          pedido = input().split()
+          if pedido[0] == "abrir":
+              descritor = 0
+              while descritor in abertos:
+                  descritor += 1
+              abertos.append(descritor)
+              print(descritor)
+          else:
+              descritor = int(pedido[1])
+              if descritor in abertos:
+                  abertos.remove(descritor)
+                  print("ok")
+              else:
+                  print("erro")
+    solutionExplanation: >-
+      A busca pelo menor livre recomeça do 0 a cada abertura, por isso um número fechado volta a ser
+      usado. A conferência em `fechar` imita o núcleo, que valida os argumentos antes de agir. Fechar o
+      1 também é permitido: a próxima abertura recebe o número 1, e é assim que o shell redireciona a
+      saída de um comando para um arquivo.
+    tests:
+      - kind: output
+        name: reaproveita o descritor fechado
+        stdin: ["4", "abrir", "abrir", "fechar 3", "abrir"]
+        expectedOutput: |
+          3
+          4
+          ok
+          3
+      - kind: output
+        name: fechar o que não está aberto
+        stdin: ["3", "fechar 7", "abrir", "fechar 3"]
+        expectedOutput: |
+          erro
+          3
+          ok
+      - kind: output
+        name: fechar duas vezes
+        stdin: ["4", "abrir", "fechar 3", "fechar 3", "abrir"]
+        expectedOutput: |
+          3
+          ok
+          erro
+          3
+      - kind: output
+        name: reaproveita a saída padrão
+        stdin: ["3", "fechar 1", "abrir", "abrir"]
+        expectedOutput: |
+          ok
+          1
+          3
+practice:
+  - id: linha-do-tempo-multiprogramacao
+    title: Uso da CPU com e sem multiprogramação
+    prompt: |
+      Dois programas chegam juntos a uma máquina com uma CPU. Cada um usa um disco diferente.
+
+      | Programa | CPU | Disco | CPU |
+      | -------- | --- | ----- | --- |
+      | A        | 2 s | 4 s   | 2 s |
+      | B        | 3 s | 2 s   | 1 s |
+
+      1. Calcule o tempo total e o uso da CPU executando A inteiro e depois B.
+      2. Monte a linha do tempo com multiprogramação. A começa, e um programa só perde a CPU quando vai ao disco ou termina.
+      3. Calcule o novo tempo total e o novo uso da CPU.
+
+      Por exemplo, uma CPU que trabalha 3 s em um total de 4 s tem uso de 75%.
+    hints:
+      - O uso da CPU é o tempo em que ela trabalha dividido pelo tempo total. O trabalho é o mesmo nos dois casos.
+      - Enquanto A está no disco, de 2 a 6, a CPU pode executar B. Em que instante B vai ao disco?
+      - No instante 6, A volta e a CPU está livre. B fica pronto no instante 7, mas precisa esperar.
+    solution: |
+      **1. Um depois do outro**
+
+      A leva 2 + 4 + 2 = 8 s e B leva 3 + 2 + 1 = 6 s. O total é 14 s. A CPU trabalha 2 + 2 + 3 + 1 = 8 s, e o uso é 8/14, cerca de 57%.
+
+      **2. Linha do tempo com multiprogramação**
+
+      | Intervalo | CPU         | Disco de A | Disco de B |
+      | --------- | ----------- | ---------- | ---------- |
+      | 0 a 2     | A           |            |            |
+      | 2 a 5     | B           | A          |            |
+      | 5 a 6     | ociosa      | A          | B          |
+      | 6 a 7     | A           |            | B          |
+      | 7 a 8     | A (termina) |            |            |
+      | 8 a 9     | B (termina) |            |            |
+
+      **3. Resultado**
+
+      O total é 9 s, e o uso da CPU é 8/9, cerca de 89%.
+
+      Repare no intervalo de 7 a 8. B já terminou o disco e está pronto, mas espera porque a CPU está com A. A multiprogramação melhora o conjunto, embora um programa possa esperar mais em certos momentos.

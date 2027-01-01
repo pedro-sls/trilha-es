@@ -1,0 +1,158 @@
+quiz:
+  - id: programa-travado-cooperativa
+    prompt: >-
+      Em um sistema de multitarefa cooperativa, um programa entra em laço infinito e não devolve a CPU.
+      Qual é o efeito?
+    options:
+      - "Só esse programa para de responder, e os demais seguem normalmente"
+      - "O sistema retira a CPU dele ao fim da fatia de tempo"
+      - "Os demais programas também param, porque nenhum recebe a CPU"
+      - "O sistema passa os demais programas para outro usuário"
+    answerIndex: 2
+    explanation: >-
+      Na multitarefa cooperativa, a troca depende de o programa ceder a CPU. Se ele não cede, ninguém
+      mais executa. Retirar a CPU ao fim da fatia é o que faz a multitarefa preemptiva.
+  - id: prazo-em-tempo-real
+    prompt: >-
+      Um controlador precisa responder em até 10 ms, sem exceção. Qual sistema serve?
+    options:
+      - "Um que responde sempre entre 7 e 9 ms"
+      - "Um que responde em 1 ms na maioria das vezes e em 30 ms às vezes"
+      - "Um que responde em 5 ms na média, sem limite máximo conhecido"
+      - "Um que responde em 2 ms com pouca carga e em 15 ms com muita"
+    answerIndex: 0
+    explanation: >-
+      O que conta é o pior caso. Só o primeiro nunca passa de 10 ms. Os outros são mais rápidos na média
+      ou com pouca carga, mas perdem o prazo em algum momento, e a média não protege contra isso.
+  - id: linux-pessoal-multiusuario
+    prompt: >-
+      Você é a única pessoa que usa seu notebook com Linux. Como o sistema é classificado quanto aos
+      usuários?
+    options:
+      - "Monousuário, porque só uma pessoa tem senha e entra no sistema"
+      - "Monousuário, até que uma segunda conta seja criada"
+      - "Multiusuário apenas enquanto houver uma conexão remota"
+      - "Multiusuário, porque separa identidades, donos e permissões"
+    answerIndex: 3
+    explanation: >-
+      A classificação descreve o que o sistema é capaz de fazer. Mesmo no seu notebook, há a conta do
+      administrador e contas de serviços, com arquivos e processos protegidos entre si. Contar pessoas é
+      o engano mais comum.
+  - id: concorrencia-e-paralelismo
+    prompt: >-
+      Um processador com 2 núcleos, cada um executando uma tarefa por vez, tem 5 programas prontos.
+      O que se pode afirmar?
+    options:
+      - "Os 5 executam no mesmo instante, porque o sistema é multitarefa"
+      - "Até 2 executam no mesmo instante, e os 5 avançam alternando"
+      - "Só 2 podem estar abertos, e os outros 3 precisam aguardar o fim deles"
+      - "Apenas 1 executa por vez, porque a memória é compartilhada"
+    answerIndex: 1
+    explanation: >-
+      Os dois núcleos dão paralelismo para dois programas, e a alternância dá concorrência para os cinco.
+      Multitarefa não significa que todos executam no mesmo instante, e sim que todos estão em
+      andamento.
+  - id: transparencia-distribuida
+    prompt: >-
+      Qual característica diferencia um sistema distribuído de um conjunto de máquinas com sistema
+      operacional de rede?
+    options:
+      - "As máquinas usam o mesmo modelo de processador"
+      - "As máquinas trocam mensagens por meio de uma rede"
+      - "O usuário vê o conjunto como um só, sem escolher a máquina"
+      - "Cada usuário tem uma conta diferente em cada máquina"
+    answerIndex: 2
+    explanation: >-
+      A transparência é o ponto central: o usuário pede o serviço, e o sistema decide onde atendê-lo. A
+      troca de mensagens existe nos dois casos, por isso não serve para diferenciá-los.
+code:
+  - id: tempo-ate-a-primeira-resposta
+    title: Tempo até a primeira resposta
+    prompt: >-
+      Várias tarefas chegam juntas, no instante 0, a uma máquina com uma CPU. Leia a fatia de tempo e,
+      na linha seguinte, as durações separadas por espaço, na ordem de chegada. Mostre duas linhas com o
+      instante em que cada tarefa começa: a primeira para a multitarefa cooperativa em que ninguém cede a
+      CPU antes de terminar, e a segunda para a preemptiva com essa fatia. Exemplo: para fatia 2 e durações
+      `8 2 1`, a saída é `cooperativa: 0 8 10` e `preemptiva: 0 2 4`.
+    starterCode: |
+      fatia = int(input())
+      duracoes = [int(d) for d in input().split()]
+      inicios = []
+      instante = 0
+      for duracao in duracoes:
+          inicios.append(instante)
+          instante += duracao
+      print("cooperativa:", *inicios)
+    hints:
+      - A primeira linha já está certa. Na preemptiva, quanto tempo cada tarefa ocupa antes de passar a vez pela primeira vez?
+      - Uma tarefa de duração 1 não usa a fatia inteira de 2. Ela devolve a CPU assim que termina.
+      - A função `min(fatia, duracao)` dá o tempo da primeira passagem de cada tarefa.
+    solution: |
+      def instantes_de_inicio(tempos):
+          inicios = []
+          instante = 0
+          for tempo in tempos:
+              inicios.append(instante)
+              instante += tempo
+          return inicios
+
+
+      fatia = int(input())
+      duracoes = [int(d) for d in input().split()]
+      primeiras_passagens = [min(fatia, duracao) for duracao in duracoes]
+      print("cooperativa:", *instantes_de_inicio(duracoes))
+      print("preemptiva:", *instantes_de_inicio(primeiras_passagens))
+    solutionExplanation: >-
+      Todas as tarefas já estão na fila no instante 0. Na forma preemptiva, cada uma começa depois da
+      primeira passagem das anteriores, que dura a fatia ou a duração da tarefa, o que for menor. Usar
+      sempre a fatia inteira erra quando uma tarefa termina antes dela. Com uma fatia maior que todas as
+      durações, as duas linhas ficam iguais.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["2", "8 2 1"]
+        expectedOutput: |
+          cooperativa: 0 8 10
+          preemptiva: 0 2 4
+      - kind: output
+        name: tarefa menor que a fatia
+        stdin: ["3", "1 5 2 4"]
+        expectedOutput: |
+          cooperativa: 0 1 6 8
+          preemptiva: 0 1 4 6
+      - kind: output
+        name: fatia maior que todas as tarefas
+        stdin: ["10", "3 4 5"]
+        expectedOutput: |
+          cooperativa: 0 3 7
+          preemptiva: 0 3 7
+practice:
+  - id: escolher-o-tipo
+    title: Que sistema para cada caso?
+    prompt: |
+      Classifique cada caso pelas quatro perguntas do texto (prazo, interação, usuários e máquinas) e indique o tipo de sistema adequado, com uma justificativa de uma ou duas frases.
+
+      1. Uma bomba de infusão hospitalar que precisa interromper o fluxo em até 50 ms ao detectar ar no tubo.
+      2. Um servidor em que 30 estudantes entram pela rede para compilar seus trabalhos.
+      3. A geração, toda madrugada, de 20 mil boletos em PDF.
+      4. Uma loja virtual que precisa continuar vendendo quando um servidor falhar.
+
+      Exemplo de resposta para um totem de cinema: sem prazo rígido; interativo; uma pessoa por vez, com conta de manutenção separada; uma máquina. Um sistema interativo comum atende.
+    hints:
+      - Em cada caso, pergunte primeiro o que acontece se a resposta atrasar alguns segundos.
+      - No caso 2, pense no que um estudante não pode fazer com os arquivos e processos do outro.
+      - No caso 4, um computador mais potente resolve a falha do servidor?
+    solution: |
+      | Caso                | Prazo                      | Interação              | Usuários                      | Máquinas |
+      | ------------------- | -------------------------- | ---------------------- | ----------------------------- | -------- |
+      | 1. Bomba de infusão | Rígido, 50 ms              | Pouca                  | Operador e manutenção         | Uma      |
+      | 2. Servidor de aula | Não há                     | Sim                    | 30, isolados entre si         | Uma      |
+      | 3. Boletos          | Só terminar até a manhã    | Não                    | Uma conta de serviço          | Uma      |
+      | 4. Loja virtual     | Tolerante, mas deve ser ágil | Sim                  | Muitos clientes da aplicação  | Várias   |
+
+      1. **Tempo real rígido.** Um atraso pode ferir o paciente. O sistema precisa garantir o pior caso, e não uma boa média.
+      2. **Multitarefa preemptivo e multiusuário.** A preempção impede que a compilação de um estudante pare os demais, e as contas protegem os trabalhos de cada um.
+      3. **Processamento em lote.** Ninguém espera diante da tela, e o que importa é concluir o conjunto. Um sistema comum com agendador de tarefas basta.
+      4. **Sistema distribuído.** Uma máquina mais potente ainda é um ponto único de falha. É preciso ter cópias em várias máquinas que apareçam ao cliente como uma única loja. Cada máquina pode executar um Linux comum, e a cooperação fica no software acima dele.
+
+      Os clientes do caso 4 não são usuários do sistema operacional. Eles existem no banco de dados da aplicação, que executa com uma única conta do sistema.

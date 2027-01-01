@@ -1,0 +1,182 @@
+quiz:
+  - id: converter-permissao
+    prompt: >-
+      Um script deve poder ser lido, alterado e executado pelo dono, lido e executado pelo grupo e
+      inacessível aos outros. Qual comando define isso?
+    options:
+      - "`chmod 740 script.sh`"
+      - "`chmod 705 script.sh`"
+      - "`chmod 750 script.sh`"
+      - "`chmod 640 script.sh`"
+    answerIndex: 2
+    explanation: >-
+      O dono recebe 4+2+1 = 7, o grupo 4+1 = 5 e os outros 0. Com 740, o grupo leria, mas não executaria.
+      Com 705, o acesso seria dos outros, e não do grupo.
+  - id: classe-do-dono
+    prompt: >-
+      O arquivo tem permissões `r--rw-r--`, e o dono é Ana, que também está no grupo do arquivo. Ela
+      tenta escrever nele sem mudar as permissões. O que ocorre?
+    options:
+      - "É negado, porque vale só a classe do dono"
+      - "É permitido, porque o grupo dela pode escrever"
+      - "É permitido, porque o dono sempre pode escrever"
+      - "É negado, porque a classe dos outros não tem `w`"
+    answerIndex: 0
+    explanation: >-
+      O sistema usa a primeira classe que se aplica, e a do dono tem só leitura. As permissões do grupo
+      não se somam. Como dona, Ana pode usar `chmod` para se dar a escrita, mas até lá o acesso é negado.
+  - id: apagar-arquivo-alheio
+    prompt: >-
+      Bruno não tem nenhuma permissão sobre `dados.txt`, mas tem `rwx` no diretório onde ele está, que não
+      tem sticky bit. Ele pode apagar o arquivo?
+    options:
+      - "Não, porque apagar exige `w` no arquivo"
+      - "Sim, porque apagar altera o diretório"
+      - "Não, porque só o dono apaga um arquivo"
+      - "Sim, mas só se antes conseguir lê-lo"
+    answerIndex: 1
+    explanation: >-
+      Apagar remove uma entrada do diretório, então valem as permissões dele. É natural pensar que o `w`
+      do arquivo importa, mas ele só controla a alteração do conteúdo. O sticky bit existe para limitar
+      esse efeito em pastas como `/tmp`.
+  - id: papel-do-sal
+    prompt: >-
+      Qual ataque o uso de um sal diferente por conta dificulta?
+    options:
+      - "Adivinhar a senha de uma única conta por tentativas"
+      - "Observar a senha enquanto a pessoa digita"
+      - "Usar a senha que a pessoa repetiu em outro site"
+      - "Comparar os hashes com uma tabela calculada de antemão"
+    answerIndex: 3
+    explanation: >-
+      Com o sal, a tabela teria de ser refeita para cada conta. Ele não é secreto e não impede tentativas
+      contra uma conta específica. Contra essas, servem uma função de hash lenta e senhas longas.
+  - id: menor-privilegio
+    prompt: >-
+      Um programa só precisa ler um relatório de vendas e gravar um resumo em outra pasta. Qual
+      configuração segue o menor privilégio?
+    options:
+      - "Executar como administrador, para evitar erros de permissão"
+      - "Executar com a conta de quem gera o relatório, que já tem todos os acessos"
+      - "Criar uma conta com leitura no relatório e escrita na pasta do resumo"
+      - "Dar permissão 777 às duas pastas e usar uma conta comum"
+    answerIndex: 2
+    explanation: >-
+      A conta própria recebe só o necessário, e uma falha no programa não atinge o resto. Usar a conta de
+      outra pessoa parece prático, mas entrega ao programa tudo o que ela pode fazer.
+code:
+  - id: verificar-permissao
+    title: Quem pode acessar o arquivo?
+    prompt: >-
+      Simule a conferência de permissões do Unix para um usuário comum. Leia, uma por linha: as
+      permissões, como `rw-r-----`; o dono do arquivo; o grupo do arquivo; o usuário que pede o acesso; os
+      grupos desse usuário, separados por espaço; e a operação, `r`, `w` ou `x`. Mostre `permitido` ou
+      `negado`. Exemplo: para `rw-r-----`, dono `ana`, grupo `financeiro`, usuário `bruno`, grupos
+      `financeiro vendas` e operação `r`, a saída é `permitido`.
+    starterCode: |
+      permissoes = input()
+      dono = input()
+      grupo = input()
+      usuario = input()
+      grupos_do_usuario = input().split()
+      operacao = input()
+
+      if operacao in permissoes:
+          print("permitido")
+      else:
+          print("negado")
+    hints:
+      - O texto das permissões tem nove caracteres. Quais posições pertencem ao dono, ao grupo e aos outros?
+      - Escolha primeiro a classe do usuário e só depois procure a operação dentro dela. Um fatiamento como `permissoes[3:6]` separa uma classe.
+      - A ordem importa, e só uma classe vale. Use `if`, `elif` e `else`.
+    solution: |
+      permissoes = input()
+      dono = input()
+      grupo = input()
+      usuario = input()
+      grupos_do_usuario = input().split()
+      operacao = input()
+
+      if usuario == dono:
+          classe = permissoes[0:3]
+      elif grupo in grupos_do_usuario:
+          classe = permissoes[3:6]
+      else:
+          classe = permissoes[6:9]
+
+      if operacao in classe:
+          print("permitido")
+      else:
+          print("negado")
+    solutionExplanation: >-
+      A cadeia `if`, `elif` e `else` garante que só uma classe seja usada. Trocar por três `if`
+      independentes que somam permissões deixaria o dono escrever em um arquivo `r--rw----`, o que o Unix
+      não permite. O administrador ficou de fora, porque passa por quase todas essas conferências.
+    tests:
+      - kind: output
+        name: membro do grupo lê
+        stdin: ["rw-r-----", "ana", "financeiro", "bruno", "financeiro vendas", "r"]
+        expectedOutput: permitido
+      - kind: output
+        name: membro do grupo não escreve
+        stdin: ["rw-r-----", "ana", "financeiro", "bruno", "financeiro vendas", "w"]
+        expectedOutput: negado
+      - kind: output
+        name: o dono não soma as permissões do grupo
+        stdin: ["r--rw----", "ana", "dev", "ana", "dev", "w"]
+        expectedOutput: negado
+      - kind: output
+        name: outros executam
+        stdin: ["rwxr-x--x", "ana", "dev", "carla", "vendas", "x"]
+        expectedOutput: permitido
+      - kind: output
+        name: outros não leem
+        stdin: ["rwxr-x--x", "ana", "dev", "carla", "vendas", "r"]
+        expectedOutput: negado
+practice:
+  - id: permissoes-do-servidor
+    title: Permissões para um site
+    prompt: |
+      Um servidor Linux tem estas contas: `ana`, que publica o site; `loja`, que executa a aplicação; e `carla`, do suporte. O grupo `web` contém `ana` e `loja`. O grupo `suporte` contém só `carla`.
+
+      Regras:
+
+      - `/srv/loja/codigo/app.py`: `ana` lê e altera; `loja` só lê; ninguém mais acessa.
+      - `/srv/loja/config.env`, com a senha do banco: só `loja` lê; ninguém altera no uso normal.
+      - `/srv/loja/logs/app.log`: `loja` lê e escreve; `carla` só lê; ninguém mais acessa.
+
+      1. Defina dono, grupo e permissão, em número e em texto, dos três arquivos.
+      2. Defina dono, grupo e permissão do diretório `logs`. A aplicação cria arquivos nele, e `carla` precisa listá-los.
+      3. O diretório `/srv/loja` está com permissão `drwxr-x---`, dono `ana` e grupo `web`. `carla` conseguirá ler o log? O que falta?
+
+      Exemplo de resposta para um arquivo: dono `ana`, grupo `web`, 644 (`rw-r--r--`).
+    hints:
+      - Para cada arquivo, quem altera costuma ser o dono, e quem só lê entra pelo grupo.
+      - Para listar os nomes de um diretório e abrir o que está nele, quais duas permissões são necessárias?
+      - Na pergunta 3, descubra em qual classe `carla` cai no diretório `/srv/loja`.
+    solution: |
+      **1. Arquivos**
+
+      | Arquivo      | Dono   | Grupo     | Permissão         |
+      | ------------ | ------ | --------- | ----------------- |
+      | `app.py`     | `ana`  | `web`     | 640 (`rw-r-----`) |
+      | `config.env` | `loja` | `loja`    | 400 (`r--------`) |
+      | `app.log`    | `loja` | `suporte` | 640 (`rw-r-----`) |
+
+      O `config.env` não pode ficar com leitura para o grupo `web`, porque `ana` também está nele. Com 400, o grupo não recebe nada. Aqui supomos que existe um grupo `loja`, criado junto com a conta, como é comum no Linux.
+
+      O 400 evita alterações acidentais. Como `loja` é a dona, ela ainda poderia mudar a permissão. Uma proteção mais forte é deixar o arquivo com dono `root`, grupo `loja` e permissão 640: a aplicação lê, mas só o administrador altera o conteúdo. Quem tem `w` no diretório `/srv/loja` ainda pode trocar o arquivo por outro, por isso convém guardar segredos em um diretório que também seja do `root`.
+
+      **2. Diretório `logs`**
+
+      Dono `loja`, grupo `suporte`, 750 (`rwxr-x---`). `loja` precisa de `w` e `x` para criar arquivos, e `carla` precisa de `r` para listar e de `x` para abrir o que está dentro. Com 2750, os novos logs herdam o grupo `suporte`, e ela continua podendo lê-los, desde que a umask da aplicação não retire a leitura do grupo. A umask 027 serve.
+
+      **3. O caminho até o log**
+
+      `carla` **não** consegue. Ela não é `ana` nem está no grupo `web`, e a classe dos outros não tem nenhuma permissão em `/srv/loja`. Sem `x`, ela não atravessa o diretório, por melhores que sejam as permissões do log.
+
+      Uma solução é 751 (`rwxr-x--x`): os outros atravessam, mas não listam. Isso vale para qualquer conta da máquina, e por isso `codigo` e `config.env` devem continuar fechados por conta própria. Outra solução, mais restrita, é uma ACL que dê `x` só a `carla`:
+
+      ```bash
+      sudo setfacl -m u:carla:x /srv/loja
+      ```

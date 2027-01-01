@@ -1,0 +1,200 @@
+quiz:
+  - id: defeito-em-driver
+    prompt: >-
+      Um driver de disco tem um defeito grave de memória. Em qual projeto é mais provável que o resto do
+      sistema continue funcionando?
+    options:
+      - "Monolítico, porque as partes se chamam diretamente"
+      - "Monolítico modular, porque o driver foi carregado depois"
+      - "Micronúcleo, porque o driver é um processo separado"
+      - "Híbrido, porque o driver fica em modo núcleo"
+    answerIndex: 2
+    explanation: >-
+      No micronúcleo, o driver executa em modo usuário, com memória própria, e pode ser reiniciado. Um
+      módulo carregado depois também executa em modo núcleo, com acesso à memória dele: ser modular não
+      significa ser isolado.
+  - id: o-que-e-linux
+    prompt: >-
+      Ubuntu e Fedora são instalados em duas máquinas. O que eles têm em comum?
+    options:
+      - "O núcleo Linux, em versões e configurações que podem diferir"
+      - "O gerenciador de pacotes, que é parte do núcleo"
+      - "O código do Unix original, licenciado pelos Bell Labs às distribuições"
+      - "A certificação UNIX, exigida de toda distribuição"
+    answerIndex: 0
+    explanation: >-
+      As distribuições reúnem o mesmo núcleo com escolhas próprias de programas e pacotes. O Linux foi
+      escrito sem o código do Unix, e a certificação não é exigida.
+  - id: nomes-com-maiusculas
+    prompt: >-
+      Um site funciona no Windows, mas no servidor Linux uma imagem não aparece. O HTML pede `logo.png`, e
+      o arquivo se chama `Logo.png`. Qual é a melhor correção?
+    options:
+      - "Configurar o servidor Linux para ignorar a diferença entre maiúsculas e minúsculas"
+      - "Copiar a imagem com os dois nomes"
+      - "Dar permissão de execução ao arquivo"
+      - "Usar o mesmo nome nos dois lugares e testar em Linux"
+    answerIndex: 3
+    explanation: >-
+      Para o Linux, são dois nomes diferentes. Corrigir o nome remove a causa, e testar em Linux evita a
+      repetição. A cópia dupla faz a imagem aparecer, mas deixa dois arquivos que podem ficar diferentes.
+  - id: criacao-de-processos
+    prompt: >-
+      Qual é a diferença entre a forma tradicional de iniciar um programa no Unix e no Windows?
+    options:
+      - "No Unix o processo novo não tem um pai, e no Windows tem"
+      - "No Unix há `fork` e depois `exec`; no Windows, `CreateProcess` faz tudo"
+      - "No Unix só há processos, e no Windows só há threads"
+      - "No Unix o programa é copiado para `/proc`; no Windows, para o Registro"
+    answerIndex: 1
+    explanation: >-
+      O `fork` cria uma cópia do processo, e o `exec` troca o programa que ela executa. Entre os dois, o
+      shell pode preparar redirecionamentos. O `CreateProcess` recebe tudo como parâmetros. Os dois
+      sistemas têm processos e threads.
+  - id: posix-na-pratica
+    prompt: >-
+      Um programa em C usa só funções do padrão POSIX. O que se pode esperar?
+    options:
+      - "O executável gerado no Linux funciona no macOS sem nenhuma mudança"
+      - "O programa funciona no Windows sem nenhuma adaptação"
+      - "Compilado em cada um, tende a funcionar no Linux e no macOS"
+      - "O programa só funciona em sistemas com certificação UNIX"
+    answerIndex: 2
+    explanation: >-
+      O POSIX trata do código-fonte, e não do executável: cada sistema tem seu formato e suas chamadas. O
+      Linux segue o padrão em grande parte, mesmo quando não é certificado. No Windows, em geral,
+      é preciso adaptar ou usar o WSL.
+code: []
+practice:
+  - id: tornar-portavel
+    title: Um script para três sistemas
+    prompt: |
+      Este programa foi escrito no Windows e precisa funcionar também em Linux e macOS:
+
+      ```python
+      import os
+
+      os.system("cls")
+      pasta = "C:\\dados\\"
+      nomes = os.listdir(pasta)
+      primeiro = nomes[0]
+      texto = open(pasta + primeiro).read()
+      linhas = texto.split("\r\n")
+      print("Linhas:", len(linhas))
+      os.system("copy " + pasta + primeiro + " " + pasta + "copia.txt")
+      ```
+
+      1. Liste os pontos que dependem do sistema ou que podem mudar de resultado entre eles. Diga o que ocorre em cada um.
+      2. Reescreva o programa de forma portátil. A pasta deve ser recebida como argumento.
+
+      Exemplo de item: "`cls` limpa a tela no Windows, mas não existe nos shells do Linux e do macOS".
+    hints:
+      - Ao abrir um arquivo em modo texto, o Python já converte os finais de linha. O que sobra para o `split` encontrar?
+      - A ordem devolvida por `os.listdir` não é garantida em nenhum sistema.
+      - Para copiar, procure na biblioteca padrão uma função que não dependa de um comando do sistema. O módulo `shutil` ajuda.
+    solution: |
+      **1. Pontos que dependem do sistema**
+
+      | Trecho                    | Problema                                                                                     |
+      | ------------------------- | -------------------------------------------------------------------------------------------- |
+      | `cls` e `copy`            | São comandos do Windows; nos outros, os equivalentes são `clear` e `cp`                      |
+      | `C:\\dados\\`             | Linux e macOS não têm letras de unidade nem usam `\` como separador                          |
+      | `os.listdir(pasta)[0]`    | A ordem não é garantida; também pode vir uma pasta em vez de um arquivo                      |
+      | `open` sem `encoding`     | A codificação padrão pode variar com o sistema e a versão do Python                          |
+      | `split("\r\n")`           | Em modo texto, o Python converte `\r\n` em `\n`, então o resultado é sempre 1, até no Windows |
+      | Comando montado com texto | Falha com espaços no nome e permite executar algo indesejado se o nome tiver sinais do shell |
+
+      **2. Versão portátil**
+
+      ```python
+      import shutil
+      import sys
+      from pathlib import Path
+
+      if len(sys.argv) != 2:
+          sys.exit("Uso: python contar.py PASTA")
+
+      pasta = Path(sys.argv[1])
+      arquivos = sorted(caminho for caminho in pasta.iterdir() if caminho.is_file())
+      if not arquivos:
+          sys.exit("A pasta não tem arquivos.")
+
+      primeiro = arquivos[0]
+      linhas = primeiro.read_text(encoding="utf-8").splitlines()
+      print("Linhas:", len(linhas))
+      shutil.copy(primeiro, pasta / "copia.txt")
+      ```
+
+      - A limpeza da tela foi retirada, porque não faz parte da tarefa.
+      - `splitlines` aceita qualquer final de linha e não conta uma linha vazia extra no fim.
+      - `sorted` torna a ordem previsível dentro de cada sistema. Entre eles, a comparação de maiúsculas ainda pode diferir. Se isso importar, ordene por `caminho.name.lower()`.
+      - Se `copia.txt` for o primeiro da lista em uma nova execução, `shutil.copy` acusa que origem e destino são o mesmo arquivo. Gravar a cópia em outra pasta evita isso.
+  - id: investigar-o-sistema
+    title: Relatório do seu sistema
+    prompt: |
+      Investigue o sistema que você usa e monte uma ficha com estes itens, relacionando cada um a um assunto da matéria:
+
+      1. Versão do núcleo.
+      2. Quantidade de processadores lógicos e de memória RAM.
+      3. Tamanho da página de memória.
+      4. Sistema de arquivos do disco principal.
+      5. O processo que mais usa memória, com o PID e a quantidade de threads.
+
+      Os comandos abaixo só consultam informações. No Linux:
+
+      ```bash
+      uname -r
+      nproc
+      free -h
+      getconf PAGESIZE
+      df -T /
+      ps -eo pid,nlwp,rss,comm --sort=-rss | head -n 5
+      ```
+
+      No macOS:
+
+      ```bash
+      uname -r
+      sysctl -n hw.logicalcpu hw.memsize
+      getconf PAGESIZE
+      mount | grep "on / "
+      top -l 1 -o mem -n 5 -stats pid,command,threads,mem
+      ```
+
+      No Windows, com o PowerShell:
+
+      ```text
+      [Environment]::OSVersion.Version
+      Get-CimInstance Win32_ComputerSystem | Select-Object NumberOfLogicalProcessors, TotalPhysicalMemory
+      [Environment]::SystemPageSize
+      Get-Volume -DriveLetter C
+      Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5 Id, ProcessName, WorkingSet, @{n='Threads'; e={$_.Threads.Count}}
+      ```
+
+      Depois, responda: quantos quadros de página cabem na sua RAM? Exemplo: 4 GiB de RAM com páginas de 4 KiB dão 1048576 quadros.
+    hints:
+      - Coloque a RAM e a página na mesma unidade antes de dividir.
+      - No Linux, a coluna `rss` está em KiB e mostra só a memória que está na RAM. `nlwp` é a quantidade de threads.
+      - Processadores lógicos podem ser mais numerosos que os núcleos físicos, porque alguns núcleos executam duas threads de hardware.
+    solution: |
+      Os valores dependem da sua máquina. Esta é uma ficha de exemplo, com valores ilustrativos de um notebook com Linux:
+
+      | Item                  | Valor                        | Assunto relacionado            |
+      | --------------------- | ---------------------------- | ------------------------------ |
+      | Núcleo                | 6.8.0                        | Versão e recursos disponíveis  |
+      | Processadores lógicos | 8                            | Paralelismo e escalonamento    |
+      | RAM                   | 16 GiB                       | Memória principal              |
+      | Página                | 4096 bytes                   | Paginação                      |
+      | Sistema de arquivos   | ext4                         | Alocação e journaling          |
+      | Maior processo        | navegador, PID 3120, 34 threads | Processos, threads e memória virtual |
+
+      **Quadros de página**
+
+      16 GiB são 16 × 1024 × 1024 = 16777216 KiB. Divididos por 4 KiB, dão **4194304 quadros**.
+
+      **Como conferir a sua ficha**
+
+      - Em computadores com processador da Intel ou da AMD, a página comum tem 4 KiB. Nos Macs com chip da Apple, ela tem 16 KiB, e a mesma RAM tem um quarto dos quadros.
+      - A quantidade de RAM mostrada pode ser um pouco menor que a comprada, porque parte é reservada pelo hardware e pelo núcleo.
+      - Se um programa aparece em vários processos, como os navegadores, some-os para ter ideia do total. A soma exagera um pouco, porque eles compartilham algumas páginas.
+      - Com 8 processadores lógicos, no máximo 8 threads executam no mesmo instante. As outras centenas estão prontas ou bloqueadas, e quase todas estão bloqueadas em um sistema tranquilo.

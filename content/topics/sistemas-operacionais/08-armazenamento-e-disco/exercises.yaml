@@ -1,0 +1,170 @@
+quiz:
+  - id: parte-dominante-do-acesso
+    prompt: >-
+      Em um disco magnético, a busca média é de 8 ms, uma volta leva 8 ms e transferir 4 KiB leva 0,02 ms.
+      Quanto dura, em média, uma leitura aleatória de 4 KiB?
+    options:
+      - "Cerca de 16 ms"
+      - "Cerca de 8 ms"
+      - "Cerca de 0,02 ms"
+      - "Cerca de 12 ms"
+    answerIndex: 3
+    explanation: >-
+      São 8 ms de busca, 4 ms de latência rotacional e 0,02 ms de transferência. A latência média é meia
+      volta, pois o setor pode estar em qualquer ponto. Usar a volta inteira leva a 16 ms.
+  - id: inanicao-no-sstf
+    prompt: >-
+      Por que o SSTF pode deixar um pedido sem atendimento por muito tempo?
+    options:
+      - "Ele percorre o disco em um sentido só e ignora os pedidos que ficaram para trás"
+      - "Ele escolhe sempre o mais próximo, e novos pedidos próximos podem continuar chegando"
+      - "Ele atende na ordem de chegada, e um pedido demorado segura os outros"
+      - "Ele descarta os pedidos mais antigos quando a fila fica cheia"
+    answerIndex: 1
+    explanation: >-
+      A escolha considera só a distância, sem olhar a espera. Um pedido distante perde sempre que surge
+      outro perto da cabeça. Atender na ordem de chegada é o FCFS, que não causa inanição.
+  - id: raid-e-exclusao
+    prompt: >-
+      Um servidor usa RAID 1 com dois discos. Um funcionário apaga por engano uma pasta importante. O que
+      permite recuperá-la?
+    options:
+      - "Um backup feito antes da exclusão"
+      - "A cópia que está no segundo disco"
+      - "A paridade calculada pelo RAID"
+      - "A troca do primeiro disco por um novo"
+    answerIndex: 0
+    explanation: >-
+      O RAID 1 repete toda operação nos dois discos, inclusive a exclusão. Ele protege contra a falha de
+      um disco, e não contra um comando errado. Paridade não existe no RAID 1 e também não ajudaria.
+  - id: capacidade-raid-5
+    prompt: >-
+      Cinco discos de 4 TB formam um RAID 5. Qual é a capacidade útil, e quantos discos podem falhar?
+    options:
+      - "20 TB, sem suportar falhas"
+      - "12 TB, com até 2 falhas"
+      - "16 TB, com até 1 falha"
+      - "10 TB, com até 1 falha"
+    answerIndex: 2
+    explanation: >-
+      O RAID 5 usa o equivalente a um disco para a paridade, então restam 4 × 4 = 16 TB. Os 12 TB com 2
+      falhas são do RAID 6, que guarda duas paridades.
+  - id: escalonamento-em-ssd
+    prompt: >-
+      Por que ordenar os pedidos pela posição, como no SCAN, traz pouco benefício em um SSD?
+    options:
+      - "O SSD só aceita um pedido por vez, então não há fila"
+      - "O SSD grava tudo primeiro na RAM, e a posição dos dados deixa de existir"
+      - "Os pedidos já chegam em ordem por causa do cache"
+      - "Não há braço a mover, e o custo não depende dessa distância"
+    answerIndex: 3
+    explanation: >-
+      O SCAN existe para reduzir o movimento do braço, e o SSD não tem partes móveis. O SSD também não
+      atende um pedido por vez: ele costuma trabalhar melhor com vários em paralelo.
+code:
+  - id: simular-sstf
+    title: Simulador do SSTF
+    prompt: >-
+      Leia a posição inicial da cabeça e, na linha seguinte, os cilindros pedidos, separados por espaço.
+      Simule o SSTF, que atende sempre o pedido mais próximo da posição atual. Em caso de empate, escolha o
+      menor cilindro. Mostre `ordem:` com a sequência de atendimento e, na linha seguinte, `total:` com os
+      cilindros percorridos. Exemplo: para posição 50 e pedidos `10 60 45`, a saída é `ordem: 45 60 10` e
+      `total: 70`.
+    starterCode: |
+      posicao = int(input())
+      pedidos = [int(p) for p in input().split()]
+      ordem = []
+      total = 0
+      for pedido in pedidos:
+          total += abs(pedido - posicao)
+          posicao = pedido
+          ordem.append(pedido)
+      print("ordem:", *ordem)
+      print("total:", total)
+    hints:
+      - O código inicial é o FCFS. O que precisa ser recalculado depois de cada atendimento?
+      - Enquanto houver pedidos, procure o de menor distância até a posição atual, atenda-o e retire-o da lista.
+      - Para o empate, deixe a lista em ordem crescente e só troque o escolhido se a distância for estritamente menor.
+    solution: |
+      posicao = int(input())
+      pedidos = sorted(int(p) for p in input().split())
+      ordem = []
+      total = 0
+      while pedidos:
+          proximo = pedidos[0]
+          for pedido in pedidos:
+              if abs(pedido - posicao) < abs(proximo - posicao):
+                  proximo = pedido
+          pedidos.remove(proximo)
+          total += abs(proximo - posicao)
+          posicao = proximo
+          ordem.append(proximo)
+      print("ordem:", *ordem)
+      print("total:", total)
+    solutionExplanation: >-
+      A cada passo, a distância é medida a partir da posição nova. Ordenar os pedidos uma única vez pela
+      distância até a posição inicial seria um engano, porque o mais próximo muda conforme a cabeça anda.
+      Com a lista crescente e a comparação `<`, o menor cilindro vence os empates.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["50", "10 60 45"]
+        expectedOutput: |
+          ordem: 45 60 10
+          total: 70
+      - kind: output
+        name: fila do texto
+        stdin: ["60", "20 150 75 35 190 110"]
+        expectedOutput: |
+          ordem: 75 110 150 190 35 20
+          total: 300
+      - kind: output
+        name: empate vai para o menor
+        stdin: ["50", "60 40"]
+        expectedOutput: |
+          ordem: 40 60
+          total: 30
+      - kind: output
+        name: pedidos repetidos
+        stdin: ["10", "30 10 30"]
+        expectedOutput: |
+          ordem: 10 30 30
+          total: 20
+practice:
+  - id: comparar-braco-e-tempo
+    title: Movimento do braço e tempo de acesso
+    prompt: |
+      **Parte A.** A cabeça está no cilindro 100, em um disco com cilindros de 0 a 199, e se move no sentido crescente. A fila é 130, 45, 160, 98, 15, 175. Dê a ordem de atendimento e o total de cilindros percorridos com FCFS, SSTF, LOOK e C-LOOK.
+
+      Exemplo de conta: de 100 para 130 e depois para 45 são 30 + 85 = 115 cilindros.
+
+      **Parte B.** Um disco gira a 5400 rotações por minuto, tem busca média de 12 ms e transfere 100 MB/s. Calcule o tempo médio para ler 1 MB:
+
+      1. em um único trecho contínuo;
+      2. em 250 blocos de 4 kB espalhados pelo disco.
+
+      Use 1 MB = 1000 kB.
+    hints:
+      - Na parte A, escreva 100 no começo de cada sequência e some as diferenças entre vizinhos, sem sinal.
+      - No SSTF, o primeiro atendido é o 98, que está a 2 cilindros. O seguinte é medido a partir dele.
+      - Na parte B, calcule primeiro a duração de uma volta e use metade dela. No segundo caso, busca e latência ocorrem 250 vezes.
+    solution: |
+      **Parte A**
+
+      | Algoritmo | Ordem                      | Conta                          | Total |
+      | --------- | -------------------------- | ------------------------------ | ----- |
+      | FCFS      | 130, 45, 160, 98, 15, 175  | 30 + 85 + 115 + 62 + 83 + 160  | 535   |
+      | SSTF      | 98, 130, 160, 175, 45, 15  | 2 + 32 + 30 + 15 + 130 + 30    | 239   |
+      | LOOK      | 130, 160, 175, 98, 45, 15  | 30 + 30 + 15 + 77 + 53 + 30    | 235   |
+      | C-LOOK    | 130, 160, 175, 15, 45, 98  | 30 + 30 + 15 + 160 + 30 + 53   | 318   |
+
+      O LOOK venceu o SSTF. Escolher o mais próximo a cada passo não garante o menor total: o SSTF recuou até o 98 logo no início e depois passou de novo pela mesma região, enquanto o LOOK o atendeu na descida.
+
+      **Parte B**
+
+      Uma volta dura 60000 ÷ 5400 = 11,11 ms, e a latência média é 5,56 ms. Transferir 1 MB a 100 MB/s leva 10 ms.
+
+      1. Trecho contínuo: 12 + 5,56 + 10 = **27,56 ms**.
+      2. Blocos espalhados: cada um custa 12 + 5,56 + 0,04 = 17,60 ms. São 250 × 17,60 = 4400 ms, ou **4,4 s**.
+
+      A quantidade de dados é a mesma, mas o segundo caso demora cerca de 160 vezes mais. O tempo de transferência é igual, 10 ms no total. Toda a diferença está nas buscas e nas esperas pela rotação.
