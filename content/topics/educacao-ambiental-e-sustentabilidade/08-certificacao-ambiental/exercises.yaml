@@ -1,0 +1,116 @@
+quiz:
+  - id: significado-da-iso-14001
+    prompt: Uma fábrica tem certificado ISO 14001. O que isso indica?
+    options:
+      - Que seus produtos são os menos poluentes do mercado
+      - Que seu sistema de gestão atende aos requisitos da norma
+      - Que ela está dispensada do licenciamento ambiental
+      - Que a ISO inspecionou e aprovou cada produto vendido
+    answerIndex: 1
+    explanation: >-
+      O certificado trata do sistema de gestão no escopo definido. Ele não classifica produtos nem
+      dispensa licenças, e quem audita é uma certificadora, e não a ISO.
+  - id: aspecto-ou-impacto
+    prompt: Qual item é um aspecto ambiental, e não um impacto?
+    options:
+      - Contaminação do lençol freático
+      - Redução da população de peixes
+      - Aumento de doenças respiratórias
+      - Emissão de fumaça pelo gerador
+    answerIndex: 3
+    explanation: >-
+      A emissão é o elemento da atividade que interage com o ambiente. As outras opções são mudanças
+      resultantes, ou seja, impactos.
+  - id: rotulo-tipo-ii
+    prompt: >-
+      O próprio fabricante imprime na embalagem que ela contém 30% de material reciclado. Que rótulo é
+      esse na classificação da família ISO 14020?
+    options:
+      - Tipo II, por ser uma autodeclaração
+      - Tipo I, por tratar de um critério ambiental
+      - Tipo III, por apresentar um número
+      - Certificado de sistema de gestão ambiental
+    answerIndex: 0
+    explanation: >-
+      É uma autodeclaração. Ter um número não basta para ser do tipo III, que exige dados do ciclo de
+      vida com verificação independente.
+  - id: etapa-do-pdca
+    prompt: >-
+      A empresa mediu o consumo de energia, viu que a meta não foi atingida e descobriu a causa. Agora
+      vai mudar o procedimento. Em que etapa do PDCA está essa mudança?
+    options:
+      - Planejar, porque a meta ainda não foi atingida
+      - Fazer, porque há uma tarefa a executar
+      - Agir, porque corrige a causa encontrada
+      - Checar, porque houve uma medição
+    answerIndex: 2
+    explanation: >-
+      Corrigir a causa a partir do resultado verificado é agir. A medição e a comparação com a meta já
+      tinham ocorrido na etapa de checagem.
+  - id: alegacao-confiavel
+    prompt: Qual alegação é mais fácil de verificar?
+    options:
+      - Produto amigo do planeta e das próximas gerações
+      - Fabricado com total respeito à natureza e às pessoas
+      - Embalagem com 40% menos plástico que a versão de 2024
+      - A escolha mais sustentável para a sua família
+    answerIndex: 2
+    explanation: >-
+      Ela informa o objeto, a quantidade e a base de comparação, que podem ser conferidos. As demais são
+      vagas, mesmo que soem positivas.
+code: []
+practice:
+  - id: aspectos-de-um-escritorio
+    title: Planejar um sistema simples de gestão
+    prompt: |
+      Uma empresa de software com 40 pessoas quer iniciar um sistema de gestão ambiental.
+
+      1. Liste três atividades, com aspecto e impacto de cada uma.
+      2. Escolha a prioridade e justifique.
+      3. Aplique o PDCA a ela, com um objetivo mensurável.
+    hints:
+      - Pense em energia, equipamentos, deslocamento, água e alimentação.
+      - A prioridade pode combinar tamanho do impacto, obrigação legal e capacidade de agir.
+      - Na etapa de checar, diga o que será medido e quando.
+    solution: |
+      **Exemplo de resposta**
+
+      | Atividade              | Aspecto                       | Impacto                               |
+      | ---------------------- | ----------------------------- | ------------------------------------- |
+      | Climatizar o escritório | Consumo de eletricidade      | Emissões na geração                   |
+      | Trocar equipamentos    | Resíduo eletrônico            | Contaminação por descarte inadequado  |
+      | Visitar clientes       | Queima de combustível         | Emissões e poluição do ar             |
+
+      Prioridade: equipamentos, porque há 15 aparelhos parados sem destino e a empresa pode resolver isso logo.
+
+      - **Planejar:** dar destino comprovado a 100% dos aparelhos parados em 60 dias.
+      - **Fazer:** inventariar, apagar dados, separar os que funcionam para doação e entregar os demais à logística reversa.
+      - **Checar:** comparar, no dia 60, o inventário com os recibos.
+      - **Agir:** se faltarem recibos, corrigir a causa e incluir o destino no processo de compra.
+
+      Outra prioridade é aceitável se a justificativa usar critérios claros.
+  - id: avaliar-uma-propaganda
+    title: Analisar uma alegação ambiental
+    prompt: |
+      Um site anuncia: "Somos uma empresa verde! Certificados pela ISO, nossos aplicativos têm impacto zero e salvam o planeta."
+
+      1. Aponte três problemas.
+      2. Diga que evidências você pediria.
+      3. Reescreva o texto de forma honesta, supondo que o escritório de João Pessoa tem um SGA certificado segundo a ISO 14001 e que o consumo de eletricidade dele caiu 12% em um ano.
+    hints:
+      - Quem certifica, o que foi certificado e qual é o escopo?
+      - Procure palavras absolutas, como "zero" e "salvam".
+      - No texto novo, só afirme o que os dados da questão sustentam.
+    solution: |
+      **1. Problemas**
+
+      - "Verde" é vago.
+      - "Certificados pela ISO" está incorreto, pois a ISO publica a norma e outra entidade certifica. Falta dizer a norma e o escopo.
+      - "Impacto zero" é falso, já que aplicativos usam equipamentos e energia.
+      - "Salvam o planeta" é exagero sem evidência.
+
+      **2. Evidências:** o certificado com escopo e validade, as contas de energia dos dois períodos e o método de comparação.
+
+      **3. Exemplo de texto:** "O escritório de João Pessoa tem um sistema de gestão ambiental certificado segundo a ISO 14001. Em um ano, o consumo de eletricidade dessa unidade caiu 12%. Veja o certificado e o método de cálculo."
+
+      Outros textos são bons se mantiverem o escopo e não estenderem o resultado aos aplicativos.

@@ -1,0 +1,94 @@
+quiz:
+  - id: limite-da-bacia
+    prompt: O que separa uma bacia hidrográfica da bacia vizinha?
+    options:
+      - A fronteira entre os municípios atendidos pelo rio
+      - O divisor de águas, em geral no alto do relevo
+      - A margem do rio principal na época de cheia
+      - A linha que liga todas as nascentes ao mar
+    answerIndex: 1
+    explanation: >-
+      O divisor, em geral a linha mais alta do relevo, define para que lado a água escoa. Limites de
+      municípios são políticos e raramente coincidem com ele.
+  - id: volume-de-chuva
+    prompt: Caem 20 mm de chuva sobre um telhado de 150 m². Que volume de água é esse?
+    options: ["300 L", "30 m³", "3.000 L", "7,5 L"]
+    answerIndex: 2
+    explanation: >-
+      Cada milímetro vale 1 L por metro quadrado, então 20 vezes 150 dá 3.000 L, ou 3 m³. O valor de
+      30 m³ vem de um erro de dez vezes na conversão de milímetros para metros.
+  - id: efeito-do-asfalto
+    prompt: >-
+      Um bairro foi asfaltado, e a chuva típica continuou a mesma. O que se espera no ponto mais baixo
+      da área?
+    options:
+      - Pico de vazão maior e mais rápido
+      - Pico de vazão menor, pois o asfalto absorve calor
+      - Nenhuma mudança, pois a chuva não mudou
+      - Mais água infiltrada e recarga maior do aquífero
+    answerIndex: 0
+    explanation: >-
+      Com menos infiltração, mais água escoa e chega mais depressa. Pensar que nada muda considera só a
+      chuva e esquece o papel do solo.
+  - id: funcao-da-outorga
+    prompt: Para que serve a outorga prevista na Lei nº 9.433/1997?
+    options:
+      - Vender o rio a quem oferecer o maior valor
+      - Definir a tarifa mensal da água encanada
+      - Autorizar a construção de casas perto do rio
+      - Controlar quem capta água ou lança efluentes
+    answerIndex: 3
+    explanation: >-
+      A outorga dá um direito de uso dentro de condições. Ela não transfere a propriedade da água, que é
+      bem de domínio público, nem se confunde com a tarifa do serviço.
+  - id: vazao-media
+    prompt: >-
+      Um rio tem vazão média anual de 2 m³/s, e uma cidade precisa de 1 m³/s o ano inteiro. O que falta
+      verificar primeiro?
+    options:
+      - Se a média dos últimos anos ficou estável
+      - A vazão nos meses mais secos
+      - Se a vazão máxima passa do dobro da média
+      - A distância entre a nascente e o oceano
+    answerIndex: 1
+    explanation: >-
+      A média pode juntar meses de cheia com meses quase secos. O abastecimento contínuo depende das
+      vazões mínimas e da capacidade de armazenar água.
+code: []
+practice:
+  - id: balanco-de-uma-bacia
+    title: Balanço hídrico de uma bacia
+    prompt: |
+      Uma bacia de 50 km² recebe 1.200 mm de chuva por ano, em média, e perde 900 mm por evapotranspiração. Considere que o armazenamento não varia.
+
+      1. Calcule o escoamento em milímetros e o volume anual em m³.
+      2. Calcule a vazão média em m³/s. Um ano tem 31.536.000 s.
+      3. Uma cidade precisa de 0,4 m³/s. A média basta para garantir o abastecimento? Explique.
+    hints:
+      - Com armazenamento constante, o escoamento é a chuva menos a evapotranspiração.
+      - Converta milímetros para metros e quilômetros quadrados para metros quadrados.
+      - Uma média maior que a demanda não descreve o mês mais seco.
+    solution: |
+      **1.** $$Q = 1.200 - 900 = 300$$ mm, ou 0,3 m. A área é $$50 \times 10^6$$ m². Volume: $$0{,}3 \times 50 \times 10^6 = 15 \times 10^6$$ m³ por ano.
+
+      **2.** $$\frac{15.000.000}{31.536.000} \approx 0{,}476$$ m³/s.
+
+      **3.** A média supera a demanda por pouco, mas não garante o abastecimento. Nos meses secos a vazão pode ficar bem abaixo de 0,4 m³/s. Seria preciso conhecer as vazões mínimas, os outros usos da bacia, a água que deve permanecer no rio e a possibilidade de um reservatório.
+  - id: conflito-na-bacia
+    title: Um conflito para o comitê
+    prompt: |
+      Em uma estiagem, três usuários dependem do mesmo rio: uma cidade, uma área irrigada e uma fábrica. A soma dos pedidos é maior que a água disponível.
+
+      Escreva uma proposta, em até 12 linhas, para levar ao comitê da bacia. Ela deve respeitar a prioridade legal na escassez, distribuir esforços e dizer que dados faltam.
+    hints:
+      - Quais usos a Lei nº 9.433/1997 coloca em primeiro lugar em situação de escassez?
+      - Prioridade para o consumo humano não autoriza a cidade a desperdiçar.
+      - Pense em medidas temporárias, com data de revisão.
+    solution: |
+      **Critérios:** garante consumo humano e dessedentação de animais, pede esforço de todos, define acompanhamento e reconhece incertezas.
+
+      **Exemplo de resposta**
+
+      "Propomos regras por 60 dias, com revisão a cada 15. A água para consumo humano e para os animais fica garantida. A cidade reduz as perdas na rede, publica o volume distribuído e suspende usos não essenciais em prédios públicos. A área irrigada passa a irrigar à noite e em rodízio, com prioridade para as culturas que se perderiam. A fábrica aumenta o reaproveitamento interno e reduz a captação. Para decidir os percentuais, precisamos da vazão diária, dos volumes outorgados e do efeito de cada corte sobre empregos e produção. Os dados serão públicos."
+
+      Outros arranjos são defensáveis. Um bom argumento mostra quem arca com cada medida e por quê.

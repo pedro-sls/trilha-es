@@ -1,0 +1,100 @@
+quiz:
+  - id: responsabilidade-objetiva
+    prompt: >-
+      Um tanque vaza e contamina um riacho, embora a empresa tenha feito a manutenção recomendada. Como
+      fica a obrigação civil de reparar o dano?
+    options:
+      - Existe, pois não depende de culpa
+      - Só existe se for provada a intenção de poluir
+      - Desaparece, porque a manutenção estava em dia
+      - Passa para o fabricante do tanque em todos os casos
+    answerIndex: 0
+    explanation: >-
+      A Lei nº 6.938/1981 prevê a reparação independentemente de culpa. A manutenção pode influenciar
+      outras esferas, mas não elimina sozinha o dever de reparar.
+  - id: poluidor-pagador
+    prompt: O que significa o princípio do poluidor-pagador?
+    options:
+      - Quem paga uma taxa adquire o direito de poluir sem limites
+      - A população divide igualmente o custo de toda a poluição
+      - Os custos de prevenir e reparar cabem a quem polui
+      - Só o poder público paga pelos danos ao ambiente
+    answerIndex: 2
+    explanation: >-
+      A ideia é impedir que o custo seja transferido à sociedade. Lê-lo como permissão para poluir
+      mediante pagamento inverte seu sentido.
+  - id: categoria-de-uso-sustentavel
+    prompt: Qual destas unidades pertence ao grupo de Uso Sustentável?
+    options:
+      - Parque Nacional
+      - Reserva Biológica
+      - Estação Ecológica
+      - Reserva Extrativista
+    answerIndex: 3
+    explanation: >-
+      A Reserva Extrativista concilia conservação e uso por populações tradicionais. A Reserva
+      Biológica tem nome parecido, mas é de Proteção Integral.
+  - id: uso-indireto
+    prompt: Qual atividade é exemplo de uso indireto dos recursos de um parque?
+    options:
+      - Coletar sementes para vender no comércio local
+      - Observar aves em uma trilha
+      - Retirar madeira caída para fazer lenha
+      - Pescar apenas para o consumo da família
+    answerIndex: 1
+    explanation: >-
+      O uso indireto não envolve coleta nem consumo dos recursos. A lenha e a pesca, mesmo em pequena
+      escala, são usos diretos.
+  - id: funcao-do-plano-de-manejo
+    prompt: Para que serve o plano de manejo de uma unidade de conservação?
+    options:
+      - Definir o zoneamento e as normas de uso
+      - Autorizar a venda de lotes dentro da unidade
+      - Substituir a lei que criou o sistema de unidades
+      - Registrar somente os nomes dos visitantes e pesquisadores
+    answerIndex: 0
+    explanation: >-
+      O plano traduz os objetivos da unidade em zonas, regras e programas. Ele precisa respeitar a lei e
+      não a substitui.
+code: []
+practice:
+  - id: tres-esferas
+    title: Um dano, três esferas
+    prompt: |
+      Uma gráfica despejou tinta em um córrego durante a madrugada. Peixes morreram, e moradores filmaram o despejo.
+
+      1. Indique uma consequência possível em cada esfera (civil, administrativa e penal).
+      2. Explique por que uma multa paga não encerra necessariamente o caso.
+      3. Descreva como um morador pode comunicar o fato com segurança.
+    hints:
+      - Para cada esfera, pense na finalidade, que pode ser reparar ou punir.
+      - Pagar uma punição não limpa o córrego.
+      - Uma boa comunicação traz local, data, hora e evidências, sem acusar além do que se viu.
+    solution: |
+      **Exemplo de resposta**
+
+      1. Civil: obrigação de recuperar o córrego e indenizar prejuízos. Administrativa: multa e suspensão da atividade. Penal: apuração de crime de poluição, já que houve morte de animais, com análise da conduta das pessoas e da empresa.
+      2. As esferas têm finalidades diferentes. A multa pune a infração, mas o dano continua exigindo reparação, e o possível crime é apurado em outro processo.
+      3. Guardar o vídeo original, anotar data, hora e local, não entrar em contato com a água e procurar o órgão ambiental municipal ou estadual. Descrever o que foi visto, como "saiu líquido colorido do cano", e pedir o número do protocolo.
+
+      **Critério:** cada consequência precisa corresponder à finalidade da esfera. Outros exemplos adequados são aceitos.
+  - id: escolher-a-categoria
+    title: Escolher a categoria de proteção
+    prompt: |
+      Para cada área, sugira uma categoria do SNUC e justifique. Indique também uma informação que poderia mudar a sua escolha.
+
+      1. Um manguezal em que 80 famílias tradicionais vivem da coleta de caranguejos.
+      2. Uma serra com cachoeiras, paisagem marcante e potencial para visitação e pesquisa.
+      3. Uma pequena mata em terreno particular, cuja dona quer protegê-la para sempre.
+    hints:
+      - Primeiro decida se o uso direto dos recursos faz parte do objetivo.
+      - Em duas das áreas, o modo de vida ou a propriedade é decisivo.
+      - Procure na tabela a categoria que tem "particular" no nome.
+    solution: |
+      **Exemplo de resposta**
+
+      1. **Reserva Extrativista**, pois protege os meios de vida da população tradicional e o uso sustentável. Mudaria a escolha saber que as famílias preferem outra forma de proteção ou que a coleta já ameaça a espécie.
+      2. **Parque Nacional**, ou parque estadual ou municipal conforme quem o crie, porque combina preservação, pesquisa, educação e visitação. A existência de moradores tradicionais na serra exigiria repensar a categoria e os limites.
+      3. **Reserva Particular do Patrimônio Natural**, criada por vontade da proprietária e gravada com perpetuidade. Seria preciso conferir se a posse está regular e se há relevância ambiental.
+
+      Em 1, uma Reserva de Desenvolvimento Sustentável também pode ser defendida. O que conta é ligar a categoria ao objetivo e às pessoas do lugar.

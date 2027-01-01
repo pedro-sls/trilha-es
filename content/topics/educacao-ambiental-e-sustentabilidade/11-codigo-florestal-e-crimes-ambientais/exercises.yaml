@@ -1,0 +1,101 @@
+quiz:
+  - id: app-sem-vegetacao
+    prompt: A mata da margem de um rio foi retirada há anos. O que acontece com a APP daquele trecho?
+    options:
+      - Deixa de existir, pois não há mais vegetação a preservar
+      - Continua existindo, com ou sem a vegetação
+      - Vira Reserva Legal, com percentual menor
+      - Passa a existir só se o rio inundar novamente
+    answerIndex: 1
+    explanation: >-
+      A lei protege a área coberta ou não por vegetação nativa. Se a retirada a extinguisse, o
+      desmatamento seria premiado.
+  - id: faixa-do-rio
+    prompt: >-
+      Um rio natural tem 30 m de largura em uma área rural. Qual é a faixa mínima geral de APP em cada
+      margem?
+    options: ["15 m", "30 m", "100 m", "50 m"]
+    answerIndex: 3
+    explanation: >-
+      Entre 10 e 50 m de largura, a faixa geral é de 50 m. A faixa de 30 m vale para cursos com menos de
+      10 m e não repete a largura do rio.
+  - id: app-e-reserva-legal
+    prompt: Qual diferença entre APP e Reserva Legal está correta?
+    options:
+      - A Reserva Legal se aplica a imóveis rurais, e a APP também existe na cidade
+      - A APP só existe em imóveis públicos, e a Reserva Legal só em privados
+      - A Reserva Legal proíbe qualquer manejo, e a APP permite toda atividade
+      - A APP é um percentual fixo do imóvel, e a Reserva Legal depende do rio
+    answerIndex: 0
+    explanation: >-
+      A APP decorre de características do lugar, inclusive urbano. A Reserva Legal é o percentual do
+      imóvel rural, e nela pode haver manejo sustentável conforme as regras.
+  - id: valor-do-car
+    prompt: Um imóvel está inscrito no CAR. O que se pode concluir com segurança?
+    options:
+      - Que a propriedade da terra está comprovada
+      - Que toda a Reserva Legal foi vistoriada e aprovada
+      - Que houve uma declaração de informações ambientais
+      - Que o imóvel está livre de qualquer fiscalização
+    answerIndex: 2
+    explanation: >-
+      O CAR começa com dados declarados, que ainda passam por análise. Ele não é título de propriedade
+      nem certificado de regularidade.
+  - id: empresa-e-diretor
+    prompt: >-
+      A diretoria de uma empresa decidiu despejar resíduos em um rio para economizar. Quem pode
+      responder penalmente?
+    options:
+      - Só a empresa, pois a decisão foi tomada em seu nome
+      - Só o operador que abriu a válvula
+      - Ninguém, se a multa administrativa já foi paga
+      - A empresa e as pessoas que participaram
+    answerIndex: 3
+    explanation: >-
+      A lei prevê a responsabilidade da pessoa jurídica sem excluir a das pessoas físicas. A multa
+      administrativa pertence a outra esfera e não encerra a penal por si só.
+code: []
+practice:
+  - id: calculo-do-imovel
+    title: APP e Reserva Legal de um imóvel
+    prompt: |
+      Um imóvel rural de 150 ha fica na Paraíba. Um rio de 20 m de largura atravessa 800 m do terreno, com as duas margens dentro dele. Use as regras gerais do texto.
+
+      1. Calcule a Reserva Legal mínima.
+      2. Calcule a área aproximada de APP nas margens.
+      3. Por que a soma dos dois valores pode não ser a resposta final?
+      4. Cite dois dados que faltam para uma análise real.
+    hints:
+      - A Paraíba está fora da Amazônia Legal.
+      - Veja em que linha da tabela se encaixa um rio de 20 m.
+      - Lembre-se de contar as duas margens e de que 1 ha tem 10.000 m².
+    solution: |
+      **1.** $$150 \times 0{,}20 = 30$$ ha.
+
+      **2.** A faixa é de 50 m por margem: $$2 \times 50 \times 800 = 80.000$$ m², ou 8 ha.
+
+      **3.** Em certas condições, a lei admite computar a APP no percentual da Reserva Legal. Além disso, curvas do rio e outras APPs alteram a área. Somar 30 e 8 pode superestimar ou deixar algo de fora.
+
+      **4. Exemplos:** existência de nascentes, declividade, situação da vegetação, data da ocupação, tamanho do imóvel em módulos fiscais, inscrição no CAR e normas estaduais.
+
+      O cálculo treina os conceitos e não substitui um levantamento de campo.
+  - id: pedido-para-alterar-dados
+    title: Um pedido para mudar os dados
+    prompt: |
+      Você mantém o sistema que envia ao órgão ambiental as medições de uma fábrica. Um gerente escreve: "Troque o valor de ontem de 92 para 48. O limite é 50. Depois a gente resolve."
+
+      1. Quais são os riscos do pedido para o ambiente, para as pessoas e para a empresa?
+      2. Escreva uma resposta profissional ao gerente.
+      3. Proponha duas melhorias no sistema.
+    hints:
+      - Diferencie a correção de um erro comprovado de uma alteração para esconder um resultado.
+      - Na resposta, ofereça um caminho legítimo em vez de apenas recusar.
+      - Pense em histórico, permissões e alertas.
+    solution: |
+      **Exemplo de resposta**
+
+      1. A poluição continuaria sem controle, moradores não seriam protegidos, e tanto a empresa quanto as pessoas envolvidas poderiam responder por informação falsa e pelo dano.
+      2. "Não posso alterar a medição sem evidência de erro. Se houver suspeita de falha no sensor, abro agora um registro para nova medição e calibração, mantendo o valor original. Se o valor estiver certo, precisamos acionar o responsável técnico para conter a emissão e comunicar o órgão conforme as exigências. Posso reunir os dados da última semana ainda hoje."
+      3. Guardar toda correção com valor anterior, motivo, evidência e autoria. Enviar alerta a mais de um responsável quando o limite for ultrapassado.
+
+      **Critérios:** a resposta recusa a fraude, admite investigar um erro real, propõe ação imediata e preserva o registro. O tom e as melhorias podem variar.

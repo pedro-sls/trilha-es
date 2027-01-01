@@ -1,0 +1,110 @@
+quiz:
+  - id: ordem-de-prioridade
+    prompt: >-
+      Uma cantina usa 200 copos descartáveis por dia. Segundo a ordem de prioridade da Política
+      Nacional de Resíduos Sólidos, o que deve ser tentado primeiro?
+    options:
+      - Enviar os copos usados para reciclagem
+      - Queimar os copos para gerar energia
+      - Trocar por copos descartáveis feitos de outro material
+      - Adotar canecas duráveis e deixar de gerar os copos
+    answerIndex: 3
+    explanation: >-
+      Não gerar vem antes de tudo. A reciclagem, resposta mais comum, é só a quarta opção, depois de
+      não gerar, reduzir e reutilizar.
+  - id: residuo-ou-rejeito
+    prompt: Qual situação descreve um rejeito?
+    options:
+      - Papelão limpo que ninguém separou
+      - Material que não tem mais tratamento ou recuperação viável
+      - Um monitor quebrado que ainda contém metais aproveitáveis
+      - Restos de vegetais que poderiam ser compostados
+    answerIndex: 1
+    explanation: >-
+      Rejeito é o que resta depois de esgotadas as alternativas viáveis. O papelão não separado continua
+      sendo um resíduo recuperável, mesmo que acabe indo para o lugar errado.
+  - id: carga-lancada
+    prompt: >-
+      A indústria A lança 100 m³ por dia com DBO de 60 mg/L. A indústria B lança 1.000 m³ por dia com
+      DBO de 30 mg/L. Qual lança maior carga de matéria orgânica?
+    options:
+      - A indústria B, com 30 kg por dia
+      - A indústria A, com 60 kg por dia
+      - As duas lançam a mesma carga
+      - Não é possível saber sem a temperatura
+    answerIndex: 0
+    explanation: >-
+      A carga é a concentração vezes a vazão. A lança 6.000 g, ou 6 kg, e B lança 30.000 g, ou 30 kg.
+      Escolher A por ter DBO maior ignora o volume.
+  - id: etapa-secundaria
+    prompt: No tratamento de esgoto, qual é a função principal da etapa secundária?
+    options:
+      - Retirar areia e objetos grandes com grades
+      - Tornar a água própria para beber
+      - Usar microrganismos para consumir a matéria orgânica
+      - Separar por gravidade os sólidos mais pesados
+    answerIndex: 2
+    explanation: >-
+      A etapa secundária é biológica. Mesmo depois dela, a água não é potável. A separação por gravidade
+      é típica da etapa primária.
+  - id: reuso-seguro
+    prompt: >-
+      Um prédio quer usar esgoto tratado nas descargas sanitárias. Qual cuidado é indispensável?
+    options:
+      - Misturar a água tratada na caixa de água potável
+      - Verificar só se a água está transparente e sem cheiro
+      - Exigir a mesma qualidade da água engarrafada
+      - Manter tubulação separada, identificada e com análise periódica
+    answerIndex: 3
+    explanation: >-
+      A separação evita que alguém beba a água por engano, e a análise confirma a qualidade para o uso.
+      Aparência não garante segurança, pois há contaminantes invisíveis.
+code: []
+practice:
+  - id: eficiencia-da-estacao
+    title: Eficiência e carga de uma estação
+    prompt: |
+      Uma estação trata 5.000 m³ de esgoto por dia. A DBO é de 280 mg/L na entrada e de 42 mg/L na saída.
+
+      1. Calcule a eficiência de remoção.
+      2. Calcule a carga de DBO, em kg por dia, na entrada e na saída.
+      3. A população cresce, e a vazão sobe para 8.000 m³ por dia, com as mesmas concentrações. O que acontece com a carga lançada no rio?
+    hints:
+      - A eficiência compara o que foi removido com o que entrou.
+      - Um miligrama por litro é igual a um grama por metro cúbico.
+      - No item 3, a eficiência não muda, mas o volume muda.
+    solution: |
+      **1.** $$\frac{280 - 42}{280} = 0{,}85$$, ou 85%.
+
+      **2.** Entrada: $$280 \times 5.000 = 1.400.000$$ g, ou 1.400 kg por dia. Saída: $$42 \times 5.000 = 210.000$$ g, ou 210 kg por dia.
+
+      **3.** Saída: $$42 \times 8.000 = 336.000$$ g, ou 336 kg por dia. A carga cresce 60%, embora a eficiência continue em 85%.
+
+      O item 3 mostra por que se acompanham os dois números. Um rio que suportava 210 kg por dia pode não suportar 336 kg.
+  - id: plano-para-um-evento
+    title: Plano de resíduos para um evento
+    prompt: |
+      Um evento de tecnologia terá 200 pessoas por um dia, com almoço, crachás, brindes e uma campanha para receber eletrônicos usados.
+
+      Monte um plano com ao menos cinco itens. Para cada um, indique a prioridade da lei que você aplicou, a medida e quem é responsável. Termine com um indicador.
+    hints:
+      - Liste primeiro o que pode deixar de ser gerado.
+      - Quem recebe eletrônicos precisa ter um destino combinado antes do evento.
+      - Pese ou conte algo que permita comparar com a próxima edição.
+    solution: |
+      **Critérios:** começa por não gerar e reduzir, dá destino definido aos itens perigosos ou eletrônicos, tem responsáveis e pode ser medido.
+
+      **Exemplo de resposta**
+
+      | Item        | Prioridade          | Medida                                                             | Responsável       |
+      | ----------- | ------------------- | ------------------------------------------------------------------ | ----------------- |
+      | Brindes     | Não gerar           | Trocar por um sorteio de cursos                                    | Comunicação       |
+      | Copos       | Não gerar           | Pedir garrafas na inscrição e instalar bebedouros                  | Infraestrutura    |
+      | Almoço      | Reduzir             | Confirmar presença dois dias antes para ajustar a quantidade       | Alimentação       |
+      | Crachás     | Reutilizar          | Recolher os suportes na saída                                      | Credenciamento    |
+      | Papelão     | Reciclar            | Separar limpo e seco, com coleta combinada com uma cooperativa     | Infraestrutura    |
+      | Eletrônicos | Logística reversa   | Receber em caixa fechada e entregar a um ponto autorizado, com recibo | Uma pessoa fixa |
+
+      Indicador: quilos enviados ao aterro por participante.
+
+      Outros arranjos são bons, desde que o destino seja real e verificado.

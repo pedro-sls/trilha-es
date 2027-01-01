@@ -1,0 +1,100 @@
+quiz:
+  - id: potencia-ou-energia
+    prompt: Um equipamento de 500 W funciona 6 horas por dia. Quanto consome em 30 dias?
+    options: ["3 kWh", "90 kWh", "15 kWh", "90 kW"]
+    answerIndex: 1
+    explanation: >-
+      São 0,5 kW vezes 6 horas vezes 30 dias, ou 90 kWh. A opção 90 kW tem o número certo com a unidade
+      de potência, que não mede consumo acumulado.
+  - id: nuclear-na-classificacao
+    prompt: Como a energia nuclear é classificada, segundo os termos do texto?
+    options:
+      - Renovável e de baixo carbono, pois não queima combustível fóssil
+      - Renovável, mas com altas emissões na operação da usina
+      - Não renovável e com emissões iguais às do carvão mineral
+      - Não renovável, mas com poucas emissões no ciclo de vida
+    answerIndex: 3
+    explanation: >-
+      O urânio é finito, mas a geração emite pouco gás de efeito estufa no ciclo de vida. Baixo carbono
+      e renovável são características independentes.
+  - id: duas-matrizes
+    prompt: >-
+      Por que a participação das renováveis no Brasil é maior na matriz elétrica do que na energética?
+    options:
+      - Porque a energética inclui os combustíveis do transporte
+      - Porque a elétrica exclui as usinas hidrelétricas do cálculo
+      - Porque a energética considera apenas a energia importada
+      - Porque a elétrica mede potência, e a energética mede custo
+    answerIndex: 0
+    explanation: >-
+      Petróleo e derivados pesam muito no transporte e entram na matriz energética. As hidrelétricas
+      fazem parte da matriz elétrica e são uma das razões do percentual alto.
+  - id: fator-de-capacidade
+    prompt: >-
+      A usina X tem 10 MW e fator de capacidade de 50%. A usina Y tem 20 MW e fator de 20%. Qual gera
+      mais energia em um ano?
+    options:
+      - Y, porque tem o dobro da potência instalada
+      - As duas geram a mesma quantidade de energia
+      - X, porque sua geração média no ano é maior
+      - Não dá para comparar sem saber a fonte de cada usina
+    answerIndex: 2
+    explanation: >-
+      X equivale a 5 MW médios, e Y, a 4 MW médios. Escolher Y pela potência instalada ignora por quanto
+      tempo ela de fato gera.
+  - id: antes-das-placas
+    prompt: Por que convém avaliar a eficiência do prédio antes de dimensionar as placas solares?
+    options:
+      - Porque as placas só funcionam em prédios com lâmpadas novas
+      - Porque a lei proíbe gerar mais energia do que se consome
+      - Porque prédios eficientes recebem mais horas de sol por dia
+      - Porque reduzir o consumo permite um sistema menor
+    answerIndex: 3
+    explanation: >-
+      O sistema é dimensionado pelo consumo, então eliminar desperdícios reduz o tamanho, o custo e os
+      materiais. As placas funcionam em qualquer caso, mas atenderiam a uma demanda inflada.
+code: []
+practice:
+  - id: dimensionar-sistema-solar
+    title: Dimensionar um sistema solar
+    prompt: |
+      Um escritório consome 1.800 kWh por mês. O local tem 5 horas de sol pleno por dia, e o fator de desempenho é 0,8. Considere 30 dias.
+
+      1. Que potência seria necessária para gerar todo esse consumo?
+      2. Com painéis de 500 W, quantos são necessários?
+      3. O escritório descobre que pode economizar 20% de energia. Refaça as contas.
+      4. O sistema elimina a dependência da rede?
+    hints:
+      - Calcule primeiro quanto gera cada 1 kW instalado em um mês.
+      - Divida o consumo por essa geração e arredonde o número de painéis para cima.
+      - No item 4, compare o horário da geração com o horário do consumo.
+    solution: |
+      **1.** Cada quilowatt gera $$5 \times 30 \times 0{,}8 = 120$$ kWh por mês. A potência é $$1.800 / 120 = 15$$ kW.
+
+      **2.** $$15.000 / 500 = 30$$ painéis.
+
+      **3.** O consumo cai para $$1.800 \times 0{,}8 = 1.440$$ kWh. A potência passa a $$1.440 / 120 = 12$$ kW, ou 24 painéis. São 6 painéis a menos.
+
+      **4.** Não. A geração ocorre de dia e varia com o tempo. Sem baterias, o escritório usa a rede à noite e em dias muito nublados. Gerar no mês o total consumido não significa gerar em cada momento o que se consome.
+
+      Esta é uma estimativa inicial, e não um projeto elétrico.
+  - id: parque-e-comunidade
+    title: Um parque eólico e sua vizinhança
+    prompt: |
+      Uma empresa quer instalar um parque eólico perto de uma comunidade de pescadores. Ela destaca a energia de baixo carbono e os empregos na obra. Moradores se preocupam com ruído, acesso à praia e contratos difíceis de entender.
+
+      1. Liste dois argumentos favoráveis e dois de preocupação, sem caricaturar nenhum lado.
+      2. Diga que informações você pediria antes de se posicionar.
+      3. Proponha três condições para o projeto ser mais justo.
+    hints:
+      - Separe os benefícios para o país dos benefícios para quem mora ali.
+      - Empregos na obra e empregos permanentes são coisas diferentes.
+      - Uma condição boa tem responsável e forma de verificação.
+    solution: |
+      **Exemplo de resposta**
+
+      1. A favor: a geração evita a queima de combustíveis fósseis, e o arrendamento pode dar renda a famílias. Preocupações: o ruído pode afetar quem mora perto, e a obra pode bloquear caminhos usados para a pesca.
+      2. Eu pediria a distância entre as turbinas e as casas, as medições de ruído previstas, o mapa dos acessos, o número de empregos depois da obra, uma cópia dos contratos e o estudo de alternativas de local.
+      3. Condições: acesso à praia garantido em contrato e no mapa, medição de ruído independente com resultado público e orientação jurídica gratuita aos moradores antes de assinarem.
+
+      **Critérios:** os dois lados aparecem com seus melhores argumentos, as informações pedidas podem mudar a decisão e as condições podem ser cobradas. Conclusões favoráveis ou contrárias são aceitáveis se forem justificadas.

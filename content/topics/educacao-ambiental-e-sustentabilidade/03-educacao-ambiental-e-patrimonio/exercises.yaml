@@ -1,0 +1,120 @@
+quiz:
+  - id: processo-e-nao-evento
+    prompt: Qual proposta se aproxima mais da educação ambiental descrita na Lei nº 9.795/1999?
+    options:
+      - Uma palestra anual obrigatória sobre reciclagem, com certificado para quem assistir até o fim
+      - Um concurso de cartazes julgado pela direção
+      - Encontros regulares em que moradores diagnosticam, agem e avaliam um problema do bairro
+      - Uma multa para quem misturar os resíduos no prédio
+    answerIndex: 2
+    explanation: >-
+      A lei fala em processos contínuos, participativos e avaliados. A palestra pode fazer parte deles,
+      mas isolada apenas transmite informação.
+  - id: objetivo-mensuravel
+    prompt: Qual objetivo permite verificar se a ação deu certo?
+    options:
+      - Reduzir em 20% o consumo de água do bloco B em três meses
+      - Conscientizar todos os estudantes sobre a importância da água
+      - Realizar a melhor campanha ambiental já feita no campus
+      - Distribuir 500 panfletos sobre a economia de água
+    answerIndex: 0
+    explanation: >-
+      Há indicador, quantidade, lugar e prazo. Distribuir panfletos também é mensurável, mas mede o
+      esforço realizado, e não o resultado sobre o consumo.
+  - id: instrumento-de-protecao
+    prompt: >-
+      Uma comunidade quer reconhecer oficialmente um modo tradicional de fazer renda. Que instrumento é
+      próprio para esse tipo de bem?
+    options:
+      - Tombamento, por se tratar de um bem material
+      - Licenciamento ambiental da atividade
+      - Criação de uma unidade de conservação
+      - Registro, por se tratar de um bem imaterial
+    answerIndex: 3
+    explanation: >-
+      O modo de fazer é um saber vivo, que muda com o tempo, e para ele existe o registro. O tombamento
+      serve a bens materiais, como edifícios e acervos.
+  - id: lixeiras-misturadas
+    prompt: >-
+      Depois de uma campanha, os resíduos continuam misturados. Qual é o melhor próximo passo?
+    options:
+      - Repetir a campanha com cartazes maiores e espalhados por mais pontos do campus
+      - Investigar com os usuários e a equipe de limpeza o que impede a separação
+      - Concluir que falta consciência e encerrar a ação
+      - Retirar as lixeiras para que ninguém as use errado
+    answerIndex: 1
+    explanation: >-
+      Sem saber a causa, qualquer solução é um palpite. Pode faltar orientação, coletor adequado ou
+      coleta separada. Atribuir tudo à falta de consciência ignora as condições reais.
+  - id: correntes-de-educacao-ambiental
+    prompt: O que a vertente crítica acrescenta à ênfase em hábitos individuais?
+    options:
+      - A rejeição de qualquer mudança de comportamento pessoal
+      - A ideia de que só especialistas devem tratar do tema
+      - A discussão sobre causas sociais, responsabilidades e decisões coletivas
+      - A substituição do contato com a natureza por aulas teóricas
+    answerIndex: 2
+    explanation: >-
+      Ela amplia a análise para quem causa, quem sofre e quem decide. Isso não significa rejeitar
+      hábitos individuais, que podem fazer parte da mesma ação.
+code: []
+practice:
+  - id: planejar-uma-acao
+    title: Planejar uma ação de educação ambiental
+    prompt: |
+      Escolha um problema real do seu campus ou bairro e planeje uma ação de dois meses. Preencha:
+
+      | Item                  | Sua proposta |
+      | --------------------- | ------------ |
+      | Problema e evidência  |              |
+      | Público               |              |
+      | Objetivo mensurável   |              |
+      | Ações (duas ou mais)  |              |
+      | Responsáveis          |              |
+      | Indicador e frequência |             |
+      | O que fazer se falhar |              |
+    hints:
+      - Comece por algo que você consiga observar e contar em poucos dias.
+      - Um bom objetivo tem ponto de partida, meta e prazo.
+      - Inclua ao menos uma ação que mude as condições, e não só a informação.
+    solution: |
+      **Critérios**
+
+      - O problema tem evidência, e não só impressão.
+      - O objetivo pode ser verificado.
+      - As ações combinam orientação com mudança nas condições.
+      - Há responsáveis, acompanhamento e plano de correção.
+
+      **Exemplo de resposta** (números fictícios)
+
+      | Item                   | Proposta                                                                                    |
+      | ---------------------- | ------------------------------------------------------------------------------------------- |
+      | Problema e evidência   | Em três dias de contagem, 120 copos descartáveis por dia na cantina                         |
+      | Público                | Estudantes do turno da manhã                                                                |
+      | Objetivo mensurável    | Baixar de 120 para 70 copos por dia em dois meses                                           |
+      | Ações                  | Acordo com a cantina para aceitar canecas, ponto para lavá-las e aviso no caixa             |
+      | Responsáveis           | Duas pessoas do centro acadêmico e uma da cantina                                           |
+      | Indicador e frequência | Contagem de copos em um dia fixo por semana                                                 |
+      | O que fazer se falhar  | Entrevistar dez pessoas que não aderiram e ajustar a ação                                   |
+
+      Outros problemas, como água, ruído, sombra ou memória do bairro, também servem.
+  - id: patrimonio-em-disputa
+    title: Um lugar com valores diferentes
+    prompt: |
+      Uma prefeitura quer reformar um antigo mercado à beira de um mangue. Turistas querem restaurantes. Vendedores antigos temem perder o espaço. Pesquisadores apontam que o mangue vizinho já recebe esgoto.
+
+      1. Identifique um patrimônio natural, um cultural material e um cultural imaterial no caso.
+      2. Proponha uma atividade participativa para ouvir os grupos.
+      3. Sugira duas condições para que a reforma preserve esses valores.
+    hints:
+      - O imaterial está nas práticas e nos saberes, e não no prédio.
+      - Pense em horário, linguagem e lugar que permitam a participação de quem trabalha ali.
+      - Condições boas podem ser fiscalizadas depois da obra.
+    solution: |
+      **Exemplo de resposta**
+
+      1. O mangue é o patrimônio natural. O prédio do mercado é o cultural material. Os modos de preparar e vender os produtos, transmitidos entre gerações, são o imaterial.
+      2. Uma oficina de mapa no próprio mercado, em dois horários. Cada grupo marca o que usa, o que valoriza e o que teme perder. As marcações são fotografadas e devolvidas a todos em um resumo.
+      3. Garantir por contrato a permanência dos vendedores com aluguel definido antes da obra e ligar o mercado ao tratamento de esgoto antes da reabertura.
+
+      **Critérios:** os três tipos estão corretos, a atividade dá voz a quem costuma ser menos ouvido e as condições podem ser verificadas. Outras soluções são válidas, inclusive a de não fazer a reforma, se houver justificativa.

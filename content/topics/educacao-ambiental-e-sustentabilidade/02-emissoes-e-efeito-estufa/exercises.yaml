@@ -1,0 +1,121 @@
+quiz:
+  - id: gases-minoritarios
+    prompt: Por que o CO2 influencia a temperatura, mesmo sendo menos de 0,05% do ar?
+    options:
+      - Porque ele produz calor ao se misturar com o oxigênio
+      - Porque absorve parte do calor que a superfície emite
+      - Porque destrói a camada de ozônio e deixa entrar mais luz solar
+      - Porque é mais pesado e cobre toda a superfície do planeta
+    answerIndex: 1
+    explanation: >-
+      O que importa é a capacidade de absorver o calor que a superfície emite, e nitrogênio e oxigênio
+      praticamente não a têm. Atribuir o efeito ao ozônio mistura dois problemas diferentes.
+  - id: banheira-de-carbono
+    prompt: >-
+      Se as emissões mundiais parassem de crescer e ficassem constantes no nível atual, o que ocorreria
+      com a concentração de CO2?
+    options:
+      - Cairia rapidamente ao nível de 1750
+      - Ficaria constante no mesmo instante
+      - Oscilaria sem nenhuma tendência
+      - Continuaria aumentando
+    answerIndex: 3
+    explanation: >-
+      Hoje se emite mais do que os sumidouros retiram, logo o estoque cresce mesmo com emissão
+      constante. Pensar que ele se estabiliza confunde o fluxo da torneira com o nível da banheira.
+  - id: soma-em-co2e
+    prompt: >-
+      Uma atividade emite 50 t de CO2 e 1 t de metano não fóssil, com GWP de 27. Qual é o total em CO2
+      equivalente?
+    options: ["77 t", "51 t", "1.350 t", "27 t"]
+    answerIndex: 0
+    explanation: >-
+      O total é 50 vezes 1 mais 1 vezes 27, ou 77 t. O valor de 51 t soma as massas sem considerar que
+      o metano aquece mais que o CO2.
+  - id: escopos
+    prompt: >-
+      Uma empresa de software contrata servidores em um provedor de nuvem. No inventário dela, a
+      energia usada pelos equipamentos do provedor entra, em regra, em qual escopo?
+    options:
+      - Escopo 1, por ser uma emissão direta da empresa
+      - Escopo 2, por envolver o consumo de eletricidade
+      - Escopo 3, por ser uma emissão indireta de um fornecedor
+      - Em nenhum, por acontecer fora do escritório
+    answerIndex: 2
+    explanation: >-
+      A eletricidade é comprada pelo provedor, e não pela empresa, por isso é uma emissão da cadeia de
+      fornecimento. O escopo 2 trata da eletricidade que a própria organização compra.
+  - id: quioto-e-paris
+    prompt: Qual diferença separa o Protocolo de Quioto do Acordo de Paris?
+    options:
+      - Quioto trata do ozônio, e Paris trata do clima
+      - Quioto fixou metas para países desenvolvidos, e em Paris cada país apresenta a sua
+      - Quioto fixou metas iguais para todos os países, e Paris vale só para os europeus
+      - Quioto trata de adaptação, e Paris trata só de mitigação
+    answerIndex: 1
+    explanation: >-
+      Em Quioto as metas obrigatórias eram dos países desenvolvidos. Em Paris todos apresentam
+      contribuições próprias e as atualizam. O acordo mais conhecido sobre o ozônio é o Protocolo de
+      Montreal.
+code: []
+practice:
+  - id: inventario-simples
+    title: Inventário de uma pequena empresa
+    prompt: |
+      Os dados anuais e os fatores a seguir são fictícios.
+
+      | Atividade                         | Quantidade  | Fator                |
+      | --------------------------------- | ----------- | -------------------- |
+      | Diesel no gerador próprio         | 500 L       | 2,6 kg de CO2e/L     |
+      | Eletricidade comprada             | 40.000 kWh  | 0,05 kg de CO2e/kWh  |
+      | Viagens aéreas da equipe          | total       | 3.000 kg de CO2e     |
+      | Serviços de nuvem                 | total       | 1.500 kg de CO2e     |
+
+      1. Calcule o total e a participação de cada escopo.
+      2. A direção quer trocar todas as lâmpadas para "resolver" as emissões. Essa é a prioridade certa?
+    hints:
+      - Multiplique a atividade pelo fator. Gerador é escopo 1, e eletricidade comprada é escopo 2.
+      - Viagens e nuvem são prestadas por terceiros e ficam no escopo 3.
+      - Para priorizar, veja o tamanho da parcela e o que a empresa consegue mudar.
+    solution: |
+      **1. Cálculo**
+
+      - Escopo 1: $$500 \times 2{,}6 = 1.300$$ kg.
+      - Escopo 2: $$40.000 \times 0{,}05 = 2.000$$ kg.
+      - Escopo 3: $$3.000 + 1.500 = 4.500$$ kg.
+      - Total: 7.800 kg, ou 7,8 t de CO2e.
+
+      | Escopo | Emissão  | Participação |
+      | ------ | -------- | ------------ |
+      | 1      | 1.300 kg | 16,7%        |
+      | 2      | 2.000 kg | 25,6%        |
+      | 3      | 4.500 kg | 57,7%        |
+
+      **2. Prioridade (exemplo de resposta)**
+
+      As lâmpadas são só uma parte da eletricidade, que por sua vez é um quarto do total. A troca pode valer pela economia, mas não resolve o inventário. A maior parcela isolada são as viagens, com 3.000 kg. Uma prioridade razoável é definir quando a viagem é necessária e, em paralelo, reduzir o uso do gerador e desligar recursos ociosos na nuvem.
+
+      Outras ordens podem ser defendidas se considerarem custo, prazo e controle. O que não se sustenta é escolher sem olhar as parcelas.
+  - id: responder-a-uma-duvida
+    title: Responder a uma dúvida com evidência
+    prompt: |
+      Em um grupo, alguém escreve: "Esta semana fez frio, então o aquecimento global não existe. Além disso, o clima sempre mudou."
+
+      Redija uma resposta de 6 a 10 linhas, respeitosa e clara, que trate das duas afirmações. Use ao menos um dado do texto e indique o que ele mostra.
+    hints:
+      - A primeira frase confunde duas escalas de tempo. Quais?
+      - Que o clima já mudou por causas naturais não diz qual é a causa da mudança atual.
+      - Reconheça o que há de verdadeiro na fala antes de explicar o que falta.
+    solution: |
+      **Critérios**
+
+      - Distingue tempo de clima.
+      - Aceita que houve mudanças naturais e explica por que isso não elimina a causa atual.
+      - Usa um dado com fonte e sem exagero.
+      - Não ataca a pessoa.
+
+      **Exemplo de resposta**
+
+      "Você tem razão em um ponto: o clima já mudou por causas naturais. Só que uma semana fria é tempo, e clima é o padrão de décadas, então ela não basta para concluir nada. Sobre a mudança atual, a Organização Meteorológica Mundial mediu em 2025 uma concentração média de CO2 de 426,8 partes por milhão, 153% do nível de 1750. Esse gás retém calor, e várias evidências ligam o aumento à queima de combustíveis fósseis e ao desmatamento. Causas naturais existem, mas os estudos avaliados pelo IPCC mostram que não explicam sozinhas o aquecimento recente. Se quiser, vemos juntos o resumo do relatório."
+
+      Há muitas outras boas respostas que cumprem os mesmos critérios.

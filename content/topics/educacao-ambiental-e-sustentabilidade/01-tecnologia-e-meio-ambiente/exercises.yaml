@@ -1,0 +1,131 @@
+quiz:
+  - id: aplicativo-sem-papel
+    prompt: >-
+      Uma empresa trocou formulários de papel por um aplicativo. O que permite afirmar que o impacto
+      ambiental diminuiu?
+    options:
+      - O fato de o aplicativo não usar nenhuma matéria-prima
+      - A redução do custo mensal com impressão e transporte
+      - A comparação dos dois sistemas para a mesma função e em todo o ciclo de vida
+      - Uma pesquisa em que a maioria dos usuários considera o aplicativo mais ecológico
+    answerIndex: 2
+    explanation: >-
+      Só uma comparação com a mesma função e as mesmas etapas mostra se houve redução. O engano mais
+      comum é supor que o digital não usa matéria-prima, mas ele depende de aparelhos, redes e
+      energia.
+  - id: efeito-rebote
+    prompt: >-
+      Depois de uma otimização, cada operação gasta 40% menos energia, mas o número de operações
+      dobrou. O que aconteceu com o consumo total?
+    options:
+      - Aumentou 20%
+      - Diminuiu 40%
+      - Diminuiu 20%
+      - Ficou igual
+    answerIndex: 0
+    explanation: >-
+      Cada operação gasta 0,6 do que gastava, e 0,6 vezes 2 é 1,2, ou seja, 20% a mais. Responder que
+      diminuiu 40% considera só a eficiência por operação e esquece o volume.
+  - id: solucao-na-origem
+    prompt: Qual medida é um exemplo de tecnologia limpa, e não de solução de fim de tubo?
+    options:
+      - Instalar um filtro na saída da chaminé
+      - Transportar o resíduo perigoso para um aterro especial
+      - Tratar o efluente antes de lançá-lo no rio
+      - Mudar o processo para deixar de usar um solvente tóxico
+    answerIndex: 3
+    explanation: >-
+      Deixar de usar o solvente evita o poluente na origem. Tratar o efluente é importante, mas age
+      depois que ele foi gerado, assim como o filtro e o aterro.
+  - id: agua-renovavel
+    prompt: >-
+      Um poço retira por ano mais água do que a chuva repõe no aquífero. Qual conclusão é correta?
+    options:
+      - Não há problema, pois a água é um recurso renovável
+      - O uso não é sustentável, embora a água seja renovável
+      - A água desse aquífero passa a ser classificada como mineral fóssil
+      - O problema só existe se a água estiver contaminada
+    answerIndex: 1
+    explanation: >-
+      Um recurso renovável pode se esgotar quando a retirada supera a reposição. Ser renovável descreve
+      a capacidade de recomposição, e não uma quantidade infinita.
+  - id: crescimento-e-desenvolvimento
+    prompt: >-
+      Uma cidade dobrou a produção industrial, mas o ar piorou e a renda da maioria não mudou. Qual
+      leitura distingue melhor os conceitos?
+    options:
+      - Houve desenvolvimento, porque a produção aumentou
+      - Não houve crescimento, porque o ar piorou
+      - Houve crescimento, mas isso não basta para falar em desenvolvimento
+      - Houve desenvolvimento sustentável na dimensão econômica e social
+    answerIndex: 2
+    explanation: >-
+      A produção maior é crescimento. Desenvolvimento inclui saúde, renda e ambiente, que não
+      melhoraram. Tratar os dois termos como sinônimos é o engano mais frequente.
+code: []
+practice:
+  - id: troca-de-notebooks
+    title: Trocar ou manter os notebooks
+    prompt: |
+      Uma empresa precisa escolher entre duas opções para uma pessoa da equipe, pelos próximos **4 anos**. Os valores são fictícios.
+
+      | Opção                      | Fabricação e transporte | Uso por ano     |
+      | -------------------------- | ----------------------- | --------------- |
+      | Manter o notebook atual    | 20 kg (bateria nova)    | 60 kg de CO2e   |
+      | Comprar um notebook novo   | 260 kg                  | 35 kg de CO2e   |
+
+      1. Calcule o total de cada opção em 4 anos.
+      2. Em quantos anos de uso as duas opções empatariam?
+      3. Cite dois fatores fora da tabela que poderiam mudar a decisão.
+    hints:
+      - O impacto da fabricação aparece uma vez, e o impacto do uso se repete a cada ano.
+      - Para o empate, iguale os dois totais e use uma incógnita para o número de anos.
+      - Pense também em segurança, desempenho e destino do aparelho antigo.
+    solution: |
+      **1. Totais em 4 anos**
+
+      - Manter: $$20 + 4 \times 60 = 260$$ kg.
+      - Comprar: $$260 + 4 \times 35 = 400$$ kg.
+
+      Manter emite 140 kg a menos nesse período.
+
+      **2. Ponto de empate**
+
+      $$
+      20 + 60t = 260 + 35t \Rightarrow 25t = 240 \Rightarrow t = 9{,}6 \text{ anos}
+      $$
+
+      O novo só compensaria depois de 9,6 anos de uso, mais do que os 4 anos planejados.
+
+      **3. Outros fatores (exemplo de resposta)**
+
+      - Se o sistema do aparelho antigo não recebe mais correções de segurança, mantê-lo cria um risco que a tabela não mostra.
+      - Se o notebook atual for repassado a alguém que compraria outro, a conta da troca melhora.
+
+      Há outras boas respostas. O importante é apontar fatores que realmente possam mudar a decisão e explicar em que direção.
+  - id: analisar-uma-tecnologia
+    title: Avaliar uma tecnologia do seu cotidiano
+    prompt: |
+      Escolha uma tecnologia que você usa, como um serviço de vídeo, uma bicicleta elétrica ou uma cafeteira. Em até 15 linhas:
+
+      1. diga a função dela e com o que você a compara;
+      2. aponte um impacto em pelo menos três etapas do ciclo de vida;
+      3. diga quem se beneficia e quem pode ficar com os danos;
+      4. proponha uma melhoria e um modo de medi-la.
+    hints:
+      - Comece pela função. "Assistir a duas horas de vídeo" é melhor que "ter um serviço de vídeo".
+      - As etapas são extração, fabricação, transporte, uso e descarte.
+      - Uma boa medida tem unidade e período, como quilowatt-hora por mês.
+    solution: |
+      **Critérios para conferir a sua resposta**
+
+      - A comparação usa a mesma função.
+      - Há impactos em três etapas, e não só no uso.
+      - Benefícios e danos são atribuídos a grupos concretos.
+      - A melhoria pode ser medida.
+
+      **Exemplo de resposta**
+
+      Função: percorrer 6 km até o campus. Comparo a bicicleta elétrica com a motocicleta. Na extração, a bateria exige metais cuja mineração altera o solo e a água. No uso, ela consome pouca eletricidade e não queima combustível na rua. No descarte, a bateria pode contaminar o ambiente se for para o lixo comum. Quem usa a via ganha com menos ruído e fumaça, enquanto parte dos danos fica perto das áreas de mineração. Melhoria: carregar a bateria do modo recomendado pelo fabricante para prolongar sua vida e devolvê-la à loja no fim. Medida: anos de uso até a substituição.
+
+      Outra tecnologia ou outra comparação pode render uma resposta igualmente boa.

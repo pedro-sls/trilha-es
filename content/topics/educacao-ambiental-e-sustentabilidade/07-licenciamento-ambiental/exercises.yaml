@@ -1,0 +1,105 @@
+quiz:
+  - id: depois-da-licenca-previa
+    prompt: Uma empresa acabou de obter a Licença Prévia no procedimento trifásico. O que ela pode fazer?
+    options:
+      - Iniciar a obra, desde que comunique a data ao órgão
+      - Operar em caráter de teste por até seis meses
+      - Detalhar o projeto e pedir a Licença de Instalação
+      - Dispensar as outras licenças, já que o projeto é viável
+    answerIndex: 2
+    explanation: >-
+      A LP atesta a viabilidade e orienta o detalhamento. A obra depende da LI. Tratar a LP como sinal
+      verde para construir é o engano mais comum.
+  - id: papel-do-rima
+    prompt: Qual é a função do Rima?
+    options:
+      - Substituir o EIA em empreendimentos de menor porte
+      - Comunicar as conclusões do EIA ao público
+      - Registrar as multas aplicadas durante a operação
+      - Autorizar a obra enquanto o EIA não fica pronto
+    answerIndex: 1
+    explanation: >-
+      O Rima deriva do EIA e usa linguagem acessível. Ele não é uma versão reduzida para projetos
+      pequenos, que podem ter outros tipos de estudo.
+  - id: hierarquia-de-medidas
+    prompt: >-
+      Um projeto passaria por cima de uma nascente. Qual medida deve ser examinada primeiro?
+    options:
+      - Mudar o traçado para desviar da nascente
+      - Plantar o dobro de árvores em outro município
+      - Pagar um valor em dinheiro aos moradores próximos
+      - Monitorar a nascente por dez anos depois da obra
+    answerIndex: 0
+    explanation: >-
+      Evitar vem antes de reduzir e compensar. O plantio em outro lugar é compensação e não repõe a
+      nascente, e o monitoramento apenas acompanha o dano.
+  - id: alternativa-de-nao-fazer
+    prompt: Por que o EIA compara o projeto com a hipótese de não realizá-lo?
+    options:
+      - Porque a lei presume que todo projeto deve ser recusado
+      - Porque isso reduz pela metade o tempo de análise do órgão
+      - Porque a comparação elimina a necessidade da audiência pública
+      - Porque ela serve de referência para medir ganhos e perdas
+    answerIndex: 3
+    explanation: >-
+      Sem a referência do que ocorreria sem o projeto, não se sabe o que ele de fato muda. A comparação
+      não presume recusa, pois não fazer também pode ter custos.
+  - id: tipo-de-impacto
+    prompt: >-
+      Três fábricas já captam água de um rio, e uma quarta pede licença. Isolada, sua captação é
+      pequena. Que característica do impacto merece atenção?
+    options:
+      - O caráter temporário
+      - O caráter positivo
+      - O caráter cumulativo
+      - O caráter reversível
+    answerIndex: 2
+    explanation: >-
+      Captações pequenas podem, somadas, superar o que o rio suporta. Avaliar cada pedido isoladamente
+      esconde esse efeito.
+code: []
+practice:
+  - id: matriz-de-impactos
+    title: Matriz de impactos de um centro de dados
+    prompt: |
+      Um centro de dados será construído a 300 m de um bairro. Terá geradores a diesel, refrigeração com água e uma via de acesso nova. A obra dura 18 meses.
+
+      Monte uma tabela com cinco impactos, sendo ao menos um positivo e um socioeconômico. Para cada um, informe a fase (obra ou operação), a classificação e uma medida. Marque se a medida evita, reduz ou compensa.
+    hints:
+      - Percorra os três meios, que são físico, biótico e socioeconômico.
+      - Um impacto da obra pode ser temporário, e um da operação tende a durar.
+      - Para impactos positivos, pense em como ampliá-los.
+    solution: |
+      **Critérios:** os impactos decorrem do projeto descrito, há mais de um meio representado, a classificação é coerente e as medidas são verificáveis.
+
+      **Exemplo de resposta**
+
+      | Impacto                         | Fase     | Classificação                              | Medida                                                    |
+      | ------------------------------- | -------- | ------------------------------------------ | --------------------------------------------------------- |
+      | Poeira e ruído no bairro        | Obra     | Negativo, direto, temporário               | Umedecer vias e limitar horários (reduz)                  |
+      | Fumaça dos geradores            | Operação | Negativo, direto, intermitente             | Limitar testes e instalar controle de emissões (reduz)    |
+      | Consumo de água                 | Operação | Negativo, contínuo, cumulativo             | Escolher refrigeração sem consumo contínuo de água (evita em parte) |
+      | Perda de árvores na via         | Obra     | Negativo, direto, de longa duração         | Desviar o traçado (evita) e recuperar outra área (compensa) |
+      | Empregos técnicos               | Operação | Positivo, socioeconômico                   | Curso com vagas para moradores (amplia)                   |
+
+      Há outros impactos válidos, como tráfego, drenagem e valorização dos aluguéis.
+  - id: pergunta-na-audiencia
+    title: Preparar uma participação em audiência
+    prompt: |
+      O Rima do centro de dados afirma: "O consumo de água não será significativo, e o ruído ficará em níveis adequados."
+
+      Escreva três perguntas para a audiência pública. Cada uma deve pedir um dado ou compromisso verificável. Depois, sugira uma condicionante para a licença.
+    hints:
+      - Palavras como "significativo" e "adequado" precisam de número e referência.
+      - Pergunte também sobre o pior caso, e não só sobre a média.
+      - Uma condicionante útil diz o que medir, com que frequência e o que fazer se passar do limite.
+    solution: |
+      **Exemplo de resposta**
+
+      1. Quantos metros cúbicos de água serão usados por dia, em média e no dia mais quente, e de onde virão?
+      2. Qual é o ruído atual no bairro à noite e qual será com todos os geradores ligados?
+      3. Que alternativa de local ou de refrigeração foi estudada e por que foi descartada?
+
+      Condicionante: medir o ruído na casa mais próxima todo mês, por empresa independente, publicar os resultados e suspender os testes dos geradores à noite se o limite legal for ultrapassado.
+
+      **Critérios:** as perguntas trocam adjetivos por dados, abordam o pior caso e as alternativas, e a condicionante tem medida, frequência e consequência. Outras perguntas podem ser igualmente boas.

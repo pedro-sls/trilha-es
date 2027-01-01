@@ -1,0 +1,117 @@
+quiz:
+  - id: categoria-da-flona
+    prompt: Em que grupo do SNUC está a Floresta Nacional da Restinga de Cabedelo?
+    options:
+      - Proteção Integral, por ficar em área de Mata Atlântica
+      - Proteção Integral, por conter manguezal
+      - Uso Sustentável, como toda Floresta Nacional
+      - Nenhum, por estar em área urbana
+    answerIndex: 2
+    explanation: >-
+      Toda Floresta Nacional pertence ao grupo de Uso Sustentável. O bioma e o tipo de vegetação não
+      determinam o grupo, e uma unidade pode estar em área urbana.
+  - id: areas-divergentes
+    prompt: >-
+      O decreto indica cerca de 103 ha, e o cálculo por mapa digital, cerca de 113 ha. Como usar esses
+      dados em um relatório?
+    options:
+      - Informar os dois, com fonte e método
+      - Usar a média, pois ela corrige os dois erros
+      - Usar o maior, para valorizar a unidade
+      - Omitir a área, já que as fontes não coincidem
+    answerIndex: 0
+    explanation: >-
+      A diferença vem da origem e do método, e quem lê precisa saber disso. A média produziria um número
+      que nenhuma fonte sustenta.
+  - id: efeito-de-borda
+    prompt: >-
+      Duas matas têm a mesma área total. A mata A é um bloco compacto, e a B é uma faixa longa e
+      estreita. O que se espera?
+    options:
+      - A mata A sofre mais efeito de borda, por ser compacta
+      - As duas sofrem o mesmo efeito, pois a área é igual
+      - Nenhuma sofre, pois o efeito depende só da chuva
+      - A mata B sofre mais efeito de borda
+    answerIndex: 3
+    explanation: >-
+      A faixa estreita tem mais margem em relação à área, logo sobra menos interior. Olhar só a área
+      total esconde a influência da forma.
+  - id: esgoto-de-fora
+    prompt: >-
+      A unidade foi cercada, mas a água do rio continua chegando poluída. O que isso mostra?
+    options:
+      - Que a unidade deve ser extinta por não cumprir sua função
+      - Que a conservação depende também do entorno
+      - Que a cerca precisa ser mais alta e mais longa
+      - Que o manguezal é a origem da poluição da água
+    answerIndex: 1
+    explanation: >-
+      O rio liga a unidade a toda a bacia. Sem saneamento e gestão do entorno, a proteção dos limites
+      não basta. Uma cerca maior não impede a passagem da água.
+  - id: discussao-da-categoria
+    prompt: Por que o plano de manejo sugere discutir a categoria da unidade?
+    options:
+      - Porque a área não tem mais nenhuma vegetação nativa
+      - Porque o ICMBio só pode administrar parques nacionais
+      - Porque o objetivo típico da categoria não combina com a área
+      - Porque florestas nacionais não admitem pesquisa científica
+    answerIndex: 2
+    explanation: >-
+      A categoria enfatiza o uso sustentável dos recursos florestais, e a área é pequena e frágil para
+      isso. A pesquisa é admitida e até incentivada nas florestas nacionais.
+code: []
+practice:
+  - id: borda-e-interior
+    title: Calcular borda e interior
+    prompt: |
+      Considere uma borda de 50 m e duas áreas de 36 ha:
+
+      - **A:** quadrado de 600 m por 600 m;
+      - **B:** retângulo de 1.800 m por 200 m.
+
+      1. Calcule o interior de cada uma, em hectares e em porcentagem.
+      2. Qual forma protege melhor espécies que dependem do interior da mata?
+      3. Cite uma vantagem que a área B ainda pode ter.
+    hints:
+      - Desconte 50 m de cada lado, ou seja, 100 m em cada dimensão.
+      - Um hectare tem 10.000 m².
+      - Uma faixa comprida pode ligar dois lugares.
+    solution: |
+      **1.**
+
+      - A: $$500 \times 500 = 250.000$$ m², ou 25 ha. A proporção é $$25/36 \approx 69\%$$.
+      - B: $$1.700 \times 100 = 170.000$$ m², ou 17 ha. A proporção é $$17/36 \approx 47\%$$.
+
+      **2.** A área A, com mais interior para a mesma área total.
+
+      **3.** A área B pode servir de corredor entre dois fragmentos ou proteger a margem de um rio. A melhor forma depende do objetivo.
+
+      A conta é um modelo simples: a largura real da borda varia com o tipo de mata e com o efeito estudado.
+  - id: proposta-de-ti-para-a-flona
+    title: Uma proposta de TI para o entorno
+    prompt: |
+      Proponha uma solução de tecnologia da informação para **um** problema da Flona ou de outra área protegida da sua região. Responda em até uma página:
+
+      1. problema e evidência;
+      2. usuários e benefício;
+      3. dados necessários e como obtê-los;
+      4. um risco e como reduzi-lo;
+      5. o que a tecnologia **não** resolve;
+      6. indicador de resultado.
+    hints:
+      - Comece pelo problema, e não pelo aplicativo.
+      - Pense em quem vai atualizar os dados daqui a um ano.
+      - Dados de localização podem expor pessoas ou espécies.
+    solution: |
+      **Critérios:** problema delimitado, usuário real, dados viáveis, risco tratado, limites reconhecidos e indicador ligado ao problema.
+
+      **Exemplo de resposta**
+
+      1. Descarte irregular no limite de uma área protegida, constatado em cinco vistorias mensais.
+      2. A equipe gestora e a limpeza urbana passam a saber onde agir primeiro.
+      3. Foto, categoria do resíduo, local e data, enviados por agentes e moradores cadastrados.
+      4. Fotos podem mostrar pessoas. O sistema orienta a não fotografá-las, restringe o acesso e apaga imagens fora do propósito.
+      5. O sistema não recolhe o lixo nem cria coleta regular. É preciso um acordo sobre quem atende cada chamado.
+      6. Tempo médio entre o registro e a retirada, além do número de pontos que voltam a receber lixo.
+
+      Outras propostas, como apoio à educação, à pesquisa ou ao monitoramento da água, são igualmente válidas. Antes de executá-las, converse com o órgão gestor.
