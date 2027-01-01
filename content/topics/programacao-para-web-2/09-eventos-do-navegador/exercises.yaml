@@ -1,0 +1,217 @@
+quiz:
+  - id: enviar-com-enter
+    prompt: >-
+      Um formulário é validado no `click` do botão de envio, e a equipe decide registrar a validação
+      no `submit` do formulário. Qual é a vantagem?
+    options:
+      - O evento submit acontece antes de a página carregar
+      - A validação fica no evento que representa o envio, qualquer que seja a forma de enviar
+      - O evento submit dispensa o preventDefault
+      - O evento submit só ocorre quando os dados estão corretos
+    answerIndex: 1
+    explanation: >-
+      O envio pode começar por um botão ou pela tecla Enter em um campo, e `submit` representa o envio
+      em si. Ele não confere as suas regras nem cancela a recarga: o `preventDefault` ainda é
+      necessário.
+  - id: alvo-do-evento
+    prompt: >-
+      Uma `ul` tem um ouvinte de `click`, e a pessoa clica em um `button` dentro de um `li`. O que são
+      `target` e `currentTarget`, nessa ordem?
+    options:
+      - O li e o button
+      - A ul e o button
+      - O button e o li
+      - O button e a ul
+    answerIndex: 3
+    explanation: >-
+      `target` é onde o clique aconteceu, e `currentTarget` é onde o ouvinte foi registrado. O `li`
+      fica no caminho da propagação, mas não é nenhum dos dois.
+  - id: item-criado-depois
+    prompt: >-
+      Cada `li` de uma lista recebeu um ouvinte quando a página carregou. Um `li` acrescentado depois
+      não responde a cliques. Qual solução cobre os itens atuais e os futuros?
+    options:
+      - Registrar um só ouvinte na lista e identificar o item clicado
+      - Chamar preventDefault nos itens antigos
+      - Trocar click por DOMContentLoaded nos itens
+      - Colocar stopPropagation no item novo
+    answerIndex: 0
+    explanation: >-
+      É a delegação: o clique no item novo sobe até a lista, que já tem o ouvinte. `DOMContentLoaded`
+      ocorre só uma vez, na carga, e `stopPropagation` impediria justamente a subida.
+  - id: funcao-no-registro
+    prompt: >-
+      Com `botao.addEventListener("click", abrir());`, em que `abrir` não tem `return`, o que acontece?
+    options:
+      - A função executa a cada clique, com um pequeno atraso
+      - O navegador corrige e registra a função abrir
+      - A função executa uma vez, no registro, e não nos cliques
+      - A função nunca executa
+    answerIndex: 2
+    explanation: >-
+      Os parênteses chamam `abrir` imediatamente, e o que se tenta registrar é o resultado,
+      `undefined`. Para registrar a função, passe `abrir` sem parênteses.
+  - id: pagina-congelada
+    prompt: >-
+      Um ouvinte de clique executa um laço que demora 4 segundos. O que a pessoa percebe nesse tempo?
+    options:
+      - A página responde normalmente, pois cada ouvinte roda separado
+      - A página não responde a outros cliques até o laço terminar
+      - O navegador pula o laço e mostra um aviso no console
+      - Os outros cliques executam no meio do laço
+    answerIndex: 1
+    explanation: >-
+      O JavaScript da página executa um trecho por vez. Os outros eventos ficam na fila e a tela não é
+      redesenhada até o ouvinte terminar. Ouvintes não rodam em paralelo.
+code:
+  - id: contador-de-ingressos
+    title: Contador de ingressos
+    language: html
+    prompt: >-
+      A página tem os botões `Menos` e `Mais` e um texto com a quantidade de ingressos, que começa
+      em `1`. Faça os botões funcionarem: `Mais` soma 1 e `Menos` subtrai 1. A quantidade nunca pode
+      ficar abaixo de `1` nem passar de `5`. Exemplo: com a quantidade em 5, clicar em `Mais` não muda
+      nada.
+    starterCode: |
+      <h1>Ingressos</h1>
+      <button id="menos" type="button">Menos</button>
+      <span id="quantidade">1</span>
+      <button id="mais" type="button">Mais</button>
+
+      <script>
+        const saida = document.querySelector("#quantidade");
+        let quantidade = 1;
+
+        document.querySelector("#mais").addEventListener("click", () => {
+          quantidade += 1;
+        });
+      </script>
+    hints:
+      - O ouvinte altera a variável, mas a tela não muda. O que falta atualizar?
+      - Escreva uma função `mudar(diferenca)` usada pelos dois botões, com 1 e -1.
+      - Antes de guardar o novo valor, confira se ele está entre 1 e 5.
+    solution: |
+      <h1>Ingressos</h1>
+      <button id="menos" type="button">Menos</button>
+      <span id="quantidade">1</span>
+      <button id="mais" type="button">Mais</button>
+
+      <script>
+        const saida = document.querySelector("#quantidade");
+        let quantidade = 1;
+
+        function mudar(diferenca) {
+          const nova = quantidade + diferenca;
+          if (nova < 1 || nova > 5) {
+            return;
+          }
+          quantidade = nova;
+          saida.textContent = quantidade;
+        }
+
+        document.querySelector("#mais").addEventListener("click", () => mudar(1));
+        document.querySelector("#menos").addEventListener("click", () => mudar(-1));
+      </script>
+    solutionExplanation: >-
+      A regra do limite e a atualização da tela ficam em um só lugar. Cada ouvinte é uma função de seta
+      que chama `mudar` com o seu valor. Escrever `mudar(1)` direto no registro executaria a função na
+      hora.
+    tests:
+      - kind: assertion
+        name: Mais aumenta a quantidade
+        code: |
+          document.querySelector("#mais").click();
+          check(document.querySelector("#quantidade").textContent.trim() === "2", "Depois de um clique em Mais, a tela deve mostrar 2.");
+      - kind: assertion
+        name: Menos diminui a quantidade
+        code: |
+          const mais = document.querySelector("#mais");
+          for (let i = 0; i < 2; i++) mais.click();
+          document.querySelector("#menos").click();
+          check(document.querySelector("#quantidade").textContent.trim() === "2", "Dois cliques em Mais e um em Menos devem mostrar 2.");
+      - kind: assertion
+        name: não fica abaixo de 1
+        code: |
+          const menos = document.querySelector("#menos");
+          for (let i = 0; i < 3; i++) menos.click();
+          document.querySelector("#mais").click();
+          check(document.querySelector("#quantidade").textContent.trim() === "2", "Cliques em Menos com a quantidade em 1 devem ser ignorados.");
+      - kind: assertion
+        name: não passa de 5
+        code: |
+          const mais = document.querySelector("#mais");
+          for (let i = 0; i < 9; i++) mais.click();
+          check(document.querySelector("#quantidade").textContent.trim() === "5", "A quantidade máxima é 5.");
+  - id: validar-inscricao
+    title: Validar a inscrição
+    language: html
+    prompt: >-
+      Trate o evento `submit` do formulário. O envio padrão deve ser sempre cancelado. Se o nome,
+      sem os espaços das pontas, tiver menos de 3 caracteres, o parágrafo `mensagem` deve mostrar
+      `Nome muito curto`. Caso contrário, deve mostrar `Inscrição de Ana recebida`, com o nome
+      digitado, já sem esses espaços, no lugar de Ana. A prévia bloqueia o envio de formulários, por
+      isso o botão não reage nela; os testes disparam o evento `submit` diretamente.
+    starterCode: |
+      <form id="inscricao">
+        <label for="nome">Nome</label>
+        <input id="nome" name="nome" />
+        <button>Inscrever</button>
+        <p id="mensagem" role="status"></p>
+      </form>
+
+      <script>
+        const formulario = document.querySelector("#inscricao");
+        const mensagem = document.querySelector("#mensagem");
+
+        formulario.addEventListener("submit", () => {
+          mensagem.textContent = "Enviado";
+        });
+      </script>
+    hints:
+      - O ouvinte recebe o objeto de evento como parâmetro. Que método dele cancela a ação padrão?
+      - O valor do campo está em `document.querySelector("#nome").value`.
+      - Aplique `trim()` antes de medir o tamanho com `length`.
+    solution: |
+      <form id="inscricao">
+        <label for="nome">Nome</label>
+        <input id="nome" name="nome" />
+        <button>Inscrever</button>
+        <p id="mensagem" role="status"></p>
+      </form>
+
+      <script>
+        const formulario = document.querySelector("#inscricao");
+        const mensagem = document.querySelector("#mensagem");
+
+        formulario.addEventListener("submit", (evento) => {
+          evento.preventDefault();
+          const nome = document.querySelector("#nome").value.trim();
+          if (nome.length < 3) {
+            mensagem.textContent = "Nome muito curto";
+            return;
+          }
+          mensagem.textContent = `Inscrição de ${nome} recebida`;
+        });
+      </script>
+    solutionExplanation: >-
+      O `preventDefault` vem primeiro, para valer nos dois caminhos. O `trim` impede que três espaços
+      passem como nome válido, e o retorno antecipado evita um `else`.
+    tests:
+      - kind: assertion
+        name: cancela o envio padrão
+        code: |
+          const evento = new window.Event("submit", { bubbles: true, cancelable: true });
+          document.querySelector("#inscricao").dispatchEvent(evento);
+          check(evento.defaultPrevented, "Cancele o envio padrão com preventDefault.");
+      - kind: assertion
+        name: recusa nome curto
+        code: |
+          document.querySelector("#nome").value = "  a  ";
+          document.querySelector("#inscricao").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+          check(document.querySelector("#mensagem").textContent.trim() === "Nome muito curto", "Os espaços das pontas não contam. A mensagem deveria ser: Nome muito curto");
+      - kind: assertion
+        name: aceita nome válido
+        code: |
+          document.querySelector("#nome").value = " Ana ";
+          document.querySelector("#inscricao").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+          check(document.querySelector("#mensagem").textContent.trim() === "Inscrição de Ana recebida", "A mensagem deveria ser: Inscrição de Ana recebida");

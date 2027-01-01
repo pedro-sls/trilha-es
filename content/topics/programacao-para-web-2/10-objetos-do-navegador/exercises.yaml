@@ -1,0 +1,204 @@
+quiz:
+  - id: ordem-com-timeout
+    prompt: >-
+      O código executa `console.log("A")`, depois `setTimeout(() => console.log("B"), 0)` e por fim
+      `console.log("C")`. Qual é a ordem da saída?
+    options: ["A, B, C", "B, A, C", "A, C, B", "A e C, pois tempo 0 cancela"]
+    answerIndex: 2
+    explanation: >-
+      O callback vai para a fila e só executa depois que o código atual termina, mesmo com tempo 0.
+      Responder `A, B, C` supõe que tempo zero significa imediatamente.
+  - id: objeto-no-storage
+    prompt: >-
+      Depois de `localStorage.setItem("p", { a: 1 })`, o que `localStorage.getItem("p")` devolve?
+    options:
+      - 'O texto "[object Object]"'
+      - "O objeto { a: 1 }"
+      - 'O texto {"a":1}'
+      - "O valor null"
+    answerIndex: 0
+    explanation: >-
+      Só textos são guardados, e a conversão automática de um objeto perde os dados. O texto em JSON só
+      apareceria se você tivesse chamado `JSON.stringify` antes.
+  - id: parametro-ausente
+    prompt: >-
+      A URL é `https://site.example/lista?ordem=nome`. O que `searchParams.get("pagina")` devolve?
+    options: ["Um texto vazio", "undefined", "O número 1", "null"]
+    answerIndex: 3
+    explanation: >-
+      Um parâmetro ausente devolve `null`. O texto vazio apareceria em `?pagina=`, em que o parâmetro
+      existe sem valor. Cuidado ao converter: `Number(null)` é 0.
+  - id: cronometro-preciso
+    prompt: >-
+      Um cronômetro soma 1 a cada execução de um `setInterval` de 1000 ms e atrasa quando a aba fica em
+      segundo plano. Qual é a melhor correção?
+    options:
+      - Reduzir o intervalo para 10 ms e dividir o total por 100
+      - Guardar o instante de início e calcular a diferença até agora
+      - Trocar setInterval por setTimeout com o mesmo tempo
+      - Criar um segundo setInterval para compensar o atraso
+    answerIndex: 1
+    explanation: >-
+      O tempo informado é um mínimo, e abas em segundo plano são atrasadas. Com `Date.now()`, o valor
+      mostrado está certo mesmo que várias execuções se percam. Intervalos menores sofrem o mesmo
+      atraso.
+  - id: filtro-no-link
+    prompt: >-
+      Você quer que o filtro escolhido apareça no endereço, sem recarregar, e que o botão Voltar
+      retorne ao filtro anterior. O que usar?
+    options:
+      - location.href com o novo endereço
+      - localStorage com o filtro escolhido
+      - history.pushState e o evento popstate
+      - location.reload depois de cada filtro
+    answerIndex: 2
+    explanation: >-
+      `pushState` muda o endereço e cria a entrada no histórico, e `popstate` avisa quando a pessoa
+      volta. Atribuir a `location.href` um endereço com outros parâmetros carrega a página de novo.
+code:
+  - id: filtro-pelo-endereco
+    title: Filtro pelo endereço
+    language: html
+    prompt: >-
+      Complete `aplicarFiltro(endereco)`, que recebe uma URL em texto e lê o parâmetro `categoria`. O
+      título da página, em `document.title`, e o texto do `h1` devem ficar como `Produtos: livros`,
+      com a categoria lida. Se o parâmetro não existir, use `Todos os produtos` nos dois lugares. A
+      função recebe o endereço como parâmetro para que você possa testá-la com qualquer URL; em um
+      site, você passaria `location.href`.
+    starterCode: |
+      <h1 id="titulo">Carregando</h1>
+
+      <script>
+        function aplicarFiltro(endereco) {
+          const categoria = endereco.split("categoria=")[1];
+          document.querySelector("#titulo").textContent = `Produtos: ${categoria}`;
+        }
+
+        aplicarFiltro("https://loja.example/produtos?categoria=livros&pagina=2");
+      </script>
+    hints:
+      - Cortar o texto leva junto o que vem depois da categoria. Crie um objeto com `new URL(endereco)`.
+      - "`searchParams.get` devolve o valor já decodificado, ou `null` se o parâmetro não existir."
+      - Monte o texto uma vez, guarde em uma variável e use nos dois lugares.
+    solution: |
+      <h1 id="titulo">Carregando</h1>
+
+      <script>
+        function aplicarFiltro(endereco) {
+          const categoria = new URL(endereco).searchParams.get("categoria");
+          const texto = categoria === null ? "Todos os produtos" : `Produtos: ${categoria}`;
+          document.title = texto;
+          document.querySelector("#titulo").textContent = texto;
+        }
+
+        aplicarFiltro("https://loja.example/produtos?categoria=livros&pagina=2");
+      </script>
+    solutionExplanation: >-
+      A classe `URL` separa os parâmetros e decodifica caracteres especiais. Com `split`, o resultado
+      seria `livros&pagina=2`, e uma categoria com espaço apareceria com códigos no meio.
+    tests:
+      - kind: assertion
+        name: mostra a categoria inicial
+        code: |
+          check(document.querySelector("#titulo").textContent.trim() === "Produtos: livros", "O h1 deveria mostrar: Produtos: livros");
+      - kind: assertion
+        name: muda o título da página
+        code: |
+          window.aplicarFiltro("https://loja.example/produtos?pagina=1&categoria=jogos");
+          check(document.title === "Produtos: jogos", "document.title deveria ser: Produtos: jogos");
+      - kind: assertion
+        name: decodifica o valor
+        code: |
+          window.aplicarFiltro("https://loja.example/produtos?categoria=arte+%26+design");
+          check(document.querySelector("#titulo").textContent.trim() === "Produtos: arte & design", "A categoria deveria aparecer decodificada: arte & design");
+      - kind: assertion
+        name: sem categoria
+        code: |
+          window.aplicarFiltro("https://loja.example/produtos");
+          check(document.querySelector("#titulo").textContent.trim() === "Todos os produtos", "Sem o parâmetro, o h1 deveria mostrar: Todos os produtos");
+          check(document.title === "Todos os produtos", "Sem o parâmetro, document.title deveria ser: Todos os produtos");
+  - id: contagem-regressiva
+    title: Contagem regressiva
+    language: html
+    prompt: >-
+      Complete `iniciarContagem(segundos)`. Ela mostra o número inicial em `relogio` imediatamente e, a
+      cada 1000 milissegundos, mostra um a menos, usando `setInterval`. Ao chegar a zero, mostra
+      `Tempo esgotado` no lugar do 0 e para o intervalo com `clearInterval`. Exemplo: com 3, a tela
+      mostra `3`, `2`, `1` e `Tempo esgotado`. Os testes simulam a passagem do tempo.
+    starterCode: |
+      <p id="relogio"></p>
+
+      <script>
+        const relogio = document.querySelector("#relogio");
+
+        function iniciarContagem(segundos) {
+          let restantes = segundos;
+          setInterval(() => {
+            restantes -= 1;
+            relogio.textContent = restantes;
+          }, 1000);
+        }
+
+        iniciarContagem(5);
+      </script>
+    hints:
+      - O primeiro número só aparece depois de um segundo. O que fazer antes de `setInterval`?
+      - Guarde o identificador devolvido por `setInterval` em uma constante.
+      - Quando `restantes` chegar a 0, chame `clearInterval` com o identificador e troque o texto.
+    solution: |
+      <p id="relogio"></p>
+
+      <script>
+        const relogio = document.querySelector("#relogio");
+
+        function iniciarContagem(segundos) {
+          let restantes = segundos;
+          relogio.textContent = restantes;
+          const id = setInterval(() => {
+            restantes -= 1;
+            if (restantes === 0) {
+              clearInterval(id);
+              relogio.textContent = "Tempo esgotado";
+              return;
+            }
+            relogio.textContent = restantes;
+          }, 1000);
+        }
+
+        iniciarContagem(5);
+      </script>
+    solutionExplanation: >-
+      O callback consegue usar `id` porque só executa depois que a atribuição terminou. Sem o
+      `clearInterval`, a contagem seguiria para números negativos. Contar execuções basta para um
+      exercício; em um relógio real, calcule a partir do horário final.
+    tests:
+      - kind: assertion
+        name: mostra o número inicial na hora
+        code: |
+          window.setInterval = () => 1;
+          window.iniciarContagem(8);
+          check(document.querySelector("#relogio").textContent.trim() === "8", "O número inicial deve aparecer sem esperar o primeiro segundo.");
+      - kind: assertion
+        name: diminui a cada segundo
+        code: |
+          let passar = null;
+          let tempo = 0;
+          window.setInterval = (funcao, ms) => { passar = funcao; tempo = ms; return 1; };
+          window.iniciarContagem(3);
+          check(passar !== null, "Use setInterval dentro de iniciarContagem.");
+          check(tempo === 1000, "O intervalo deve ser de 1000 milissegundos.");
+          passar();
+          check(document.querySelector("#relogio").textContent.trim() === "2", "Depois de um segundo, a contagem de 3 deveria mostrar 2.");
+      - kind: assertion
+        name: termina e para o intervalo
+        code: |
+          let passar = null;
+          let cancelado = null;
+          window.setInterval = (funcao) => { passar = funcao; return 77; };
+          window.clearInterval = (id) => { cancelado = id; };
+          window.iniciarContagem(2);
+          check(passar !== null, "Use setInterval dentro de iniciarContagem.");
+          passar();
+          passar();
+          check(document.querySelector("#relogio").textContent.trim() === "Tempo esgotado", "Ao chegar a zero, mostre: Tempo esgotado");
+          check(cancelado === 77, "Chame clearInterval com o identificador devolvido por setInterval.");

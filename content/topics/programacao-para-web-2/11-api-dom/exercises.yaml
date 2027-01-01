@@ -1,0 +1,262 @@
+quiz:
+  - id: texto-com-marcacao
+    prompt: >-
+      O que a tela mostra após `p.textContent = "<b>Oi</b>"`?
+    options:
+      - A palavra Oi em negrito
+      - O texto com as marcas, tal como foi escrito
+      - Nada, pois a marcação é removida
+      - A palavra Oi sem negrito
+    answerIndex: 1
+    explanation: >-
+      `textContent` trata tudo como texto, então os sinais aparecem na tela. O negrito surgiria com
+      `innerHTML`, que interpreta o texto como HTML e, por isso, é arriscado com dados de fora.
+  - id: elemento-que-nao-aparece
+    prompt: >-
+      O código executa `const li = document.createElement("li"); li.textContent = "Novo";` e nada
+      aparece. O que falta?
+    options:
+      - Recarregar a página para atualizar o DOM
+      - Definir um id antes do texto
+      - Trocar textContent por innerHTML
+      - Inserir o elemento em algum lugar da página
+    answerIndex: 3
+    explanation: >-
+      `createElement` cria o elemento só na memória. Ele aparece depois de um `append` ou método
+      parecido. Recarregar apagaria tudo o que o script fez.
+  - id: nodelist-sem-map
+    prompt: Qual expressão devolve um array com os textos de todos os `li`?
+    options:
+      - 'document.querySelectorAll("li").map((li) => li.textContent)'
+      - 'document.querySelector("li").textContent.split()'
+      - '[...document.querySelectorAll("li")].map((li) => li.textContent)'
+      - 'document.querySelectorAll("li").textContent'
+    answerIndex: 2
+    explanation: >-
+      `querySelectorAll` devolve uma `NodeList`, que não tem `map`. O spread a transforma em array. A
+      última opção lê uma propriedade que não existe na lista e dá `undefined`.
+  - id: valor-digitado
+    prompt: >-
+      Um campo nasceu com `value="10"` no HTML, e a pessoa digitou 25. Quanto valem `campo.value` e
+      `campo.getAttribute("value")`, nessa ordem?
+    options: ['"25" e "10"', '"25" e "25"', '"10" e "25"', '"10" e "10"']
+    answerIndex: 0
+    explanation: >-
+      A propriedade `value` acompanha o que está no campo, e o atributo guarda o valor inicial. Os dois
+      são textos. Ler o atributo é um engano comum em validações.
+  - id: mover-elemento
+    prompt: >-
+      O elemento `item` está na lista A. O que `listaB.append(item)` faz?
+    options:
+      - Cria uma cópia de item em B e o mantém em A
+      - Lança um erro, pois item já tem pai
+      - Coloca em B só o texto de item
+      - Move item de A para B
+    answerIndex: 3
+    explanation: >-
+      Um nó tem um só lugar na árvore, então inserir o mesmo elemento o move. Para ter dois, seria
+      preciso copiar antes com `cloneNode(true)`.
+code:
+  - id: lista-de-produtos
+    title: Lista de produtos
+    language: html
+    prompt: >-
+      Complete `mostrar(produtos)`, que recebe um array de objetos com `nome` e `esgotado`. A função
+      deve substituir o conteúdo da lista `produtos` por um `li` para cada item, com o nome como
+      texto. Os itens com `esgotado` verdadeiro recebem a classe `esgotado`. Os nomes vêm de um
+      cadastro e podem conter sinais de HTML, que devem aparecer como texto. Chamar a função de novo
+      não pode duplicar os itens.
+    starterCode: |
+      <style>
+        .esgotado {
+          text-decoration: line-through;
+        }
+      </style>
+      <ul id="produtos"></ul>
+
+      <script>
+        const lista = document.querySelector("#produtos");
+
+        function mostrar(produtos) {
+          for (const produto of produtos) {
+            lista.innerHTML += produto.nome;
+          }
+        }
+
+        mostrar([
+          { nome: "Caneta", esgotado: false },
+          { nome: "Caderno", esgotado: true },
+        ]);
+      </script>
+    hints:
+      - Crie cada item com `document.createElement("li")` e preencha com `textContent`.
+      - "`classList.toggle` aceita um segundo argumento, que decide se a classe entra ou sai."
+      - Monte um array de elementos com `map` e passe para `replaceChildren` com o spread.
+    solution: |
+      <style>
+        .esgotado {
+          text-decoration: line-through;
+        }
+      </style>
+      <ul id="produtos"></ul>
+
+      <script>
+        const lista = document.querySelector("#produtos");
+
+        function criarItem(produto) {
+          const item = document.createElement("li");
+          item.textContent = produto.nome;
+          item.classList.toggle("esgotado", produto.esgotado);
+          return item;
+        }
+
+        function mostrar(produtos) {
+          lista.replaceChildren(...produtos.map(criarItem));
+        }
+
+        mostrar([
+          { nome: "Caneta", esgotado: false },
+          { nome: "Caderno", esgotado: true },
+        ]);
+      </script>
+    solutionExplanation: >-
+      `textContent` impede que um nome com marcação vire HTML, e `replaceChildren` limpa a lista antes
+      de inserir. Uma função para criar o item e outra para mostrar todos deixam cada parte curta.
+    tests:
+      - kind: assertion
+        name: cria um li para cada produto
+        code: |
+          const itens = [...document.querySelectorAll("#produtos > li")];
+          check(itens.length === 2, "A lista deveria ter dois elementos li.");
+          check(itens[0].textContent.trim() === "Caneta" && itens[1].textContent.trim() === "Caderno", "Os itens deveriam ser Caneta e Caderno, nessa ordem.");
+      - kind: assertion
+        name: marca só os esgotados
+        code: |
+          const itens = [...document.querySelectorAll("#produtos > li")];
+          check(itens.length === 2, "A lista deveria ter dois elementos li.");
+          check(!itens[0].classList.contains("esgotado"), "Caneta não está esgotada e não deveria ter a classe.");
+          check(itens[1].classList.contains("esgotado"), "Caderno está esgotado e deveria ter a classe esgotado.");
+      - kind: assertion
+        name: substitui os itens anteriores
+        code: |
+          window.mostrar([{ nome: "Régua", esgotado: false }]);
+          check(document.querySelectorAll("#produtos > li").length === 1, "Uma nova chamada deve substituir os itens, e não acrescentar.");
+      - kind: assertion
+        name: mostra a marcação como texto
+        code: |
+          window.mostrar([{ nome: "<b>Cola</b>", esgotado: false }]);
+          check(document.querySelector("#produtos b") === null, "O nome do produto não pode ser interpretado como HTML.");
+          check(document.querySelector("#produtos").textContent.includes("<b>Cola</b>"), "Os sinais do nome deveriam aparecer como texto.");
+  - id: remover-convidados
+    title: Lista de convidados
+    language: html
+    prompt: >-
+      A página mostra convidados, cada um com um botão `Remover`, e o total em `total`. Complete o
+      ouvinte registrado na lista: ao clicar em `Remover`, o convidado sai do array `convidados`, e a
+      tela é refeita com `desenhar`. Complete também `desenhar` para que `total` mostre a quantidade,
+      como em `3 convidados`. Não precisa tratar o singular. Clicar fora dos botões não deve remover
+      ninguém.
+    starterCode: |
+      <p id="total"></p>
+      <ul id="convidados"></ul>
+
+      <script>
+        let convidados = [
+          { id: 1, nome: "Ana" },
+          { id: 2, nome: "Beto" },
+          { id: 3, nome: "Cris" },
+        ];
+        const lista = document.querySelector("#convidados");
+
+        function criarItem(convidado) {
+          const item = document.createElement("li");
+          const botao = document.createElement("button");
+          botao.type = "button";
+          botao.dataset.id = convidado.id;
+          botao.textContent = "Remover";
+          item.append(convidado.nome, " ", botao);
+          return item;
+        }
+
+        function desenhar() {
+          lista.replaceChildren(...convidados.map(criarItem));
+        }
+
+        lista.addEventListener("click", (evento) => {
+          // descubra o botão clicado e remova o convidado
+        });
+
+        desenhar();
+      </script>
+    hints:
+      - '`evento.target.closest("button")` devolve o botão clicado, ou `null` se o clique foi fora dele.'
+      - O `id` guardado em `dataset` é um texto, e o do convidado é um número. Converta antes de comparar.
+      - Use `filter` para criar um array sem o convidado, atribua a `convidados` e chame `desenhar()`.
+    solution: |
+      <p id="total"></p>
+      <ul id="convidados"></ul>
+
+      <script>
+        let convidados = [
+          { id: 1, nome: "Ana" },
+          { id: 2, nome: "Beto" },
+          { id: 3, nome: "Cris" },
+        ];
+        const lista = document.querySelector("#convidados");
+
+        function criarItem(convidado) {
+          const item = document.createElement("li");
+          const botao = document.createElement("button");
+          botao.type = "button";
+          botao.dataset.id = convidado.id;
+          botao.textContent = "Remover";
+          item.append(convidado.nome, " ", botao);
+          return item;
+        }
+
+        function desenhar() {
+          lista.replaceChildren(...convidados.map(criarItem));
+          document.querySelector("#total").textContent = `${convidados.length} convidados`;
+        }
+
+        lista.addEventListener("click", (evento) => {
+          const botao = evento.target.closest("button");
+          if (!botao) {
+            return;
+          }
+          const id = Number(botao.dataset.id);
+          convidados = convidados.filter((convidado) => convidado.id !== id);
+          desenhar();
+        });
+
+        desenhar();
+      </script>
+    solutionExplanation: >-
+      O ouvinte só muda os dados, e `desenhar` refaz a lista e o total a partir deles, então os dois
+      nunca discordam. Como o ouvinte está na lista, ele vale também para os botões criados a cada
+      novo desenho.
+    tests:
+      - kind: assertion
+        name: mostra o total inicial
+        code: |
+          check(document.querySelector("#total").textContent.trim() === "3 convidados", "O total inicial deveria ser: 3 convidados");
+      - kind: assertion
+        name: remove o convidado certo
+        code: |
+          document.querySelectorAll("#convidados button")[1].click();
+          const texto = document.querySelector("#convidados").textContent;
+          check(!texto.includes("Beto"), "Beto deveria ter saído da lista.");
+          check(texto.includes("Ana") && texto.includes("Cris"), "Ana e Cris deveriam continuar na lista.");
+          check(document.querySelector("#total").textContent.trim() === "2 convidados", "Depois de uma remoção, o total deveria ser: 2 convidados");
+      - kind: assertion
+        name: remove dois em sequência
+        code: |
+          document.querySelector("#convidados button").click();
+          document.querySelector("#convidados button").click();
+          check(document.querySelectorAll("#convidados li").length === 1, "Depois de duas remoções, deveria sobrar um convidado.");
+      - kind: assertion
+        name: ignora clique fora do botão
+        code: |
+          document.querySelector("#convidados li").click();
+          check(document.querySelectorAll("#convidados li").length === 3, "Clicar no nome não deve remover ninguém.");
+          check(document.querySelector("#total").textContent.trim() === "3 convidados", "O total deveria continuar: 3 convidados");

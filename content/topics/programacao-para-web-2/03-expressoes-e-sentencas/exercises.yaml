@@ -1,0 +1,161 @@
+quiz:
+  - id: padrao-com-zero
+    prompt: >-
+      `estoque` vale 0. Quanto valem `estoque || 5` e `estoque ?? 5`, nessa ordem?
+    options: ["0 e 5", "5 e 5", "5 e 0", "0 e 0"]
+    answerIndex: 2
+    explanation: >-
+      O `||` troca qualquer valor falsy, e 0 é um deles. O `??` só troca `null` e `undefined`, então
+      preserva o 0. Quem responde `5 e 5` está tratando os dois operadores como iguais.
+  - id: comparacao-encadeada
+    prompt: O que `console.log(10 < 5 < 1)` mostra?
+    options: ["true", "false", "undefined", "Uma mensagem de erro"]
+    answerIndex: 0
+    explanation: >-
+      `10 < 5` é `false`. Depois, `false < 1` converte `false` em 0, e 0 é menor que 1. O resultado é
+      `true`, embora a frase não faça sentido como faixa. Para testar faixas, use `&&`.
+  - id: switch-sem-break
+    prompt: >-
+      Um `switch (2)` tem `case 1`, `case 2` e `case 3`, nessa ordem. Cada um mostra o próprio número
+      e nenhum tem `break`. O que aparece?
+    options: ["Só 2", "1, 2 e 3", "Nada", "2 e 3"]
+    answerIndex: 3
+    explanation: >-
+      A execução entra no caso 2 e, sem `break`, segue para o caso 3 sem testar o valor de novo. O caso
+      1 fica antes do ponto de entrada, por isso não executa.
+  - id: valores-verdadeiros
+    prompt: Qual destes valores conta como verdadeiro em um `if`?
+    options: ["NaN", "[] (lista vazia)", '"" (texto vazio)', "null"]
+    answerIndex: 1
+    explanation: >-
+      Listas e objetos contam sempre como verdadeiros, mesmo vazios. Em Python, a lista vazia conta como
+      falsa, e daí vem o engano. Para saber se a lista tem itens, teste `lista.length > 0`.
+  - id: fluxo-do-try
+    prompt: >-
+      Dentro de um `try` há três linhas, e a segunda lança um erro. O que executa em seguida?
+    options:
+      - A terceira linha e depois o catch
+      - O catch, e a terceira linha nunca executa
+      - O catch e depois a terceira linha
+      - A primeira linha de novo, em uma nova tentativa
+    answerIndex: 1
+    explanation: >-
+      O erro desvia a execução direto para o `catch`. O programa não volta ao `try`: depois do `catch`,
+      ele segue para o código que vem após o bloco. Nova tentativa só acontece se você escrever um laço.
+code:
+  - id: calculo-do-frete
+    title: Cálculo do frete
+    language: javascript
+    prompt: >-
+      Escreva `calcularFrete(subtotal, taxa)`. Pedidos com subtotal de 200 ou mais têm frete `0`. Nos
+      demais, o frete é a `taxa` informada. Se a taxa não for informada (`undefined` ou `null`), use
+      `15`. Atenção: a taxa `0` é válida e significa entrega gratuita. Exemplos: `calcularFrete(80,
+      9)` devolve `9` e `calcularFrete(80)` devolve `15`.
+    starterCode: |
+      function calcularFrete(subtotal, taxa) {
+        if (subtotal > 200) {
+          return 0;
+        }
+        return taxa || 15;
+      }
+
+      console.log(calcularFrete(80, 9));
+      console.log(calcularFrete(80));
+    hints:
+      - O enunciado diz "200 ou mais". O que o código inicial faz com exatamente 200?
+      - Que resultado `0 || 15` produz? Ele respeita a taxa zero?
+      - O operador `??` só usa o segundo valor quando o primeiro é `null` ou `undefined`.
+    solution: |
+      function calcularFrete(subtotal, taxa) {
+        if (subtotal >= 200) {
+          return 0;
+        }
+        return taxa ?? 15;
+      }
+
+      console.log(calcularFrete(80, 9));
+      console.log(calcularFrete(80));
+    solutionExplanation: >-
+      `>=` inclui o valor limite, e `??` diferencia "não informado" de "zero". Com `||`, a taxa 0 seria
+      trocada por 15, e a promoção de entrega gratuita não funcionaria.
+    tests:
+      - kind: output
+        name: exemplos do enunciado
+        expectedOutput: |-
+          9
+          15
+      - kind: assertion
+        name: subtotal no limite
+        code: |
+          check(calcularFrete(200, 12) === 0, "Com subtotal de exatamente 200, o frete é 0.");
+      - kind: assertion
+        name: taxa zero é respeitada
+        code: |
+          check(calcularFrete(50, 0) === 0, "A taxa 0 é válida e não deve virar 15.");
+      - kind: assertion
+        name: taxa nula usa o padrão
+        code: |
+          check(calcularFrete(199.9, null) === 15, "Com taxa null, use 15.");
+  - id: meses-ate-a-meta
+    title: Meses até a meta
+    language: javascript
+    prompt: >-
+      Uma pessoa guarda o mesmo valor todo mês. Escreva `mesesAteMeta(meta, deposito)`, que devolve em
+      quantos meses o total guardado alcança ou passa a meta. Exemplo: `mesesAteMeta(100, 30)`
+      devolve `4`, pois os totais são 30, 60, 90 e 120. Se o depósito for menor ou igual a 0, qualquer
+      que seja a meta, lance um erro com `throw new Error("Depósito inválido")`. Se a meta for 0,
+      devolva `0`.
+    starterCode: |
+      function mesesAteMeta(meta, deposito) {
+        let total = 0;
+        let meses = 0;
+        // repita até alcançar a meta
+        return meses;
+      }
+
+      console.log(mesesAteMeta(100, 30));
+    hints:
+      - Você não sabe quantas repetições serão, então `while` combina com o problema.
+      - A cada iteração, some o depósito ao total e 1 aos meses, enquanto o total for menor que a meta.
+      - Teste o depósito antes do laço. Com depósito 0, o laço nunca terminaria.
+    solution: |
+      function mesesAteMeta(meta, deposito) {
+        if (deposito <= 0) {
+          throw new Error("Depósito inválido");
+        }
+        let total = 0;
+        let meses = 0;
+        while (total < meta) {
+          total += deposito;
+          meses += 1;
+        }
+        return meses;
+      }
+
+      console.log(mesesAteMeta(100, 30));
+    solutionExplanation: >-
+      O teste inicial evita o laço infinito, já que um depósito nulo ou negativo nunca alcançaria a
+      meta. A condição `total < meta` faz o laço parar quando a meta é alcançada exatamente, e com meta
+      0 o bloco nem executa.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: "4"
+      - kind: assertion
+        name: meta alcançada exatamente
+        code: |
+          check(mesesAteMeta(90, 30) === 3, "Com meta 90 e depósito 30, são 3 meses.");
+      - kind: assertion
+        name: meta zero
+        code: |
+          check(mesesAteMeta(0, 10) === 0, "Com meta 0, são 0 meses.");
+      - kind: assertion
+        name: depósito inválido lança erro
+        code: |
+          let mensagem = "";
+          try {
+            mesesAteMeta(0, -5);
+          } catch (erro) {
+            mensagem = erro.message;
+          }
+          check(mensagem === "Depósito inválido", "Um depósito negativo deve lançar o erro Depósito inválido.");

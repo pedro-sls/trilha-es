@@ -1,0 +1,184 @@
+quiz:
+  - id: ordem-textual
+    prompt: O que `[3, 20, 100].sort()` produz?
+    options: ["[3, 20, 100]", "[100, 20, 3]", "[100, 3, 20]", "[20, 100, 3]"]
+    answerIndex: 1
+    explanation: >-
+      Sem função de comparação, os itens são comparados como texto: `"100"` começa com 1, `"20"` com 2
+      e `"3"` com 3. O resultado parece uma ordem decrescente, mas é coincidência. Para números, passe
+      `(a, b) => a - b`.
+  - id: tamanho-das-listas
+    prompt: >-
+      Uma lista tem 6 itens. Qual é o tamanho do resultado de `map` e de `filter` sobre ela?
+    options:
+      - Os dois têm sempre 6 itens
+      - O de map tem até 6 e o de filter tem sempre 6
+      - Os dois podem ter de 0 a 6 itens
+      - O de map tem sempre 6 e o de filter tem de 0 a 6
+    answerIndex: 3
+    explanation: >-
+      `map` produz um resultado por item, mesmo que ele seja `undefined`. `filter` mantém só os itens
+      aprovados. Quem precisa descartar itens não consegue fazer isso só com `map`.
+  - id: metodo-que-altera
+    prompt: >-
+      Uma função recebe a lista `itens` e não pode modificá-la. Qual expressão respeita isso?
+    options:
+      - "[...itens, novo]"
+      - "itens.push(novo)"
+      - "itens.sort()"
+      - "itens.splice(0, 1)"
+    answerIndex: 0
+    explanation: >-
+      O spread cria outra lista. `push`, `sort` e `splice` alteram a lista recebida. O caso de `sort`
+      engana porque ele também devolve a lista, dando a impressão de que é uma cópia.
+  - id: find-sem-resultado
+    prompt: >-
+      `find` não encontrou nenhum item, e a linha seguinte acessa `.nome` no resultado. O que acontece?
+    options:
+      - O nome fica como texto vazio
+      - O nome fica undefined, sem erro
+      - Um TypeError, pois o resultado é undefined
+      - Um TypeError no próprio find
+    answerIndex: 2
+    explanation: >-
+      `find` devolve `undefined` sem reclamar. O erro surge na linha seguinte, ao ler `nome` de
+      `undefined`. Teste o resultado antes ou use `?.`.
+  - id: reduce-passo-a-passo
+    prompt: >-
+      Quanto vale `[2, 3, 4].reduce((acc, n) => acc * n, 1)`?
+    options: ["9", "24", "10", "0"]
+    answerIndex: 1
+    explanation: >-
+      O acumulador passa por 1, 2, 6 e 24. O valor inicial 1 é neutro na multiplicação. Com 0, o
+      resultado seria sempre 0, e 9 é a soma dos itens, não o produto.
+code:
+  - id: relatorio-de-vendas
+    title: Relatório de vendas
+    language: javascript
+    prompt: >-
+      Cada venda é um objeto com `produto`, `valor` e `cancelada`. Escreva `totalValido(vendas)`, que
+      devolve a soma dos valores das vendas não canceladas, e `nomesValidos(vendas)`, que devolve uma
+      lista com os nomes dos produtos dessas vendas, na mesma ordem. Com os dados do código inicial, a
+      saída é `70` e depois `Bola, Rede`.
+    starterCode: |
+      const vendas = [
+        { produto: "Bola", valor: 50, cancelada: false },
+        { produto: "Tênis", valor: 200, cancelada: true },
+        { produto: "Rede", valor: 20, cancelada: false },
+      ];
+
+      function totalValido(vendas) {
+        return 0;
+      }
+
+      function nomesValidos(vendas) {
+        return [];
+      }
+
+      console.log(totalValido(vendas));
+      console.log(nomesValidos(vendas).join(", "));
+    hints:
+      - As duas funções começam pela mesma etapa, que é descartar as canceladas com `filter`.
+      - "Em `filter`, a função deve devolver verdadeiro para quem fica: `!venda.cancelada`."
+      - Depois do filtro, use `reduce` com valor inicial 0 para somar e `map` para obter os nomes.
+    solution: |
+      const vendas = [
+        { produto: "Bola", valor: 50, cancelada: false },
+        { produto: "Tênis", valor: 200, cancelada: true },
+        { produto: "Rede", valor: 20, cancelada: false },
+      ];
+
+      function validas(vendas) {
+        return vendas.filter((venda) => !venda.cancelada);
+      }
+
+      function totalValido(vendas) {
+        return validas(vendas).reduce((total, venda) => total + venda.valor, 0);
+      }
+
+      function nomesValidos(vendas) {
+        return validas(vendas).map((venda) => venda.produto);
+      }
+
+      console.log(totalValido(vendas));
+      console.log(nomesValidos(vendas).join(", "));
+    solutionExplanation: >-
+      A regra do que é uma venda válida fica em um só lugar, a função `validas`. O valor inicial 0 faz
+      o total de uma lista vazia ser 0 em vez de causar erro.
+    tests:
+      - kind: output
+        name: dados do enunciado
+        expectedOutput: |-
+          70
+          Bola, Rede
+      - kind: assertion
+        name: lista vazia
+        code: |
+          check(totalValido([]) === 0, "O total de uma lista vazia é 0.");
+          check(nomesValidos([]).length === 0, "Sem vendas, a lista de nomes é vazia.");
+      - kind: assertion
+        name: todas canceladas
+        code: |
+          const canceladas = [{ produto: "Copo", valor: 5, cancelada: true }];
+          check(totalValido(canceladas) === 0, "Vendas canceladas não entram no total.");
+          check(nomesValidos(canceladas).length === 0, "Vendas canceladas não entram nos nomes.");
+  - id: melhores-pontuacoes
+    title: Melhores pontuações
+    language: javascript
+    prompt: >-
+      Escreva `podio(jogadores, quantidade)`, que devolve os nomes dos jogadores com mais pontos, do
+      maior para o menor, limitados à quantidade pedida. Cada jogador tem `nome` e `pontos`. Em caso de
+      empate, use a ordem alfabética dos nomes. A lista recebida não pode ser alterada. Com os dados do
+      código inicial e quantidade 2, a saída é `Bia, Ana`.
+    starterCode: |
+      function podio(jogadores, quantidade) {
+        jogadores.sort();
+        return jogadores.map((jogador) => jogador.nome);
+      }
+
+      const jogadores = [
+        { nome: "Caio", pontos: 40 },
+        { nome: "Bia", pontos: 90 },
+        { nome: "Ana", pontos: 75 },
+      ];
+      console.log(podio(jogadores, 2).join(", "));
+    hints:
+      - "`sort` altera a lista. Ordene uma cópia, criada com `[...jogadores]`."
+      - Para a ordem decrescente, a função de comparação devolve `b.pontos - a.pontos`.
+      - Se a diferença for 0, use `a.nome.localeCompare(b.nome, "pt-BR")`. Depois, `slice` limita a quantidade.
+    solution: |
+      function podio(jogadores, quantidade) {
+        return [...jogadores]
+          .sort((a, b) => b.pontos - a.pontos || a.nome.localeCompare(b.nome, "pt-BR"))
+          .slice(0, quantidade)
+          .map((jogador) => jogador.nome);
+      }
+
+      const jogadores = [
+        { nome: "Caio", pontos: 40 },
+        { nome: "Bia", pontos: 90 },
+        { nome: "Ana", pontos: 75 },
+      ];
+      console.log(podio(jogadores, 2).join(", "));
+    solutionExplanation: >-
+      Quando os pontos são iguais, a subtração dá 0, que conta como falso, e o `||` passa para a
+      comparação dos nomes. O `slice` aceita um limite maior que a lista e devolve o que houver.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: Bia, Ana
+      - kind: assertion
+        name: não altera a lista recebida
+        code: |
+          const lista = [{ nome: "Rui", pontos: 1 }, { nome: "Eva", pontos: 9 }];
+          podio(lista, 1);
+          check(lista[0].nome === "Rui", "A lista recebida mudou de ordem.");
+      - kind: assertion
+        name: empate em ordem alfabética
+        code: |
+          const lista = [{ nome: "Rui", pontos: 5 }, { nome: "Eva", pontos: 5 }];
+          check(podio(lista, 2).join() === "Eva,Rui", "No empate, Eva vem antes de Rui.");
+      - kind: assertion
+        name: quantidade maior que a lista
+        code: |
+          check(podio([{ nome: "Eva", pontos: 5 }], 3).length === 1, "Com um só jogador, o resultado tem um nome.");

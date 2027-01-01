@@ -1,0 +1,175 @@
+quiz:
+  - id: ponto-ou-colchetes
+    prompt: >-
+      A variável `campo` guarda o texto `"email"`. Como ler a propriedade `email` do objeto `usuario`
+      usando essa variável?
+    options:
+      - "usuario.campo"
+      - "usuario.[campo]"
+      - "usuario(campo)"
+      - "usuario[campo]"
+    answerIndex: 3
+    explanation: >-
+      Os colchetes avaliam a expressão e usam o resultado como chave. Com ponto, `usuario.campo`
+      procura uma propriedade chamada "campo" e devolve `undefined`.
+  - id: dois-nomes
+    prompt: >-
+      Depois de `const a = { n: 1 }; const b = a; const c = { ...a }; b.n = 5;`, quanto valem `a.n` e
+      `c.n`?
+    options: ["5 e 1", "1 e 1", "5 e 5", "1 e 5"]
+    answerIndex: 0
+    explanation: >-
+      `b` é outro nome para o mesmo objeto de `a`, então a mudança aparece nos dois. `c` foi criado
+      com spread antes da mudança e ficou com a sua própria cópia de `n`.
+  - id: acesso-seguro
+    prompt: >-
+      `const p = {};`. O que acontece ao avaliar `p.dono.nome` e `p.dono?.nome`, nessa ordem?
+    options:
+      - Os dois devolvem undefined
+      - Os dois lançam TypeError
+      - O primeiro lança TypeError e o segundo devolve undefined
+      - O primeiro devolve null e o segundo devolve undefined
+    answerIndex: 2
+    explanation: >-
+      `p.dono` é `undefined`, e ler `nome` de `undefined` lança erro. O `?.` para a leitura e devolve
+      `undefined`. Só o primeiro nível, `p.dono`, é que não lança erro por conta própria.
+  - id: json-valido
+    prompt: Qual destes textos é JSON válido?
+    options:
+      - '{ nome: "Ana" }'
+      - '{ "nome": "Ana", }'
+      - "{ 'nome': 'Ana' }"
+      - '{ "nome": null }'
+    answerIndex: 3
+    explanation: >-
+      JSON exige aspas duplas nas chaves e nos textos e proíbe vírgula no fim. O valor `null` é
+      permitido. A primeira opção é um objeto válido no JavaScript, e por isso engana.
+  - id: spread-com-repeticao
+    prompt: >-
+      `const base = { cor: "azul", tam: "M" };`. Qual expressão devolve um objeto com `cor` igual a
+      `"preto"` e mantém `tam`?
+    options:
+      - '{ cor: "preto", ...base }'
+      - '{ ...base, cor: "preto" }'
+      - '{ base, cor: "preto" }'
+      - '{ ...base.cor, "preto" }'
+    answerIndex: 1
+    explanation: >-
+      Quando a chave se repete, vale a última. Na primeira opção, `...base` vem depois e recoloca o
+      azul. Na terceira, sem os três pontos, `base` vira uma propriedade com o objeto inteiro dentro.
+code:
+  - id: baixa-no-estoque
+    title: Baixa no estoque
+    language: javascript
+    prompt: >-
+      Escreva `darBaixa(produto, quantidade)`, que devolve um novo objeto com as mesmas propriedades e
+      com `estoque` reduzido na quantidade informada. O objeto recebido não pode ser alterado. Se não
+      houver estoque suficiente, lance `new Error("Estoque insuficiente")`. Exemplo: para `{ nome:
+      "Caneta", estoque: 10 }` e quantidade 3, o resultado tem `estoque` igual a 7 e o original
+      continua com 10.
+    starterCode: |
+      function darBaixa(produto, quantidade) {
+        produto.estoque -= quantidade;
+        return produto;
+      }
+
+      const caneta = { nome: "Caneta", estoque: 10 };
+      const depois = darBaixa(caneta, 3);
+      console.log(caneta.estoque);
+      console.log(depois.estoque);
+    hints:
+      - O objeto recebido é uma referência. Alterar `produto` altera o original.
+      - O spread `{ ...produto }` cria um objeto novo, e uma chave escrita depois dele prevalece.
+      - Confira se a quantidade é maior que o estoque antes de criar o resultado.
+    solution: |
+      function darBaixa(produto, quantidade) {
+        if (quantidade > produto.estoque) {
+          throw new Error("Estoque insuficiente");
+        }
+        return { ...produto, estoque: produto.estoque - quantidade };
+      }
+
+      const caneta = { nome: "Caneta", estoque: 10 };
+      const depois = darBaixa(caneta, 3);
+      console.log(caneta.estoque);
+      console.log(depois.estoque);
+    solutionExplanation: >-
+      O spread copia todas as propriedades, inclusive as que a função não conhece, e `estoque` é
+      substituído só na cópia. Assim, quem chamou decide se guarda ou descarta o novo estado.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: |-
+          10
+          7
+      - kind: assertion
+        name: mantém as outras propriedades
+        code: |
+          const novo = darBaixa({ nome: "Régua", cor: "azul", estoque: 4 }, 1);
+          check(novo.nome === "Régua" && novo.cor === "azul", "As outras propriedades devem ser mantidas.");
+      - kind: assertion
+        name: pode zerar o estoque
+        code: |
+          check(darBaixa({ estoque: 2 }, 2).estoque === 0, "Retirar todo o estoque é permitido.");
+      - kind: assertion
+        name: estoque insuficiente
+        code: |
+          let mensagem = "";
+          try {
+            darBaixa({ estoque: 1 }, 2);
+          } catch (erro) {
+            mensagem = erro.message;
+          }
+          check(mensagem === "Estoque insuficiente", "Retirar mais do que há deve lançar Estoque insuficiente.");
+  - id: resumo-do-json
+    title: Resumo de um pedido em JSON
+    language: javascript
+    prompt: >-
+      Escreva `resumir(json)`, que recebe um texto JSON com as propriedades `numero`, `cliente` (objeto
+      com `nome`) e `total`, e devolve um texto como `Pedido 12 de Ana: R$ 80.00`. O `cliente` pode não
+      existir ou ser `null`; nesse caso, use `cliente não informado` no lugar do nome. Se o texto não
+      for JSON válido, devolva `Pedido inválido`.
+    starterCode: |
+      function resumir(json) {
+        const pedido = json;
+        return `Pedido ${pedido.numero} de ${pedido.cliente.nome}: R$ ${pedido.total}`;
+      }
+
+      console.log(resumir('{"numero":12,"cliente":{"nome":"Ana"},"total":80}'));
+    hints:
+      - O parâmetro é um texto. Que função transforma texto JSON em objeto?
+      - Combine `?.` com `??` para obter o nome ou o texto padrão.
+      - "`JSON.parse` lança um erro se o texto for inválido. Envolva a chamada em `try` e `catch`."
+    solution: |
+      function resumir(json) {
+        let pedido;
+        try {
+          pedido = JSON.parse(json);
+        } catch {
+          return "Pedido inválido";
+        }
+        const nome = pedido.cliente?.nome ?? "cliente não informado";
+        return `Pedido ${pedido.numero} de ${nome}: R$ ${pedido.total.toFixed(2)}`;
+      }
+
+      console.log(resumir('{"numero":12,"cliente":{"nome":"Ana"},"total":80}'));
+    solutionExplanation: >-
+      O `try` envolve só a conversão, que é a parte que pode falhar por causa do texto. O `?.` cobre
+      tanto a falta de `cliente` quanto `null`. O `catch` sem parênteses é permitido quando você não
+      usa o objeto do erro.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: "Pedido 12 de Ana: R$ 80.00"
+      - kind: assertion
+        name: sem cliente
+        code: |
+          check(resumir('{"numero":3,"total":5.5}') === "Pedido 3 de cliente não informado: R$ 5.50", "Sem cliente, use o texto cliente não informado.");
+      - kind: assertion
+        name: cliente nulo
+        code: |
+          check(resumir('{"numero":4,"cliente":null,"total":1}') === "Pedido 4 de cliente não informado: R$ 1.00", "O cliente null também conta como não informado.");
+      - kind: assertion
+        name: texto que não é JSON
+        code: |
+          check(resumir("{numero: 1}") === "Pedido inválido", "Um texto que não é JSON deve gerar Pedido inválido.");

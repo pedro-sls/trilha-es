@@ -1,0 +1,211 @@
+quiz:
+  - id: fetch-com-404
+    prompt: >-
+      O servidor respondeu com status 404 a um `fetch`. O que acontece com a promessa?
+    options:
+      - É rejeitada, e o catch recebe o erro 404
+      - Fica pendente até o servidor responder 200
+      - É cumprida, com resposta.ok igual a false
+      - É cumprida, com resposta igual a null
+    answerIndex: 2
+    explanation: >-
+      O pedido foi completado, então a promessa é cumprida, e cabe a você testar `ok`. Ela só é
+      rejeitada quando o pedido não se completa, como em uma falha de rede. Esperar que o `catch`
+      pegue o 404 é o engano mais comum.
+  - id: ordem-assincrona
+    prompt: >-
+      A função `async` `f` mostra `1`, executa um `await` de uma promessa e mostra `2`. O programa
+      chama `f();` e, na linha seguinte, mostra `3`. Qual é a saída?
+    options: ["1, 2, 3", "1, 3, 2", "3, 1, 2", "1, 3, e o 2 nunca aparece"]
+    answerIndex: 1
+    explanation: >-
+      `f` executa normalmente até o `await`. Aí o controle volta a quem chamou, que mostra `3`, e
+      depois `f` continua. A função não começa atrasada, por isso `3, 1, 2` está errado.
+  - id: pedidos-independentes
+    prompt: >-
+      Dois pedidos independentes levam 300 ms e 200 ms. Quanto tempo, aproximadamente, leva obter os
+      dois com `Promise.all`?
+    options: ["300 ms", "500 ms", "200 ms", "250 ms"]
+    answerIndex: 0
+    explanation: >-
+      Os dois começam juntos, e o total é o do mais lento. Os 500 ms seriam o tempo com um `await`
+      depois do outro. `Promise.all` espera todos, então não termina em 200 ms.
+  - id: promessa-sem-await
+    prompt: >-
+      `carregar` é `async` e devolve `{ total: 7 }`. O que mostra `const d = carregar();
+      console.log(d.total);`?
+    options: ["7", "null", "Um erro, por falta de await", "undefined"]
+    answerIndex: 3
+    explanation: >-
+      `d` é uma promessa, e promessas não têm a propriedade `total`. Não há mensagem de erro, o que
+      torna o defeito difícil de notar. O certo é `const d = await carregar();`.
+  - id: chave-no-navegador
+    prompt: >-
+      Uma página usa um serviço de nuvem com banco de dados direto do navegador. O que protege os dados
+      de cada usuário?
+    options:
+      - Regras de acesso conferidas pelo serviço, com base no token do login
+      - A chave pública do projeto, que ninguém de fora conhece
+      - Um if no script que esconde os dados de outras pessoas
+      - O CORS, que impede pedidos feitos fora do navegador
+    answerIndex: 0
+    explanation: >-
+      A decisão precisa acontecer no serviço, fora do alcance de quem visita. A chave pública está
+      visível no código, o `if` pode ser alterado, e o CORS só limita scripts dentro de navegadores.
+code:
+  - id: buscar-produto
+    title: Buscar um produto
+    language: javascript
+    prompt: >-
+      Não há rede neste exercício: a função `buscar(url)`, já pronta, simula o `fetch` e devolve uma
+      promessa de resposta com `ok`, `status` e `json()`. Complete `descreverProduto(id)`, que busca
+      `/produtos/` seguido do id e devolve um texto como `Caneta custa R$ 3.00`. Se o status for 404,
+      devolva `Produto não encontrado`. Para qualquer outra falha, de status ou de rede, devolva
+      `Tente mais tarde`.
+    starterCode: |
+      // Simula o servidor. Não altere esta função.
+      async function buscar(url) {
+        const dados = { "/produtos/1": { nome: "Caneta", preco: 3 }, "/produtos/2": { nome: "Mochila", preco: 120.5 } };
+        if (url === "/produtos/500") return { ok: false, status: 500, json: async () => ({}) };
+        if (url === "/produtos/0") throw new TypeError("Falha de rede");
+        if (!(url in dados)) return { ok: false, status: 404, json: async () => ({}) };
+        return { ok: true, status: 200, json: async () => dados[url] };
+      }
+
+      async function descreverProduto(id) {
+        const resposta = buscar(`/produtos/${id}`);
+        const produto = resposta.json();
+        return `${produto.nome} custa R$ ${produto.preco.toFixed(2)}`;
+      }
+
+      console.log(await descreverProduto(1));
+    hints:
+      - Tanto `buscar` quanto `json` devolvem promessas. O que falta antes de cada chamada?
+      - Teste `resposta.status === 404` primeiro e depois `!resposta.ok`.
+      - A falha de rede rejeita a promessa. Para tratá-la, envolva o código em `try` e `catch`.
+    solution: |
+      // Simula o servidor. Não altere esta função.
+      async function buscar(url) {
+        const dados = { "/produtos/1": { nome: "Caneta", preco: 3 }, "/produtos/2": { nome: "Mochila", preco: 120.5 } };
+        if (url === "/produtos/500") return { ok: false, status: 500, json: async () => ({}) };
+        if (url === "/produtos/0") throw new TypeError("Falha de rede");
+        if (!(url in dados)) return { ok: false, status: 404, json: async () => ({}) };
+        return { ok: true, status: 200, json: async () => dados[url] };
+      }
+
+      async function descreverProduto(id) {
+        try {
+          const resposta = await buscar(`/produtos/${id}`);
+          if (resposta.status === 404) {
+            return "Produto não encontrado";
+          }
+          if (!resposta.ok) {
+            return "Tente mais tarde";
+          }
+          const produto = await resposta.json();
+          return `${produto.nome} custa R$ ${produto.preco.toFixed(2)}`;
+        } catch {
+          return "Tente mais tarde";
+        }
+      }
+
+      console.log(await descreverProduto(1));
+    solutionExplanation: >-
+      Há dois tipos de falha: a resposta que chega com status de erro, tratada com os `if`, e o pedido
+      que não se completa, tratado no `catch`. Com o `fetch` verdadeiro, o corpo da função seria o
+      mesmo.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: Caneta custa R$ 3.00
+      - kind: assertion
+        name: outro produto
+        code: |
+          check((await descreverProduto(2)) === "Mochila custa R$ 120.50", "O produto 2 deveria gerar: Mochila custa R$ 120.50");
+      - kind: assertion
+        name: produto inexistente
+        code: |
+          check((await descreverProduto(99)) === "Produto não encontrado", "Com status 404, devolva: Produto não encontrado");
+      - kind: assertion
+        name: falha do servidor
+        code: |
+          check((await descreverProduto(500)) === "Tente mais tarde", "Com status 500, devolva: Tente mais tarde");
+      - kind: assertion
+        name: falha de rede
+        code: |
+          let resultado = "";
+          try {
+            resultado = await descreverProduto(0);
+          } catch {
+            resultado = "erro não tratado";
+          }
+          check(resultado === "Tente mais tarde", "Uma falha de rede deve ser tratada e devolver: Tente mais tarde");
+  - id: painel-em-paralelo
+    title: Painel em paralelo
+    language: javascript
+    prompt: >-
+      A função `consultar(nome)`, já pronta, simula um pedido ao servidor, sem usar a rede. Ela devolve
+      a promessa de um número e registra em `emAndamento.maximo` quantos pedidos estiveram ativos ao
+      mesmo tempo. Complete `somarPainel(nomes)`, que recebe uma lista de nomes, inicia todas as
+      consultas juntas e devolve a soma dos resultados. Exemplo: para `vendas` e `trocas`, a soma é
+      `125`.
+    starterCode: |
+      // Simula o servidor. Não altere este trecho.
+      const emAndamento = { atual: 0, maximo: 0 };
+      async function consultar(nome) {
+        const valores = { vendas: 120, trocas: 5, visitas: 900 };
+        emAndamento.atual += 1;
+        emAndamento.maximo = Math.max(emAndamento.maximo, emAndamento.atual);
+        await new Promise((resolver) => setTimeout(resolver, 5));
+        emAndamento.atual -= 1;
+        return valores[nome];
+      }
+
+      async function somarPainel(nomes) {
+        let soma = 0;
+        for (const nome of nomes) {
+          soma += await consultar(nome);
+        }
+        return soma;
+      }
+
+      console.log(await somarPainel(["vendas", "trocas"]));
+    hints:
+      - O código inicial acerta a soma, mas cada consulta espera a anterior terminar.
+      - Crie uma lista de promessas com `nomes.map(consultar)`, sem `await` dentro do `map`.
+      - Espere todas com `await Promise.all(...)` e some os números com `reduce`.
+    solution: |
+      // Simula o servidor. Não altere este trecho.
+      const emAndamento = { atual: 0, maximo: 0 };
+      async function consultar(nome) {
+        const valores = { vendas: 120, trocas: 5, visitas: 900 };
+        emAndamento.atual += 1;
+        emAndamento.maximo = Math.max(emAndamento.maximo, emAndamento.atual);
+        await new Promise((resolver) => setTimeout(resolver, 5));
+        emAndamento.atual -= 1;
+        return valores[nome];
+      }
+
+      async function somarPainel(nomes) {
+        const resultados = await Promise.all(nomes.map((nome) => consultar(nome)));
+        return resultados.reduce((soma, valor) => soma + valor, 0);
+      }
+
+      console.log(await somarPainel(["vendas", "trocas"]));
+    solutionExplanation: >-
+      O `map` chama `consultar` para todos os nomes sem esperar, e só depois `Promise.all` aguarda o
+      conjunto. O tempo total passa a ser o da consulta mais lenta, e não a soma de todas.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: "125"
+      - kind: assertion
+        name: consultas ao mesmo tempo
+        code: |
+          emAndamento.maximo = 0;
+          await somarPainel(["vendas", "trocas", "visitas"]);
+          check(emAndamento.maximo === 3, "As três consultas deveriam estar em andamento ao mesmo tempo.");
+      - kind: assertion
+        name: lista vazia
+        code: |
+          check((await somarPainel([])) === 0, "Sem nomes, a soma é 0.");

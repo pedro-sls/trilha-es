@@ -1,0 +1,147 @@
+quiz:
+  - id: texto-imutavel
+    prompt: >-
+      O que aparece após `let s = "web"; s.toUpperCase(); console.log(s);`?
+    options: ["WEB", "Web", "undefined", "web"]
+    answerIndex: 3
+    explanation: >-
+      `toUpperCase` devolve um texto novo, que foi descartado, e `s` continua igual. Para mudar a
+      variável, seria preciso `s = s.toUpperCase()`.
+  - id: mes-do-date
+    prompt: Que data `new Date(2026, 11, 1)` representa?
+    options:
+      - 1º de dezembro de 2026
+      - 1º de novembro de 2026
+      - 11 de janeiro de 2026
+      - 12 de janeiro de 2026
+    answerIndex: 0
+    explanation: >-
+      A ordem é ano, mês e dia, e os meses começam em 0. O 11 é dezembro. A resposta "novembro" conta
+      os meses a partir de 1, que é o engano mais frequente.
+  - id: conta-com-centavos
+    prompt: >-
+      Um sistema soma milhares de valores em reais e o total às vezes difere em um centavo. Qual medida
+      ataca a causa?
+    options:
+      - Mostrar o total com toFixed(4)
+      - Trocar a ordem em que os valores são somados
+      - Somar em centavos inteiros e converter só para exibir
+      - Converter cada valor com String antes de somar
+    answerIndex: 2
+    explanation: >-
+      Frações decimais nem sempre têm representação exata em base 2, e os pequenos erros se acumulam.
+      Inteiros são exatos. O `toFixed` só muda a apresentação, e somar textos os juntaria.
+  - id: trecho-com-slice
+    prompt: O que `"2026-08-15".slice(5, 7)` devolve?
+    options: ['"-08"', '"08"', '"08-"', '"8-1"']
+    answerIndex: 1
+    explanation: >-
+      As posições 0 a 3 são o ano e a 4 é o hífen. O trecho vai da posição 5 até antes da 7, ou seja,
+      `08`. Incluir a posição 7 daria `08-`, mas o limite final fica de fora.
+  - id: data-um-dia-antes
+    prompt: >-
+      Em um aparelho com fuso três horas atrás de UTC, `new Date("2026-05-20").getDate()` devolve 19.
+      Por quê?
+    options:
+      - Porque os dias do mês começam em 0, como os meses
+      - Porque o texto deveria estar no formato 20/05/2026
+      - Porque getDate devolve o dia da semana
+      - Porque o texto é lido como meia-noite em UTC e exibido no fuso local
+    answerIndex: 3
+    explanation: >-
+      Meia-noite do dia 20 em UTC ainda é 21h do dia 19 nesse fuso. Só os meses começam em 0. Usar
+      `getUTCDate` mantém a leitura e a exibição na mesma referência.
+code:
+  - id: nome-proprio
+    title: Nome próprio
+    language: javascript
+    prompt: >-
+      Escreva `formatarNome(texto)`, que retira espaços das pontas e devolve cada palavra com a
+      primeira letra maiúscula e as demais minúsculas. Exemplo: `formatarNome("  ANA lima ")` devolve
+      `Ana Lima`. Considere que as palavras são separadas por um só espaço e que o texto tem ao menos
+      uma palavra.
+    starterCode: |
+      function formatarNome(texto) {
+        texto.trim();
+        return texto.toLowerCase();
+      }
+
+      console.log(formatarNome("  ANA lima "));
+    hints:
+      - O que acontece com o valor devolvido por `trim` no código inicial?
+      - Use `split(" ")` para obter as palavras e percorra a lista com `for...of`.
+      - "Para cada palavra, junte `palavra[0].toUpperCase()` com `palavra.slice(1)`."
+    solution: |
+      function formatarNome(texto) {
+        const palavras = texto.trim().toLowerCase().split(" ");
+        const formatadas = [];
+        for (const palavra of palavras) {
+          formatadas.push(palavra[0].toUpperCase() + palavra.slice(1));
+        }
+        return formatadas.join(" ");
+      }
+
+      console.log(formatarNome("  ANA lima "));
+    solutionExplanation: >-
+      Os métodos são encadeados, cada um trabalhando sobre o texto devolvido pelo anterior. Passar
+      tudo para minúsculas primeiro resolve as letras do meio, e sobra só a inicial. `push` acrescenta
+      um item ao fim da lista.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: Ana Lima
+      - kind: assertion
+        name: uma só palavra
+        code: |
+          check(formatarNome("bRUNO") === "Bruno", "bRUNO deveria virar Bruno.");
+      - kind: assertion
+        name: inicial com acento
+        code: |
+          check(formatarNome("élida ângela souza") === "Élida Ângela Souza", "Letras com acento também viram maiúsculas.");
+  - id: dias-de-atraso
+    title: Dias de atraso
+    language: javascript
+    prompt: >-
+      Escreva `diasDeAtraso(vencimento, pagamento)`, que recebe duas datas em texto no formato
+      `AAAA-MM-DD` e devolve quantos dias o pagamento atrasou. Se foi feito no dia ou antes, devolva
+      `0`. Exemplo: `diasDeAtraso("2026-02-26", "2026-03-02")` devolve `4`.
+    starterCode: |
+      function diasDeAtraso(vencimento, pagamento) {
+        const inicio = new Date(vencimento);
+        const fim = new Date(pagamento);
+        return fim.getDate() - inicio.getDate();
+      }
+
+      console.log(diasDeAtraso("2026-02-26", "2026-03-02"));
+    hints:
+      - Subtrair os dias do mês falha quando o mês muda.
+      - A subtração de dois objetos `Date` dá a diferença em milissegundos.
+      - Divida por 24 * 60 * 60 * 1000 e use `Math.max` para não devolver número negativo.
+    solution: |
+      const MS_POR_DIA = 24 * 60 * 60 * 1000;
+
+      function diasDeAtraso(vencimento, pagamento) {
+        const diferenca = new Date(pagamento) - new Date(vencimento);
+        return Math.max(0, diferenca / MS_POR_DIA);
+      }
+
+      console.log(diasDeAtraso("2026-02-26", "2026-03-02"));
+    solutionExplanation: >-
+      Textos nesse formato são lidos como meia-noite em UTC, e em UTC todo dia tem 24 horas, então a
+      divisão é exata. O `Math.max` transforma pagamentos adiantados em 0.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: "4"
+      - kind: assertion
+        name: pagamento no dia
+        code: |
+          check(diasDeAtraso("2026-05-10", "2026-05-10") === 0, "Pagar no dia do vencimento não é atraso.");
+      - kind: assertion
+        name: pagamento adiantado
+        code: |
+          check(diasDeAtraso("2026-05-10", "2026-05-01") === 0, "Pagamento adiantado deve devolver 0.");
+      - kind: assertion
+        name: virada de ano
+        code: |
+          check(diasDeAtraso("2025-12-30", "2026-01-02") === 3, "De 30 de dezembro a 2 de janeiro são 3 dias.");

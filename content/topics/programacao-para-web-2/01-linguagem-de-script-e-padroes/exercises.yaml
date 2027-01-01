@@ -1,0 +1,158 @@
+quiz:
+  - id: onde-o-script-roda
+    prompt: Um script do lado cliente confere se a idade digitada é maior que 18. Por que o servidor precisa conferir de novo?
+    options:
+      - Porque o JavaScript erra comparações entre números
+      - Porque quem usa a página pode alterar o script ou enviar dados sem passar por ela
+      - Porque o servidor executa o mesmo arquivo de script uma segunda vez
+      - Porque o navegador só executa scripts depois do envio do formulário
+    answerIndex: 1
+    explanation: >-
+      O código do cliente fica no aparelho da pessoa e pode ser alterado ou contornado. A comparação
+      em si funciona bem, então o problema não é a precisão, e sim a confiança em quem a executa.
+  - id: script-antes-do-elemento
+    prompt: >-
+      Um `script` sem atributos, com código interno, está no `head` e procura um botão que está no
+      `body`. O que acontece?
+    options:
+      - O navegador espera o botão aparecer e só então executa
+      - O navegador move o script para o fim da página
+      - O script encontra o botão, pois o arquivo HTML já foi baixado
+      - A busca devolve null, pois o botão ainda não foi lido
+    answerIndex: 3
+    explanation: >-
+      O script comum executa no ponto em que aparece, antes de o restante do HTML ser processado. Ter
+      baixado o arquivo não basta: os elementos só existem para o script depois de lidos.
+  - id: papel-do-ecmascript
+    prompt: Qual destes itens é definido pelo padrão ECMAScript?
+    options:
+      - O funcionamento de const e das funções
+      - O objeto document e a busca de elementos
+      - As propriedades de cor e de margem
+      - O elemento script e o atributo defer
+    answerIndex: 0
+    explanation: >-
+      O ECMAScript trata só da linguagem. O objeto `document` vem do DOM, as cores vêm do CSS e o
+      elemento `script` vem do HTML. É comum atribuir `document` à linguagem, mas ele nem existe no
+      Node.js.
+  - id: defer-no-script-interno
+    prompt: >-
+      Alguém colocou `defer` em um `script` clássico cujo código está escrito dentro da página, e o
+      erro de elemento não encontrado continuou. Por quê?
+    options:
+      - O atributo correto seria async, que espera a página
+      - O defer precisa ser escrito no elemento body
+      - O defer só vale para script clássico com src
+      - O defer só funciona com type igual a text/css
+    answerIndex: 2
+    explanation: >-
+      Em script clássico sem `src`, o navegador ignora `defer` e executa o código na hora. O `async`
+      também não resolveria: ele não espera a leitura da página e igualmente depende de `src`.
+  - id: recurso-novo
+    prompt: >-
+      Um recurso entrou na edição mais recente do ECMAScript. O que fazer antes de usá-lo em um site
+      público?
+    options:
+      - Nada, pois todo navegador recebe a edição no dia da publicação
+      - Verificar a compatibilidade e, se preciso, detectar o recurso ou transpilar
+      - Trocar a extensão do arquivo para indicar a edição usada
+      - Pedir ao servidor que execute o script no lugar do navegador
+    answerIndex: 1
+    explanation: >-
+      O padrão descreve o recurso, mas cada navegador o implementa no seu ritmo e nem todo aparelho
+      está atualizado. Não existe extensão de arquivo que indique a edição da linguagem.
+code:
+  - id: script-na-hora-certa
+    title: Script na hora certa
+    language: html
+    prompt: >-
+      A página deveria mostrar `Inscrições abertas` no parágrafo de id `aviso`, mas o script executa
+      cedo demais e falha. Corrija a página sem apagar o parágrafo e sem escrever a mensagem direto
+      no HTML: quem deve preencher o texto é o script.
+    starterCode: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8" />
+          <title>Curso de extensão</title>
+          <script>
+            document.querySelector("#aviso").textContent = "Inscrições abertas";
+          </script>
+        </head>
+        <body>
+          <h1>Curso de extensão</h1>
+          <p id="aviso"></p>
+        </body>
+      </html>
+    hints:
+      - No momento em que o script executa, o navegador já leu o parágrafo?
+      - O código está certo. O que precisa mudar é o lugar dele no arquivo.
+      - Mova o elemento `script` inteiro para o fim do `body`, depois do parágrafo.
+    solution: |
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8" />
+          <title>Curso de extensão</title>
+        </head>
+        <body>
+          <h1>Curso de extensão</h1>
+          <p id="aviso"></p>
+          <script>
+            document.querySelector("#aviso").textContent = "Inscrições abertas";
+          </script>
+        </body>
+      </html>
+    solutionExplanation: >-
+      O navegador lê o arquivo de cima para baixo. No fim do `body`, o parágrafo já existe e a busca o
+      encontra. Com um arquivo externo, `defer` teria o mesmo efeito sem mudar o script de lugar.
+    tests:
+      - kind: assertion
+        name: o parágrafo mostra a mensagem
+        code: |
+          const aviso = document.querySelector("#aviso");
+          check(aviso !== null, "O parágrafo de id aviso precisa continuar na página.");
+          check(aviso.textContent.trim() === "Inscrições abertas", "O parágrafo deveria mostrar: Inscrições abertas");
+      - kind: assertion
+        name: a mensagem vem do script
+        code: |
+          const codigo = [...document.querySelectorAll("script")].map((s) => s.textContent).join("\n");
+          check(codigo.includes("Inscrições abertas"), "A mensagem deve ser escrita pelo script, não no HTML.");
+  - id: numero-da-edicao
+    title: Número da edição
+    language: javascript
+    prompt: >-
+      A edição ES2015 é a 6ª do padrão ECMAScript e, desde então, sai uma por ano: ES2016 é a 7ª,
+      ES2017 é a 8ª. Complete a função `numeroDaEdicao(ano)`, que recebe um ano a partir de 2015 e
+      devolve o número da edição. Exemplo: `numeroDaEdicao(2016)` devolve `7`. Em JavaScript, as
+      chaves delimitam o corpo da função e `return` devolve o resultado, como em Python.
+    starterCode: |
+      function numeroDaEdicao(ano) {
+        return ano;
+      }
+
+      console.log(numeroDaEdicao(2016));
+    hints:
+      - Quantos anos se passaram entre 2015 e o ano recebido?
+      - Some essa diferença ao número da edição de 2015.
+    solution: |
+      function numeroDaEdicao(ano) {
+        return ano - 2015 + 6;
+      }
+
+      console.log(numeroDaEdicao(2016));
+    solutionExplanation: >-
+      A diferença `ano - 2015` diz quantas edições saíram depois da 6ª. Subtrair 2009 direto dá o mesmo
+      resultado, mas a conta escrita com 2015 e 6 deixa claro de onde vêm os números.
+    tests:
+      - kind: output
+        name: mostra a edição de 2016
+        expectedOutput: "7"
+      - kind: assertion
+        name: edição de 2015
+        code: |
+          check(numeroDaEdicao(2015) === 6, "ES2015 é a 6ª edição.");
+      - kind: assertion
+        name: edição de 2020
+        code: |
+          check(numeroDaEdicao(2020) === 11, "ES2020 é a 11ª edição.");

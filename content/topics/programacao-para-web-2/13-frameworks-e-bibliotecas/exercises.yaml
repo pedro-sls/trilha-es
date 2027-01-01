@@ -1,0 +1,265 @@
+quiz:
+  - id: quem-chama-quem
+    prompt: Qual frase descreve melhor a diferença entre biblioteca e framework?
+    options:
+      - A biblioteca roda no servidor, e o framework, no navegador
+      - Seu código chama a biblioteca, e o framework chama o seu código
+      - A biblioteca é gratuita, e o framework é pago
+      - O framework é outra linguagem, e a biblioteca é JavaScript
+    answerIndex: 1
+    explanation: >-
+      A diferença está em quem comanda o fluxo. Os dois são escritos na linguagem e podem rodar nos
+      dois lados. O tamanho e o preço não definem a categoria.
+  - id: atualizar-lista
+    prompt: >-
+      Em React, `itens` é um array no estado. Qual linha acrescenta `novo` e atualiza a tela?
+    options:
+      - "itens.push(novo)"
+      - "setItens(itens.push(novo))"
+      - "setItens([...itens, novo])"
+      - "itens = [...itens, novo]"
+    answerIndex: 2
+    explanation: >-
+      É preciso avisar o React e entregar um array novo. `push` altera o array antigo e devolve o novo
+      tamanho, então a segunda opção colocaria um número no estado. Reatribuir a variável não avisa o
+      React.
+  - id: estado-ou-calculo
+    prompt: >-
+      Um carrinho guarda a lista de itens no estado. O que fazer com o valor total?
+    options:
+      - Calculá-lo a partir dos itens a cada desenho da tela
+      - Guardá-lo em outro estado e atualizar os dois juntos
+      - Lê-lo do texto que está na tela
+      - Pedi-lo ao componente filho que mostra os itens
+    answerIndex: 0
+    explanation: >-
+      O total é consequência dos itens. Guardar os dois exige lembrar de atualizar ambos em toda
+      mudança, que é a origem comum de telas que se contradizem.
+  - id: estado-compartilhado
+    prompt: >-
+      O topo da página e a lista lateral precisam da mesma relação de itens. Onde colocar esse estado?
+    options:
+      - Uma cópia em cada componente
+      - No componente que aparece primeiro na tela
+      - Em um atributo data do HTML
+      - No componente que é pai dos dois
+    answerIndex: 3
+    explanation: >-
+      Com o estado no pai comum, os dois recebem o mesmo dado por props. Cópias podem divergir, e um
+      componente não enxerga o estado interno do vizinho, esteja onde estiver na tela.
+  - id: papel-do-jsx
+    prompt: O que acontece com o JSX antes de chegar ao navegador?
+    options:
+      - É enviado como está, pois os navegadores atuais o entendem
+      - É guardado em um arquivo HTML separado
+      - É convertido em JavaScript comum por uma ferramenta
+      - É executado no banco de dados do projeto
+    answerIndex: 2
+    explanation: >-
+      JSX não faz parte do ECMAScript, e o navegador acusaria erro de sintaxe. A etapa de conversão o
+      transforma em chamadas de função. Por parecer HTML, muita gente supõe que o navegador o leia
+      direto.
+code:
+  - id: estado-com-assinantes
+    title: Estado que avisa
+    language: javascript
+    prompt: >-
+      Reproduza em JavaScript puro a base das ferramentas de estado. Escreva `criarEstado(inicial)`, que
+      devolve um objeto com três métodos: `ler()` devolve o estado atual; `assinar(funcao)` registra uma
+      função a ser chamada a cada mudança; `mudar(parcial)` cria um novo objeto com as propriedades
+      atuais mais as de `parcial` e chama todas as funções registradas, passando o novo estado. O
+      objeto de estado anterior não pode ser alterado. A saída do exemplo é `topo: 1` e depois
+      `lista: 1`.
+    starterCode: |
+      function criarEstado(inicial) {
+        let estado = inicial;
+        return {
+          ler: () => estado,
+          assinar(funcao) {},
+          mudar(parcial) {
+            Object.assign(estado, parcial);
+          },
+        };
+      }
+
+      const carrinho = criarEstado({ itens: 0 });
+      carrinho.assinar((estado) => console.log(`topo: ${estado.itens}`));
+      carrinho.assinar((estado) => console.log(`lista: ${estado.itens}`));
+      carrinho.mudar({ itens: 1 });
+    hints:
+      - Guarde as funções registradas em um array dentro de `criarEstado`.
+      - "`Object.assign` altera o objeto antigo. Use o spread para criar um novo."
+      - Depois de trocar o estado, percorra o array e chame cada função com o estado novo.
+    solution: |
+      function criarEstado(inicial) {
+        let estado = inicial;
+        const assinantes = [];
+        return {
+          ler: () => estado,
+          assinar(funcao) {
+            assinantes.push(funcao);
+          },
+          mudar(parcial) {
+            estado = { ...estado, ...parcial };
+            for (const avisar of assinantes) {
+              avisar(estado);
+            }
+          },
+        };
+      }
+
+      const carrinho = criarEstado({ itens: 0 });
+      carrinho.assinar((estado) => console.log(`topo: ${estado.itens}`));
+      carrinho.assinar((estado) => console.log(`lista: ${estado.itens}`));
+      carrinho.mudar({ itens: 1 });
+    solutionExplanation: >-
+      A closure protege `estado` e `assinantes`, e `mudar` é o único caminho para alterá-los. Como cada
+      mudança gera um objeto novo, basta comparar referências para saber se algo mudou, técnica usada
+      pelo React.
+    tests:
+      - kind: output
+        name: avisa todos os assinantes
+        expectedOutput: |-
+          topo: 1
+          lista: 1
+      - kind: assertion
+        name: mantém as outras propriedades
+        code: |
+          const loja = criarEstado({ itens: 2, cupom: "A" });
+          loja.mudar({ itens: 3 });
+          check(loja.ler().itens === 3 && loja.ler().cupom === "A", "As propriedades não informadas em mudar devem ser mantidas.");
+      - kind: assertion
+        name: não altera o estado anterior
+        code: |
+          const loja = criarEstado({ itens: 2 });
+          const antes = loja.ler();
+          loja.mudar({ itens: 9 });
+          check(antes.itens === 2, "O objeto de estado anterior foi alterado. Crie um novo.");
+          check(loja.ler() !== antes, "Cada mudança deve gerar um novo objeto de estado.");
+  - id: componente-de-tarefas
+    title: Componentes sem framework
+    language: html
+    prompt: >-
+      Reproduza a ideia de componentes em JavaScript puro. Complete `Tarefa({ texto, feita, aoAlternar
+      })`, que devolve um `li` com um `button`: o botão mostra o texto, tem a classe `feita` somente
+      quando a tarefa está feita e, no clique, chama `aoAlternar`. Complete também `alternar(id)`, que
+      troca o valor de `feita` da tarefa indicada e chama `desenhar`. O parágrafo `resumo` já é
+      calculado a partir do estado, como em `1 de 2 feitas`.
+    starterCode: |
+      <style>
+        .feita {
+          text-decoration: line-through;
+        }
+      </style>
+      <p id="resumo"></p>
+      <ul id="tarefas"></ul>
+
+      <script>
+        let tarefas = [
+          { id: 1, texto: "Ler o capítulo", feita: true },
+          { id: 2, texto: "Fazer o projeto", feita: false },
+        ];
+
+        function Tarefa({ texto, feita, aoAlternar }) {
+          const item = document.createElement("li");
+          item.textContent = texto;
+          return item;
+        }
+
+        function alternar(id) {
+          // crie um novo array com a tarefa alterada
+        }
+
+        function desenhar() {
+          const itens = tarefas.map((tarefa) =>
+            Tarefa({ ...tarefa, aoAlternar: () => alternar(tarefa.id) }),
+          );
+          document.querySelector("#tarefas").replaceChildren(...itens);
+          const feitas = tarefas.filter((tarefa) => tarefa.feita).length;
+          document.querySelector("#resumo").textContent = `${feitas} de ${tarefas.length} feitas`;
+        }
+
+        desenhar();
+      </script>
+    hints:
+      - Em `Tarefa`, crie o botão, preencha o texto, ajuste a classe e registre `aoAlternar` no clique.
+      - '`classList.toggle("feita", feita)` põe ou tira a classe conforme o valor.'
+      - "Em `alternar`, use `map` e devolva `{ ...tarefa, feita: !tarefa.feita }` só para o id procurado."
+    solution: |
+      <style>
+        .feita {
+          text-decoration: line-through;
+        }
+      </style>
+      <p id="resumo"></p>
+      <ul id="tarefas"></ul>
+
+      <script>
+        let tarefas = [
+          { id: 1, texto: "Ler o capítulo", feita: true },
+          { id: 2, texto: "Fazer o projeto", feita: false },
+        ];
+
+        function Tarefa({ texto, feita, aoAlternar }) {
+          const item = document.createElement("li");
+          const botao = document.createElement("button");
+          botao.type = "button";
+          botao.textContent = texto;
+          botao.classList.toggle("feita", feita);
+          botao.addEventListener("click", aoAlternar);
+          item.append(botao);
+          return item;
+        }
+
+        function alternar(id) {
+          tarefas = tarefas.map((tarefa) =>
+            tarefa.id === id ? { ...tarefa, feita: !tarefa.feita } : tarefa,
+          );
+          desenhar();
+        }
+
+        function desenhar() {
+          const itens = tarefas.map((tarefa) =>
+            Tarefa({ ...tarefa, aoAlternar: () => alternar(tarefa.id) }),
+          );
+          document.querySelector("#tarefas").replaceChildren(...itens);
+          const feitas = tarefas.filter((tarefa) => tarefa.feita).length;
+          document.querySelector("#resumo").textContent = `${feitas} de ${tarefas.length} feitas`;
+        }
+
+        desenhar();
+      </script>
+    solutionExplanation: >-
+      `Tarefa` só conhece o que recebe, como um componente com props, e avisa o clique por um callback.
+      O estado fica em um lugar, e a lista e o resumo saem dele. O React segue o mesmo desenho, com a
+      vantagem de não recriar todos os elementos.
+    tests:
+      - kind: assertion
+        name: mostra as tarefas em botões
+        code: |
+          const botoes = [...document.querySelectorAll("#tarefas > li > button")];
+          check(botoes.length === 2, "Cada tarefa deve ser um li com um button dentro.");
+          check(botoes[1].textContent.trim() === "Fazer o projeto", "O botão deve mostrar o texto da tarefa.");
+      - kind: assertion
+        name: marca só as feitas
+        code: |
+          const botoes = [...document.querySelectorAll("#tarefas button")];
+          check(botoes.length === 2, "Cada tarefa deve ter um botão.");
+          check(botoes[0].classList.contains("feita"), "A primeira tarefa está feita e deveria ter a classe feita.");
+          check(!botoes[1].classList.contains("feita"), "A segunda tarefa não está feita e não deveria ter a classe.");
+      - kind: assertion
+        name: o clique marca a tarefa
+        code: |
+          const botao = document.querySelectorAll("#tarefas button")[1];
+          check(botao !== undefined, "Cada tarefa deve ter um botão.");
+          botao.click();
+          check(document.querySelectorAll("#tarefas button.feita").length === 2, "Depois do clique, as duas tarefas deveriam estar feitas.");
+          check(document.querySelector("#resumo").textContent.trim() === "2 de 2 feitas", "O resumo deveria ser: 2 de 2 feitas");
+      - kind: assertion
+        name: o segundo clique desmarca
+        code: |
+          check(document.querySelector("#tarefas button") !== null, "Cada tarefa deve ter um botão.");
+          document.querySelector("#tarefas button").click();
+          check(document.querySelector("#resumo").textContent.trim() === "0 de 2 feitas", "Clicar em uma tarefa feita deve desmarcá-la.");
+          document.querySelector("#tarefas button").click();
+          check(document.querySelector("#resumo").textContent.trim() === "1 de 2 feitas", "Um novo clique deve marcá-la outra vez.");

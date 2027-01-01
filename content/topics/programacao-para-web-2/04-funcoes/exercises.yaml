@@ -1,0 +1,166 @@
+quiz:
+  - id: referencia-ou-chamada
+    prompt: >-
+      A função `salvar` deve executar daqui a 2 segundos. Qual linha faz isso?
+    options:
+      - setTimeout(salvar(), 2000)
+      - setTimeout(salvar, 2000)
+      - setTimeout(2000, salvar)
+      - setTimeout(return salvar, 2000)
+    answerIndex: 1
+    explanation: >-
+      `setTimeout` precisa receber a função e, depois, o tempo em milissegundos. Com `salvar()`, a
+      função executa na hora, e o temporizador recebe só o resultado dela.
+  - id: contadores-independentes
+    prompt: >-
+      `criar` declara `let n = 0` e devolve uma função que soma 1 a `n` e o devolve. Depois de `const a
+      = criar(); const b = criar();`, as chamadas `a()`, `a()` e `b()` devolvem quais valores?
+    options: ["1, 2 e 3", "1, 1 e 1", "0, 1 e 0", "1, 2 e 1"]
+    answerIndex: 3
+    explanation: >-
+      Cada chamada de `criar` gera um `n` próprio. `a` conta 1 e 2 no seu, e `b` começa do zero no
+      dele. A resposta `1, 2 e 3` suporia um `n` compartilhado, o que só ocorreria se ele fosse
+      declarado fora de `criar`.
+  - id: seta-com-chaves
+    prompt: O que devolve `f(4)` se `const f = (x) => { x + 1; };`?
+    options: ["undefined", "5", "4", "Um erro de sintaxe"]
+    answerIndex: 0
+    explanation: >-
+      Com chaves, é preciso escrever `return`. A soma é calculada e descartada, e a função devolve
+      `undefined`. Sem as chaves, `(x) => x + 1` devolveria 5.
+  - id: funcao-pura
+    prompt: Qual destas funções é pura?
+    options:
+      - Uma que soma o valor recebido a um total global
+      - Uma que devolve a hora atual formatada
+      - Uma que devolve o preço recebido com 10% de acréscimo
+      - Uma que recebe uma lista e remove o último item dela
+    answerIndex: 2
+    explanation: >-
+      O preço com acréscimo depende só do parâmetro e não altera nada. A hora muda a cada chamada, e as
+      outras duas alteram algo fora delas. Remover o item parece local, mas modifica a lista de quem
+      chamou.
+  - id: argumento-que-falta
+    prompt: >-
+      Com `function total(preco, qtd = 1) { return preco * qtd; }`, o que acontece em `total(8)`?
+    options:
+      - Ocorre um erro, pois falta um argumento
+      - Devolve NaN, pois qtd fica undefined
+      - Devolve 8, pois qtd recebe o valor padrão
+      - Devolve 0, pois argumentos ausentes valem zero
+    answerIndex: 2
+    explanation: >-
+      O valor padrão entra quando o argumento é `undefined`. Sem o `= 1`, o resultado seria `NaN`. O
+      JavaScript não reclama da falta de argumentos, ao contrário do Python.
+code:
+  - id: contar-com-criterio
+    title: Contar com critério
+    language: javascript
+    prompt: >-
+      Escreva `contar(lista, criterio)`, em que `criterio` é uma função que recebe um item e devolve
+      `true` ou `false`. A função deve devolver quantos itens atendem ao critério. Exemplo:
+      `contar([4, 7, 10], (n) => n > 5)` devolve `2`.
+    starterCode: |
+      function contar(lista, criterio) {
+        let quantidade = 0;
+        for (const item of lista) {
+          quantidade += 1;
+        }
+        return quantidade;
+      }
+
+      console.log(contar([4, 7, 10], (n) => n > 5));
+    hints:
+      - O código inicial conta todos os itens e nunca usa `criterio`.
+      - Dentro do laço, chame `criterio(item)`. O resultado serve de condição.
+    solution: |
+      function contar(lista, criterio) {
+        let quantidade = 0;
+        for (const item of lista) {
+          if (criterio(item)) {
+            quantidade += 1;
+          }
+        }
+        return quantidade;
+      }
+
+      console.log(contar([4, 7, 10], (n) => n > 5));
+    solutionExplanation: >-
+      `contar` sabe percorrer e somar, e quem chama decide o que conta. A mesma função serve para
+      números, textos ou qualquer outro tipo de item, sem alteração.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: "2"
+      - kind: assertion
+        name: critério sobre textos
+        code: |
+          check(contar(["ana", "bia", "alan"], (nome) => nome.startsWith("a")) === 2, "Dois nomes começam com a.");
+      - kind: assertion
+        name: nenhum item atende
+        code: |
+          check(contar([1, 2], () => false) === 0, "Se nenhum item atende, o resultado é 0.");
+      - kind: assertion
+        name: lista vazia
+        code: |
+          check(contar([], () => true) === 0, "Em uma lista vazia, o resultado é 0.");
+  - id: limite-de-tentativas
+    title: Limite de tentativas
+    language: javascript
+    prompt: >-
+      Escreva `criarLimitador(maximo)`, que devolve uma função sem parâmetros. Cada chamada dessa função
+      devolve `true` enquanto o número de chamadas não passar de `maximo` e `false` depois disso.
+      Exemplo: com `const tentar = criarLimitador(2)`, três chamadas de `tentar()` devolvem `true`,
+      `true` e `false`. Dois limitadores não podem interferir um no outro.
+    starterCode: |
+      let usadas = 0;
+
+      function criarLimitador(maximo) {
+        return () => {
+          usadas += 1;
+          return usadas < maximo;
+        };
+      }
+
+      const tentar = criarLimitador(2);
+      console.log(tentar());
+      console.log(tentar());
+      console.log(tentar());
+    hints:
+      - Confira a comparação. Com máximo 2, a segunda chamada ainda deve ser aceita.
+      - Onde `usadas` é criada? Todos os limitadores usam a mesma variável?
+      - Declare `usadas` dentro de `criarLimitador`, antes do `return`.
+    solution: |
+      function criarLimitador(maximo) {
+        let usadas = 0;
+        return () => {
+          usadas += 1;
+          return usadas <= maximo;
+        };
+      }
+
+      const tentar = criarLimitador(2);
+      console.log(tentar());
+      console.log(tentar());
+      console.log(tentar());
+    solutionExplanation: >-
+      Com `usadas` dentro de `criarLimitador`, cada chamada cria uma variável nova, guardada na closure
+      da função devolvida. O `<=` aceita a chamada de número igual ao máximo.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: |-
+          true
+          true
+          false
+      - kind: assertion
+        name: limitadores independentes
+        code: |
+          const primeiro = criarLimitador(1);
+          const segundo = criarLimitador(1);
+          primeiro();
+          check(segundo() === true, "O segundo limitador não deveria ser afetado pelo primeiro.");
+      - kind: assertion
+        name: máximo zero
+        code: |
+          check(criarLimitador(0)() === false, "Com máximo 0, a primeira chamada já devolve false.");

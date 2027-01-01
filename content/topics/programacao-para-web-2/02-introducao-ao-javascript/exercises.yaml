@@ -1,0 +1,146 @@
+quiz:
+  - id: soma-com-texto
+    prompt: O que `console.log("8" + 2 - 1)` mostra?
+    options: ["9", "81", "NaN", "821"]
+    answerIndex: 1
+    explanation: >-
+      A conta segue da esquerda para a direita. `"8" + 2` junta os textos e dá `"82"`. Depois,
+      `"82" - 1` converte para número e dá 81. Quem responde 9 converteu cedo demais: o `+` com um
+      texto não soma.
+  - id: const-com-objeto
+    prompt: >-
+      Depois de `const loja = { aberta: false };`, qual linha provoca erro?
+    options:
+      - "loja.aberta = true;"
+      - 'loja.cidade = "Patos";'
+      - "console.log(loja.fone);"
+      - "loja = { aberta: true };"
+    answerIndex: 3
+    explanation: >-
+      `const` proíbe reatribuir a variável. Alterar ou acrescentar propriedades é permitido, pois a
+      variável continua guardando o mesmo objeto. Ler uma propriedade inexistente dá `undefined`, sem
+      erro.
+  - id: teste-de-nan
+    prompt: >-
+      `valor` recebeu `Number("abc")`. Qual teste detecta a falha na conversão?
+    options:
+      - Number.isNaN(valor)
+      - valor === NaN
+      - valor === undefined
+      - typeof valor === "NaN"
+    answerIndex: 0
+    explanation: >-
+      `NaN` não é igual a nenhum valor, nem a ele mesmo, então `valor === NaN` é sempre falso. E
+      `typeof` de `NaN` é `"number"`.
+  - id: campo-vazio
+    prompt: >-
+      Um campo de quantidade ficou em branco e o programa calcula `Number("") * 15`. Qual é o
+      resultado?
+    options: ["NaN", "15", "0", "undefined"]
+    answerIndex: 2
+    explanation: >-
+      `Number("")` é 0, e 0 vezes 15 é 0. Muita gente espera `NaN`, mas o texto vazio é um caso à
+      parte. Por isso convém testar o campo vazio antes de converter.
+  - id: variavel-sem-valor
+    prompt: O que vale `cupom` logo depois de `let cupom;`?
+    options:
+      - undefined, porque nenhum valor foi informado
+      - null, porque a variável está vazia
+      - Um texto vazio, que é o valor inicial
+      - Nada, porque a linha provoca um erro
+    answerIndex: 0
+    explanation: >-
+      Sem valor inicial, a linguagem usa `undefined`. O `null` só aparece quando alguém o escreve. A
+      linha é válida com `let`; com `const`, a falta de valor inicial seria um erro.
+code:
+  - id: total-do-pedido
+    title: Total do pedido
+    language: javascript
+    prompt: >-
+      Os dados de um formulário chegam como texto. Complete a função `totalDoPedido(preco,
+      quantidade, frete)`, que recebe três textos numéricos e devolve um número: o preço vezes a
+      quantidade, mais o frete. Exemplo: `totalDoPedido("10", "3", "5")` devolve `35`.
+    starterCode: |
+      function totalDoPedido(preco, quantidade, frete) {
+        return preco * quantidade + frete;
+      }
+
+      console.log(totalDoPedido("10", "3", "5"));
+    hints:
+      - Execute o código inicial e observe o resultado. Qual operador está juntando textos?
+      - A multiplicação converte sozinha, mas o `+` com um texto não soma.
+      - Converta os três valores com `Number` antes de calcular.
+    solution: |
+      function totalDoPedido(preco, quantidade, frete) {
+        const precoUnitario = Number(preco);
+        const unidades = Number(quantidade);
+        const valorDoFrete = Number(frete);
+        return precoUnitario * unidades + valorDoFrete;
+      }
+
+      console.log(totalDoPedido("10", "3", "5"));
+    solutionExplanation: >-
+      O código inicial dá `"305"`, pois 30 é juntado ao texto `"5"`. Converter só o frete já
+      corrigiria, mas converter tudo na entrada deixa a conta livre de surpresas.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: "35"
+      - kind: assertion
+        name: devolve um número
+        code: |
+          check(typeof totalDoPedido("2", "2", "1") === "number", "O resultado deve ser um número, não um texto.");
+      - kind: assertion
+        name: preço com casas decimais
+        code: |
+          check(totalDoPedido("2.5", "4", "10") === 20, "2.5 vezes 4, mais 10, é 20.");
+      - kind: assertion
+        name: frete grátis
+        code: |
+          check(totalDoPedido("7", "2", "0") === 14, "Com frete 0, o total é 14.");
+  - id: etiqueta-de-preco
+    title: Etiqueta de preço
+    language: javascript
+    prompt: >-
+      Complete a função `etiqueta(nome, preco)`, que recebe o nome do produto e o preço, ambos como
+      texto, e devolve o texto da etiqueta com o preço em duas casas decimais. Exemplo:
+      `etiqueta("Caneta", "3.5")` devolve `Caneta: R$ 3.50`. Se o preço não puder ser convertido em
+      número, devolva o nome seguido de `: preço inválido`, como em `Caneta: preço inválido`.
+    starterCode: |
+      function etiqueta(nome, preco) {
+        const valor = preco;
+        if (valor === NaN) {
+          return `${nome}: preço inválido`;
+        }
+        return `${nome}: R$ ${valor}`;
+      }
+
+      console.log(etiqueta("Caneta", "3.5"));
+    hints:
+      - Converta o preço para número e use `toFixed(2)` para fixar as casas decimais.
+      - A comparação com `NaN` usando `===` é sempre falsa. Que função testa isso?
+    solution: |
+      function etiqueta(nome, preco) {
+        const valor = Number(preco);
+        if (Number.isNaN(valor)) {
+          return `${nome}: preço inválido`;
+        }
+        return `${nome}: R$ ${valor.toFixed(2)}`;
+      }
+
+      console.log(etiqueta("Caneta", "3.5"));
+    solutionExplanation: >-
+      `Number` devolve `NaN` quando o texto não representa um número, e `Number.isNaN` é o teste
+      confiável para isso. `toFixed` só existe em números, por isso a conversão vem antes.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: "Caneta: R$ 3.50"
+      - kind: assertion
+        name: preço inteiro
+        code: |
+          check(etiqueta("Livro", "40") === "Livro: R$ 40.00", "O preço 40 deve aparecer como 40.00.");
+      - kind: assertion
+        name: preço inválido
+        code: |
+          check(etiqueta("Mochila", "caro") === "Mochila: preço inválido", "Texto que não é número deve gerar o aviso de preço inválido.");

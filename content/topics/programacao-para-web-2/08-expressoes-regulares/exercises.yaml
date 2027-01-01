@@ -1,0 +1,144 @@
+quiz:
+  - id: validacao-sem-ancoras
+    prompt: 'O que `/\d{3}/.test("12345")` devolve?'
+    options:
+      - "false, pois o texto tem cinco dígitos"
+      - "true, pois há três dígitos seguidos no texto"
+      - "null, pois faltam as âncoras"
+      - '"123", que é o trecho encontrado'
+    answerIndex: 1
+    explanation: >-
+      Sem `^` e `$`, basta que algum trecho combine. Para exigir exatamente três dígitos, use
+      `/^\d{3}$/`. O método `test` só devolve `true` ou `false`; quem devolve o trecho é `match`.
+  - id: escolha-do-quantificador
+    prompt: "Um código tem uma letra maiúscula seguida de um ou mais dígitos. Qual regex o valida?"
+    options:
+      - "/^[A-Z]\\d*$/"
+      - "/^[A-Z]+\\d$/"
+      - "/^[A-Z]\\d+$/"
+      - "/^[A-Z\\d]+$/"
+    answerIndex: 2
+    explanation: >-
+      O `+` depois de `\d` pede ao menos um dígito. Com `*`, a letra sozinha seria aceita. Na última
+      opção, os colchetes misturam letras e dígitos em qualquer ordem, e `123` passaria.
+  - id: ponto-sem-escape
+    prompt: "Qual destes textos `/^v1.0$/` aceita por engano?"
+    options: ["v1x0", "v10", "v1..0", "xv1.0"]
+    answerIndex: 0
+    explanation: >-
+      O ponto combina com exatamente um caractere qualquer, então `v1x0` passa. Em `v10` falta um
+      caractere e em `v1..0` sobra um. Para exigir um ponto de verdade, escreva `\.`.
+  - id: match-sem-resultado
+    prompt: >-
+      O texto não combina com a regex. O que `texto.match(regex)` devolve?
+    options: ["Uma lista vazia", "O valor false", "O valor undefined", "O valor null"]
+    answerIndex: 3
+    explanation: >-
+      `match` devolve `null`, e ler `groups` ou a posição 0 dele causa um `TypeError`. Quem espera uma
+      lista vazia costuma esquecer o teste antes de usar o resultado.
+  - id: alternativa-e-ancoras
+    prompt: "Qual regex aceita somente os textos `jpg` e `png`?"
+    options:
+      - "/^jpg|png$/"
+      - "/[jpg|png]/"
+      - "/^(jpg|png)$/"
+      - "/^jpg$png$/"
+    answerIndex: 2
+    explanation: >-
+      Os parênteses limitam o alcance do `|`, e as âncoras passam a valer para as duas alternativas.
+      Sem eles, `/^jpg|png$/` aceita tudo que começa com jpg ou termina com png, como `jpgx`.
+code:
+  - id: normalizar-cep
+    title: Normalizar o CEP
+    language: javascript
+    prompt: >-
+      Escreva `normalizarCep(texto)`. A função aceita um CEP com oito dígitos, com ou sem hífen depois
+      do quinto dígito, e com possíveis espaços nas pontas. Ela devolve o CEP no formato `58015-435`.
+      Se o texto não for um CEP nesses formatos, devolva `null`. Exemplo: `normalizarCep("58015435")`
+      devolve `58015-435`.
+    starterCode: |
+      function normalizarCep(texto) {
+        const partes = texto.match(/(\d{5})(\d{3})/);
+        return `${partes[1]}-${partes[2]}`;
+      }
+
+      console.log(normalizarCep("58015435"));
+    hints:
+      - Retire os espaços das pontas com `trim` antes de testar.
+      - "Um caractere opcional é seguido de `?`. Use também as âncoras `^` e `$`."
+      - Se nada combinar, `match` devolve `null`. Teste isso antes de usar as partes.
+    solution: |
+      function normalizarCep(texto) {
+        const partes = texto.trim().match(/^(\d{5})-?(\d{3})$/);
+        if (partes === null) {
+          return null;
+        }
+        return `${partes[1]}-${partes[2]}`;
+      }
+
+      console.log(normalizarCep("58015435"));
+    solutionExplanation: >-
+      O `-?` aceita o hífen presente ou ausente, e as âncoras recusam dígitos a mais. Os dois grupos
+      guardam as partes, e o texto é remontado sempre no mesmo formato.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: 58015-435
+      - kind: assertion
+        name: com hífen e espaços
+        code: |
+          check(normalizarCep(" 01001-000 ") === "01001-000", "Aceite o CEP com hífen e com espaços nas pontas.");
+      - kind: assertion
+        name: dígitos a mais
+        code: |
+          check(normalizarCep("580154351") === null, "Nove dígitos não formam um CEP. Devolva null.");
+      - kind: assertion
+        name: texto sem CEP
+        code: |
+          check(normalizarCep("sem cep") === null, "Se não houver CEP, devolva null.");
+  - id: extrair-hashtags
+    title: Extrair hashtags
+    language: javascript
+    prompt: >-
+      Escreva `hashtags(texto)`, que devolve uma lista com as hashtags do texto, sem o `#` e em
+      minúsculas, na ordem em que aparecem. Uma hashtag é um `#` seguido de uma ou mais letras, com ou
+      sem acento, dígitos ou `_`. Exemplo: para `Dia de #Estudo e #JS!`, o resultado é a lista com
+      `estudo` e `js`. Se não houver nenhuma, devolva uma lista vazia.
+    starterCode: |
+      function hashtags(texto) {
+        const encontrado = texto.match(/#(\w+)/);
+        return [encontrado[1]];
+      }
+
+      console.log(hashtags("Dia de #Estudo e #JS!").join(", "));
+    hints:
+      - O código inicial encontra só a primeira. O método `matchAll`, com a opção `g`, encontra todas.
+      - "`\\w` não inclui letras com acento. Combine `\\p{L}`, dígitos e `_` entre colchetes, com a opção `u`."
+      - Transforme o resultado de `matchAll` em lista com `[...]` e use `map` para pegar o grupo 1.
+    solution: |
+      function hashtags(texto) {
+        const encontradas = [...texto.matchAll(/#([\p{L}\d_]+)/gu)];
+        return encontradas.map((encontrada) => encontrada[1].toLowerCase());
+      }
+
+      console.log(hashtags("Dia de #Estudo e #JS!").join(", "));
+    solutionExplanation: >-
+      Os parênteses deixam o `#` fora do grupo, então a posição 1 já traz só o nome. Quando não há
+      ocorrências, `matchAll` devolve uma sequência vazia, e o caso sem hashtags funciona sem `if`.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        expectedOutput: estudo, js
+      - kind: assertion
+        name: letras com acento
+        code: |
+          check(hashtags("#programação").join() === "programação", "A hashtag programação deve vir inteira.");
+      - kind: assertion
+        name: sem hashtags
+        code: |
+          const vazia = hashtags("nada aqui");
+          check(Array.isArray(vazia) && vazia.length === 0, "Sem hashtags, devolva uma lista vazia.");
+      - kind: assertion
+        name: dígitos e sublinhado
+        code: |
+          check(hashtags("#ES_2 e # solto").join() === "es_2", "Aceite dígitos e _ e ignore um # solto.");
