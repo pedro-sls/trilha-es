@@ -1,0 +1,136 @@
+quiz:
+  - id: classificar-pelos-sinais
+    prompt: Que superfície é $$\frac{x^2}{4} - \frac{y^2}{9} - z^2 = 1$$?
+    options:
+      - Hiperboloide de uma folha com eixo $$x$$
+      - Hiperboloide de duas folhas com eixo $$x$$
+      - Hiperboloide de duas folhas com eixo $$z$$
+      - Paraboloide hiperbólico
+    answerIndex: 1
+    explanation: >-
+      Dois sinais negativos com 1 à direita indicam duas folhas, e o eixo é o da variável positiva,
+      $$x$$. Para $$x = 0$$ não há pontos, o que confirma a separação. No paraboloide, uma variável
+      apareceria no primeiro grau.
+  - id: cortes-da-sela
+    prompt: Que curvas os planos $$z = k$$, com $$k \neq 0$$, determinam em $$z = x^2 - y^2$$?
+    options:
+      - Elipses
+      - Parábolas
+      - Pares de retas
+      - Hipérboles
+    answerIndex: 3
+    explanation: >-
+      Fixando $$z = k$$, sobra $$x^2 - y^2 = k$$, uma hipérbole. As parábolas aparecem nos cortes
+      verticais, com $$x$$ ou $$y$$ fixo, e o par de retas só ocorre em $$k = 0$$.
+  - id: secao-circular
+    prompt: >-
+      Qual é o raio da circunferência obtida ao cortar $$x^2 + y^2 - z^2 = 1$$ pelo plano
+      $$z = \sqrt{3}$$?
+    options:
+      - $$2$$
+      - $$4$$
+      - $$\sqrt{2}$$
+      - $$1$$
+    answerIndex: 0
+    explanation: >-
+      $$x^2 + y^2 = 1 + 3 = 4$$, então o raio é 2. O valor 4 é o quadrado do raio, e o raio 1 é o da
+      cintura, em $$z = 0$$.
+  - id: cone-ou-hiperboloide
+    prompt: O que muda quando se troca $$x^2 + y^2 - z^2 = 1$$ por $$x^2 + y^2 - z^2 = 0$$?
+    options:
+      - Nada, pois a constante só desloca a superfície
+      - A superfície passa a ser uma esfera
+      - O hiperboloide de uma folha vira um cone
+      - O hiperboloide se divide em duas folhas
+    answerIndex: 2
+    explanation: >-
+      Com zero à direita, a seção em $$z = 0$$ se reduz a um ponto, o vértice do cone. As duas folhas
+      aparecem quando o lado direito fica negativo.
+  - id: semieixos-da-secao
+    prompt: >-
+      O plano $$z = 4$$ corta o paraboloide $$z = \frac{x^2}{4} + \frac{y^2}{9}$$ em uma elipse. Quais são os
+      semieixos dela?
+    options:
+      - 2 e 3
+      - 4 e 9
+      - 8 e 12
+      - 4 e 6
+    answerIndex: 3
+    explanation: >-
+      Dividindo $$4 = \frac{x^2}{4} + \frac{y^2}{9}$$ por 4, temos $$\frac{x^2}{16} + \frac{y^2}{36} = 1$$,
+      com semieixos 4 e 6. Os valores 2 e 3 correspondem à altura $$z = 1$$.
+code: []
+practice:
+  - id: classificar-quadricas
+    title: Classificar quádricas
+    prompt: |
+      Classifique cada superfície e informe o eixo principal ou os semieixos, conforme o caso:
+
+      1. $$4x^2 + 9y^2 + z^2 = 36$$
+      2. $$y = x^2 + z^2$$
+      3. $$9x^2 + 4y^2 - 36z^2 = 0$$
+      4. $$x^2 + y^2 - z^2 = -4$$
+    hints:
+      - Reduza o lado direito a 1 ou 0 antes de contar os sinais.
+      - Uma variável no primeiro grau indica um paraboloide.
+    solution: |
+      **1.** Dividindo por 36, $$\frac{x^2}{9} + \frac{y^2}{4} + \frac{z^2}{36} = 1$$. É um **elipsoide** com semieixos 3, 2 e 6.
+
+      **2.** A variável $$y$$ está no primeiro grau, e os quadrados têm o mesmo sinal e coeficientes iguais. É um **paraboloide circular** com eixo $$y$$, que abre no sentido positivo.
+
+      **3.** Dividindo por 36, $$\frac{x^2}{4} + \frac{y^2}{9} - z^2 = 0$$. É um **cone** elíptico com vértice na origem e eixo $$z$$.
+
+      **4.** Dividindo por $$-4$$, $$-\frac{x^2}{4} - \frac{y^2}{4} + \frac{z^2}{4} = 1$$. É um **hiperboloide de duas folhas** com eixo $$z$$ e vértices em $$(0, 0, \pm 2)$$.
+  - id: cortes-do-hiperboloide
+    title: Fatias de um hiperboloide
+    prompt: |
+      Considere a superfície $$\frac{x^2}{4} + y^2 - z^2 = 1$$. Descreva a curva obtida em cada corte:
+
+      1. $$z = 0$$
+      2. $$z = \sqrt{3}$$
+      3. $$y = 0$$
+      4. $$x = 2$$
+    hints:
+      - Substitua o valor fixado e passe as constantes para o lado direito.
+      - No último corte, observe o que acontece com a constante.
+    solution: |
+      A superfície é um hiperboloide de uma folha com eixo $$z$$.
+
+      1. $$\frac{x^2}{4} + y^2 = 1$$: **elipse** com semieixos 2 e 1, a menor de todas as seções horizontais.
+      2. $$\frac{x^2}{4} + y^2 = 1 + 3 = 4$$. Dividindo por 4, $$\frac{x^2}{16} + \frac{y^2}{4} = 1$$: **elipse** com semieixos 4 e 2.
+      3. $$\frac{x^2}{4} - z^2 = 1$$: **hipérbole** que corta o eixo $$x$$ em $$\pm 2$$.
+      4. $$1 + y^2 - z^2 = 1$$, então $$y^2 = z^2$$: o **par de retas** $$z = y$$ e $$z = -y$$ no plano $$x = 2$$.
+
+      O último item mostra um fato curioso: essa superfície curva contém retas inteiras.
+  - id: quadrica-e-sua-constante
+    title: Uma constante que muda tudo
+    prompt: |
+      Considere a equação
+
+      $$
+      x^2 + y^2 - z^2 - 4x + 2y + 6z + k = 0
+      $$
+
+      1. Complete quadrados e escreva a equação em função de $$k$$.
+      2. Classifique a superfície para $$k = -4$$, $$k = -8$$ e $$k = 0$$ e indique o centro ou vértice.
+    hints:
+      - No termo com z, coloque o sinal de menos em evidência antes de completar o quadrado.
+      - Depois de isolar os quadrados, o sinal do lado direito decide a classificação.
+    solution: |
+      **1.** Completando cada quadrado:
+
+      - $$x^2 - 4x = (x - 2)^2 - 4$$
+      - $$y^2 + 2y = (y + 1)^2 - 1$$
+      - $$-z^2 + 6z = -(z - 3)^2 + 9$$
+
+      As constantes somam $$-4 - 1 + 9 = 4$$. A equação fica
+
+      $$
+      (x - 2)^2 + (y + 1)^2 - (z - 3)^2 = -4 - k
+      $$
+
+      **2.** O ponto $$(2, -1, 3)$$ é o centro ou o vértice nos três casos, e o eixo é paralelo ao eixo $$z$$.
+
+      - $$k = -4$$: o lado direito é 0, um **cone** com vértice em $$(2, -1, 3)$$.
+      - $$k = -8$$: o lado direito é 4, um **hiperboloide de uma folha**.
+      - $$k = 0$$: o lado direito é $$-4$$, um **hiperboloide de duas folhas**.

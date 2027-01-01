@@ -1,0 +1,107 @@
+quiz:
+  - id: origem-ao-plano
+    prompt: Qual é a distância da origem ao plano $$2x - 3y + 6z = 14$$?
+    options: ["14", "2", "7", "0"]
+    answerIndex: 1
+    explanation: >-
+      Com o termo $$-14$$ do lado esquerdo, a distância é $$\frac{\lvert -14 \rvert}{\sqrt{4 + 9 + 36}} = \frac{14}{7} = 2$$.
+      Responder 14 esquece de dividir pela norma da normal.
+  - id: planos-paralelos
+    prompt: Qual é a distância entre $$x + 2y + 2z = 1$$ e $$2x + 4y + 4z = 14$$?
+    options:
+      - $$\frac{13}{3}$$
+      - $$\frac{13}{6}$$
+      - $$6$$
+      - $$2$$
+    answerIndex: 3
+    explanation: >-
+      Dividindo a segunda equação por 2, fica $$x + 2y + 2z = 7$$, e a distância é
+      $$\frac{7 - 1}{3} = 2$$. As opções com 13 subtraem termos de equações com normais diferentes.
+  - id: reta-paralela-ao-plano
+    prompt: >-
+      A reta $$P = (0, 0, 1) + t(1, 1, 0)$$ e o plano $$x - y + z = 4$$ estão a que distância?
+    options:
+      - $$\sqrt{3}$$
+      - $$3$$
+      - $$0$$
+      - $$\frac{1}{\sqrt{3}}$$
+    answerIndex: 0
+    explanation: >-
+      $$\vec{n} \cdot \vec{v} = 1 - 1 = 0$$, então são paralelos e basta um ponto da reta:
+      $$\frac{\lvert 0 - 0 + 1 - 4 \rvert}{\sqrt{3}} = \sqrt{3}$$. O valor 3 não divide pela norma, e zero
+      só valeria se a reta tocasse o plano.
+  - id: ponto-a-reta-no-plano
+    prompt: No plano, qual é a distância de $$(5, 1)$$ à reta $$3x + 4y - 4 = 0$$?
+    options: ["15", "7,5", "3", "5"]
+    answerIndex: 2
+    explanation: >-
+      $$\frac{\lvert 15 + 4 - 4 \rvert}{\sqrt{9 + 16}} = \frac{15}{5} = 3$$. O valor 15 é só o numerador, e
+      5 é a norma da normal.
+  - id: parametro-negativo
+    prompt: >-
+      Ao calcular a distância de $$P$$ ao segmento $$AB$$, você encontra $$t = -0{,}4$$. Qual é o ponto do
+      segmento mais próximo de $$P$$?
+    options:
+      - O ponto de parâmetro $$0{,}4$$
+      - O ponto $$B$$
+      - O ponto médio de $$AB$$
+      - O ponto $$A$$
+    answerIndex: 3
+    explanation: >-
+      O pé da perpendicular cai antes de $$A$$, fora do segmento, então o ponto mais próximo é o extremo
+      $$A$$, com $$t = 0$$. Tomar o módulo de $$t$$ levaria a um ponto do outro lado de $$A$$, mais longe.
+code: []
+practice:
+  - id: pe-da-perpendicular
+    title: Ponto mais próximo em uma reta
+    prompt: |
+      Encontre o ponto da reta $$P = (1, 0, 1) + t(2, 1, 2)$$ mais próximo de $$Q = (4, 1, 2)$$ e a distância de $$Q$$ à reta. Confira a distância pela fórmula do produto vetorial.
+    hints:
+      - Calcule AQ e use a fórmula do parâmetro t da projeção.
+      - O vetor que liga o ponto encontrado a Q deve ser ortogonal ao diretor.
+    solution: |
+      1. $$\overrightarrow{AQ} = (3, 1, 1)$$ e $$\vec{v} = (2, 1, 2)$$.
+      2. $$t = \frac{6 + 1 + 2}{4 + 1 + 4} = \frac{9}{9} = 1$$.
+      3. O ponto $$H$$ é $$(1, 0, 1) + (2, 1, 2) = (3, 1, 3)$$.
+      4. $$\overrightarrow{HQ} = (1, 0, -1)$$, ortogonal a $$\vec{v}$$, pois $$2 + 0 - 2 = 0$$.
+      5. A distância é $$\sqrt{1 + 0 + 1} = \sqrt{2}$$.
+
+      Pela outra fórmula, $$\overrightarrow{AQ} \times \vec{v} = (1, -4, 1)$$, com norma $$\sqrt{18} = 3\sqrt{2}$$. Dividindo por $$\lVert \vec{v} \rVert = 3$$, obtemos $$\sqrt{2}$$.
+  - id: folga-entre-rotas
+    title: Folga entre duas rotas
+    prompt: |
+      Dois drones seguem as retas $$r: (1, 1, 0) + t(1, 2, 1)$$ e $$s: (2, 0, 3) + h(2, 1, -1)$$, com unidades em metros. A regra de segurança exige pelo menos 2 metros entre as rotas. Ela é respeitada?
+    hints:
+      - Verifique primeiro se as retas são reversas.
+      - Divida o módulo do produto misto pela norma do produto vetorial dos diretores.
+    solution: |
+      1. $$\overrightarrow{AB} = (1, -1, 3)$$.
+      2. O produto vetorial dos diretores, $$(1, 2, 1) \times (2, 1, -1)$$, é $$(-3, 3, -3)$$, com norma $$\sqrt{27} = 3\sqrt{3}$$.
+      3. O produto misto é $$(1, -1, 3) \cdot (-3, 3, -3)$$, que dá $$-3 - 3 - 9 = -15$$. Como não é zero, as retas são reversas.
+      4. A distância é
+
+      $$
+      \frac{15}{3\sqrt{3}} = \frac{5}{\sqrt{3}} = \frac{5\sqrt{3}}{3} \approx 2{,}89
+      $$
+
+      A folga é de cerca de 2,89 metros, e a regra é respeitada. Essa é a menor distância possível entre as rotas inteiras. A distância entre os drones em cada instante é maior ou igual a ela.
+  - id: circulo-e-parede
+    title: Círculo contra parede
+    prompt: |
+      Em um jogo 2D, uma parede é o segmento de $$A = (0, 0)$$ a $$B = (8, 6)$$, e o personagem é um círculo de raio 3,5. Verifique se há colisão quando o centro está em:
+
+      1. $$C_1 = (3, 6)$$
+      2. $$C_2 = (-4, -3)$$
+
+      No segundo caso, que resposta errada daria um programa que usasse a reta $$AB$$ no lugar do segmento?
+    hints:
+      - Calcule t pela projeção de AC sobre AB e limite-o ao intervalo de 0 a 1.
+      - Compare a distância do centro ao ponto mais próximo com o raio.
+    solution: |
+      $$\overrightarrow{AB} = (8, 6)$$ e $$\overrightarrow{AB} \cdot \overrightarrow{AB} = 100$$.
+
+      **1.** $$t = \frac{24 + 36}{100} = 0{,}6$$, dentro do intervalo. O ponto mais próximo é $$(4{,}8;\ 3{,}6)$$. O vetor até o centro é $$(-1{,}8;\ 2{,}4)$$, com norma $$\sqrt{3{,}24 + 5{,}76} = 3$$. Como $$3 < 3{,}5$$, **há colisão**.
+
+      **2.** $$t = \frac{-32 - 18}{100} = -0{,}5$$. Limitando, $$t = 0$$, e o ponto mais próximo é $$A$$. A distância é $$\lVert (-4, -3) \rVert = 5 > 3{,}5$$, então **não há colisão**.
+
+      O centro $$C_2$$ está exatamente sobre a reta $$AB$$, porque $$(-4, -3) = -0{,}5\,(8, 6)$$. Um programa que usasse a reta calcularia distância zero e acusaria uma colisão que não existe: o personagem bateria em uma parede invisível.

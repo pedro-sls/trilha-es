@@ -1,0 +1,121 @@
+quiz:
+  - id: centro-e-raio
+    prompt: Quais são o centro e o raio de $$x^2 + y^2 + 2x - 8y + 8 = 0$$?
+    options:
+      - Centro $$(1, -4)$$ e raio 3
+      - Centro $$(-1, 4)$$ e raio 9
+      - Centro $$(-1, 4)$$ e raio 3
+      - Centro $$(2, -8)$$ e raio $$\sqrt{8}$$
+    answerIndex: 2
+    explanation: >-
+      Completando quadrados, $$(x + 1)^2 + (y - 4)^2 = 9$$, porque $$-8 + 1 + 16 = 9$$. O raio é a raiz de
+      9, e o centro tem os sinais trocados em relação aos que aparecem nos parênteses.
+  - id: focos-da-elipse-vertical
+    prompt: Quais são os focos da elipse $$\frac{x^2}{16} + \frac{y^2}{25} = 1$$?
+    options:
+      - $$(0, \pm 3)$$
+      - $$(\pm 3, 0)$$
+      - $$(0, \pm 5)$$
+      - $$(0, \pm\sqrt{41})$$
+    answerIndex: 0
+    explanation: >-
+      O maior denominador está em $$y^2$$, então os focos ficam no eixo $$y$$, com
+      $$c^2 = 25 - 16 = 9$$. O valor $$\sqrt{41}$$ usa a relação da hipérbole, e $$(0, \pm 5)$$ são os
+      vértices.
+  - id: assintotas-da-hiperbole
+    prompt: Quais são as assíntotas de $$\frac{y^2}{4} - \frac{x^2}{9} = 1$$?
+    options:
+      - $$y = \pm\frac{3}{2}x$$
+      - $$y = \pm\frac{4}{9}x$$
+      - $$y = \pm\frac{9}{4}x$$
+      - $$y = \pm\frac{2}{3}x$$
+    answerIndex: 3
+    explanation: >-
+      Trocando o 1 por 0, $$\frac{y^2}{4} = \frac{x^2}{9}$$, então $$y = \pm\frac{2}{3}x$$. A opção
+      $$\frac{3}{2}$$ inverte a fração, e as opções com 4 e 9 esquecem de extrair a raiz.
+  - id: foco-da-parabola
+    prompt: Qual é o foco da parábola $$x^2 = -12y$$?
+    options:
+      - $$(-3, 0)$$
+      - $$(0, -3)$$
+      - $$(0, 3)$$
+      - $$(0, -12)$$
+    answerIndex: 1
+    explanation: >-
+      De $$4p = -12$$, temos $$p = -3$$, e a curva abre para baixo, com foco no eixo $$y$$. A reta
+      $$y = 3$$ é a diretriz, o que explica a confusão com $$(0, 3)$$.
+  - id: excentricidade-pequena
+    prompt: O que uma excentricidade igual a 0,02 diz sobre uma elipse?
+    options:
+      - Ela é muito alongada
+      - Seus focos estão perto dos vértices
+      - Ela é quase uma circunferência
+      - Ela é muito pequena
+    answerIndex: 2
+    explanation: >-
+      Como $$e = \frac{c}{a}$$, os focos estão muito perto do centro em relação ao tamanho da elipse, e
+      $$b$$ é quase igual a $$a$$. A excentricidade descreve a forma, e não o tamanho.
+code: []
+practice:
+  - id: elipse-pelos-focos
+    title: Elipse a partir da definição
+    prompt: |
+      Uma elipse tem focos $$F_1 = (-3, 0)$$ e $$F_2 = (3, 0)$$, e a soma das distâncias de cada ponto aos focos é 10.
+
+      1. Encontre a equação reduzida e a excentricidade.
+      2. Determine os pontos da elipse com $$x = 3$$ e confira a soma das distâncias para um deles.
+    hints:
+      - A soma constante é 2a, e a distância entre os focos é 2c.
+      - Na elipse, o quadrado de b é o quadrado de a menos o quadrado de c.
+    solution: |
+      **1.** De $$2a = 10$$, $$a = 5$$. De $$2c = 6$$, $$c = 3$$. Então $$b^2 = 25 - 9 = 16$$.
+
+      $$
+      \frac{x^2}{25} + \frac{y^2}{16} = 1, \qquad e = \frac{3}{5}
+      $$
+
+      **2.** Com $$x = 3$$: $$\frac{y^2}{16} = 1 - \frac{9}{25} = \frac{16}{25}$$, então $$y = \pm\frac{16}{5}$$.
+
+      Para $$P = \left(3, \frac{16}{5}\right)$$:
+
+      - a distância a $$F_2 = (3, 0)$$ é $$\frac{16}{5}$$;
+      - a distância a $$F_1 = (-3, 0)$$ é $$\sqrt{36 + \frac{256}{25}} = \sqrt{\frac{1156}{25}} = \frac{34}{5}$$.
+
+      A soma é $$\frac{50}{5} = 10$$, como a definição exige.
+  - id: elementos-da-hiperbole
+    title: Elementos de uma cônica
+    prompt: |
+      Identifique a curva $$9x^2 - 16y^2 = 144$$ e encontre vértices, focos, assíntotas e excentricidade. Faça um esboço.
+    hints:
+      - Divida os dois lados por 144 para que o lado direito seja 1.
+      - O termo positivo mostra em qual eixo estão os vértices.
+    solution: |
+      Dividindo por 144:
+
+      $$
+      \frac{x^2}{16} - \frac{y^2}{9} = 1
+      $$
+
+      É uma **hipérbole**, com $$a = 4$$ e $$b = 3$$, que corta o eixo $$x$$.
+
+      - Vértices: $$(\pm 4, 0)$$.
+      - Focos: $$c = \sqrt{16 + 9} = 5$$, então $$(\pm 5, 0)$$.
+      - Assíntotas: $$y = \pm\frac{3}{4}x$$.
+      - Excentricidade: $$e = \frac{5}{4}$$.
+
+      Para o esboço, desenhe o retângulo com $$-4 \leq x \leq 4$$ e $$-3 \leq y \leq 3$$. As assíntotas são as retas que contêm as diagonais dele. Os ramos partem dos vértices, um para cada lado, e se aproximam dessas retas.
+  - id: antena-parabolica
+    title: Onde fica o receptor da antena
+    prompt: |
+      Uma antena parabólica tem 120 cm de diâmetro na borda e 30 cm de profundidade. O receptor deve ficar no foco. A que distância do fundo da antena ele deve ser instalado?
+    hints:
+      - Coloque o vértice da parábola na origem, com a abertura para cima.
+      - Um ponto da borda tem x igual à metade do diâmetro e y igual à profundidade.
+    solution: |
+      Com o vértice na origem, o perfil da antena é $$x^2 = 4py$$. A borda está em $$(60, 30)$$, porque a metade de 120 é 60.
+
+      $$
+      60^2 = 4p \cdot 30 \quad\Rightarrow\quad 3600 = 120p \quad\Rightarrow\quad p = 30
+      $$
+
+      O receptor deve ficar a 30 cm do fundo. Nesta antena, o foco está exatamente na altura da borda. Usar $$x = 120$$ no lugar de 60 é um engano comum e levaria a 120 cm.

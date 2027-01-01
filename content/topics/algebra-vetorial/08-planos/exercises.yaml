@@ -1,0 +1,116 @@
+quiz:
+  - id: ponto-no-plano
+    prompt: Qual destes pontos pertence ao plano $$2x - y + 3z - 5 = 0$$?
+    options:
+      - $$(1, 1, 1)$$
+      - $$(2, -1, 1)$$
+      - $$(1, 0, 1)$$
+      - $$(2, -1, 3)$$
+    answerIndex: 2
+    explanation: >-
+      Para $$(1, 0, 1)$$, temos $$2 - 0 + 3 - 5 = 0$$. O vetor $$(2, -1, 3)$$ reúne os coeficientes: é
+      a normal do plano, e não um de seus pontos.
+  - id: plano-paralelo-pela-origem
+    prompt: Qual plano passa pela origem e é paralelo a $$3x - y + 2z = 4$$?
+    options:
+      - $$3x - y + 2z = 0$$
+      - $$x + 3y = 0$$
+      - $$-3x + y - 2z = 4$$
+      - $$3x + y + 2z = 0$$
+    answerIndex: 0
+    explanation: >-
+      Planos paralelos têm normais paralelas, e passar pela origem exige termo independente zero. O plano
+      $$-3x + y - 2z = 4$$ também é paralelo, mas não contém a origem.
+  - id: variavel-ausente
+    prompt: No espaço, o que a equação $$2x + 3y = 6$$ representa?
+    options:
+      - Uma reta no plano $$z = 0$$
+      - Um plano perpendicular ao eixo $$z$$
+      - Um plano que contém a origem
+      - Um plano paralelo ao eixo $$z$$
+    answerIndex: 3
+    explanation: >-
+      A normal é $$(2, 3, 0)$$, ortogonal ao eixo $$z$$, e $$z$$ pode ter qualquer valor. A reta seria a
+      resposta em duas dimensões. A origem não serve, pois $$0 \neq 6$$.
+  - id: pontos-alinhados
+    prompt: Ao procurar o plano por $$A$$, $$B$$ e $$C$$, você obtém $$\overrightarrow{AB} \times \overrightarrow{AC} = \vec{0}$$. O que isso significa?
+    options:
+      - O plano passa pela origem
+      - Há infinitos planos que contêm os três pontos
+      - Não existe plano que contenha os três pontos
+      - Os três pontos formam um triângulo retângulo
+    answerIndex: 1
+    explanation: >-
+      Os vetores são paralelos, então os pontos estão alinhados, e todo plano que contém essa reta serve.
+      Dizer que não existe plano inverte a conclusão: há planos demais, e não de menos.
+  - id: corte-no-eixo
+    prompt: Em qual ponto o plano $$2x + 4y - z = 8$$ corta o eixo $$y$$?
+    options:
+      - $$(4, 0, 0)$$
+      - $$(0, 4, 0)$$
+      - $$(0, 2, 0)$$
+      - $$(0, 0, -8)$$
+    answerIndex: 2
+    explanation: >-
+      No eixo $$y$$, temos $$x = z = 0$$, então $$4y = 8$$ e $$y = 2$$. Usar o próprio coeficiente 4 como
+      coordenada esquece de resolver a equação. Os outros dois pontos são os cortes nos eixos $$x$$ e
+      $$z$$.
+code: []
+practice:
+  - id: plano-por-tres-pontos
+    title: Plano por três pontos
+    prompt: |
+      Encontre a equação geral do plano que passa por $$A = (1, 2, 0)$$, $$B = (3, 1, 1)$$ e $$C = (0, 1, 2)$$. Depois, diga se $$D = (2, 0, 3)$$ pertence a ele.
+    hints:
+      - Calcule AB e AC e faça o produto vetorial para achar a normal.
+      - Você pode multiplicar a normal por -1 para ter coeficientes positivos.
+      - Use A para achar d e os pontos B e C para conferir.
+    solution: |
+      1. $$\overrightarrow{AB} = (2, -1, 1)$$ e $$\overrightarrow{AC} = (-1, -1, 2)$$.
+      2. $$\overrightarrow{AB} \times \overrightarrow{AC} = (-1, -5, -3)$$. Uma normal mais cômoda é $$(1, 5, 3)$$.
+      3. $$x + 5y + 3z + d = 0$$ com $$A$$ dá $$1 + 10 + 0 + d = 0$$, então $$d = -11$$.
+
+      O plano é $$x + 5y + 3z - 11 = 0$$. Conferindo: em $$B$$, $$3 + 5 + 3 = 11$$; em $$C$$, $$0 + 5 + 6 = 11$$.
+
+      Para $$D$$: $$2 + 0 + 9 = 11$$. O ponto $$D$$ pertence ao plano.
+  - id: plano-mediador
+    title: Plano dos pontos equidistantes
+    prompt: |
+      Encontre a equação do conjunto dos pontos do espaço que estão à mesma distância de $$A = (1, 0, 3)$$ e de $$B = (3, 4, 1)$$.
+    hints:
+      - Esse conjunto é um plano que passa pelo ponto médio de AB.
+      - Qual vetor é perpendicular a esse plano?
+    solution: |
+      O conjunto é o plano perpendicular ao segmento $$AB$$ que passa pelo seu ponto médio.
+
+      1. O ponto médio é $$M = (2, 2, 2)$$.
+      2. A normal é $$\overrightarrow{AB} = (2, 4, -2)$$, ou, dividindo por 2, $$(1, 2, -1)$$.
+      3. $$x + 2y - z + d = 0$$ com $$M$$ dá $$2 + 4 - 2 + d = 0$$, então $$d = -4$$.
+
+      O plano é $$x + 2y - z - 4 = 0$$.
+
+      Também é possível igualar $$\lVert P - A \rVert^2 = \lVert P - B \rVert^2$$. Os termos ao quadrado se cancelam, e sobra a mesma equação, multiplicada por uma constante.
+  - id: das-parametricas-para-a-geral
+    title: Das equações paramétricas para a geral
+    prompt: |
+      Um plano tem equações paramétricas
+
+      $$
+      \begin{cases} x = 2 + s - t \\ y = 1 + 2t \\ z = s \end{cases}
+      $$
+
+      1. Encontre sua equação geral.
+      2. O ponto $$P = (1, 3, 0)$$ pertence ao plano? Se sim, com quais valores de $$s$$ e $$t$$?
+    hints:
+      - Os coeficientes de s formam um vetor do plano, e os de t formam outro.
+      - Os termos sem parâmetro formam um ponto do plano.
+    solution: |
+      **1.** O ponto é $$A = (2, 1, 0)$$, e os vetores são $$\vec{u} = (1, 0, 1)$$, dos coeficientes de $$s$$, e $$\vec{v} = (-1, 2, 0)$$, dos coeficientes de $$t$$.
+
+      $$
+      \vec{u} \times \vec{v} = (0 \cdot 0 - 1 \cdot 2,\ \ 1 \cdot (-1) - 1 \cdot 0,\ \ 1 \cdot 2 - 0 \cdot (-1)) = (-2, -1, 2)
+      $$
+
+      Usando a normal $$(2, 1, -2)$$ e o ponto $$A$$, temos $$2x + y - 2z - 5 = 0$$.
+
+      **2.** $$2 \cdot 1 + 3 - 0 - 5 = 0$$, então $$P$$ pertence ao plano. De $$z = s$$, vem $$s = 0$$. De $$1 + 2t = 3$$, vem $$t = 1$$. A primeira equação confirma: $$2 + 0 - 1 = 1$$.

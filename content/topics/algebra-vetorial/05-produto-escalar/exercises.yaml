@@ -1,0 +1,245 @@
+quiz:
+  - id: valor-para-ortogonalidade
+    prompt: Para qual valor de $$k$$ os vetores $$(2, -1, 3)$$ e $$(1, 4, k)$$ são ortogonais?
+    options:
+      - $$-\frac{2}{3}$$
+      - $$\frac{2}{3}$$
+      - $$2$$
+      - $$-2$$
+    answerIndex: 1
+    explanation: >-
+      O produto escalar precisa ser zero, e $$2 - 4 + 3k = 0$$ leva a $$k = \frac{2}{3}$$. O valor
+      $$-\frac{2}{3}$$ vem de errar o sinal ao passar $$-2$$ para o outro lado.
+  - id: sinal-negativo
+    prompt: O que $$\vec{u} \cdot \vec{v} < 0$$ informa sobre os dois vetores?
+    options:
+      - O ângulo entre eles é maior que $$90°$$
+      - Eles têm sentidos opostos na mesma direção
+      - Um deles tem norma negativa
+      - Eles são linearmente independentes
+    answerIndex: 0
+    explanation: >-
+      As normas são positivas, então o cosseno é negativo e o ângulo é obtuso ou de $$180°$$. Sentidos
+      opostos na mesma direção são só o caso extremo, e não o único.
+  - id: igualdade-de-produtos
+    prompt: >-
+      Sabe-se que $$\vec{u} \neq \vec{0}$$ e $$\vec{u} \cdot \vec{v} = \vec{u} \cdot \vec{w}$$. O que se
+      pode concluir com certeza?
+    options:
+      - $$\vec{v} = \vec{w}$$
+      - $$\vec{v}$$ e $$\vec{w}$$ são paralelos
+      - $$\vec{v}$$ e $$\vec{w}$$ têm a mesma norma
+      - $$\vec{v} - \vec{w}$$ é ortogonal a $$\vec{u}$$ ou nulo
+    answerIndex: 3
+    explanation: >-
+      A igualdade equivale a $$\vec{u} \cdot (\vec{v} - \vec{w}) = 0$$. Cancelar $$\vec{u}$$, como se faz
+      com números, não é permitido, pois muitos vetores diferentes têm a mesma projeção sobre $$\vec{u}$$.
+  - id: projecao-na-diagonal
+    prompt: Qual é a projeção de $$\vec{v} = (3, 4)$$ sobre $$\vec{u} = (1, 1)$$?
+    options:
+      - $$(7, 7)$$
+      - $$\left(\frac{7}{\sqrt{2}}, \frac{7}{\sqrt{2}}\right)$$
+      - $$\left(\frac{7}{2}, \frac{7}{2}\right)$$
+      - $$\left(\frac{3}{2}, 2\right)$$
+    answerIndex: 2
+    explanation: >-
+      $$\frac{\vec{v} \cdot \vec{u}}{\vec{u} \cdot \vec{u}} = \frac{7}{2}$$, e esse número multiplica
+      $$(1, 1)$$. A opção com $$\sqrt{2}$$ dividiu pela norma, e não pelo quadrado dela.
+  - id: norma-da-soma
+    prompt: >-
+      Se $$\lVert \vec{u} \rVert = 2$$, $$\lVert \vec{v} \rVert = 3$$ e o ângulo entre eles é $$60°$$,
+      quanto vale $$\lVert \vec{u} + \vec{v} \rVert$$?
+    options:
+      - $$\sqrt{19}$$
+      - $$\sqrt{13}$$
+      - $$\sqrt{7}$$
+      - $$5$$
+    answerIndex: 0
+    explanation: >-
+      O quadrado da norma é $$4 + 2(2 \cdot 3 \cdot \frac{1}{2}) + 9 = 19$$. O valor
+      $$\sqrt{13}$$ ignora o termo do meio, o que só vale para vetores ortogonais, e $$\sqrt{7}$$ é a
+      norma da diferença.
+code:
+  - id: classificar-angulo
+    title: Produto escalar e tipo de ângulo
+    prompt: >-
+      Leia dois vetores, um por linha, com coordenadas inteiras separadas por espaço. Os dois têm a mesma
+      quantidade de coordenadas e nenhum é nulo. Mostre o produto escalar na primeira linha e, na segunda,
+      `agudo` se ele for positivo, `reto` se for zero ou `obtuso` se for negativo. Trate vetores de mesma
+      direção pelo sinal, sem caso especial. Exemplo: para `1 2 2` e `4 0 3`, a saída é `10` e, na linha
+      seguinte, `agudo`.
+    starterCode: |
+      u = [int(valor) for valor in input().split()]
+      v = [int(valor) for valor in input().split()]
+
+      produto = u[0] * v[0]
+      print(produto)
+    hints:
+      - O código inicial usa só a primeira coordenada. Você precisa de um laço que percorra todos os índices.
+      - Use um acumulador que começa em 0 e some a ele o produto das coordenadas de mesmo índice.
+      - Depois do laço, compare o total com zero para escolher a palavra.
+    solution: |
+      u = [int(valor) for valor in input().split()]
+      v = [int(valor) for valor in input().split()]
+
+      produto = 0
+      for i in range(len(u)):
+          produto += u[i] * v[i]
+      print(produto)
+
+      if produto > 0:
+          print("agudo")
+      elif produto == 0:
+          print("reto")
+      else:
+          print("obtuso")
+    solutionExplanation: >-
+      O laço multiplica as coordenadas de mesmo índice e acumula os resultados, então o programa funciona
+      para qualquer quantidade de coordenadas. O tipo de ângulo depende só do sinal, porque as normas são
+      positivas e o sinal do produto é o mesmo do cosseno.
+    tests:
+      - kind: output
+        name: ângulo agudo no espaço
+        stdin: ["1 2 2", "4 0 3"]
+        expectedOutput: |
+          10
+          agudo
+      - kind: output
+        name: vetores ortogonais
+        stdin: ["2 3", "-3 2"]
+        expectedOutput: |
+          0
+          reto
+      - kind: output
+        name: ângulo obtuso
+        stdin: ["3 1", "-1 2"]
+        expectedOutput: |
+          -1
+          obtuso
+      - kind: output
+        name: quatro coordenadas
+        stdin: ["1 0 2 1", "0 5 1 3"]
+        expectedOutput: |
+          5
+          agudo
+  - id: gosto-mais-parecido
+    title: Quem tem o gosto mais parecido
+    prompt: >-
+      A primeira linha traz o vetor de preferências de uma pessoa, a segunda traz um inteiro N, e as N
+      linhas seguintes trazem os vetores de outras pessoas. Mostre o número da pessoa (contando a partir
+      de 1) com a maior similaridade de cosseno em relação à primeira e, na linha seguinte, essa
+      similaridade com duas casas decimais. Nenhum vetor é nulo e, em caso de empate, vale a primeira.
+      Exemplo: para `5 1 0`, `2`, `4 2 0` e `0 1 5`, a saída é `1` e, na linha seguinte, `0.96`.
+    starterCode: |
+      def produto_escalar(u, v):
+          return sum(a * b for a, b in zip(u, v))
+
+
+      alvo = [float(valor) for valor in input().split()]
+      quantidade = int(input())
+      melhor = 1
+      maior = 0
+      for pessoa in range(1, quantidade + 1):
+          vetor = [float(valor) for valor in input().split()]
+          semelhanca = produto_escalar(alvo, vetor)
+          if semelhanca > maior:
+              melhor = pessoa
+              maior = semelhanca
+      print(melhor)
+      print(f"{maior:.2f}")
+    hints:
+      - O código inicial compara produtos escalares, que crescem quando o vetor é longo. O que falta dividir?
+      - A norma é a raiz quadrada do produto escalar do vetor por ele mesmo. Em Python, eleve a 0.5.
+      - A similaridade pode ser negativa. Comece o maior valor com -2, menor que qualquer cosseno.
+    solution: |
+      def produto_escalar(u, v):
+          return sum(a * b for a, b in zip(u, v))
+
+
+      def norma(u):
+          return produto_escalar(u, u) ** 0.5
+
+
+      alvo = [float(valor) for valor in input().split()]
+      quantidade = int(input())
+      melhor = 0
+      maior = -2
+      for pessoa in range(1, quantidade + 1):
+          vetor = [float(valor) for valor in input().split()]
+          cosseno = produto_escalar(alvo, vetor) / (norma(alvo) * norma(vetor))
+          if cosseno > maior:
+              melhor = pessoa
+              maior = cosseno
+      print(melhor)
+      print(f"{maior:.2f}")
+    solutionExplanation: >-
+      Dividir pelas normas elimina o efeito do tamanho, então só a direção conta. Sem a divisão, quem viu
+      muitos filmes de todos os tipos ganharia de quem tem as mesmas proporções. Começar em -2 garante que
+      a primeira pessoa seja aceita mesmo com cosseno negativo.
+    tests:
+      - kind: output
+        name: exemplo do enunciado
+        stdin: ["5 1 0", "2", "4 2 0", "0 1 5"]
+        expectedOutput: |
+          1
+          0.96
+      - kind: output
+        name: vetor longo não engana
+        stdin: ["1 0", "2", "10 10", "2 0"]
+        expectedOutput: |
+          2
+          1.00
+      - kind: output
+        name: todas as similaridades negativas
+        stdin: ["1 0", "2", "-1 0", "-3 4"]
+        expectedOutput: |
+          2
+          -0.60
+practice:
+  - id: triangulo-retangulo
+    title: Um triângulo retângulo no espaço
+    prompt: |
+      Mostre que o triângulo de vértices $$A = (1, 2, 1)$$, $$B = (3, 3, 3)$$ e $$C = (2, 4, -1)$$ é retângulo. Em qual vértice está o ângulo reto? Quanto medem os outros dois ângulos?
+    hints:
+      - Calcule os vetores que saem de cada vértice e procure um produto escalar igual a zero.
+      - Depois de achar o ângulo reto, compare os comprimentos dos catetos.
+    solution: |
+      Em $$A$$, os vetores são $$\overrightarrow{AB} = (2, 1, 2)$$ e $$\overrightarrow{AC} = (1, 2, -2)$$. O produto escalar é
+
+      $$
+      2 \cdot 1 + 1 \cdot 2 + 2 \cdot (-2) = 0
+      $$
+
+      Logo, o ângulo reto está em $$A$$. Os catetos medem $$\lVert \overrightarrow{AB} \rVert = 3$$ e $$\lVert \overrightarrow{AC} \rVert = 3$$. Como são iguais, o triângulo também é isósceles, e os outros dois ângulos medem $$45°$$ cada um.
+  - id: decompor-vetor
+    title: Decompor em duas direções perpendiculares
+    prompt: |
+      Escreva $$\vec{v} = (2, 5)$$ como soma de um vetor paralelo a $$\vec{u} = (3, 1)$$ e de um vetor ortogonal a $$\vec{u}$$.
+    hints:
+      - A parte paralela é a projeção de v sobre u.
+      - A parte ortogonal é o que falta para completar v. Confira-a com um produto escalar.
+    solution: |
+      1. $$\vec{v} \cdot \vec{u} = 6 + 5 = 11$$ e $$\vec{u} \cdot \vec{u} = 10$$.
+      2. A parte paralela é $$\frac{11}{10}(3, 1) = \left(\frac{33}{10}, \frac{11}{10}\right)$$.
+      3. A parte ortogonal é $$(2, 5) - \left(\frac{33}{10}, \frac{11}{10}\right) = \left(-\frac{13}{10}, \frac{39}{10}\right)$$.
+
+      Conferindo a ortogonalidade: $$3 \cdot \left(-\frac{13}{10}\right) + 1 \cdot \frac{39}{10} = 0$$. A soma das duas partes é $$(2, 5)$$.
+  - id: luz-difusa
+    title: Brilho de uma superfície
+    prompt: |
+      Uma mesa horizontal tem vetor normal unitário $$\vec{n} = (0, 0, 1)$$. O brilho é $$\max(0,\ \vec{n} \cdot \vec{l})$$, em que $$\vec{l}$$ é o vetor **unitário** que aponta da mesa para a luz. Calcule o brilho para luzes nas direções:
+
+      1. $$(1, 2, 2)$$
+      2. $$(0, 3, 4)$$
+      3. $$(3, 0, -4)$$
+
+      Qual luz ilumina mais a mesa? O que acontece com a terceira?
+    hints:
+      - As direções dadas não são unitárias. Normalize cada uma antes do produto escalar.
+      - Como a normal é (0, 0, 1), o produto escalar é a terceira coordenada do vetor unitário.
+    solution: |
+      1. A norma de $$(1, 2, 2)$$ é 3, então $$\vec{n} \cdot \vec{l} = \frac{2}{3} \approx 0{,}67$$.
+      2. A norma de $$(0, 3, 4)$$ é 5, então $$\vec{n} \cdot \vec{l} = \frac{4}{5} = 0{,}8$$.
+      3. A norma de $$(3, 0, -4)$$ é 5, então $$\vec{n} \cdot \vec{l} = -\frac{4}{5}$$, e o brilho é $$\max(0, -0{,}8) = 0$$.
+
+      A segunda luz ilumina mais, porque sua direção está mais próxima da normal. A terceira está abaixo da mesa e não ilumina a face de cima. Sem normalizar, os valores seriam 2 e 4, e a comparação misturaria a direção com o tamanho do vetor.

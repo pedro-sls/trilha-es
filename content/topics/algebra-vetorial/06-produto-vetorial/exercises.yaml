@@ -1,0 +1,120 @@
+quiz:
+  - id: produto-na-base-canonica
+    prompt: Quanto vale $$\vec{i} \times \vec{k}$$?
+    options:
+      - $$\vec{j}$$
+      - $$\vec{0}$$
+      - $$-\vec{j}$$
+      - $$1$$
+    answerIndex: 2
+    explanation: >-
+      Como $$\vec{k} \times \vec{i} = \vec{j}$$, invertendo a ordem o sinal muda e obtemos $$-\vec{j}$$. O
+      valor $$\vec{0}$$ confunde com o produto escalar, que é o número 0 para vetores ortogonais.
+  - id: produto-em-coordenadas
+    prompt: Qual é o resultado de $$(2, 0, 1) \times (1, 3, 0)$$?
+    options:
+      - $$(-3, 1, 6)$$
+      - $$(-3, -1, 6)$$
+      - $$(3, -1, -6)$$
+      - $$(2, 0, 0)$$
+    answerIndex: 0
+    explanation: >-
+      As coordenadas são $$0 \cdot 0 - 1 \cdot 3$$, $$1 \cdot 1 - 2 \cdot 0$$ e $$2 \cdot 3 - 0 \cdot 1$$.
+      A opção $$(-3, -1, 6)$$ esqueceu a troca de sinal do meio, e $$(3, -1, -6)$$ inverteu a ordem.
+  - id: area-do-triangulo
+    prompt: >-
+      Dois lados de um triângulo são $$\vec{u}$$ e $$\vec{v}$$, com normas 4 e 5 e ângulo de $$30°$$ entre
+      eles. Qual é a área do triângulo?
+    options:
+      - "10"
+      - "20"
+      - $$5\sqrt{3}$$
+      - "5"
+    answerIndex: 3
+    explanation: >-
+      $$\lVert \vec{u} \times \vec{v} \rVert = 4 \cdot 5 \cdot \frac{1}{2} = 10$$ é a área do
+      paralelogramo, e o triângulo tem metade, 5. O valor $$5\sqrt{3}$$ usa o cosseno no lugar do seno.
+  - id: produto-vetorial-nulo
+    prompt: Se $$\vec{u}$$ e $$\vec{v}$$ não são nulos e $$\vec{u} \times \vec{v} = \vec{0}$$, então os vetores são
+    options:
+      - ortogonais
+      - paralelos
+      - iguais
+      - unitários
+    answerIndex: 1
+    explanation: >-
+      Com normas diferentes de zero, o seno do ângulo é zero, e o ângulo é $$0°$$ ou $$180°$$.
+      Ortogonalidade corresponde ao produto escalar igual a zero, que é outro teste.
+  - id: expansao-do-produto
+    prompt: A que é igual $$(\vec{u} + \vec{v}) \times (\vec{u} - \vec{v})$$?
+    options:
+      - $$\vec{0}$$
+      - $$2(\vec{u} \times \vec{v})$$
+      - $$2(\vec{v} \times \vec{u})$$
+      - $$\vec{v} \times \vec{u}$$
+    answerIndex: 2
+    explanation: >-
+      Distribuindo, $$\vec{u} \times \vec{u}$$ e $$\vec{v} \times \vec{v}$$ são nulos, e sobra
+      $$-\vec{u} \times \vec{v} + \vec{v} \times \vec{u} = 2(\vec{v} \times \vec{u})$$. Responder
+      $$\vec{0}$$ supõe que os termos cruzados se cancelam, como nos números, mas aqui eles se somam.
+code: []
+practice:
+  - id: area-e-altura
+    title: Área e altura de um triângulo
+    prompt: |
+      Considere o triângulo de vértices $$A = (1, 1, 0)$$, $$B = (3, 2, 1)$$ e $$C = (2, 4, 3)$$. Calcule sua área e a altura relativa ao lado $$AB$$.
+    hints:
+      - Calcule o produto vetorial de AB por AC. A área é metade da norma.
+      - A área também é base vezes altura dividido por 2, com base igual ao comprimento de AB.
+    solution: |
+      1. $$\overrightarrow{AB} = (2, 1, 1)$$ e $$\overrightarrow{AC} = (1, 3, 3)$$.
+      2. As coordenadas de $$\overrightarrow{AB} \times \overrightarrow{AC}$$ são $$1 \cdot 3 - 1 \cdot 3 = 0$$, $$1 \cdot 1 - 2 \cdot 3 = -5$$ e $$2 \cdot 3 - 1 \cdot 1 = 5$$. O vetor é $$(0, -5, 5)$$.
+      3. A norma é $$\sqrt{0 + 25 + 25} = 5\sqrt{2}$$, e a área é $$\frac{5\sqrt{2}}{2}$$.
+
+      Para a altura $$h$$, use $$\frac{\lVert \overrightarrow{AB} \rVert \, h}{2} = \frac{5\sqrt{2}}{2}$$, com $$\lVert \overrightarrow{AB} \rVert = \sqrt{6}$$:
+
+      $$
+      h = \frac{5\sqrt{2}}{\sqrt{6}} = \frac{5}{\sqrt{3}} = \frac{5\sqrt{3}}{3}
+      $$
+  - id: unitarios-ortogonais
+    title: Unitários ortogonais a dois vetores
+    prompt: |
+      Encontre **todos** os vetores unitários ortogonais, ao mesmo tempo, a $$\vec{u} = (1, -1, 0)$$ e a $$\vec{v} = (0, 1, 2)$$.
+    hints:
+      - O produto vetorial dá um vetor com a direção procurada.
+      - Normalize o resultado e lembre que uma direção tem dois sentidos.
+    solution: |
+      O produto vetorial tem a direção procurada:
+
+      $$
+      \vec{u} \times \vec{v} = ((-1) \cdot 2 - 0 \cdot 1,\ \ 0 \cdot 0 - 1 \cdot 2,\ \ 1 \cdot 1 - (-1) \cdot 0) = (-2, -2, 1)
+      $$
+
+      Sua norma é $$\sqrt{4 + 4 + 1} = 3$$. Há dois vetores unitários nessa direção, um para cada sentido:
+
+      $$
+      \left(-\tfrac{2}{3}, -\tfrac{2}{3}, \tfrac{1}{3}\right) \quad \text{e} \quad \left(\tfrac{2}{3}, \tfrac{2}{3}, -\tfrac{1}{3}\right)
+      $$
+
+      Conferindo o primeiro com $$\vec{v}$$: $$-\frac{2}{3} + \frac{2}{3} = 0$$. Com $$\vec{u}$$: $$-\frac{2}{3} + \frac{2}{3} = 0$$.
+  - id: face-visivel
+    title: A câmera vê esta face?
+    prompt: |
+      Em gráficos 3D, uma face é desenhada só se estiver virada para a câmera. Para o triângulo $$A = (1, 0, 0)$$, $$B = (0, 1, 0)$$, $$C = (0, 0, 1)$$, a frente é o lado para o qual aponta $$\vec{n} = \overrightarrow{AB} \times \overrightarrow{AC}$$. A face é visível de uma câmera em $$P$$ quando $$\vec{n} \cdot \overrightarrow{AP} > 0$$.
+
+      1. Calcule $$\vec{n}$$.
+      2. A face é visível de $$P = (3, 3, 3)$$? E de $$Q = (-1, 0, 0)$$?
+      3. O que muda se o arquivo trouxer os vértices na ordem $$A$$, $$C$$, $$B$$?
+    hints:
+      - Lembre que AP é P menos A.
+      - No item 3, a normal passa a ser AC vezes AB. O que acontece com o produto vetorial quando a ordem muda?
+    solution: |
+      **1.** $$\overrightarrow{AB} = (-1, 1, 0)$$ e $$\overrightarrow{AC} = (-1, 0, 1)$$. Então
+
+      $$
+      \vec{n} = (1 \cdot 1 - 0 \cdot 0,\ \ 0 \cdot (-1) - (-1) \cdot 1,\ \ (-1) \cdot 0 - 1 \cdot (-1)) = (1, 1, 1)
+      $$
+
+      **2.** Para $$P$$: $$\overrightarrow{AP} = (2, 3, 3)$$ e $$\vec{n} \cdot \overrightarrow{AP} = 8 > 0$$. A face é visível. Para $$Q$$: $$\overrightarrow{AQ} = (-2, 0, 0)$$ e $$\vec{n} \cdot \overrightarrow{AQ} = -2 < 0$$. A face não é visível.
+
+      **3.** A normal passa a ser $$\overrightarrow{AC} \times \overrightarrow{AB} = (-1, -1, -1)$$. Os sinais dos dois testes se invertem: a face some para a câmera em $$P$$ e aparece para a câmera em $$Q$$. Por isso, a ordem dos vértices precisa ser consistente em todo o modelo.

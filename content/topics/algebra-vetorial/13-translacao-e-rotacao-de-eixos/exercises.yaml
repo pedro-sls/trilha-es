@@ -1,0 +1,142 @@
+quiz:
+  - id: coordenadas-transladadas
+    prompt: >-
+      A origem é transladada para $$(3, -1)$$, sem girar os eixos. Quais são as novas coordenadas do ponto
+      $$(5, 2)$$?
+    options:
+      - $$(8, 1)$$
+      - $$(2, 1)$$
+      - $$(-2, -3)$$
+      - $$(2, 3)$$
+    answerIndex: 3
+    explanation: >-
+      $$x' = 5 - 3 = 2$$ e $$y' = 2 - (-1) = 3$$. Somar em vez de subtrair dá $$(8, 1)$$, e errar o sinal
+      só na segunda coordenada dá $$(2, 1)$$.
+  - id: tipo-pelo-discriminante
+    prompt: Que curva é $$x^2 + 4xy + y^2 = 3$$?
+    options:
+      - Uma circunferência de raio $$\sqrt{3}$$
+      - Uma hipérbole
+      - Uma elipse
+      - Uma parábola
+    answerIndex: 1
+    explanation: >-
+      $$B^2 - 4AC = 16 - 4 = 12 > 0$$. Os coeficientes iguais de $$x^2$$ e $$y^2$$ lembram uma
+      circunferência, mas o termo $$4xy$$ muda o tipo da curva.
+  - id: rotacao-de-noventa-graus
+    prompt: >-
+      Os eixos giram $$90°$$ no sentido anti-horário, e o ponto $$(3, 4)$$ fica parado. Quais são as
+      coordenadas dele no novo sistema?
+    options:
+      - $$(4, -3)$$
+      - $$(-4, 3)$$
+      - $$(4, 3)$$
+      - $$(-3, -4)$$
+    answerIndex: 0
+    explanation: >-
+      $$x' = 3 \cdot 0 + 4 \cdot 1 = 4$$ e $$y' = -3 \cdot 1 + 4 \cdot 0 = -3$$. O resultado
+      $$(-4, 3)$$ é o de girar o ponto, e não os eixos.
+  - id: angulo-que-elimina-xy
+    prompt: >-
+      Qual ângulo entre $$0°$$ e $$90°$$ elimina o termo $$xy$$ de $$5x^2 + 2\sqrt{3}\,xy + 3y^2 = 12$$?
+    options:
+      - $$60°$$
+      - $$45°$$
+      - $$30°$$
+      - $$15°$$
+    answerIndex: 2
+    explanation: >-
+      $$\cot 2\theta = \frac{5 - 3}{2\sqrt{3}} = \frac{1}{\sqrt{3}}$$, então $$2\theta = 60°$$ e
+      $$\theta = 30°$$. Responder $$60°$$ esquece de dividir por 2, e $$45°$$ só vale quando $$A = C$$.
+  - id: nova-origem-da-parabola
+    prompt: >-
+      Para qual ponto a origem deve ser transladada para que $$y = x^2 - 4x + 7$$ se torne
+      $$y' = x'^2$$?
+    options:
+      - $$(-2, -3)$$
+      - $$(4, 7)$$
+      - $$(2, 7)$$
+      - $$(2, 3)$$
+    answerIndex: 3
+    explanation: >-
+      Completando o quadrado, $$y - 3 = (x - 2)^2$$, então a nova origem é o vértice $$(2, 3)$$. O valor 7
+      é onde a curva corta o eixo $$y$$, e não a altura do vértice.
+code: []
+practice:
+  - id: hiperbole-transladada
+    title: Uma cônica fora do centro
+    prompt: |
+      Identifique a curva $$x^2 - 4y^2 + 6x + 8y + 1 = 0$$ e encontre o centro, os vértices e os focos no sistema original.
+    hints:
+      - Coloque -4 em evidência nos termos com y antes de completar o quadrado.
+      - Depois de achar os elementos no sistema novo, some as coordenadas do centro.
+    solution: |
+      1. Agrupe: $$(x^2 + 6x) - 4(y^2 - 2y) = -1$$.
+      2. Complete quadrados. O primeiro parêntese ganha 9. O segundo ganha 1, o que acrescenta $$-4$$ à equação:
+
+      $$
+      (x + 3)^2 - 4(y - 1)^2 = -1 + 9 - 4 = 4
+      $$
+
+      3. Divida por 4, com $$x' = x + 3$$ e $$y' = y - 1$$:
+
+      $$
+      \frac{x'^2}{4} - y'^2 = 1
+      $$
+
+      É uma **hipérbole** com $$a = 2$$, $$b = 1$$ e $$c = \sqrt{4 + 1} = \sqrt{5}$$.
+
+      No sistema original, somamos o centro $$(-3, 1)$$:
+
+      - centro: $$(-3, 1)$$;
+      - vértices: $$(-3 \pm 2, 1)$$, ou seja, $$(-1, 1)$$ e $$(-5, 1)$$;
+      - focos: $$(-3 \pm \sqrt{5}, 1)$$.
+  - id: elipse-girada
+    title: Eliminar o termo xy
+    prompt: |
+      Gire os eixos de $$30°$$ e escreva $$5x^2 + 2\sqrt{3}\,xy + 3y^2 = 12$$ na forma reduzida. Qual é a curva? Confira o resultado com os números que não mudam na rotação.
+
+      Use $$\cos 30° = \frac{\sqrt{3}}{2}$$ e $$\operatorname{sen} 30° = \frac{1}{2}$$.
+    hints:
+      - Substitua x e y pelas fórmulas da rotação e calcule separadamente cada um dos três termos.
+      - Some os coeficientes de cada tipo de termo. O de x'y' deve dar zero.
+      - Para conferir, compare A + C e o discriminante antes e depois.
+    solution: |
+      Com $$x = \frac{\sqrt{3}x' - y'}{2}$$ e $$y = \frac{x' + \sqrt{3}y'}{2}$$:
+
+      - $$x^2 = \frac{3x'^2 - 2\sqrt{3}x'y' + y'^2}{4}$$
+      - $$xy = \frac{\sqrt{3}x'^2 + 2x'y' - \sqrt{3}y'^2}{4}$$
+      - $$y^2 = \frac{x'^2 + 2\sqrt{3}x'y' + 3y'^2}{4}$$
+
+      Agora some com os coeficientes 5, $$2\sqrt{3}$$ e 3:
+
+      - $$x'^2$$: $$\frac{15 + 6 + 3}{4} = 6$$
+      - $$x'y'$$: $$\frac{-10\sqrt{3} + 4\sqrt{3} + 6\sqrt{3}}{4} = 0$$
+      - $$y'^2$$: $$\frac{5 - 6 + 9}{4} = 2$$
+
+      A equação é $$6x'^2 + 2y'^2 = 12$$, ou
+
+      $$
+      \frac{x'^2}{2} + \frac{y'^2}{6} = 1
+      $$
+
+      É uma **elipse** com semieixos $$\sqrt{2}$$ e $$\sqrt{6}$$, e o maior está no eixo $$y'$$.
+
+      Conferência: $$A + C = 5 + 3 = 8$$ e $$6 + 2 = 8$$. O discriminante é $$12 - 60 = -48$$ antes e $$0 - 4 \cdot 6 \cdot 2 = -48$$ depois.
+  - id: girar-em-torno-de-um-pivo
+    title: Girar em torno de um ponto
+    prompt: |
+      Em um editor gráfico com o eixo $$y$$ para cima, o ponto $$P = (6, 3)$$ deve girar $$90°$$ no sentido anti-horário em torno de $$C = (4, 2)$$. Encontre a nova posição seguindo três etapas: transladar, girar e desfazer a translação.
+
+      Para girar o **ponto** $$(a, b)$$ de $$90°$$ no sentido anti-horário em torno da origem, use $$(a, b) \mapsto (-b, a)$$.
+    hints:
+      - Primeiro escreva P em relação a C, isto é, calcule P menos C.
+      - Depois de girar, some C de volta.
+    solution: |
+      1. **Transladar**: $$P - C = (6 - 4,\ 3 - 2) = (2, 1)$$.
+      2. **Girar**: $$(2, 1) \mapsto (-1, 2)$$.
+      3. **Desfazer a translação**: $$(-1, 2) + (4, 2) = (3, 4)$$.
+
+      A nova posição é $$(3, 4)$$. Conferindo, a distância até $$C$$ não mudou: era $$\sqrt{4 + 1} = \sqrt{5}$$ e agora é $$\lVert (-1, 2) \rVert = \sqrt{5}$$. Além disso, $$(2, 1) \cdot (-1, 2) = 0$$, o que confirma o ângulo reto.
+
+      Aplicar a rotação direto em $$(6, 3)$$ daria $$(-3, 6)$$, que é o giro em torno da origem.

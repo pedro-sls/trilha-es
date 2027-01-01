@@ -1,0 +1,123 @@
+quiz:
+  - id: cilindro-e-seu-eixo
+    prompt: No espaço, o que a equação $$x^2 + z^2 = 9$$ representa?
+    options:
+      - Uma circunferência no plano $$xz$$
+      - Um cilindro de raio 3 em torno do eixo $$y$$
+      - Um cilindro de raio 9 em torno do eixo $$y$$
+      - Uma esfera de raio 3
+    answerIndex: 1
+    explanation: >-
+      A variável $$y$$ não aparece, então as geratrizes são paralelas ao eixo $$y$$, e o raio é
+      $$\sqrt{9} = 3$$. A circunferência exigiria também a condição $$y = 0$$, e a esfera teria o termo
+      $$y^2$$.
+  - id: centro-e-raio-da-esfera
+    prompt: Quais são o centro e o raio de $$x^2 + y^2 + z^2 + 4x - 2z = 4$$?
+    options:
+      - Centro $$(2, 0, -1)$$ e raio 3
+      - Centro $$(-2, 0, 1)$$ e raio 2
+      - Centro $$(-2, 0, 1)$$ e raio 9
+      - Centro $$(-2, 0, 1)$$ e raio 3
+    answerIndex: 3
+    explanation: >-
+      Completando quadrados, $$(x + 2)^2 + y^2 + (z - 1)^2 = 9$$, porque $$4 + 4 + 1 = 9$$. Raio 2 aparece
+      para quem esquece de somar 4 e 1 ao lado direito.
+  - id: elipse-em-revolucao
+    prompt: >-
+      A elipse $$\frac{y^2}{4} + \frac{z^2}{9} = 1$$ gira em torno do eixo $$z$$. Qual é a equação da
+      superfície?
+    options:
+      - $$\frac{x^2 + y^2}{4} + \frac{z^2}{9} = 1$$
+      - $$\frac{y^2}{4} + \frac{x^2 + z^2}{9} = 1$$
+      - $$\frac{x^2 + y^2 + z^2}{4} = 1$$
+      - $$\frac{(x + y)^2}{4} + \frac{z^2}{9} = 1$$
+    answerIndex: 0
+    explanation: >-
+      A altura $$z$$ se conserva, e $$y^2$$ vira $$x^2 + y^2$$. A segunda opção é a rotação em torno do
+      eixo $$y$$, e a quarta troca $$y$$ por $$x + y$$, que não é a distância até o eixo $$z$$.
+  - id: parabola-em-outro-eixo
+    prompt: Girando a parábola $$z = y^2$$ em torno do eixo $$y$$, qual equação se obtém?
+    options:
+      - $$z = x^2 + y^2$$
+      - $$x^2 + z^2 = y^2$$
+      - $$x^2 + z^2 = y^4$$
+      - $$y = x^2 + z^2$$
+    answerIndex: 2
+    explanation: >-
+      Em torno do eixo $$y$$, a variável trocada é $$z$$. Como $$z^2 = y^4$$, obtemos
+      $$x^2 + z^2 = y^4$$. A primeira opção é a rotação em torno do eixo $$z$$, e a segunda é um cone.
+  - id: plano-e-esfera
+    prompt: >-
+      Quantos pontos o plano $$2x + y + 2z = 15$$ tem em comum com a esfera $$x^2 + y^2 + z^2 = 25$$?
+    options:
+      - Nenhum
+      - Infinitos, em uma circunferência
+      - Exatamente dois
+      - Exatamente um
+    answerIndex: 3
+    explanation: >-
+      A distância do centro ao plano é $$\frac{15}{3} = 5$$, igual ao raio, então o plano é tangente. Dois
+      pontos é o que pode ocorrer entre uma reta e uma esfera, nunca entre um plano e uma esfera.
+code: []
+practice:
+  - id: esfera-pelo-diametro
+    title: Esfera a partir de um diâmetro
+    prompt: |
+      Os pontos $$A = (1, 2, 3)$$ e $$B = (5, -2, 1)$$ são extremos de um diâmetro de uma esfera.
+
+      1. Encontre a equação da esfera.
+      2. Encontre a equação do plano tangente à esfera em $$A$$.
+    hints:
+      - O centro é o ponto médio do diâmetro, e o raio é a distância do centro a um dos extremos.
+      - A normal do plano tangente é o vetor que liga o centro ao ponto de tangência.
+    solution: |
+      **1.** O centro é $$C = \left(\frac{1 + 5}{2}, \frac{2 - 2}{2}, \frac{3 + 1}{2}\right) = (3, 0, 2)$$. O vetor $$\overrightarrow{CA} = (-2, 2, 1)$$ tem norma 3, que é o raio.
+
+      $$
+      (x - 3)^2 + y^2 + (z - 2)^2 = 9
+      $$
+
+      **2.** A normal é $$\overrightarrow{CA} = (-2, 2, 1)$$. Passando por $$A$$:
+
+      $$
+      -2(x - 1) + 2(y - 2) + (z - 3) = 0 \quad\Rightarrow\quad 2x - 2y - z + 5 = 0
+      $$
+
+      Conferindo, a distância do centro ao plano é $$\frac{\lvert 6 - 0 - 2 + 5 \rvert}{3} = \frac{9}{3} = 3$$, igual ao raio.
+  - id: identificar-superficies
+    title: Identificar superfícies
+    prompt: |
+      Identifique cada superfície do espaço e descreva seus elementos principais:
+
+      1. $$x^2 + y^2 - 4x = 0$$
+      2. $$z^2 = 9(x^2 + y^2)$$
+      3. $$y = z^2$$
+    hints:
+      - Procure variáveis ausentes, que indicam cilindros, e a combinação x² + y², que indica rotação em torno do eixo z.
+      - No primeiro item, complete o quadrado em x.
+    solution: |
+      **1.** A variável $$z$$ não aparece, então é um cilindro com geratrizes paralelas ao eixo $$z$$. Completando o quadrado, $$(x - 2)^2 + y^2 = 4$$. A diretriz é a circunferência de centro $$(2, 0)$$ e raio 2. É um **cilindro circular** cujo eixo é a reta $$x = 2$$, $$y = 0$$.
+
+      **2.** A combinação $$x^2 + y^2$$ indica rotação em torno do eixo $$z$$. No plano $$x = 0$$, a equação fica $$z^2 = 9y^2$$, ou $$z = \pm 3y$$. É um **cone circular** com vértice na origem, gerado pela rotação da reta $$z = 3y$$.
+
+      **3.** A variável $$x$$ não aparece. É um **cilindro parabólico** com geratrizes paralelas ao eixo $$x$$, e a diretriz é a parábola $$y = z^2$$ do plano $$yz$$, que abre no sentido positivo do eixo $$y$$.
+  - id: raio-e-esfera
+    title: Um raio atinge uma esfera
+    prompt: |
+      Um raio sai de $$(-4, 1, -4)$$ na direção $$(1, 0, 1)$$. Uma esfera tem centro na origem e raio 3. Em que pontos o raio encontra a esfera? Qual deles é visto por quem está na origem do raio?
+    hints:
+      - Escreva x, y e z em função de t e substitua na equação da esfera.
+      - Reconheça o quadrado de t - 4 antes de desenvolver tudo.
+    solution: |
+      Pontos do raio: $$x = -4 + t$$, $$y = 1$$, $$z = -4 + t$$, com $$t \geq 0$$. Substituindo em $$x^2 + y^2 + z^2 = 9$$:
+
+      $$
+      (t - 4)^2 + 1 + (t - 4)^2 = 9 \quad\Rightarrow\quad (t - 4)^2 = 4 \quad\Rightarrow\quad t = 2 \text{ ou } t = 6
+      $$
+
+      Os pontos são:
+
+      - $$t = 2$$: $$(-2, 1, -2)$$;
+      - $$t = 6$$: $$(2, 1, 2)$$.
+
+      Os dois satisfazem $$4 + 1 + 4 = 9$$. O ponto visto é o de menor $$t$$ positivo, $$(-2, 1, -2)$$, por onde o raio entra. No outro, ele sairia da esfera.

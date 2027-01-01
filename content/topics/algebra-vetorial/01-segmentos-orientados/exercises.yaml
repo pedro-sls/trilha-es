@@ -1,0 +1,110 @@
+quiz:
+  - id: quarto-ponto
+    prompt: Dados $$A = (2, -1)$$, $$B = (5, 1)$$ e $$C = (-1, 3)$$, qual ponto $$D$$ faz $$AB \sim CD$$?
+    options:
+      - $$(-4, 1)$$
+      - $$(2, 5)$$
+      - $$(8, -1)$$
+      - $$(6, 3)$$
+    answerIndex: 1
+    explanation: >-
+      O deslocamento é $$B - A = (3, 2)$$, e $$D = C + (3, 2) = (2, 5)$$. O ponto $$(-4, 1)$$ aparece
+      quando se subtrai o deslocamento, o que produz o sentido oposto.
+  - id: reconhecer-equipolente
+    prompt: Qual segmento orientado é equipolente ao que vai de $$(1, 1)$$ a $$(4, 3)$$?
+    options:
+      - de $$(4, 3)$$ a $$(1, 1)$$
+      - de $$(0, 0)$$ a $$(2, 3)$$
+      - de $$(1, 1)$$ a $$(7, 5)$$
+      - de $$(0, 2)$$ a $$(3, 4)$$
+    answerIndex: 3
+    explanation: >-
+      O deslocamento original é $$(3, 2)$$, igual ao de $$(0, 2)$$ a $$(3, 4)$$. O segmento de
+      $$(4, 3)$$ a $$(1, 1)$$ tem o mesmo comprimento e a mesma direção, mas o sentido é o oposto.
+  - id: troca-dos-meios
+    prompt: Sabendo que $$AB \sim CD$$, qual relação também é sempre verdadeira?
+    options:
+      - $$AC \sim BD$$
+      - $$AD \sim BC$$
+      - $$AC \sim DB$$
+      - $$AB \sim DC$$
+    answerIndex: 0
+    explanation: >-
+      De $$B - A = D - C$$ segue $$C - A = D - B$$, ou seja, $$AC \sim BD$$. Já $$AD$$ e $$BC$$ são as
+      diagonais do paralelogramo $$ABDC$$, que em geral têm direções diferentes.
+  - id: lados-do-quadrado
+    prompt: >-
+      Os vértices de um quadrado, percorrendo o contorno, são $$A$$, $$B$$, $$C$$ e $$D$$. Qual segmento
+      orientado é equipolente a $$AB$$?
+    options:
+      - $$CD$$
+      - $$BC$$
+      - $$DC$$
+      - $$AD$$
+    answerIndex: 2
+    explanation: >-
+      O lado oposto a $$AB$$ liga $$C$$ e $$D$$, e a seta que aponta para o mesmo lado vai de $$D$$ para
+      $$C$$. O segmento $$CD$$ tem o comprimento e a direção certos, mas o sentido contrário.
+  - id: classes-no-paralelogramo
+    prompt: >-
+      Considere todos os segmentos orientados não nulos cujos extremos são vértices de um paralelogramo.
+      São 12 no total. Quantos deslocamentos diferentes eles representam?
+    options: ["12", "6", "4", "8"]
+    answerIndex: 3
+    explanation: >-
+      Os lados fornecem 4 deslocamentos, pois cada lado tem um oposto equipolente, e cada direção tem
+      dois sentidos. As 2 diagonais, com 2 sentidos cada, fornecem outros 4. O total é 8. Quem responde 4
+      esquece que um segmento e seu oposto não são equipolentes ou deixa as diagonais de fora.
+code: []
+practice:
+  - id: verificar-paralelogramo
+    title: Verificar um paralelogramo
+    prompt: |
+      Os pontos $$A = (-2, 1)$$, $$B = (3, 3)$$, $$C = (5, -1)$$ e $$D = (0, -3)$$ são ligados nessa ordem. Mostre que o quadrilátero $$ABCD$$ é um paralelogramo usando equipolência. Não se esqueça de verificar se os pontos não estão todos alinhados.
+    hints:
+      - No paralelogramo $$ABCD$$, qual segmento orientado deve ser equipolente a $$AB$$? Cuidado com a ordem das letras.
+      - Calcule $$B - A$$ e $$C - D$$ e compare.
+      - Para descartar o alinhamento, veja se $$AB$$ e $$AD$$ têm direções diferentes.
+    solution: |
+      Em um paralelogramo $$ABCD$$, os lados $$AB$$ e $$DC$$ são equipolentes.
+
+      1. $$B - A = (3 - (-2),\ 3 - 1)$$, que dá $$(5, 2)$$.
+      2. $$C - D = (5 - 0,\ -1 - (-3))$$, que também dá $$(5, 2)$$.
+
+      Os deslocamentos são iguais, então $$AB \sim DC$$: esses lados são paralelos e têm o mesmo comprimento.
+
+      3. $$D - A = (0 - (-2),\ -3 - 1)$$, que dá $$(2, -4)$$.
+
+      Se os pontos estivessem alinhados, $$(5, 2)$$ e $$(2, -4)$$ seriam proporcionais. Eles não são, porque $$5 \cdot (-4) = -20$$ e $$2 \cdot 2 = 4$$ são diferentes. Portanto, $$ABCD$$ é um paralelogramo.
+  - id: tres-paralelogramos
+    title: O quarto vértice
+    prompt: |
+      Três vértices de um paralelogramo são $$A = (1, 1)$$, $$B = (4, 2)$$ e $$C = (2, 4)$$, mas não se sabe em que ordem eles aparecem no contorno. Encontre **todas** as posições possíveis para o quarto vértice.
+    hints:
+      - O quarto vértice é oposto a um dos três pontos conhecidos. Quantos casos isso gera?
+      - Se o quarto vértice $$D$$ é oposto a $$A$$, então $$AB \sim CD$$.
+    solution: |
+      O quarto vértice $$D$$ é oposto a $$A$$, a $$B$$ ou a $$C$$. Cada caso dá uma equipolência.
+
+      1. **Oposto a $$A$$**: $$AB \sim CD$$, então $$D = C + (B - A)$$, isto é, $$(2, 4) + (3, 1) = (5, 5)$$.
+      2. **Oposto a $$B$$**: $$BA \sim CD$$, então $$D = C + (A - B)$$, isto é, $$(2, 4) + (-3, -1) = (-1, 3)$$.
+      3. **Oposto a $$C$$**: $$CA \sim BD$$, então $$D = B + (A - C)$$, isto é, $$(4, 2) + (-1, -3) = (3, -1)$$.
+
+      As três posições são $$(5, 5)$$, $$(-1, 3)$$ e $$(3, -1)$$. Se o enunciado informasse que o contorno é $$ABCD$$, só a segunda serviria, porque nesse caso $$D$$ é oposto a $$B$$.
+  - id: pontos-medios-do-quadrilatero
+    title: Pontos médios de um quadrilátero
+    prompt: |
+      Em um quadrilátero qualquer $$ABCD$$, sejam $$M$$, $$N$$, $$P$$ e $$Q$$ os pontos médios de $$AB$$, $$BC$$, $$CD$$ e $$DA$$, nessa ordem. Prove que $$MN \sim QP$$. O que isso diz sobre o quadrilátero $$MNPQ$$?
+
+      Lembre que o ponto médio de $$AB$$ é $$\frac{A + B}{2}$$, calculado coordenada a coordenada.
+    hints:
+      - Escreva cada ponto médio em função de $$A$$, $$B$$, $$C$$ e $$D$$.
+      - Calcule $$N - M$$ e simplifique. O ponto $$B$$ deve desaparecer.
+      - Faça o mesmo com $$P - Q$$ e compare os resultados.
+    solution: |
+      Os pontos médios são $$M = \frac{A + B}{2}$$, $$N = \frac{B + C}{2}$$, $$P = \frac{C + D}{2}$$ e $$Q = \frac{D + A}{2}$$.
+
+      1. $$N - M = \frac{B + C - A - B}{2} = \frac{C - A}{2}$$.
+      2. $$P - Q = \frac{C + D - D - A}{2} = \frac{C - A}{2}$$.
+
+      Os dois deslocamentos são iguais, portanto $$MN \sim QP$$. Isso significa que $$MN$$ e $$QP$$ são paralelos e têm o mesmo comprimento. Logo, $$MNPQ$$ é um paralelogramo, exceto quando os quatro pontos médios ficam alinhados. O resultado vale para qualquer quadrilátero, mesmo que ele não tenha nenhuma simetria. Além disso, $$MN$$ é paralelo à diagonal $$AC$$ e mede metade dela.

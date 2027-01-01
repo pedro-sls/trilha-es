@@ -1,0 +1,129 @@
+quiz:
+  - id: retas-em-eixos-diferentes
+    prompt: >-
+      A reta $$r$$ é o eixo $$x$$. A reta $$s$$ passa por $$(0, 1, 1)$$ e é paralela ao eixo $$y$$. Qual é a
+      posição relativa entre elas?
+    options:
+      - Reversas
+      - Concorrentes na origem
+      - Paralelas distintas
+      - Concorrentes em $$(0, 0, 1)$$
+    answerIndex: 0
+    explanation: >-
+      As direções não são paralelas, e todo ponto de $$r$$ tem $$z = 0$$, enquanto todo ponto de $$s$$ tem
+      $$z = 1$$. Elas parecem se cruzar quando vistas de cima, e isso leva à resposta errada da origem.
+  - id: planos-com-normais-paralelas
+    prompt: Qual é a posição relativa entre $$2x - y + 3z = 1$$ e $$4x - 2y + 6z = 5$$?
+    options:
+      - Cortam-se em uma reta
+      - São coincidentes
+      - São paralelos e distintos
+      - São perpendiculares
+    answerIndex: 2
+    explanation: >-
+      A segunda normal é o dobro da primeira, mas o dobro de 1 não é 5, então não há ponto comum. Eles só
+      coincidiriam se a segunda equação fosse $$4x - 2y + 6z = 2$$.
+  - id: reta-paralela-ao-plano
+    prompt: >-
+      A reta $$P = (1, 0, 2) + t(1, 2, -1)$$ e o plano $$x - y - z = 4$$ têm quantos pontos em comum?
+    options:
+      - Exatamente um
+      - Infinitos, pois a reta está contida no plano
+      - Exatamente dois
+      - Nenhum
+    answerIndex: 3
+    explanation: >-
+      $$\vec{n} \cdot \vec{v} = 1 - 2 + 1 = 0$$, então a reta é paralela ao plano. O ponto
+      $$(1, 0, 2)$$ dá $$1 - 0 - 2 = -1 \neq 4$$ e está fora dele. Se desse 4, a reta estaria contida.
+  - id: angulo-reta-e-plano
+    prompt: >-
+      Para uma reta e um plano, $$\frac{\lvert \vec{n} \cdot \vec{v} \rvert}{\lVert \vec{n} \rVert\,\lVert \vec{v} \rVert} = \frac{1}{2}$$.
+      Qual é o ângulo entre a reta e o plano?
+    options:
+      - $$60°$$
+      - $$30°$$
+      - $$45°$$
+      - $$120°$$
+    answerIndex: 1
+    explanation: >-
+      Essa fração é o seno do ângulo entre a reta e o plano, e $$\operatorname{sen} 30° = \frac{1}{2}$$.
+      O valor $$60°$$ é o ângulo entre a reta e a normal, que é o complemento do procurado.
+  - id: tres-planos-sem-ponto
+    prompt: >-
+      Três planos não têm ponto comum aos três, e não há dois paralelos entre si. Como isso é possível?
+    options:
+      - Não é possível, pois planos não paralelos sempre têm um ponto comum
+      - Os três planos passam pela mesma reta
+      - Eles se cortam dois a dois em retas paralelas distintas
+      - As três normais formam uma base do espaço
+    answerIndex: 2
+    explanation: >-
+      É o formato de um prisma triangular: cada par se corta em uma reta, e as três retas são paralelas.
+      Se as normais formassem uma base, haveria exatamente um ponto comum.
+code: []
+practice:
+  - id: classificar-retas
+    title: Duas rotas no espaço
+    prompt: |
+      As rotas de dois drones estão nas retas $$r: P = (1, 1, 0) + t(1, 2, 1)$$ e $$s: P = (2, 0, 3) + h(2, 1, -1)$$. Determine a posição relativa das rotas e o ângulo entre elas.
+    hints:
+      - Compare os diretores. Se não forem paralelos, calcule o produto misto com o vetor que liga os dois pontos.
+      - O ângulo entre as retas usa o módulo do produto escalar.
+    solution: |
+      Os diretores $$(1, 2, 1)$$ e $$(2, 1, -1)$$ não são múltiplos. O vetor $$\overrightarrow{AB}$$ é $$(2, 0, 3) - (1, 1, 0) = (1, -1, 3)$$, e o produto misto vale:
+
+      $$
+      \begin{vmatrix} 1 & -1 & 3 \\ 1 & 2 & 1 \\ 2 & 1 & -1 \end{vmatrix} = 1(-2 - 1) + 1(-1 - 2) + 3(1 - 4) = -3 - 3 - 9 = -15
+      $$
+
+      O produto misto não é zero, então as retas são **reversas**: as rotas não se cruzam.
+
+      $$
+      \cos\theta = \frac{\lvert 2 + 2 - 1 \rvert}{\sqrt{6}\sqrt{6}} = \frac{3}{6} = \frac{1}{2} \quad\Rightarrow\quad \theta = 60°
+      $$
+  - id: raio-e-parede
+    title: Um raio encontra uma parede
+    prompt: |
+      Um raio sai de $$(0, 0, 4)$$ na direção $$(1, 2, -1)$$. Uma parede está no plano $$x + y + 2z = 10$$. Encontre o ponto de impacto e o ângulo entre o raio e a parede.
+    hints:
+      - Substitua x = t, y = 2t e z = 4 - t na equação do plano.
+      - Use o seno para o ângulo entre reta e plano.
+    solution: |
+      Pontos do raio: $$x = t$$, $$y = 2t$$, $$z = 4 - t$$. Substituindo:
+
+      $$
+      t + 2t + 2(4 - t) = 10 \quad\Rightarrow\quad 8 + t = 10 \quad\Rightarrow\quad t = 2
+      $$
+
+      Como $$t > 0$$, o impacto acontece à frente da origem do raio, no ponto $$(2, 4, 2)$$. Conferindo: $$2 + 4 + 4 = 10$$.
+
+      Para o ângulo, $$\vec{n} \cdot \vec{v} = 1 + 2 - 2 = 1$$, e as duas normas são $$\sqrt{6}$$:
+
+      $$
+      \operatorname{sen}\theta = \frac{1}{6} \quad\Rightarrow\quad \theta \approx 9{,}6°
+      $$
+
+      O raio atinge a parede quase de raspão.
+  - id: tres-planos-com-parametro
+    title: Três planos e um parâmetro
+    prompt: |
+      Considere os planos $$x + y + z = 2$$, $$x + 2y + 3z = 5$$ e $$2x + 3y + kz = c$$.
+
+      1. Para quais valores de $$k$$ os três se encontram em um único ponto?
+      2. No caso restante, o que acontece com a interseção conforme o valor de $$c$$?
+    hints:
+      - O encontro em um único ponto ocorre quando o produto misto das normais é diferente de zero.
+      - No valor especial de k, compare a terceira normal com a soma das outras duas.
+    solution: |
+      **1.** O produto misto das normais é
+
+      $$
+      \begin{vmatrix} 1 & 1 & 1 \\ 1 & 2 & 3 \\ 2 & 3 & k \end{vmatrix} = 1(2k - 9) - 1(k - 6) + 1(3 - 4) = k - 4
+      $$
+
+      Há um único ponto comum para todo $$k \neq 4$$, com qualquer $$c$$.
+
+      **2.** Se $$k = 4$$, a terceira normal é a soma das outras: $$(1, 1, 1) + (1, 2, 3) = (2, 3, 4)$$. Somando as duas primeiras equações, todo ponto comum aos dois primeiros planos satisfaz $$2x + 3y + 4z = 7$$.
+
+      - Se $$c = 7$$, o terceiro plano contém a reta de interseção dos outros dois, e a interseção dos três é essa **reta**.
+      - Se $$c \neq 7$$, não há ponto comum. Os planos se cortam dois a dois em três retas paralelas.

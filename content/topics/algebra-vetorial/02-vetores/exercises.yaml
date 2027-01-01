@@ -1,0 +1,128 @@
+quiz:
+  - id: vetor-por-dois-pontos
+    prompt: Se $$A = (3, -2, 1)$$ e $$B = (1, 4, 0)$$, quais são as coordenadas de $$\overrightarrow{AB}$$?
+    options:
+      - $$(2, -6, 1)$$
+      - $$(4, 2, 1)$$
+      - $$(-2, 6, -1)$$
+      - $$(-2, 2, -1)$$
+    answerIndex: 2
+    explanation: >-
+      Extremidade menos origem dá $$(1 - 3,\ 4 - (-2),\ 0 - 1)$$, ou seja, $$(-2, 6, -1)$$. O resultado
+      $$(2, -6, 1)$$ é $$A - B$$, que representa o vetor oposto.
+  - id: caminho-fechado
+    prompt: Para três pontos quaisquer, quanto vale $$\overrightarrow{AB} + \overrightarrow{BC} + \overrightarrow{CA}$$?
+    options:
+      - O vetor nulo
+      - $$2\overrightarrow{AC}$$
+      - O perímetro do triângulo
+      - $$\overrightarrow{CB}$$
+    answerIndex: 0
+    explanation: >-
+      Os três deslocamentos em sequência trazem você de volta ao ponto $$A$$, então o deslocamento total é
+      $$\vec{0}$$. O perímetro soma comprimentos, que são números, e não deslocamentos.
+  - id: combinacao-em-coordenadas
+    prompt: Com $$\vec{u} = (2, -3)$$ e $$\vec{v} = (-1, 4)$$, quanto vale $$3\vec{u} - 2\vec{v}$$?
+    options:
+      - $$(4, -1)$$
+      - $$(8, -17)$$
+      - $$(8, -1)$$
+      - $$(4, -17)$$
+    answerIndex: 1
+    explanation: >-
+      Temos $$(6, -9) - (-2, 8) = (8, -17)$$. Quem chega a $$(4, -1)$$ somou $$2\vec{v}$$ em vez de
+      subtrair, e as opções com uma só coordenada certa trocaram o sinal em apenas uma delas.
+  - id: efeito-do-escalar
+    prompt: Como $$-2\vec{v}$$ se compara a um vetor não nulo $$\vec{v}$$?
+    options:
+      - Tem direção oposta e metade do comprimento
+      - Tem a mesma direção, o mesmo sentido e o dobro do comprimento
+      - Tem outra direção e comprimento negativo
+      - Tem a mesma direção, sentido oposto e o dobro do comprimento
+    answerIndex: 3
+    explanation: >-
+      O módulo de $$-2$$ dobra o comprimento, e o sinal negativo inverte o sentido. A direção continua a
+      mesma, porque as retas são paralelas. Comprimento nunca é negativo.
+  - id: razao-no-segmento
+    prompt: >-
+      O ponto $$P$$ está no segmento $$AB$$ e a distância de $$A$$ a $$P$$ é o triplo da distância de $$P$$
+      a $$B$$. Em $$P = A + t(B - A)$$, qual é o valor de $$t$$?
+    options:
+      - $$\frac{1}{3}$$
+      - $$3$$
+      - $$\frac{1}{4}$$
+      - $$\frac{3}{4}$$
+    answerIndex: 3
+    explanation: >-
+      O segmento se divide em 4 partes iguais, 3 delas entre $$A$$ e $$P$$, então $$t = \frac{3}{4}$$. O
+      valor 3 compara $$AP$$ com $$PB$$, mas $$t$$ compara $$AP$$ com o segmento inteiro.
+code: []
+practice:
+  - id: quadros-do-jogo
+    title: Três quadros de um salto
+    prompt: |
+      Em um jogo, a posição do personagem é $$P = (10, 20)$$ e a velocidade é $$\vec{v} = (4, -3)$$, em pixels por quadro. O eixo $$y$$ da tela aponta para baixo, e a gravidade é $$\vec{g} = (0, 1)$$. A cada quadro, o programa faz, nesta ordem:
+
+      1. $$\vec{v} \leftarrow \vec{v} + \vec{g}$$
+      2. $$P \leftarrow P + \vec{v}$$
+
+      Calcule a posição depois de três quadros. O personagem está subindo ou descendo na tela nesse intervalo?
+    hints:
+      - Monte uma tabela com uma linha por quadro e colunas para a velocidade e a posição.
+      - A velocidade é atualizada antes da posição, então o primeiro deslocamento já é $$(4, -2)$$.
+    solution: |
+      | Quadro | $$\vec{v}$$ depois do passo 1 | $$P$$ depois do passo 2 |
+      | --- | --- | --- |
+      | 1 | $$(4, -2)$$ | $$(14, 18)$$ |
+      | 2 | $$(4, -1)$$ | $$(18, 17)$$ |
+      | 3 | $$(4, 0)$$ | $$(22, 17)$$ |
+
+      A posição final é $$(22, 17)$$. Como o eixo $$y$$ aponta para baixo, $$y$$ diminuindo significa subir. O personagem sobe nos dois primeiros quadros e, no terceiro, anda só na horizontal: chegou ao topo do salto. No quadro 4, a velocidade vertical será 1, e ele começará a descer.
+  - id: baricentro
+    title: O baricentro de um triângulo
+    prompt: |
+      Considere $$A = (1, 2, 0)$$, $$B = (4, -1, 3)$$ e $$C = (1, 5, 3)$$.
+
+      1. Calcule o ponto médio $$M$$ do lado $$BC$$.
+      2. Encontre o ponto $$G$$ que está a dois terços do caminho de $$A$$ até $$M$$.
+      3. Compare $$G$$ com a média dos três vértices, $$\frac{A + B + C}{3}$$, e prove que o resultado vale para qualquer triângulo.
+    hints:
+      - Use $$G = A + \frac{2}{3}(M - A)$$.
+      - Para a prova, substitua $$M$$ por $$\frac{B + C}{2}$$ na fórmula e simplifique, sem usar números.
+    solution: |
+      1. $$M = \frac{B + C}{2} = \left(\frac{5}{2}, 2, 3\right)$$.
+      2. $$\overrightarrow{AM} = \left(\frac{3}{2}, 0, 3\right)$$ e $$\frac{2}{3}\overrightarrow{AM} = (1, 0, 2)$$. Logo, $$G = (1, 2, 0) + (1, 0, 2)$$, isto é, $$G = (2, 2, 2)$$.
+      3. A média é $$\left(\frac{6}{3}, \frac{6}{3}, \frac{6}{3}\right) = (2, 2, 2)$$, o mesmo ponto.
+
+      Para o caso geral:
+
+      $$
+      A + \tfrac{2}{3}\left(\tfrac{B + C}{2} - A\right) = \tfrac{1}{3}A + \tfrac{1}{3}(B + C) = \frac{A + B + C}{3}
+      $$
+
+      A expressão final trata os três vértices da mesma forma. Por isso, partir de $$B$$ ou de $$C$$ levaria ao mesmo ponto, o que prova que as três medianas se encontram em $$G$$, o baricentro.
+  - id: sistema-de-vetores
+    title: Duas incógnitas vetoriais
+    prompt: |
+      Encontre os vetores $$\vec{x}$$ e $$\vec{y}$$ que satisfazem ao mesmo tempo:
+
+      $$
+      \begin{cases} \vec{x} + \vec{y} = (4, 1) \\ \vec{x} - 2\vec{y} = (1, -5) \end{cases}
+      $$
+    hints:
+      - As propriedades da soma permitem subtrair uma equação da outra, como em um sistema com números.
+      - Ao subtrair a segunda da primeira, $$\vec{x}$$ desaparece e sobra $$3\vec{y}$$.
+    solution: |
+      Subtraindo a segunda equação da primeira:
+
+      $$
+      3\vec{y} = (4, 1) - (1, -5) = (3, 6)
+      $$
+
+      Multiplicando por $$\frac{1}{3}$$, $$\vec{y} = (1, 2)$$. Voltando à primeira equação, $$\vec{x} = (4, 1) - (1, 2) = (3, -1)$$.
+
+      Conferindo na segunda equação, o resultado é o lado direito, como deveria:
+
+      $$
+      (3, -1) - 2(1, 2) = (3 - 2,\ -1 - 4) = (1, -5)
+      $$

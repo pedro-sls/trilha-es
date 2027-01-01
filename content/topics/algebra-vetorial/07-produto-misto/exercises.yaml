@@ -1,0 +1,103 @@
+quiz:
+  - id: troca-e-escalar
+    prompt: Se $$[\vec{u}, \vec{v}, \vec{w}] = 5$$, quanto vale $$[2\vec{u}, \vec{w}, \vec{v}]$$?
+    options: ["10", "-10", "-5", "40"]
+    answerIndex: 1
+    explanation: >-
+      O fator 2 sai do produto, e a troca de $$\vec{v}$$ com $$\vec{w}$$ inverte o sinal, então
+      $$2 \cdot (-5) = -10$$. O valor 40 supõe que o fator 2 multiplica os três vetores.
+  - id: calcular-misto
+    prompt: Qual é o produto misto de $$(1, 0, 2)$$, $$(3, 1, 0)$$ e $$(0, 1, 1)$$, nessa ordem?
+    options: ["-5", "1", "5", "7"]
+    answerIndex: 3
+    explanation: >-
+      Pela primeira linha, os termos são $$1(1 \cdot 1 - 0 \cdot 1) = 1$$, zero e
+      $$2(3 \cdot 1 - 1 \cdot 0) = 6$$, e $$1 - 0 + 6 = 7$$. O valor -5 aparece quando o terceiro termo é
+      subtraído, mas os sinais do desenvolvimento são mais, menos e mais.
+  - id: significado-do-zero
+    prompt: Três vetores não nulos têm produto misto igual a zero. O que isso garante?
+    options:
+      - Os três são coplanares
+      - Dois deles são paralelos
+      - Dois deles são ortogonais
+      - Os três são ortogonais entre si
+    answerIndex: 0
+    explanation: >-
+      O volume do paralelepípedo é zero, então os vetores cabem em um plano. Ter dois vetores paralelos é
+      suficiente para isso, mas não é necessário. Se fossem ortogonais entre si, o volume seria máximo
+      para aquelas normas, e não zero.
+  - id: volume-do-tetraedro
+    prompt: >-
+      Em um tetraedro $$ABCD$$, o produto misto de $$\overrightarrow{AB}$$, $$\overrightarrow{AC}$$ e
+      $$\overrightarrow{AD}$$ é $$-12$$. Qual é o volume do tetraedro?
+    options: ["12", "4", "2", "-2"]
+    answerIndex: 2
+    explanation: >-
+      O volume é $$\frac{1}{6} \cdot \lvert -12 \rvert = 2$$. O sinal indica apenas a orientação dos três
+      vetores. O valor 4 usa um terço, que se aplicaria a uma pirâmide de base igual ao paralelogramo.
+  - id: vetor-combinado
+    prompt: Quanto vale $$[\vec{u}, \vec{v}, \vec{u} + \vec{v}]$$ para vetores quaisquer do espaço?
+    options:
+      - $$\lVert \vec{u} \times \vec{v} \rVert$$
+      - Depende do ângulo entre $$\vec{u}$$ e $$\vec{v}$$
+      - $$\lVert \vec{u} \rVert \, \lVert \vec{v} \rVert$$
+      - Zero
+    answerIndex: 3
+    explanation: >-
+      O vetor $$\vec{u} + \vec{v}$$ está no plano dos outros dois, então o paralelepípedo é achatado. O
+      ângulo altera a área do paralelogramo, mas não cria altura alguma.
+code: []
+practice:
+  - id: volume-e-altura
+    title: Volume e altura de um tetraedro
+    prompt: |
+      Um tetraedro tem vértices $$A = (1, 0, 1)$$, $$B = (3, 1, 1)$$, $$C = (1, 3, 2)$$ e $$D = (2, 2, 4)$$. Calcule seu volume e a altura relativa à base $$ABC$$.
+    hints:
+      - Calcule AB, AC e AD e monte o determinante.
+      - A área da base é metade da norma do produto vetorial de AB por AC.
+      - O volume também é um terço da área da base vezes a altura.
+    solution: |
+      Os vetores são $$\overrightarrow{AB} = (2, 1, 0)$$, $$\overrightarrow{AC} = (0, 3, 1)$$ e $$\overrightarrow{AD} = (1, 2, 3)$$.
+
+      $$
+      \begin{vmatrix} 2 & 1 & 0 \\ 0 & 3 & 1 \\ 1 & 2 & 3 \end{vmatrix} = 2(9 - 2) - 1(0 - 1) + 0 = 14 + 1 = 15
+      $$
+
+      O volume é $$\frac{15}{6} = \frac{5}{2}$$.
+
+      Para a altura, $$\overrightarrow{AB} \times \overrightarrow{AC} = (1, -2, 6)$$, com norma $$\sqrt{41}$$. A área da base é $$\frac{\sqrt{41}}{2}$$. De $$\frac{1}{3} \cdot \frac{\sqrt{41}}{2} \cdot h = \frac{5}{2}$$, obtemos
+
+      $$
+      h = \frac{15}{\sqrt{41}} \approx 2{,}34
+      $$
+
+      Repare que a altura é o produto misto dividido pela norma do produto vetorial. Essa conta reaparece no cálculo de distâncias.
+  - id: parametro-coplanar
+    title: Encontrar o parâmetro
+    prompt: |
+      Para qual valor de $$k$$ os vetores $$(1, 2, k)$$, $$(0, 1, 1)$$ e $$(3, 1, 2)$$ são coplanares?
+    hints:
+      - Vetores coplanares têm produto misto igual a zero.
+      - Desenvolva o determinante pela primeira linha para manter o k isolado em um só termo.
+    solution: |
+      O produto misto precisa ser zero:
+
+      $$
+      \begin{vmatrix} 1 & 2 & k \\ 0 & 1 & 1 \\ 3 & 1 & 2 \end{vmatrix} = 1(2 - 1) - 2(0 - 3) + k(0 - 3) = 1 + 6 - 3k = 7 - 3k
+      $$
+
+      De $$7 - 3k = 0$$, temos $$k = \frac{7}{3}$$. Para qualquer outro valor, os três vetores formam uma base do espaço.
+  - id: lados-opostos-do-plano
+    title: De que lado do plano?
+    prompt: |
+      Os pontos $$P = (1, 1, 1)$$ e $$Q = (0, 0, 0)$$ estão do mesmo lado do plano que passa por $$A = (1, 0, 0)$$, $$B = (0, 1, 0)$$ e $$C = (0, 0, 1)$$? O segmento $$PQ$$ atravessa esse plano?
+    hints:
+      - Calcule o produto misto de AB, AC e AP e depois troque AP por AQ.
+      - Compare os sinais dos dois resultados.
+    solution: |
+      Temos $$\overrightarrow{AB} = (-1, 1, 0)$$ e $$\overrightarrow{AC} = (-1, 0, 1)$$, com $$\overrightarrow{AB} \times \overrightarrow{AC} = (1, 1, 1)$$. O produto misto com um terceiro vetor é o produto escalar desse resultado por ele.
+
+      - Para $$P$$: $$\overrightarrow{AP} = (0, 1, 1)$$, e o produto misto é $$0 + 1 + 1 = 2$$.
+      - Para $$Q$$: $$\overrightarrow{AQ} = (-1, 0, 0)$$, e o produto misto é $$-1$$.
+
+      Os sinais são diferentes, então $$P$$ e $$Q$$ estão em lados opostos do plano, e o segmento $$PQ$$ o atravessa em um ponto. Um programa que verifica se um tiro acertou uma parede pode começar por esse teste, que é barato, antes de calcular o ponto exato do impacto.

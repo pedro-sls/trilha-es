@@ -1,0 +1,107 @@
+quiz:
+  - id: norma-no-espaco
+    prompt: Qual é a norma do vetor $$(2, -3, 6)$$?
+    options: ["5", "7", "11", "49"]
+    answerIndex: 1
+    explanation: >-
+      $$\sqrt{4 + 9 + 36} = \sqrt{49} = 7$$. O valor 5 é a soma das coordenadas, 11 é a soma dos módulos,
+      e 49 é o quadrado da norma, para quem esqueceu a raiz.
+  - id: tamanho-e-sentido
+    prompt: >-
+      Qual vetor tem norma 10, a mesma direção de $$(3, -4)$$ e o sentido oposto?
+    options:
+      - $$(6, -8)$$
+      - $$(-30, 40)$$
+      - $$(-6, 8)$$
+      - $$(-3, 4)$$
+    answerIndex: 2
+    explanation: >-
+      A norma de $$(3, -4)$$ é 5, então o fator é $$-2$$, o que dá $$(-6, 8)$$. Multiplicar por
+      $$-10$$ sem normalizar antes leva a $$(-30, 40)$$, cuja norma é 50.
+  - id: norma-com-escalar-negativo
+    prompt: Se $$\lVert \vec{u} \rVert = 2$$, quanto vale $$\lVert -3\vec{u} \rVert$$?
+    options: ["6", "-6", "18", "Depende da direção do vetor"]
+    answerIndex: 0
+    explanation: >-
+      Vale $$\lvert -3 \rvert \cdot 2 = 6$$. O sinal negativo inverte o sentido e não afeta o
+      comprimento. A direção também não influencia, pois só o tamanho foi multiplicado.
+  - id: valores-possiveis-da-soma
+    prompt: >-
+      Sabe-se que $$\lVert \vec{u} \rVert = 3$$ e $$\lVert \vec{v} \rVert = 4$$, mas não se conhece o ângulo
+      entre eles. Qual valor $$\lVert \vec{u} + \vec{v} \rVert$$ não pode ter?
+    options: ["7", "5", "1", "8"]
+    answerIndex: 3
+    explanation: >-
+      Pela desigualdade triangular, o máximo é $$3 + 4 = 7$$, quando os sentidos coincidem. O mínimo é 1,
+      com sentidos opostos, e 5 ocorre quando os vetores são ortogonais.
+  - id: triangulo-de-normas-iguais
+    prompt: >-
+      Os vetores $$\vec{u}$$, $$\vec{v}$$ e $$\vec{u} - \vec{v}$$ têm todos a mesma norma, diferente de
+      zero. Qual é o ângulo entre $$\vec{u}$$ e $$\vec{v}$$?
+    options:
+      - $$45°$$
+      - $$90°$$
+      - $$60°$$
+      - $$120°$$
+    answerIndex: 2
+    explanation: >-
+      Os três vetores são os lados de um triângulo equilátero, cujos ângulos internos medem $$60°$$. A
+      resposta $$120°$$ valeria se a soma $$\vec{u} + \vec{v}$$, e não a diferença, tivesse essa norma.
+code: []
+practice:
+  - id: perseguir-o-alvo
+    title: Perseguir um alvo
+    prompt: |
+      Um inimigo está em $$(2, 3)$$ e deve andar em linha reta até o jogador, em $$(14, 8)$$, com rapidez de 6,5 unidades por segundo.
+
+      1. Qual é o vetor velocidade do inimigo?
+      2. Em quanto tempo ele chega, se o jogador ficar parado?
+    hints:
+      - O vetor que aponta do inimigo para o jogador é a posição do jogador menos a do inimigo.
+      - Normalize esse vetor e multiplique-o pela rapidez.
+      - O tempo é a distância dividida pela rapidez.
+    solution: |
+      **1.** O vetor até o alvo é $$(14, 8) - (2, 3) = (12, 5)$$, com norma $$\sqrt{144 + 25} = 13$$.
+
+      O versor é $$\left(\frac{12}{13}, \frac{5}{13}\right)$$. A velocidade é
+
+      $$
+      6{,}5 \left(\tfrac{12}{13}, \tfrac{5}{13}\right) = \left(6,\ \tfrac{5}{2}\right)
+      $$
+
+      **2.** O tempo é $$\frac{13}{6{,}5} = 2$$ segundos. Conferindo: $$(2, 3) + 2\left(6, \frac{5}{2}\right) = (14, 8)$$.
+  - id: classificar-triangulo
+    title: Classificar um triângulo
+    prompt: |
+      Dados $$A = (1, 2, 0)$$, $$B = (3, 3, 2)$$ e $$C = (2, 0, 2)$$, calcule os comprimentos dos lados do triângulo $$ABC$$, classifique-o quanto aos lados e encontre o ângulo no vértice $$A$$.
+    hints:
+      - Calcule os vetores AB, AC e BC e a norma de cada um.
+      - O ângulo em A é o ângulo entre AB e AC, e o lado oposto a ele é BC.
+    solution: |
+      1. $$\overrightarrow{AB} = (2, 1, 2)$$, com norma $$\sqrt{9} = 3$$.
+      2. $$\overrightarrow{AC} = (1, -2, 2)$$, com norma $$\sqrt{9} = 3$$.
+      3. $$\overrightarrow{BC} = (-1, -3, 0)$$, com norma $$\sqrt{10}$$.
+
+      Dois lados são iguais, e o terceiro é diferente: o triângulo é isósceles.
+
+      $$
+      \cos\hat{A} = \frac{3^2 + 3^2 - (\sqrt{10})^2}{2 \cdot 3 \cdot 3} = \frac{8}{18} = \frac{4}{9}
+      $$
+
+      Portanto, $$\hat{A} = \arccos\frac{4}{9} \approx 63{,}6°$$.
+  - id: ponto-equidistante
+    title: Ponto do eixo z equidistante
+    prompt: |
+      Encontre o ponto do eixo $$z$$ que está à mesma distância de $$A = (1, 2, 3)$$ e de $$B = (2, 1, -1)$$.
+    hints:
+      - Todo ponto do eixo z tem a forma (0, 0, z).
+      - Igualar os quadrados das distâncias evita as raízes.
+    solution: |
+      Seja $$P = (0, 0, z)$$. As distâncias ao quadrado são:
+
+      - $$\lVert P - A \rVert^2 = 1 + 4 + (z - 3)^2$$;
+      - $$\lVert P - B \rVert^2 = 4 + 1 + (z + 1)^2$$.
+
+      Igualando, $$(z - 3)^2 = (z + 1)^2$$. Desenvolvendo, $$z^2 - 6z + 9 = z^2 + 2z + 1$$, então $$8z = 8$$ e $$z = 1$$.
+
+      O ponto é $$(0, 0, 1)$$. Conferindo: as duas distâncias valem $$\sqrt{5 + 4} = 3$$.
