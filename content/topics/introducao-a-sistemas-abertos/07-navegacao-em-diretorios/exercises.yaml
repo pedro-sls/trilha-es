@@ -1,0 +1,155 @@
+quiz:
+  - id: destino-relativo
+    prompt: >-
+      Você está em `/var/log/nginx` e executa `cd ../../lib`. Onde vai parar?
+    options:
+      - "`/var/log/lib`"
+      - "`/lib`"
+      - "`/var/lib`"
+      - "`/var/log/nginx/lib`"
+    answerIndex: 2
+    explanation: >-
+      O primeiro `..` leva a `/var/log`, e o segundo, a `/var`. Dali se entra em `lib`. Para chegar a
+      `/lib` seriam necessários três `..`.
+  - id: caminho-absoluto
+    prompt: Qual destes caminhos leva ao mesmo lugar para qualquer usuário, em qualquer diretório?
+    options:
+      - "`/srv/site`"
+      - "`~/site`"
+      - "`../site`"
+      - "`./site`"
+    answerIndex: 0
+    explanation: >-
+      O caminho absoluto começa na raiz e não depende de nada. `~` também funciona de qualquer
+      diretório, mas muda conforme o usuário. `.` e `..` dependem do diretório atual.
+  - id: interrogacao-e-asterisco
+    prompt: >-
+      Um diretório contém `nota1.txt`, `nota12.txt`, `nota.txt` e `nota2.md`. O que `ls nota?.txt`
+      lista?
+    options:
+      - "`nota.txt` e `nota1.txt`"
+      - "`nota1.txt`, `nota12.txt` e `nota.txt`"
+      - "`nota1.txt` e `nota2.md`"
+      - "`nota1.txt`"
+    answerIndex: 3
+    explanation: >-
+      `?` exige exatamente um caractere naquela posição. `nota.txt` não tem nenhum e `nota12.txt` tem
+      dois. Com `*`, que aceita qualquer quantidade, os três arquivos `.txt` apareceriam.
+  - id: quem-expande
+    prompt: >-
+      Em um diretório com `a.txt` e `b.txt`, você executa `ls *.txt`. O que o programa `ls` recebe
+      como argumento?
+    options:
+      - "O texto `*.txt`, que ele mesmo interpreta"
+      - "Os nomes `a.txt` e `b.txt`, já trocados pelo shell"
+      - "O diretório atual, que ele filtra pela extensão"
+      - "Nenhum argumento, pois `*` é uma opção"
+    answerIndex: 1
+    explanation: >-
+      O shell troca o padrão pelos nomes antes de iniciar o programa. É por isso que os
+      metacaracteres funcionam com qualquer comando, e que vale testá-los com `echo` ou `ls`.
+  - id: pasta-aparentemente-vazia
+    prompt: >-
+      `ls` não mostra nada em um diretório, mas `rmdir` se recusa a removê-lo por não estar vazio. O
+      que explica isso?
+    options:
+      - "As entradas `.` e `..` impedem a remoção de diretórios"
+      - "O `ls` só mostra arquivos com conteúdo"
+      - "Há arquivos ocultos, que `ls -a` mostraria"
+      - "O diretório atual do shell precisa ser a raiz"
+    answerIndex: 2
+    explanation: >-
+      Nomes iniciados por ponto ficam fora da listagem comum. `.` e `..` existem em todo diretório e
+      não contam como conteúdo para o `rmdir`.
+code: []
+practice:
+  - id: rota-pelos-diretorios
+    title: Prever o caminho antes de executar
+    prompt: |
+      Use a árvore `curso` criada no tópico. Escreva primeiro, no papel, o que cada `pwd` vai mostrar. Depois execute e compare.
+
+      ```bash
+      cd ~/curso/projetos/site
+      cd ../api
+      pwd
+      cd ../../aulas
+      pwd
+      cd -
+      cd
+      pwd
+      ```
+
+      Em seguida, estando em `~/curso/aulas`, escreva um caminho relativo e um absoluto para listar o conteúdo de `imagens`, sem sair do lugar.
+    hints:
+      - Atualize o caminho completo a cada cd, removendo o último nome a cada dois-pontos.
+      - O comando cd - também mostra uma linha, com o diretório para o qual voltou.
+      - De aulas, suba um nível para chegar a curso e desça por projetos.
+    solution: |
+      Para a usuária `ana`, a saída é:
+
+      ```text
+      /home/ana/curso/projetos/api
+      /home/ana/curso/aulas
+      /home/ana/curso/projetos/api
+      /home/ana
+      ```
+
+      - De `site`, `..` leva a `projetos`, e dali se entra em `api`.
+      - De `api`, `../..` leva a `curso`, e dali se entra em `aulas`.
+      - A terceira linha vem do `cd -`, que voltou ao diretório anterior.
+      - `cd` sem argumento leva ao diretório pessoal.
+
+      Para listar as imagens a partir de `~/curso/aulas`:
+
+      ```bash
+      cd ~/curso/aulas
+      ls ../projetos/site/imagens
+      ls /home/ana/curso/projetos/site/imagens
+      ```
+
+      Troque `ana` pelo seu usuário. `ls ~/curso/projetos/site/imagens` dá o mesmo resultado, porque o shell troca `~` pelo caminho absoluto do seu diretório pessoal.
+  - id: selecionar-com-padroes
+    title: Selecionar arquivos com padrões
+    prompt: |
+      Crie o cenário:
+
+      ```bash
+      mkdir -p ~/viagem/fotos ~/viagem/docs
+      cd ~/viagem/fotos
+      touch praia_01.jpg praia_02.jpg praia_10.jpg praia_01.png serra_01.jpg
+      touch ../docs/roteiro.txt
+      ```
+
+      Sem sair de `fotos`, escreva um comando `ls` para listar:
+
+      1. todas as fotos da praia em `.jpg`;
+      2. só `praia_01.jpg` e `praia_02.jpg`;
+      3. tudo que tem número 01, em qualquer formato;
+      4. o que não começa com a letra p;
+      5. o conteúdo de `docs`.
+    hints:
+      - No item 2, o primeiro dígito é sempre 0 e só o segundo varia.
+      - No item 3, tanto o começo quanto a extensão são livres.
+      - No item 4, use colchetes com exclamação para o primeiro caractere e aceite qualquer coisa depois.
+    solution: |
+      ```bash
+      ls praia*.jpg
+      ls praia_0?.jpg
+      ls *_01.*
+      ls [!p]*
+      ls ../docs
+      ```
+
+      Saídas, na mesma ordem:
+
+      ```text
+      praia_01.jpg  praia_02.jpg  praia_10.jpg
+      praia_01.jpg  praia_02.jpg
+      praia_01.jpg  praia_01.png  serra_01.jpg
+      serra_01.jpg
+      roteiro.txt
+      ```
+
+      No item 2, `praia_0[12].jpg` também está certo. A diferença aparece se existir `praia_03.jpg`: o `?` o incluiria, e os colchetes não.
+
+      No item 4, o `*` depois dos colchetes é necessário. `[!p]` sozinho procuraria nomes de um único caractere.

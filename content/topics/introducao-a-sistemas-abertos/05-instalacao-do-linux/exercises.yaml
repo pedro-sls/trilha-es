@@ -1,0 +1,132 @@
+quiz:
+  - id: graphical-install
+    prompt: >-
+      Você escolheu "Graphical install" no menu inicial e, na seleção de software, marcou só os
+      utilitários de sistema padrão. Como o sistema vai iniciar?
+    options:
+      - "Com janelas, porque a instalação foi gráfica"
+      - "Em modo texto, sem ambiente gráfico"
+      - "De volta ao instalador, até escolher um ambiente"
+      - "Com janelas, mas sem nenhum programa instalado"
+    answerIndex: 1
+    explanation: >-
+      A opção do menu muda só a aparência do instalador. Quem define se haverá ambiente gráfico é a
+      seleção de software. Confundir as duas escolhas é o engano mais comum aqui.
+  - id: senha-de-root-em-branco
+    prompt: >-
+      No instalador do Debian, a senha do root foi deixada em branco. Qual é a consequência?
+    options:
+      - "Qualquer pessoa entra como root sem digitar senha"
+      - "A instalação para, pois a senha é obrigatória"
+      - "O sistema fica sem nenhuma forma de administração"
+      - "O root fica desativado, e o primeiro usuário recebe `sudo`"
+    answerIndex: 3
+    explanation: >-
+      O instalador interpreta o campo vazio como escolha pelo `sudo` e desativa a conta root. Não se
+      cria uma conta aberta, sem senha, como o campo em branco pode sugerir.
+  - id: vantagem-do-home-separado
+    prompt: Qual é a principal vantagem de colocar `/home` em uma partição separada?
+    options:
+      - "Permite reinstalar o sistema sem formatar os arquivos pessoais"
+      - "Permite que `/home` use o espaço livre de `/` quando encher"
+      - "Dispensa a cópia de segurança dos arquivos pessoais"
+      - "Faz os programas instalados abrirem mais rápido"
+    answerIndex: 0
+    explanation: >-
+      Na reinstalação, formata-se `/` e mantém-se `/home`. O espaço, porém, não é compartilhado: uma
+      partição pode encher com a outra vazia. E a cópia de segurança continua necessária, pois as duas
+      estão no mesmo disco.
+  - id: instalador-de-novo
+    prompt: >-
+      A instalação terminou com sucesso, mas ao reiniciar a VM o menu do instalador aparece outra vez.
+      O que fazer primeiro?
+    options:
+      - "Reinstalar o sistema, pois o disco não foi gravado"
+      - "Aumentar a memória, pois faltou espaço para iniciar"
+      - "Remover a ISO do leitor virtual e reiniciar"
+      - "Criar outra partição para o carregador GRUB"
+    answerIndex: 2
+    explanation: >-
+      A VM está iniciando pela ISO, que vem antes do disco na ordem de inicialização. O sistema
+      instalado está intacto, e reinstalar apagaria o trabalho feito.
+  - id: servidor-sem-interface
+    prompt: Por que servidores costumam ser instalados sem ambiente gráfico?
+    options:
+      - "Porque o acesso remoto não funciona com janelas"
+      - "Porque menos programas consomem e exigem menos"
+      - "Porque a licença dos ambientes gráficos proíbe"
+      - "Porque o Linux em texto dispensa atualizações"
+    answerIndex: 1
+    explanation: >-
+      Sem o ambiente gráfico há menos uso de memória e disco e menos programas para corrigir. O acesso
+      remoto gráfico existe, mas a administração por SSH não precisa dele. Atualizar continua sendo
+      necessário.
+code: []
+practice:
+  - id: instalar-sem-interface
+    title: Instalar o Debian sem interface gráfica
+    prompt: |
+      Na máquina virtual do tópico anterior, instale o Debian **sem ambiente gráfico**, com senha para o root, um usuário comum e o servidor SSH. Use o particionamento assistido do disco inteiro **da VM**.
+
+      Depois de entrar com o usuário comum, execute:
+
+      ```bash
+      lsblk
+      df -h /
+      systemctl get-default
+      ```
+
+      Responda:
+
+      1. Que partições foram criadas e qual está montada em `/`?
+      2. Quanto do disco já está ocupado?
+      3. O que `systemctl get-default` informa?
+    hints:
+      - Na seleção de software, use a barra de espaço para desmarcar o ambiente de área de trabalho e o GNOME.
+      - Em `lsblk`, a última coluna mostra onde cada partição está montada.
+      - Um alvo (target) é o conjunto de serviços a iniciar. O nome do alvo padrão não prova que exista um ambiente gráfico instalado.
+    solution: |
+      Um resultado possível de `lsblk`, em uma VM com UEFI e disco de 20 GB, é este. Tamanhos e nomes variam:
+
+      ```text
+      NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+      sda      8:0    0   20G  0 disk
+      ├─sda1   8:1    0  976M  0 part /boot/efi
+      ├─sda2   8:2    0 17,6G  0 part /
+      └─sda3   8:3    0  1,4G  0 part [SWAP]
+      sr0     11:0    1 1024M  0 rom
+      ```
+
+      1. Aqui há a partição EFI, a raiz em `sda2` e a área de troca. Em uma VM com BIOS, não aparece `/boot/efi`, e a troca pode estar em uma partição lógica, como `sda5`. `sr0` é o leitor de disco virtual.
+      2. `df -h /` mostra o uso na coluna de porcentagem. Uma instalação só com os utilitários padrão ocupa poucos gigabytes.
+      3. O comando informa o alvo padrão da inicialização. `multi-user.target` é o modo multiusuário em texto, e `graphical.target` inclui a tela gráfica. O Debian pode manter `graphical.target` como padrão mesmo sem ambiente instalado. Nesse caso, o login continua em texto, porque não há programa gráfico para iniciar.
+
+      Se tudo estiver certo, atualize o sistema, desligue e tire um snapshot.
+  - id: plano-de-instalacao
+    title: Decidir antes de instalar
+    prompt: |
+      Preencha um plano de instalação para dois casos: particionamento, senha do root, seleção de software e uma verificação a fazer depois.
+
+      1. Notebook de uma estudante, com um único usuário, disco de 256 GB e nenhum dado a preservar.
+      2. Servidor de arquivos de uma empresa, administrado por três pessoas, à distância, com disco de 1 TB em que os arquivos ficarão em `/srv`.
+
+      Justifique cada escolha em uma frase.
+    hints:
+      - No servidor, pense no que acontece com o sistema se os arquivos dos usuários encherem o disco.
+      - Com três administradores, compare uma senha de root compartilhada com permissões individuais.
+      - A verificação deve testar justamente a decisão mais arriscada do plano.
+    solution: |
+      Uma resposta possível, entre outras:
+
+      | Decisão         | Notebook                                             | Servidor                                                        |
+      | --------------- | ---------------------------------------------------- | --------------------------------------------------------------- |
+      | Particionamento | Assistido, com `/home` separada                      | `/` com cerca de 50 GB e `/srv` com o restante                  |
+      | Root            | Senha em branco, uso de `sudo`                       | Senha em branco, `sudo` individual para cada administrador      |
+      | Software        | Ambiente gráfico e utilitários padrão                | Utilitários padrão e servidor SSH, sem ambiente gráfico         |
+      | Verificação     | Rede sem fio, som e suspensão                        | Acesso por SSH a partir de outra máquina, com cada conta        |
+
+      **Notebook.** `/home` separada facilita uma reinstalação futura. Uma partição única também seria razoável, por aproveitar melhor o espaço.
+
+      **Servidor.** Com `/srv` separada, arquivos em excesso não enchem a raiz, e o sistema continua funcionando. Com `sudo` individual, cada ação fica associada a uma pessoa, e a saída de alguém não obriga a trocar uma senha conhecida por todos. O instalador cria só o primeiro usuário, e os outros dois são criados depois. O acesso por SSH precisa ser testado enquanto ainda há acesso direto à máquina.
+
+      Falta um item que não aparece no instalador: a cópia de segurança de `/srv` em outro equipamento.

@@ -1,0 +1,146 @@
+quiz:
+  - id: ler-o-prompt
+    prompt: >-
+      O prompt mostra `root@loja:/etc#`. O que é possível concluir?
+    options:
+      - "A usuária loja está no diretório root da máquina etc"
+      - "O usuário comum root está em seu diretório pessoal"
+      - "O superusuário está em `/etc`, na máquina loja"
+      - "A máquina root está executando um programa em `/etc`"
+    answerIndex: 2
+    explanation: >-
+      A ordem é usuário, máquina e diretório atual. O `#` no fim confirma o superusuário, para quem um
+      engano tem consequências maiores. O diretório pessoal apareceria como `~`.
+  - id: ajuda-de-comando-interno
+    prompt: >-
+      `type cd` respondeu "cd is a shell builtin". Qual comando mostra diretamente a ajuda de `cd` no
+      Bash?
+    options:
+      - "`help cd`"
+      - "`cd help`"
+      - "`type cd --help`"
+      - "`which cd`"
+    answerIndex: 0
+    explanation: >-
+      `help` é a ajuda dos comandos internos do Bash. `cd help` tentaria entrar em um diretório
+      chamado help. O `man` é voltado aos programas externos, e `which` só procura arquivos no `PATH`.
+  - id: opcoes-agrupadas
+    prompt: Qual destas linhas equivale a `ls -l -a /etc`?
+    options:
+      - "`ls --la /etc`"
+      - "`ls-la /etc`"
+      - "`LS -la /etc`"
+      - "`ls -la /etc`"
+    answerIndex: 3
+    explanation: >-
+      Opções curtas podem ser agrupadas depois de um único traço. Dois traços introduzem opções
+      longas, a falta do espaço cria um nome de comando inexistente e o Linux diferencia `LS` de `ls`.
+  - id: sair-ou-desligar
+    prompt: >-
+      Você terminou uma manutenção por SSH em um servidor usado por outras pessoas. O que digitar para
+      ir embora sem afetá-las?
+    options:
+      - "`poweroff`"
+      - "`exit`"
+      - "`halt`"
+      - "`shutdown now`"
+    answerIndex: 1
+    explanation: >-
+      `exit` encerra só a sua sessão. Os outros três param ou desligam a máquina inteira, e em um
+      servidor remoto pode não haver ninguém por perto para ligá-la de novo.
+  - id: cancelar-reinicio
+    prompt: >-
+      Às 14h, a administradora executou `shutdown -r +30`. Às 14h10, descobriu que uma cópia de
+      segurança ainda está em andamento. O que ela deve fazer?
+    options:
+      - "Teclar Ctrl+C no terminal de qualquer usuário"
+      - "Executar `reboot` para antecipar o reinício"
+      - "Encerrar a sessão com `logout`"
+      - "Executar `shutdown -c`"
+    answerIndex: 3
+    explanation: >-
+      `shutdown -c` cancela o desligamento agendado. O agendamento fica a cargo do sistema, por isso
+      sair da sessão ou teclar Ctrl+C depois não o desfaz.
+code: []
+practice:
+  - id: reconhecer-a-sessao
+    title: Reconhecer a sessão e os comandos
+    prompt: |
+      Execute no Linux ou no WSL:
+
+      ```bash
+      whoami
+      tty
+      hostname
+      type cd
+      type uname
+      type history
+      Date
+      date '+%Y-%m-%d'
+      ```
+
+      1. Monte o seu prompt, como `usuario@maquina:~$`, a partir das respostas.
+      2. Quais dos comandos testados com `type` são internos?
+      3. Um dos comandos falhou. Por quê?
+      4. Descubra no manual como mostrar também a hora, os minutos e os segundos.
+    hints:
+      - As respostas de whoami e hostname formam as duas primeiras partes do prompt.
+      - Compare com atenção as maiúsculas e minúsculas de cada linha.
+      - No manual do date, busque por "%H" digitando uma barra seguida do texto.
+    solution: |
+      1. Se `whoami` mostrou `ana` e `hostname` mostrou `debian`, o prompt é `ana@debian:~$`, com `~` enquanto você estiver no diretório pessoal. Algumas distribuições usam um formato diferente.
+
+      2. `cd` e `history` são internos. `uname` é externo:
+
+         ```text
+         cd is a shell builtin
+         uname is /usr/bin/uname
+         history is a shell builtin
+         ```
+
+      3. `Date`, com maiúscula, não existe:
+
+         ```text
+         bash: Date: command not found
+         ```
+
+         Em algumas instalações, a mensagem vem com sugestões de pacotes.
+
+      4. Os códigos são `%H`, `%M` e `%S`:
+
+         ```bash
+         date '+%Y-%m-%d %H:%M:%S'
+         ```
+
+         As aspas mantêm o formato como um só argumento, já que ele contém um espaço. Cuidado com `%M` (minutos) e `%m` (mês).
+  - id: reinicio-com-aviso
+    title: Agendar e cancelar um reinício
+    prompt: |
+      **Faça este exercício somente na sua máquina virtual**, com o trabalho salvo. Os comandos agendam um reinício de verdade.
+
+      1. Como administrador, agende um reinício para daqui a 15 minutos, com a mensagem "Atualizacao do sistema".
+      2. Verifique se o agendamento existe.
+      3. Cancele-o.
+      4. Explique por que usar `reboot` no lugar do primeiro passo seria pior em um servidor compartilhado.
+    hints:
+      - A mensagem é o último argumento do shutdown e só pode ser usada quando há um horário.
+      - O manual do shutdown descreve uma opção que mostra o agendamento pendente.
+      - Se você usa `su`, entre com `su -`, com o traço, para que o comando seja encontrado.
+    solution: |
+      Com `sudo`:
+
+      ```bash
+      sudo shutdown -r +15 "Atualizacao do sistema"
+      sudo shutdown --show
+      sudo shutdown -c
+      ```
+
+      Quem definiu senha para o root entra com `su -`, executa os três comandos sem `sudo` e depois sai com `exit`.
+
+      O primeiro comando informa a data e a hora marcadas, e quem está conectado em um terminal recebe a mensagem. `--show` mostra a ação pendente. Depois de `-c`, repetir `--show` indica que não há mais agendamento.
+
+      O `-r` é indispensável: sem ele, a máquina seria **desligada**, não reiniciada.
+
+      `reboot` agiria na hora. As pessoas conectadas perderiam o que não salvaram, e não haveria tempo para cancelar. O prazo serve de aviso e de margem para corrigir um engano, como estar na máquina errada.
+
+      No WSL, o reinício não se comporta como em um computador comum, por isso a VM é o lugar certo para praticar.

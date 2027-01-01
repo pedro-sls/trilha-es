@@ -1,0 +1,144 @@
+quiz:
+  - id: senha-pedida-pelo-sudo
+    prompt: >-
+      Ana pertence ao grupo `sudo` e executa `sudo apt update`. Que senha o sistema pede?
+    options:
+      - "A do root, pois o comando roda como root"
+      - "Nenhuma, pois o grupo dispensa senha"
+      - "A do grupo `sudo`, definida em `/etc/group`"
+      - "A de Ana, para confirmar quem está pedindo"
+    answerIndex: 3
+    explanation: >-
+      O `sudo` confirma a identidade de quem pede e verifica se essa pessoa tem permissão. Quem pede a
+      senha do root é o `su`. Por isso o `sudo` permite administrar sem compartilhar uma senha.
+  - id: su-sem-traco
+    prompt: >-
+      No Debian, você digitou `su`, informou a senha certa e o prompt mudou para `#`. Mesmo assim,
+      `adduser bia` responde "command not found". Por quê?
+    options:
+      - "O `PATH` ainda é o do usuário comum, sem `/usr/sbin`"
+      - "A senha do root não dá direito de criar contas"
+      - "O comando `adduser` existe só no Ubuntu"
+      - "É preciso reiniciar a máquina depois do `su`"
+    answerIndex: 0
+    explanation: >-
+      Sem o traço, o ambiente anterior é mantido em boa parte. Com `su -`, o shell inicia como em um
+      login do root e encontra os comandos de administração. O privilégio você já tinha.
+  - id: grupo-que-nao-funciona
+    prompt: >-
+      Bia foi incluída no grupo `projeto`, mas, na sessão que já estava aberta, continua sem acesso à
+      pasta do grupo. O que ela deve fazer?
+    options:
+      - "Trocar a própria senha com `passwd`"
+      - "Pedir que a conta seja removida e recriada"
+      - "Encerrar a sessão e entrar de novo"
+      - "Editar `/etc/group` à mão"
+    answerIndex: 2
+    explanation: >-
+      Os grupos são definidos no login. A sessão antiga continua com a lista de antes, embora
+      `/etc/group` já esteja correto.
+  - id: usermod-sem-a
+    prompt: >-
+      Bia está nos grupos suplementares `sudo` e `projeto`. O que ocorre com
+      `sudo usermod -G docker bia`?
+    options:
+      - "Ela passa a ter `sudo`, `projeto` e `docker`"
+      - "Ela fica só com `docker` entre os suplementares"
+      - "O grupo principal dela muda para `docker`"
+      - "O comando falha, pois ela já tem dois grupos"
+    answerIndex: 1
+    explanation: >-
+      `-G` define a lista completa de grupos suplementares. Para acrescentar, é preciso `-aG`. Nesse
+      caso, Bia perderia o acesso de administração. O grupo principal é alterado com `-g` minúsculo.
+  - id: motivo-do-shadow
+    prompt: >-
+      Por que os hashes das senhas ficam em `/etc/shadow`, e não em `/etc/passwd`?
+    options:
+      - "Porque `/etc/passwd` só comporta sete campos"
+      - "Porque `/etc/shadow` guarda as senhas em texto"
+      - "Porque o root não consegue ler `/etc/passwd`"
+      - "Porque todos podem ler `/etc/passwd`"
+    answerIndex: 3
+    explanation: >-
+      Muitos programas precisam ler `/etc/passwd` para associar números a nomes. Com os hashes em um
+      arquivo restrito, um usuário comum não pode copiá-los para testar senhas. Nenhum dos dois guarda
+      senha em texto.
+code: []
+practice:
+  - id: ciclo-de-uma-conta
+    title: Criar, conferir e remover uma conta
+    prompt: |
+      **Faça na sua máquina virtual**, de preferência depois de tirar um snapshot. Os comandos alteram as contas do sistema.
+
+      1. Crie a usuária `bia` com senha.
+      2. Crie o grupo `projeto` com `sudo addgroup projeto` e inclua `bia` nele.
+      3. Mostre a linha dela em `/etc/passwd` e os seus grupos.
+      4. Entre como `bia`, confirme quem você é e volte.
+      5. Remova a conta com o diretório pessoal. **Confira o nome antes do Enter.**
+
+      Explique cada um dos sete campos da linha encontrada no passo 3.
+    hints:
+      - O comando adduser aceita um nome, para criar, ou dois, para incluir em um grupo.
+      - Para achar a linha, use grep com o começo do nome, como em grep '^bia:' e o caminho do arquivo.
+      - Para entrar como outra pessoa, use su com o traço e o nome dela.
+    solution: |
+      Com `sudo` (quem usa a senha do root entra com `su -` e omite o `sudo`):
+
+      ```bash
+      sudo adduser bia
+      sudo addgroup projeto
+      sudo adduser bia projeto
+      grep '^bia:' /etc/passwd
+      id bia
+      su - bia
+      whoami
+      exit
+      sudo userdel -r bia
+      ```
+
+      A linha será parecida com esta. O número depende das contas que já existem:
+
+      ```text
+      bia:x:1001:1001:Bia Rocha,,,:/home/bia:/bin/bash
+      ```
+
+      Os campos são: nome, indicação de que a senha está em `/etc/shadow`, UID, GID do grupo principal, dados descritivos, diretório pessoal e shell.
+
+      `id bia` mostra `projeto` entre os grupos. Outros, como `users`, podem aparecer conforme a configuração do `adduser`. `whoami` responde `bia`.
+
+      O `userdel -r` pode avisar que a caixa de correio de `bia` não foi encontrada. Isso é normal quando ela nunca recebeu e-mail local. Para remover também o grupo, use `sudo delgroup projeto`.
+
+      Se o `userdel` disser que a usuária está em uso por um processo, há uma sessão dela aberta. Encerre-a antes de tentar de novo.
+  - id: plano-de-acesso
+    title: Definir acessos de uma equipe
+    prompt: |
+      Um servidor será usado por quatro pessoas e um serviço:
+
+      - Ana administra o servidor;
+      - Bia e Caio desenvolvem e precisam alterar os arquivos do site;
+      - Davi é estagiário e só consulta os registros do site;
+      - o programa do site precisa ler os arquivos e gravar os envios dos clientes.
+
+      Hoje, todos entram com a conta `root`. Proponha contas e grupos, diga quem recebe `sudo` e explique, com um exemplo, um problema que a mudança evita. O que fazer quando Caio sair da empresa?
+    hints:
+      - Pense nos grupos como papéis de trabalho, e não como cópias da lista de pessoas.
+      - O programa também precisa de uma identidade, que não faz login.
+      - Na saída de alguém, separe o que é urgente do que pode esperar alguns dias.
+    solution: |
+      Uma proposta possível:
+
+      | Conta      | Tipo       | Grupos          | Motivo                                              |
+      | ---------- | ---------- | --------------- | --------------------------------------------------- |
+      | `ana`      | Comum      | `sudo`          | Única administradora                                |
+      | `bia`      | Comum      | `site`          | Altera os arquivos do site                          |
+      | `caio`     | Comum      | `site`          | Altera os arquivos do site                          |
+      | `davi`     | Comum      | `registros`     | Lê os registros, sem alterar nada                   |
+      | `siteapp`  | De sistema | O próprio grupo | Executa o programa, sem login                       |
+
+      Os diretórios receberão dono, grupo e permissões de acordo com esses papéis, assunto do último tópico. O diretório de envios pertence a `siteapp`.
+
+      **Problema evitado.** Com todos usando `root`, uma remoção acidental apareceria nos registros como feita por "root", sem indicar a pessoa. Além disso, Davi, que só precisa ler, poderia apagar qualquer coisa.
+
+      Ter uma só administradora também é um risco. Vale definir uma segunda pessoa, para férias e emergências.
+
+      **Saída de Caio.** No mesmo dia: bloquear a senha com `sudo passwd -l caio`, retirar suas chaves SSH e encerrar as sessões abertas. Nos dias seguintes: verificar tarefas agendadas e copiar os arquivos úteis. Só então remover a conta. Como cada um tem a sua, ninguém mais precisa trocar de senha.

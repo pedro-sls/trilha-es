@@ -1,0 +1,162 @@
+quiz:
+  - id: copia-para-destino-existente
+    prompt: >-
+      O diretório `backup` já existe. O que acontece com `cp -r site backup`?
+    options:
+      - "O conteúdo de `backup` é apagado e trocado por `site`"
+      - "O comando falha, pois o destino já existe"
+      - "É criado `backup/site`, com o conteúdo copiado"
+      - "O diretório `site` é renomeado para `backup`"
+    answerIndex: 2
+    explanation: >-
+      Quando o destino é um diretório existente, a origem é copiada para dentro dele. Se `backup` não
+      existisse, ele seria criado como cópia de `site`. Renomear é função do `mv`.
+  - id: mover-com-nome-errado
+    prompt: >-
+      Em um diretório com `foto.png` e a pasta `imagens`, alguém executa `mv foto.png imagen`. O que
+      ocorre?
+    options:
+      - "A foto passa a se chamar `imagen`, no mesmo lugar"
+      - "O shell corrige o nome e move para `imagens`"
+      - "O comando falha, pois `imagen` não existe"
+      - "Uma pasta `imagen` é criada com a foto dentro"
+    answerIndex: 0
+    explanation: >-
+      Como `imagen` não é um diretório, o `mv` entende que é o novo nome do arquivo. A barra no fim do
+      destino, `imagens/`, faria um nome errado gerar uma mensagem de erro.
+  - id: quantos-arquivos
+    prompt: Quantos arquivos novos `touch "plano de aula.txt" lista final.txt` cria em um diretório vazio?
+    options: ["1", "2", "5", "3"]
+    answerIndex: 3
+    explanation: >-
+      As aspas mantêm `plano de aula.txt` como um só nome. Sem aspas, `lista` e `final.txt` são dois
+      argumentos. O total é 3. Contar 2 é esquecer que o segundo nome ficou sem aspas.
+  - id: remover-pasta-com-seguranca
+    prompt: >-
+      Você acredita que a pasta `antigo` está vazia e quer removê-la, sem risco de perder algo caso
+      esteja enganado. Qual comando usar?
+    options:
+      - "`rm -rf antigo`"
+      - "`rmdir antigo`"
+      - "`rm -r antigo`"
+      - "`rm antigo`"
+    answerIndex: 1
+    explanation: >-
+      `rmdir` só remove diretórios vazios e se recusa nos demais casos. As versões com `-r` apagariam
+      todo o conteúdo, e `rm` sem opção não remove diretórios.
+  - id: efeito-do-touch
+    prompt: O arquivo `dados.txt` tem 200 linhas. O que `touch dados.txt` faz?
+    options:
+      - "Atualiza a data de modificação e mantém o conteúdo"
+      - "Esvazia o arquivo, deixando-o com zero linhas"
+      - "Falha, porque o arquivo já existe"
+      - "Cria uma cópia vazia com outro nome"
+    answerIndex: 0
+    explanation: >-
+      `touch` cria o arquivo apenas se ele não existir. Quem esvazia um arquivo existente é o
+      redirecionamento com `>`, que merece mais cuidado.
+code: []
+practice:
+  - id: organizar-entrega
+    title: Organizar uma pasta de entrega
+    prompt: |
+      Crie o cenário, em uma pasta nova:
+
+      ```bash
+      mkdir ~/entrega
+      cd ~/entrega
+      touch main.py util.py logo.png "foto da equipe.png" rascunho.tmp .env
+      ```
+
+      Com comandos, faça o seguinte:
+
+      1. crie as pastas `fontes` e `imagens`;
+      2. mova os `.py` para `fontes` e as imagens para `imagens`;
+      3. remova `rascunho.tmp`, com confirmação;
+      4. faça uma cópia de `fontes` chamada `fontes-bkp`;
+      5. liste tudo, inclusive os ocultos e as subpastas.
+
+      **Atenção:** o passo 3 apaga um arquivo de forma definitiva. Confira com `pwd` se você está em `~/entrega`.
+    hints:
+      - Um só mkdir cria as duas pastas, e um padrão com asterisco move todos os .py.
+      - O asterisco funciona também com nomes que contêm espaços, pois o shell entrega cada nome inteiro.
+      - Para copiar um diretório é preciso uma opção. Para listar ocultos e subpastas, combine duas opções do ls.
+    solution: |
+      ```bash
+      mkdir fontes imagens
+      mv *.py fontes/
+      mv *.png imagens/
+      rm -i rascunho.tmp
+      cp -r fontes fontes-bkp
+      ls -AR
+      ```
+
+      Responda `y` (ou `s`, em um sistema em português) à pergunta do `rm`. A listagem final é:
+
+      ```text
+      .:
+      .env  fontes  fontes-bkp  imagens
+
+      ./fontes:
+      main.py  util.py
+
+      ./fontes-bkp:
+      main.py  util.py
+
+      ./imagens:
+      'foto da equipe.png'   logo.png
+      ```
+
+      `mv *.png imagens/` move também a foto com espaços no nome. O shell expande o padrão e entrega cada arquivo como um argumento, por isso não é preciso usar aspas nesse caso. Digitando o nome à mão, elas seriam obrigatórias.
+
+      Se você executar `cp -r fontes fontes-bkp` uma segunda vez, surgirá `fontes-bkp/fontes`, porque o destino já existirá.
+  - id: editar-com-copia
+    title: Editar uma configuração com cópia de segurança
+    prompt: |
+      Crie um arquivo de configuração de teste:
+
+      ```bash
+      mkdir -p ~/oficina
+      cd ~/oficina
+      echo "porta=8080" > app.conf
+      ```
+
+      1. Faça uma cópia chamada `app.conf.bkp`.
+      2. Com o `nano`, mude a porta para `9090` e acrescente a linha `idioma=pt-BR`.
+      3. Mostre os dois arquivos.
+      4. Suponha que a mudança deu errado: restaure a versão original e comprove.
+    hints:
+      - Faça a cópia antes de abrir o editor. Depois de gravar, o conteúdo antigo já se foi.
+      - No nano, grave com Ctrl+O e Enter, e saia com Ctrl+X.
+      - Restaurar é copiar na direção contrária.
+    solution: |
+      ```bash
+      cp app.conf app.conf.bkp
+      nano app.conf
+      cat app.conf
+      cat app.conf.bkp
+      ```
+
+      Depois da edição, as saídas são:
+
+      ```text
+      porta=9090
+      idioma=pt-BR
+      ```
+
+      ```text
+      porta=8080
+      ```
+
+      Para restaurar:
+
+      ```bash
+      cp app.conf.bkp app.conf
+      cat app.conf
+      ```
+
+      ```text
+      porta=8080
+      ```
+
+      Usar `cp`, e não `mv`, na restauração mantém a cópia disponível para outra tentativa. Trocar a ordem dos argumentos, `cp app.conf app.conf.bkp`, destruiria a única versão boa. Quando houver dúvida, use `cp -i`, que pergunta antes de sobrescrever.

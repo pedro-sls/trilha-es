@@ -1,0 +1,133 @@
+quiz:
+  - id: local-dos-registros
+    prompt: >-
+      Um programa grava uma linha de registro a cada acesso. Segundo a lógica do FHS, onde esse
+      arquivo deve ficar?
+    options:
+      - "Em `/etc`, pois pertence a esta máquina"
+      - "Em `/var/log`, pois cresce durante o uso"
+      - "Em `/usr/share`, pois acompanha o programa"
+      - "Em `/tmp`, pois recebe gravações frequentes"
+    answerIndex: 1
+    explanation: >-
+      `/var` reúne dados que mudam com o uso, e `/var/log` é a parte dos registros. `/etc` guarda
+      configuração, que só muda quando alguém a ajusta. Em `/tmp`, o histórico poderia ser apagado.
+  - id: programa-proprio
+    prompt: >-
+      Você escreveu um script que todos os usuários da máquina devem poder executar. Ele não veio de
+      um pacote da distribuição. Qual é o melhor lugar?
+    options:
+      - "`/bin`, porque é ali que ficam os comandos"
+      - "`/root`, porque só o administrador instala programas"
+      - "`/usr/local/bin`, porque é a área de instalações locais"
+      - "`/usr/bin`, porque é a área comum a todos os usuários"
+    answerIndex: 2
+    explanation: >-
+      `/usr/local` é reservado ao que o administrador instala por conta própria e fica a salvo das
+      atualizações do sistema. `/usr/bin` também funcionaria hoje, mas pertence ao gerenciador de
+      pacotes, que poderia sobrescrever o arquivo.
+  - id: pendrive-na-arvore
+    prompt: Ao conectar um pendrive no Linux, como seus arquivos ficam acessíveis?
+    options:
+      - "Em um diretório da mesma árvore, usado como ponto de montagem"
+      - "Em uma segunda raiz, identificada pela letra do dispositivo"
+      - "Dentro de `/dev`, onde os arquivos do pendrive são listados"
+      - "Em `/home`, para onde todo o conteúdo é copiado"
+    answerIndex: 0
+    explanation: >-
+      O conteúdo é montado em um diretório, muitas vezes sob `/media`. Em `/dev` aparece o dispositivo
+      em si, não os arquivos guardados nele. Montar também não copia nada.
+  - id: prioridade-do-backup
+    prompt: >-
+      O espaço para cópia de segurança é pequeno. Qual destes diretórios é o mais fácil de recuperar
+      sem cópia?
+    options:
+      - "`/etc`, com as configurações do servidor"
+      - "`/home`, com os arquivos dos usuários"
+      - "`/srv`, com os arquivos dos sites"
+      - "`/usr`, com os programas instalados"
+    answerIndex: 3
+    explanation: >-
+      Os programas de `/usr` vêm dos pacotes e podem ser reinstalados. Configurações, arquivos pessoais
+      e dados servidos foram criados ali e não existem em outro lugar. A exceção é `/usr/local`, que
+      merece uma verificação.
+  - id: conteudo-de-proc
+    prompt: >-
+      O arquivo `/proc/cpuinfo` mostra dados do processador, mas não ocupa espaço no disco. Por quê?
+    options:
+      - "Porque é um atalho para um arquivo de `/etc`"
+      - "Porque o núcleo gera o conteúdo durante a leitura"
+      - "Porque está compactado dentro de `/boot`"
+      - "Porque é apagado depois de cada leitura"
+    answerIndex: 1
+    explanation: >-
+      `/proc` é um sistema de arquivos virtual: apresenta informações do núcleo em forma de arquivos.
+      Nada é lido do disco nem apagado, e por isso os valores refletem o momento da consulta.
+code: []
+practice:
+  - id: explorar-a-raiz
+    title: Explorar a raiz do sistema
+    prompt: |
+      Em um Linux ou no WSL, execute os comandos abaixo. Todos só leem informações.
+
+      ```bash
+      ls /
+      ls -ld /bin /sbin /lib
+      ls /var/log
+      du -sh /etc 2>/dev/null
+      du -sh /usr 2>/dev/null
+      ```
+
+      Responda:
+
+      1. Que diretórios da tabela do FHS você encontrou? Há algum que não está na tabela?
+      2. `/bin` é um diretório comum ou um link?
+      3. Qual ocupa mais espaço, `/etc` ou `/usr`? O resultado faz sentido?
+    hints:
+      - Na saída de `ls -ld`, observe a primeira letra da linha. A letra d indica diretório, e a letra l indica link.
+      - O trecho `2>/dev/null` descarta as mensagens de erro sobre diretórios que você não pode ler.
+      - Relacione o tamanho com o que cada diretório guarda, textos de configuração ou programas inteiros.
+    solution: |
+      1. Você deve encontrar quase toda a tabela, além de `proc` e `sys`. Itens extras são comuns, como `lost+found`, usado na recuperação do sistema de arquivos, ou `lib64`, ligado à arquitetura. No WSL, aparece também um arquivo `init`.
+
+      2. No Debian, no Ubuntu e em outras distribuições atuais, é um link:
+
+         ```text
+         lrwxrwxrwx 1 root root 7 ago 10  2025 /bin -> usr/bin
+         ```
+
+         A data varia. Se a linha começar com `d`, a sua distribuição ainda mantém o diretório separado.
+
+      3. `/usr` é muito maior. `/etc` guarda textos de configuração e costuma ter poucos megabytes, enquanto `/usr` guarda programas, bibliotecas e documentação, e passa facilmente de um gigabyte em um sistema com ambiente gráfico.
+
+      Sem o `2>/dev/null`, você veria mensagens de permissão negada, porque um usuário comum não pode ler certas pastas de `/etc`. O total mostrado, portanto, não inclui essas pastas.
+  - id: planejar-aplicacao
+    title: Distribuir uma aplicação pela hierarquia
+    prompt: |
+      Você vai instalar em um servidor Linux um sistema de agendamento feito pela sua equipe, sem usar pacote da distribuição. Ele é formado por:
+
+      - o programa em si;
+      - um arquivo com a porta e o endereço do banco de dados;
+      - os documentos enviados pelos clientes;
+      - o registro de acessos;
+      - arquivos que existem só durante a geração de um relatório.
+
+      Diga em que diretório colocaria cada item e por quê. Em seguida, indique o que entra na cópia de segurança.
+    hints:
+      - Para cada item, pergunte se ele muda durante o uso e se é específico desta máquina.
+      - Existem duas áreas para programas instalados fora do gerenciador de pacotes.
+      - Na cópia de segurança, separe o que pode ser refeito do que não pode.
+    solution: |
+      Uma distribuição coerente com o FHS:
+
+      | Item                    | Local                       | Motivo                                   |
+      | ----------------------- | --------------------------- | ---------------------------------------- |
+      | Programa                | `/opt/agenda`               | Pacote adicional em diretório próprio    |
+      | Porta e endereço        | `/etc/agenda/`              | Configuração desta máquina               |
+      | Documentos dos clientes | `/var/lib/agenda/`          | Dados que o programa mantém e que mudam  |
+      | Registro de acessos     | `/var/log/agenda/`          | Registro que cresce                      |
+      | Arquivos do relatório   | `/tmp`                      | Podem ser perdidos sem prejuízo          |
+
+      Há alternativas aceitáveis. O programa poderia ficar em `/usr/local`. O FHS prevê, para pacotes em `/opt`, configuração em `/etc/opt` e dados em `/var/opt`; muitas equipes usam a forma mais curta mostrada acima. O importante é a separação e a equipe seguir sempre o mesmo padrão.
+
+      **Cópia de segurança:** documentos dos clientes e configuração, com certeza. O registro de acessos entra se houver necessidade de auditoria. O programa pode ser reinstalado a partir do repositório de código, e os temporários ficam de fora.

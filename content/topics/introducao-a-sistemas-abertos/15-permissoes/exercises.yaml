@@ -1,0 +1,163 @@
+quiz:
+  - id: converter-para-numero
+    prompt: Qual modo numérico corresponde a `rwxr-x--x`?
+    options: ["751", "755", "741", "651"]
+    answerIndex: 0
+    explanation: >-
+      Dono: 4 + 2 + 1 = 7. Grupo: 4 + 1 = 5. Demais: 1. O modo é 751. Em 755, os demais também teriam
+      leitura, e em 741 o grupo não teria execução.
+  - id: qual-trio-vale
+    prompt: >-
+      Um arquivo com modo 474 pertence a ana e ao grupo projeto, do qual ela faz parte. Ana pode
+      alterar o conteúdo dele diretamente?
+    options:
+      - "Sim, porque o grupo tem a permissão de escrita"
+      - "Sim, porque as permissões dos trios se somam"
+      - "Não, porque para ela vale só o trio do dono"
+      - "Não, porque o grupo nunca pode escrever"
+    answerIndex: 2
+    explanation: >-
+      O sistema usa o primeiro trio que se aplica. Ana é a dona, e o dono só tem leitura (4). O fato de
+      o grupo ter 7 não a ajuda, embora ela possa mudar o modo com `chmod`, por ser a dona.
+  - id: remover-arquivo-alheio
+    prompt: >-
+      O diretório `troca` tem permissão `rwx` para o grupo, sem sticky bit. Dentro dele há um arquivo
+      do root com modo 600. Um membro do grupo consegue removê-lo?
+    options:
+      - "Não, porque ele não pode ler o arquivo"
+      - "Sim, porque a remoção depende do diretório"
+      - "Não, porque só o dono pode remover arquivos"
+      - "Sim, porque o modo 600 vale apenas para cópias"
+    answerIndex: 1
+    explanation: >-
+      Remover é alterar a lista de nomes do diretório, e para isso bastam `w` e `x` nele. Quem limita a
+      remoção aos donos é o sticky bit, usado em `/tmp`.
+  - id: umask-027
+    prompt: >-
+      Com a umask 027, quais são os modos iniciais mais comuns de um arquivo e de um diretório novos?
+    options:
+      - "Arquivo 750 e diretório 640"
+      - "Arquivo 644 e diretório 755"
+      - "Arquivo 027 e diretório 027"
+      - "Arquivo 640 e diretório 750"
+    answerIndex: 3
+    explanation: >-
+      A partir de 666 e 777, a umask retira a escrita do grupo e tudo dos demais. O arquivo fica 640 e o
+      diretório, 750. A umask diz o que retirar, e não o modo final. 644 e 755 vêm da umask 022.
+  - id: arquivo-em-pasta-fechada
+    prompt: >-
+      O arquivo `/home/ana/publico/aviso.txt` tem modo 644, e `/home/ana` tem modo 700. Bia, que não é
+      do grupo de Ana, consegue ler o aviso?
+    options:
+      - "Não, porque ela não atravessa `/home/ana`"
+      - "Sim, porque 644 dá leitura a todos"
+      - "Sim, desde que use o caminho absoluto"
+      - "Não, porque falta `x` no arquivo `aviso.txt`"
+    answerIndex: 0
+    explanation: >-
+      Para chegar ao arquivo é preciso ter `x` em cada diretório do caminho, e 700 não dá nada aos
+      demais. A permissão do arquivo está certa, mas nem chega a ser consultada. Ler um texto não exige
+      execução.
+code: []
+practice:
+  - id: script-e-segredo
+    title: Um script executável e um arquivo privado
+    prompt: |
+      Em `~/oficina`, crie os arquivos:
+
+      ```bash
+      cd ~/oficina
+      echo '#!/bin/bash' > ola.sh
+      echo 'echo "Olá, $USER"' >> ola.sh
+      echo "senha-de-teste" > segredo.txt
+      ls -l ola.sh segredo.txt
+      ./ola.sh
+      ```
+
+      1. Por que a última linha falhou?
+      2. Torne o script executável só para você, sem mudar as outras permissões.
+      3. Deixe `segredo.txt` acessível apenas para você, usando números.
+      4. Confira os dois modos com `stat -c '%a %n'`.
+      5. Responda: quais seriam os dois valores com a umask 002? E com a 022?
+    hints:
+      - Na listagem inicial, procure a letra x nos dez primeiros caracteres da linha do script.
+      - Para acrescentar uma permissão a um só tipo de usuário, use a forma com letras.
+      - Arquivos privados precisam de leitura e escrita para o dono, e de nada para o grupo e os demais.
+    solution: |
+      1. A tentativa mostra:
+
+         ```text
+         bash: ./ola.sh: Permission denied
+         ```
+
+         Arquivos de texto são criados sem execução. Com a umask 002, padrão dos usuários comuns no Debian 13, o modo inicial é 664, `-rw-rw-r--`. Com 022, é 644, `-rw-r--r--`.
+
+      2 a 4:
+
+         ```bash
+         chmod u+x ola.sh
+         ./ola.sh
+         chmod 600 segredo.txt
+         stat -c '%a %n' ola.sh segredo.txt
+         ```
+
+         ```text
+         Olá, ana
+         764 ola.sh
+         600 segredo.txt
+         ```
+
+         O nome mostrado será o do seu usuário. O primeiro número depende da umask.
+
+      5. Com a umask 002, `764` e `600`. Com a 022, `744` e `600`. No script, só o dono mudou, de 6 (`rw-`) para 7 (`rwx`), e os outros trios ficaram como a umask os deixou. No segredo, 4 + 2 = 6 para o dono e 0 para os demais, qualquer que seja a umask, porque a forma numérica define o modo inteiro.
+
+      No WSL, faça o exercício no seu diretório pessoal do Linux. Em pastas do Windows, como `/mnt/c`, o `chmod` pode não ter efeito, conforme a configuração.
+  - id: pasta-da-equipe
+    title: Pasta compartilhada por uma equipe
+    prompt: |
+      **Faça na sua máquina virtual.** Suponha que existam os usuários `bia` e `davi` e o grupo `projeto`, do qual só `bia` faz parte. Se precisar, crie-os como no tópico sobre usuários.
+
+      Crie `/srv/projeto` de modo que:
+
+      - membros de `projeto` possam entrar, criar e remover arquivos;
+      - as demais pessoas não vejam nada;
+      - arquivos novos pertençam ao grupo `projeto`.
+
+      Escreva os comandos, diga que saída espera de `ls -ld /srv/projeto` e teste com as duas contas. Por que `chmod 777` não atenderia ao pedido?
+    hints:
+      - Defina primeiro o grupo da pasta e só depois as permissões.
+      - Calcule os três trios e acrescente na frente o dígito que faz os arquivos herdarem o grupo.
+      - Para testar como outra pessoa, use sudo -u com o nome dela antes do comando. Sem sudo, entre na conta dela com su.
+    solution: |
+      ```bash
+      sudo mkdir /srv/projeto
+      sudo chown root:projeto /srv/projeto
+      sudo chmod 2770 /srv/projeto
+      ls -ld /srv/projeto
+      ```
+
+      ```text
+      drwxrws--- 2 root projeto 4096 mar 15 14:20 /srv/projeto
+      ```
+
+      Dono e grupo recebem 7, e os demais, 0. O 2 inicial liga o setgid, visível como `s` no lugar do `x` do grupo.
+
+      Testes:
+
+      ```bash
+      sudo -u bia touch /srv/projeto/plano.txt
+      sudo -u bia ls -l /srv/projeto
+      sudo -u davi ls /srv/projeto
+      ```
+
+      Se a sua instalação não tem `sudo`, entre como root com `su -`, crie a pasta sem o `sudo` e teste cada conta com `su - bia` e `su - davi`.
+
+      O arquivo de Bia aparece com dono `bia` e grupo `projeto`. Sem o setgid, o grupo seria o principal dela, `bia`. Para Davi, a resposta é:
+
+      ```text
+      ls: cannot open directory '/srv/projeto': Permission denied
+      ```
+
+      `chmod 777` permitiria que Davi, e qualquer serviço da máquina, lesse, criasse e removesse arquivos. Também não faria os arquivos herdarem o grupo.
+
+      Falta um detalhe: o modo de `plano.txt` depende da umask de Bia. Com 002, padrão dos usuários comuns no Debian 13, ele nasce 664, e os colegas podem alterá-lo. Com 022, nasce 644: os colegas podem lê-lo e removê-lo, mas não alterar o conteúdo. Nesse caso, a equipe muda a umask ou executa `chmod g+w` nos arquivos.

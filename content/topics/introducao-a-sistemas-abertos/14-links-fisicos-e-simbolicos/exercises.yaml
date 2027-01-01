@@ -1,0 +1,176 @@
+quiz:
+  - id: remover-um-dos-nomes
+    prompt: >-
+      `a.txt` tem um link físico chamado `b.txt`. O que acontece com os dados depois de `rm a.txt`?
+    options:
+      - "São apagados, e `b.txt` fica quebrado"
+      - "Continuam acessíveis por `b.txt`"
+      - "São copiados para `b.txt` antes da remoção"
+      - "Ficam inacessíveis até recriar `a.txt`"
+    answerIndex: 1
+    explanation: >-
+      `rm` retira um nome, e a contagem de links cai de 2 para 1. Enquanto houver um nome, os dados
+      permanecem. Ficar quebrado é o que ocorreria com um link simbólico. Nada é copiado.
+  - id: recriar-o-original
+    prompt: >-
+      `atalho` é um link simbólico para `dados.txt`. Você apaga `dados.txt` e cria outro arquivo com o
+      mesmo nome e outro texto. O que `cat atalho` mostra?
+    options:
+      - "O texto antigo, guardado dentro do link"
+      - "Um erro, pois o link foi quebrado de vez"
+      - "Uma mistura dos dois textos"
+      - "O texto novo, pois o link guarda só o caminho"
+    answerIndex: 3
+    explanation: >-
+      O link simbólico contém o caminho `dados.txt` e volta a funcionar assim que algo existe ali. Ele
+      nunca guardou o conteúdo. Um link físico, ao contrário, manteria o texto antigo.
+  - id: link-para-outro-disco
+    prompt: >-
+      Você quer que `~/filmes` leve a uma pasta de outro disco, montado em `/media/dados`. Qual comando
+      serve?
+    options:
+      - "`ln -s /media/dados/filmes ~/filmes`"
+      - "`ln /media/dados/filmes ~/filmes`"
+      - "`ln -s ~/filmes /media/dados/filmes`"
+      - "`cp -r ~/filmes /media/dados/filmes`"
+    answerIndex: 0
+    explanation: >-
+      Só o link simbólico aceita diretórios e outros sistemas de arquivos. A ordem é o destino
+      existente e depois o nome do link. O link físico falharia pelos dois motivos.
+  - id: base-do-caminho-relativo
+    prompt: >-
+      Em `/srv`, você executa `ln -s dados/lista.txt web/lista.txt`. Onde o sistema vai procurar o
+      arquivo quando alguém abrir `/srv/web/lista.txt`?
+    options:
+      - "Em `/srv/dados/lista.txt`"
+      - "No diretório atual de quem abrir o link"
+      - "Em `/srv/web/dados/lista.txt`"
+      - "Em `/dados/lista.txt`"
+    answerIndex: 2
+    explanation: >-
+      O caminho relativo é lido a partir do diretório em que o link está, `/srv/web`. O engano comum é
+      pensar no diretório em que o comando foi digitado. O correto seria `../dados/lista.txt`.
+  - id: identificar-links-fisicos
+    prompt: >-
+      Como confirmar que `x` e `y`, no mesmo sistema de arquivos, são nomes do mesmo arquivo?
+    options:
+      - "Os dois têm o mesmo tamanho em `ls -l`"
+      - "Os dois têm o mesmo inode em `ls -li`"
+      - "Um deles mostra uma seta em `ls -l`"
+      - "O `diff` entre eles não mostra nada"
+    answerIndex: 1
+    explanation: >-
+      O inode identifica o arquivo dentro do sistema de arquivos. Tamanho igual e `diff` em silêncio
+      também ocorrem em uma simples cópia. A seta é sinal de link simbólico.
+code: []
+practice:
+  - id: observar-os-links
+    title: Prever e observar
+    prompt: |
+      Para cada bloco, escreva a sua previsão antes de executar.
+
+      ```bash
+      mkdir ~/oficina/teste-links
+      cd ~/oficina/teste-links
+      echo "um" > a.txt
+      ln a.txt b.txt
+      ln -s a.txt c.txt
+      cp a.txt d.txt
+      ls -li
+      ```
+
+      1. Quais arquivos terão o mesmo inode? Qual será a contagem de links de `a.txt`?
+
+      ```bash
+      echo "dois" >> b.txt
+      cat a.txt
+      cat c.txt
+      cat d.txt
+      ```
+
+      2. O que cada `cat` mostrará?
+
+      ```bash
+      rm a.txt
+      cat b.txt
+      cat c.txt
+      ls -l b.txt
+      ```
+
+      3. O que muda? Qual será a contagem de `b.txt`?
+    hints:
+      - Separe os quatro nomes em três grupos. Um é outro nome, um guarda um caminho e um é uma cópia independente.
+      - Escrever em b.txt com >> altera os dados do inode que ele indica.
+      - A remoção reduz a contagem de links do inode em uma unidade.
+    solution: |
+      **1.** `a.txt` e `b.txt` têm o mesmo inode, com contagem 2. `c.txt` tem inode próprio e mostra `c.txt -> a.txt`. `d.txt` também tem inode próprio, porque é uma cópia. O link simbólico não entra na contagem.
+
+      **2.** `a.txt` e `c.txt` mostram as duas linhas:
+
+      ```text
+      um
+      dois
+      ```
+
+      `d.txt` mostra só `um`, pois foi copiado antes da mudança e não tem ligação com o original.
+
+      **3.** `cat b.txt` continua mostrando `um` e `dois`. `cat c.txt` falha:
+
+      ```text
+      cat: c.txt: No such file or directory
+      ```
+
+      A mensagem cita `c.txt`, mas o que falta é o destino. `ls -l c.txt` mostraria o link ainda ali, apontando para `a.txt`. A contagem de `b.txt` passa a ser 1.
+
+      Para desfazer o estrago, `ln b.txt a.txt` recria o primeiro nome, e `c.txt` volta a funcionar.
+  - id: publicar-versoes
+    title: Publicar e voltar versões com um link
+    prompt: |
+      Monte duas versões de um site:
+
+      ```bash
+      mkdir -p ~/oficina/site/versoes/1.0 ~/oficina/site/versoes/1.1
+      cd ~/oficina/site
+      echo "Site 1.0" > versoes/1.0/index.html
+      echo "Site 1.1" > versoes/1.1/index.html
+      ```
+
+      1. Crie o link `atual` para a versão 1.0 e leia `atual/index.html`.
+      2. Troque para a 1.1 sem remover o link à mão.
+      3. Volte para a 1.0.
+      4. Mude o nome da pasta `site` para `site-novo`. O link continua funcionando? Por quê?
+    hints:
+      - Use um caminho relativo ao criar o link, a partir da pasta site.
+      - Para trocar um link que aponta para um diretório, são necessárias as opções de substituir e de não entrar no destino.
+      - Confira cada troca com readlink. No passo 4, pense no que o link guarda.
+    solution: |
+      ```bash
+      ln -s versoes/1.0 atual
+      cat atual/index.html
+      ln -sfn versoes/1.1 atual
+      cat atual/index.html
+      ln -sfn versoes/1.0 atual
+      readlink atual
+      ```
+
+      ```text
+      Site 1.0
+      Site 1.1
+      versoes/1.0
+      ```
+
+      Sem o `-n`, o segundo comando criaria um link `1.1` dentro de `versoes/1.0`, e `atual` continuaria na versão antiga. Se isso ocorreu, remova o link extra com `rm versoes/1.0/1.1`, sem barra no fim.
+
+      Para o passo 4:
+
+      ```bash
+      cd ..
+      mv site site-novo
+      cat site-novo/atual/index.html
+      ```
+
+      ```text
+      Site 1.0
+      ```
+
+      Funciona, porque o link guarda `versoes/1.0`, um caminho relativo à pasta em que ele está, e essa relação não mudou. Com um caminho absoluto, como `/home/ana/oficina/site/versoes/1.0`, o link quebraria, já que `site` deixou de existir.

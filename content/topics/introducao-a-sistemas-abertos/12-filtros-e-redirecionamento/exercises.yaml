@@ -1,0 +1,169 @@
+quiz:
+  - id: dois-redirecionamentos
+    prompt: >-
+      `notas.txt` tem 5 linhas. Você executa `echo a > notas.txt` e depois `echo b >> notas.txt`.
+      Quantas linhas ele tem agora?
+    options: ["7", "2", "6", "1"]
+    answerIndex: 1
+    explanation: >-
+      O `>` descarta as 5 linhas e grava a. O `>>` acrescenta b, totalizando 2. A resposta 7 supõe que
+      os dois símbolos acrescentam.
+  - id: uniq-sem-ordenar
+    prompt: >-
+      A entrada tem as linhas `ana`, `bruno`, `ana`, nessa ordem. O que `uniq -c` mostra?
+    options:
+      - "Duas linhas: 2 para ana e 1 para bruno"
+      - "Uma linha: 3, o total de nomes"
+      - "Duas linhas: 1 para ana e 1 para bruno"
+      - "Três linhas, cada uma com contagem 1"
+    answerIndex: 3
+    explanation: >-
+      `uniq` só junta repetições vizinhas, e as duas ocorrências de ana estão separadas. Com
+      `sort | uniq -c`, o resultado seria 2 para ana e 1 para bruno.
+  - id: erro-ainda-na-tela
+    prompt: >-
+      Você executou `comando > saida.txt`, mas algumas mensagens continuaram aparecendo na tela. Qual
+      é a explicação mais provável?
+    options:
+      - "São mensagens da saída de erro, que `>` não redireciona"
+      - "O arquivo `saida.txt` atingiu o tamanho máximo"
+      - "O `>` só redireciona a primeira linha da saída"
+      - "O comando ignorou o redirecionamento por ser externo"
+    answerIndex: 0
+    explanation: >-
+      `>` age sobre o canal 1, a saída padrão. As mensagens de erro usam o canal 2 e precisam de `2>`
+      ou de `2>&1`. Quem faz o redirecionamento é o shell, então vale para qualquer comando.
+  - id: ordenar-no-lugar
+    prompt: >-
+      Depois de `sort lista.txt > lista.txt`, o arquivo ficou vazio. Por quê?
+    options:
+      - "O `sort` apaga a origem quando termina"
+      - "O shell zerou o arquivo antes de o `sort` ler"
+      - "O `sort` precisa de `-o` para produzir saída"
+      - "O pipe está ausente entre o `sort` e o arquivo"
+    answerIndex: 1
+    explanation: >-
+      O shell prepara o destino antes de iniciar o programa, e o `>` começa apagando o conteúdo. O
+      `sort` encontra o arquivo já vazio. A opção `-o` evita o problema porque a gravação só ocorre
+      depois da leitura.
+  - id: contar-usuarios-distintos
+    prompt: >-
+      No registro do tópico, o campo 2 é o nome da pessoa. Qual linha mostra quantas pessoas
+      diferentes aparecem?
+    options:
+      - "`cut -d' ' -f2 acessos.log | wc -l`"
+      - "`grep -c f2 acessos.log | sort -u`"
+      - "`cut -d' ' -f2 acessos.log | sort -u | wc -l`"
+      - "`sort -u acessos.log | cut -d' ' -f2 | wc -l`"
+    answerIndex: 2
+    explanation: >-
+      É preciso extrair os nomes, eliminar repetições e só então contar, o que dá 4. Sem o `sort -u`,
+      conta-se cada linha. Na última opção, a repetição é procurada na linha inteira, e os horários
+      tornam todas diferentes.
+code: []
+practice:
+  - id: analisar-vendas
+    title: Analisar um arquivo de vendas
+    prompt: |
+      Crie com o `nano` o arquivo `~/oficina/vendas.csv`:
+
+      ```text
+      data,vendedor,produto,valor
+      2027-03-01,ana,teclado,120
+      2027-03-01,bruno,mouse,45
+      2027-03-02,ana,monitor,890
+      2027-03-02,carla,mouse,45
+      2027-03-03,bruno,teclado,120
+      2027-03-03,ana,mouse,45
+      2027-03-04,carla,monitor,910
+      ```
+
+      Sem contar o cabeçalho, responda com uma linha de comando para cada item:
+
+      1. Quantas vendas houve?
+      2. Quais são os vendedores, sem repetição?
+      3. Qual produto foi vendido mais vezes?
+      4. Quais são as duas vendas de maior valor?
+      5. Grave as vendas de `ana` em `ana.csv`.
+    hints:
+      - Para pular o cabeçalho, mostre o arquivo a partir da segunda linha com tail.
+      - O separador agora é a vírgula. O cut usa -d, para indicá-lo.
+      - Para ordenar por uma coluna, o sort aceita -t com o separador e -k com o número da coluna.
+    solution: |
+      ```bash
+      cd ~/oficina
+      tail -n +2 vendas.csv | wc -l
+      tail -n +2 vendas.csv | cut -d, -f2 | sort -u
+      tail -n +2 vendas.csv | cut -d, -f3 | sort | uniq -c | sort -rn | head -n 1
+      tail -n +2 vendas.csv | sort -t, -k4 -nr | head -n 2
+      grep ',ana,' vendas.csv > ana.csv
+      ```
+
+      Resultados dos quatro primeiros:
+
+      ```text
+      7
+      ```
+
+      ```text
+      ana
+      bruno
+      carla
+      ```
+
+      ```text
+            3 mouse
+      ```
+
+      ```text
+      2027-03-04,carla,monitor,910
+      2027-03-02,ana,monitor,890
+      ```
+
+      O último não mostra nada na tela. `cat ana.csv` exibe as três vendas dela.
+
+      As vírgulas em `',ana,'` garantem que só o campo inteiro combine. Buscar apenas `ana` traria também uma vendedora chamada `luana` ou um produto como `banana`.
+
+      Esse método supõe um CSV simples. Se um campo contiver vírgula entre aspas, o `cut` o dividirá no lugar errado, e será melhor usar um programa que entenda o formato.
+  - id: relatorio-do-registro
+    title: Montar um relatório do registro
+    prompt: |
+      Com o `acessos.log` do tópico, produza o arquivo `relatorio.txt` com este conteúdo:
+
+      ```text
+      Entradas com sucesso:
+      4
+      Falhas por pessoa:
+            2 bruno
+            1 davi
+      ```
+
+      Use `echo`, filtros e redirecionamento. Executar tudo de novo deve gerar o mesmo arquivo, sem duplicar linhas. Depois, grave também a lista das linhas com falha em `falhas.txt`, mostrando a quantidade na tela com uma só linha de comando.
+    hints:
+      - O primeiro comando cria o arquivo do zero, e os demais acrescentam.
+      - Uma entrada com sucesso tem as duas palavras, entrada e ok. Dois greps em sequência resolvem.
+      - Na última parte, o tee grava no arquivo e passa as linhas adiante para o wc.
+    solution: |
+      ```bash
+      echo "Entradas com sucesso:" > relatorio.txt
+      grep entrada acessos.log | grep ok | wc -l >> relatorio.txt
+      echo "Falhas por pessoa:" >> relatorio.txt
+      grep falha acessos.log | cut -d' ' -f2 | sort | uniq -c | sort -rn >> relatorio.txt
+      cat relatorio.txt
+      ```
+
+      O primeiro `>` recomeça o arquivo a cada execução, e os `>>` seguintes acrescentam. Trocar o primeiro por `>>` faria o relatório crescer a cada repetição. Usar `>` em todos deixaria apenas a última parte.
+
+      Para as falhas:
+
+      ```bash
+      grep falha acessos.log | tee falhas.txt | wc -l
+      ```
+
+      ```text
+      3
+      ```
+
+      `falhas.txt` fica com as três linhas completas, e a tela mostra só a contagem. Sem o `tee`, seriam necessárias duas passagens pelo registro.
+
+      Se a pergunta fosse apenas a quantidade, `grep -c falha acessos.log` daria o mesmo 3, porque `-c` conta as linhas encontradas.

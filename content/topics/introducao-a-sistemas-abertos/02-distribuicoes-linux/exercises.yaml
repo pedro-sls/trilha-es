@@ -1,0 +1,127 @@
+quiz:
+  - id: componentes-da-distribuicao
+    prompt: >-
+      Duas pessoas usam o ambiente gráfico GNOME, uma no Debian e outra no Fedora. O que mais
+      provavelmente muda entre os dois sistemas?
+    options:
+      - "O comando usado para instalar programas"
+      - "O projeto que desenvolve o núcleo usado"
+      - "A existência de um terminal com shell"
+      - "A possibilidade de trocar o ambiente gráfico"
+    answerIndex: 0
+    explanation: >-
+      O gerenciador de pacotes acompanha a família: `apt` no Debian e `dnf` no Fedora. O núcleo é o
+      Linux nos dois, embora em versões diferentes, e a aparência igual vem do GNOME, não da
+      distribuição.
+  - id: servidor-de-longa-vida
+    prompt: >-
+      Um servidor ficará cinco anos no ar, com o mínimo de mudanças e com correções de segurança. Qual
+      opção é a mais adequada?
+    options:
+      - "Uma distribuição de lançamento contínuo, sempre atualizada"
+      - "A linha unstable do Debian, que recebe programas primeiro"
+      - "Uma versão LTS que acabou de ser lançada"
+      - "Uma versão LTS lançada há quatro anos"
+    answerIndex: 2
+    explanation: >-
+      Uma LTS recém-lançada tem quase todo o período de suporte pela frente. A lançada há quatro anos
+      é do tipo certo, mas o suporte padrão acabaria logo. O lançamento contínuo traz mudanças
+      frequentes, o oposto do pedido.
+  - id: deb-de-outra-distribuicao
+    prompt: >-
+      Um pacote `.deb` feito para o Ubuntu 26.04 falha ao ser instalado no Debian 13. Qual é a causa
+      mais provável?
+    options:
+      - "O Debian usa o formato `.rpm`, e não o `.deb`"
+      - "O pacote pede versões de bibliotecas ausentes no Debian 13"
+      - "O Debian aceita só programas escritos pelo Projeto GNU"
+      - "O núcleo do Ubuntu não é o Linux, e sim um derivado"
+    answerIndex: 1
+    explanation: >-
+      O formato é o mesmo, mas cada pacote declara dependências com versões. O engano comum é supor
+      que a extensão igual garante compatibilidade entre distribuições da mesma família.
+  - id: significado-de-estavel
+    prompt: O que a palavra "stable" indica no nome da linha principal do Debian?
+    options:
+      - "Que os programas não têm defeitos conhecidos"
+      - "Que o sistema dispensa atualizações de segurança"
+      - "Que os programas são sempre os mais recentes"
+      - "Que as versões dos programas mudam pouco"
+    answerIndex: 3
+    explanation: >-
+      A linha estável congela versões e recebe sobretudo correções. Defeitos ainda existem, por isso
+      as atualizações continuam necessárias. Quem busca programas mais novos olha para testing ou para
+      outra distribuição.
+  - id: versao-do-nucleo
+    prompt: >-
+      Você precisa informar ao suporte a distribuição e a versão instaladas em um servidor. Qual fonte
+      responde diretamente?
+    options:
+      - "O arquivo `/etc/os-release`"
+      - "A saída do comando `uname -r`"
+      - "O nome do ambiente gráfico"
+      - "A saída do comando `hostname`"
+    answerIndex: 0
+    explanation: >-
+      `/etc/os-release` traz nome e versão da distribuição. `uname -r` mostra a versão do núcleo, que
+      é outro número, e `hostname` mostra apenas o nome dado à máquina.
+code: []
+practice:
+  - id: ficha-do-sistema
+    title: Ficha do seu sistema
+    prompt: |
+      Em um Linux ou no WSL, descubra a distribuição, a versão, o núcleo e a arquitetura. Os comandos só leem informações.
+
+      ```bash
+      grep -E '^(PRETTY_NAME|VERSION_ID|ID|ID_LIKE)=' /etc/os-release
+      uname -r
+      uname -m
+      ```
+
+      Depois, procure no site oficial da distribuição até quando essa versão recebe correções de segurança. Escreva uma ficha com cinco linhas: distribuição, família, núcleo, arquitetura e fim do suporte.
+    hints:
+      - A linha ID_LIKE, quando existe, indica a distribuição da qual a sua deriva.
+      - Na saída de `uname -m`, x86_64 é a arquitetura dos processadores Intel e AMD de 64 bits, e aarch64 é ARM de 64 bits.
+      - No site oficial, procure por "releases", "life cycle" ou "end of life".
+    solution: |
+      Os valores dependem da sua máquina. Em um Debian 13, a primeira saída é esta:
+
+      ```text
+      PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+      VERSION_ID="13"
+      ID=debian
+      ```
+
+      O Debian não tem `ID_LIKE`, porque não deriva de outra distribuição. No Ubuntu, a linha `ID_LIKE=debian` revela a família.
+
+      Exemplo de ficha:
+
+      ```text
+      Distribuição: Debian GNU/Linux 13 (trixie)
+      Família: Debian (pacotes .deb, ferramenta apt)
+      Núcleo: valor mostrado por uname -r
+      Arquitetura: x86_64
+      Fim do suporte: 9/8/2028 (completo) e 30/6/2030 (LTS)
+      ```
+
+      As datas do exemplo são as publicadas na página do Debian 13. No WSL, `uname -r` costuma conter a palavra `microsoft`, porque o núcleo é fornecido pela Microsoft, mesmo que os programas sejam os da distribuição.
+  - id: escolher-tres-cenarios
+    title: Uma distribuição para cada cenário
+    prompt: |
+      Recomende uma distribuição, ou um tipo de distribuição, para cada caso e justifique com pelo menos dois critérios:
+
+      1. Uma estudante que nunca usou Linux vai instalá-lo no notebook para aulas de programação.
+      2. Um servidor de banco de dados ficará quatro anos no ar. O fornecedor do banco dá suporte a Debian e a Red Hat Enterprise Linux. A equipe conhece `apt`.
+      3. Um desenvolvedor de drivers de vídeo quer testar versões muito recentes do núcleo e aceita resolver problemas.
+    hints:
+      - Comece pela finalidade e pelas exigências do programa. Só depois compare gostos.
+      - No segundo caso, um dos critérios elimina opções e outro desempata as que sobraram.
+      - Relacione a disposição de resolver problemas com o modelo de lançamento.
+    solution: |
+      Há mais de uma boa resposta. O que se avalia é a ligação entre critérios e escolha.
+
+      **1. Estudante iniciante.** Ubuntu LTS ou Linux Mint. Ambos têm instalador simples, muita documentação para iniciantes e suporte por anos, o que evita reinstalar no meio do curso. Debian com ambiente gráfico também serve e coincide com o usado na matéria. Antes de instalar, ela deve testar a rede sem fio pelo live USB.
+
+      **2. Servidor de banco.** Debian estável, na versão mais recente. O fornecedor o aceita, a equipe conhece `apt` e o ciclo previsto de cinco anos cobre os quatro necessários, se a instalação ocorrer no primeiro ano da versão. O Debian 13, por exemplo, tem suporte previsto até junho de 2030: instalado em dezembro de 2026, pediria uma troca de versão antes dos quatro anos. Vale lembrar que os dois últimos anos são de LTS, com cobertura um pouco diferente. RHEL também é tecnicamente aceito, mas exigiria aprender outra família.
+
+      **3. Drivers de vídeo.** Uma distribuição de lançamento contínuo, como o Arch Linux, ou uma que atualize o núcleo com frequência, como o Fedora. As novidades chegam cedo, e o perfil da pessoa combina com o trabalho extra. Em um servidor de produção, a mesma escolha seria ruim.

@@ -1,0 +1,130 @@
+quiz:
+  - id: licenca-sem-uso-comercial
+    prompt: >-
+      Um programa tem código-fonte público e pode ser modificado e copiado, mas a licença proíbe o
+      uso por empresas. Ele é software livre?
+    options:
+      - "Sim, porque o código-fonte está disponível"
+      - "Sim, porque pode ser copiado e modificado"
+      - "Não, porque restringe a finalidade de uso"
+      - "Não, porque software livre deve ser gratuito"
+    answerIndex: 2
+    explanation: >-
+      A liberdade 0 garante o uso para qualquer finalidade, inclusive comercial. Código visível é
+      necessário, mas não basta: as quatro liberdades precisam estar presentes. A gratuidade não faz
+      parte da definição.
+  - id: gpl-uso-interno
+    prompt: >-
+      Uma empresa modifica um programa sob a GPLv3 e o usa apenas nos próprios computadores, sem
+      entregar cópias a ninguém de fora. O que a licença exige?
+    options:
+      - "Que ela ofereça o código a qualquer pessoa que o peça"
+      - "Nada quanto à publicação, pois não houve distribuição"
+      - "Que ela envie as mudanças à Free Software Foundation"
+      - "Que ela publique o código alterado em site aberto"
+    answerIndex: 1
+    explanation: >-
+      As obrigações de oferecer o código surgem ao repassar cópias a outras pessoas. No uso interno,
+      publicar é opcional: a licença não obriga nem proíbe. O engano comum é achar que toda
+      modificação precisa ir para a internet.
+  - id: venda-de-software-gpl
+    prompt: >-
+      Você comprou por R$ 50 um programa sob a GPL e quer distribuir cópias gratuitas aos colegas,
+      acompanhadas do código-fonte e da licença. Você pode?
+    options:
+      - "Pode, pois a licença garante a redistribuição"
+      - "Não pode, pois a cópia comprada é de uso pessoal"
+      - "Pode, desde que cobre pelo menos R$ 50 de cada um"
+      - "Não pode, pois vender programa sob a GPL é ilegal"
+    answerIndex: 0
+    explanation: >-
+      A GPL permite vender cópias, mas quem compra recebe também o direito de redistribuir, com ou
+      sem cobrança. Limitar a cópia ao uso pessoal é típico de licença proprietária.
+  - id: mit-em-produto-fechado
+    prompt: >-
+      Um aplicativo proprietário será vendido com uma biblioteca sob a licença MIT dentro dele. O que
+      a equipe precisa fazer?
+    options:
+      - "Abrir o código do aplicativo inteiro"
+      - "Pedir aprovação da OSI antes da venda"
+      - "Trocar a licença do aplicativo para MIT"
+      - "Incluir o aviso de autoria e a licença MIT"
+    answerIndex: 3
+    explanation: >-
+      A MIT é permissiva: aceita uso em produto fechado, desde que o aviso de direito autoral e o
+      texto da licença acompanhem as cópias. Abrir o aplicativo inteiro seria consequência de
+      copyleft, que a MIT não tem.
+  - id: papel-do-nucleo
+    prompt: >-
+      Por que o núcleo publicado por Linus Torvalds em 1991 foi importante para o Projeto GNU?
+    options:
+      - "Trouxe a primeira licença com a ideia de copyleft"
+      - "Forneceu a peça que controla o hardware e faltava ao sistema"
+      - "Trouxe o compilador e o shell que o projeto não tinha"
+      - "Substituiu os programas do GNU por versões gratuitas"
+    answerIndex: 1
+    explanation: >-
+      O GNU já tinha compilador, shell e utilitários, mas não um núcleo pronto para uso. O Linux
+      ocupou esse lugar, e a combinação formou um sistema completo. A GPL, com copyleft, já existia
+      quando o Linux a adotou.
+code: []
+practice:
+  - id: investigar-licencas
+    title: Investigar licenças no próprio sistema
+    prompt: |
+      No Debian, no Ubuntu ou no WSL com uma dessas distribuições, cada pacote instalado guarda as informações de licença em `/usr/share/doc/<pacote>/copyright`. Os comandos abaixo só leem arquivos.
+
+      ```bash
+      ls /usr/share/common-licenses
+      grep -i 'license' /usr/share/doc/bash/copyright
+      head -n 5 /usr/share/common-licenses/GPL-3
+      ```
+
+      1. Quais licenças da família GNU aparecem na primeira listagem?
+      2. Sob qual licença o Bash é distribuído?
+      3. Pelo início do texto da GPL-3, qual é a data da versão e quem a publica?
+    hints:
+      - Na primeira listagem, procure nomes que começam com GPL, LGPL, AGPL e GFDL.
+      - Em arquivos de copyright do Debian, a palavra License costuma vir seguida do nome curto da licença.
+      - A data está na segunda linha do texto da GPL-3, logo abaixo do título.
+    solution: |
+      A primeira listagem varia um pouco entre versões, mas inclui nomes como `GPL-2`, `GPL-3`, `LGPL-2.1`, `LGPL-3` e `GFDL-1.3`, além de licenças de outras famílias, como `Apache-2.0`. No Debian 13 atualizado, aparece também a `AGPL-3.0`. O Debian guarda ali uma única cópia das licenças mais usadas, em vez de repetir o texto em cada pacote.
+
+      O Bash é distribuído sob a **GPL, versão 3 ou posterior**. Partes menores, como a documentação, podem ter outra licença, e o arquivo registra isso.
+
+      O início da GPL-3 informa:
+
+      ```text
+                          GNU GENERAL PUBLIC LICENSE
+                             Version 3, 29 June 2007
+      ```
+
+      As linhas seguintes trazem o aviso de direito autoral da Free Software Foundation, que publica a licença.
+
+      Esse é o mesmo caminho para avaliar qualquer pacote: descubra o nome da licença e só depois decida se pode incluí-lo no seu produto.
+  - id: decidir-dependencias
+    title: Escolher bibliotecas para um produto
+    prompt: |
+      Uma empresa vende um aplicativo de computador com código fechado e entrega o executável aos clientes. A equipe quer incluir três componentes no próprio aplicativo:
+
+      | Componente          | Licença                              |
+      | ------------------- | ------------------------------------ |
+      | Gerador de PDF      | MIT                                  |
+      | Leitor de planilhas | GPLv3                                |
+      | Ícones animados     | Nenhuma licença no repositório       |
+
+      Para cada um, diga se pode ser usado sem abrir o código do aplicativo e o que a equipe deve fazer. Depois, diga o que mudaria se o aplicativo fosse usado apenas dentro da própria empresa.
+    hints:
+      - Separe primeiro os componentes em permissivo, copyleft e sem permissão conhecida.
+      - Pergunte se a empresa entrega cópias a outras pessoas. É isso que dispara as obrigações da GPL.
+      - Falta de licença não é o mesmo que domínio público.
+    solution: |
+      **Gerador de PDF (MIT): pode.** A equipe inclui o aviso de autoria e o texto da MIT no produto, por exemplo em uma tela "Licenças".
+
+      **Leitor de planilhas (GPLv3): não, com o código fechado.** Incorporado ao aplicativo distribuído, ele levaria a obra inteira para a GPLv3. As saídas são trocar de biblioteca, negociar outra licença com o titular ou decidir abrir o aplicativo sob a GPLv3.
+
+      **Ícones (sem licença): não.** Sem permissão, vale a restrição do direito autoral. A equipe pode pedir ao autor que publique uma licença e, enquanto isso, usar outros ícones.
+
+      **Se o uso fosse só interno**, não haveria distribuição a terceiros, e o leitor GPLv3 poderia ser usado e modificado sem publicar o código. Convém registrar a decisão, pois ela deixa de valer no dia em que o aplicativo for entregue a um cliente. Para os ícones nada muda: usar uma cópia sem permissão continua sendo um problema.
+
+      Em um caso real, a conclusão deve ser confirmada com o texto das licenças e com orientação jurídica.

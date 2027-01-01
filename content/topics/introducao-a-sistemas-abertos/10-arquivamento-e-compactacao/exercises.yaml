@@ -1,0 +1,158 @@
+quiz:
+  - id: tar-sem-compactar
+    prompt: >-
+      Uma pasta tem 80 MB de textos. Depois de `tar -cf textos.tar textos`, o arquivo ficou com pouco
+      mais de 80 MB. Por quê?
+    options:
+      - "O tar falhou, pois todo `.tar` é menor que a pasta"
+      - "Arquivos de texto não podem ser compactados"
+      - "Faltou `-v`, que ativa a compactação"
+      - "Sem `z` ou similar, o tar só reúne os arquivos"
+    answerIndex: 3
+    explanation: >-
+      Arquivar e compactar são operações diferentes. O tar acrescenta informações de controle, por isso
+      o resultado é um pouco maior. Textos compactam bem, e o `-v` apenas mostra os nomes.
+  - id: comando-de-criacao
+    prompt: >-
+      Qual comando cria `site.tar.gz`, compactado, com a pasta `site`?
+    options:
+      - "`tar -xzf site.tar.gz site`"
+      - "`tar -czf site.tar.gz site`"
+      - "`tar -czf site site.tar.gz`"
+      - "`tar -cfz site.tar.gz site`"
+    answerIndex: 1
+    explanation: >-
+      `c` cria, `z` usa gzip e `f` é seguido do nome do pacote. O `x` extrairia, a ordem invertida
+      criaria um arquivo chamado `site`, e em `-cfz` o nome do pacote seria a letra `z`.
+  - id: original-apos-gzip
+    prompt: >-
+      Depois de `gzip relatorio.txt`, executado sem opções, o que há no diretório?
+    options:
+      - "Só `relatorio.txt.gz`"
+      - "`relatorio.txt` e `relatorio.txt.gz`"
+      - "`relatorio.txt` e `relatorio.tar.gz`"
+      - "Só `relatorio.gz`"
+    answerIndex: 0
+    explanation: >-
+      O gzip substitui o original pelo compactado e acrescenta `.gz` ao nome completo. Para manter os
+      dois, use `-k`. Nada de `tar` está envolvido.
+  - id: pacote-desconhecido
+    prompt: >-
+      Você recebeu `material.tar.gz` e não sabe como foi criado. Qual é o primeiro passo mais seguro?
+    options:
+      - "Extrair no diretório pessoal e ver o que aparece"
+      - "Renomear para `.zip` e abrir com o `unzip`"
+      - "Listar o conteúdo com `tar -tf material.tar.gz`"
+      - "Extrair como root, para evitar erros de permissão"
+    answerIndex: 2
+    explanation: >-
+      A listagem mostra nomes e pastas sem gravar nada. Extrair direto pode espalhar arquivos ou
+      substituir os seus, e fazer isso como root aumenta o estrago possível. Mudar a extensão não muda
+      o formato.
+  - id: compactar-fotos
+    prompt: >-
+      Compactar com gzip uma pasta de textos reduziu 70% do tamanho. Com uma pasta de fotos JPEG, a
+      redução foi quase nula. Qual é a explicação?
+    options:
+      - "O formato JPEG já guarda os dados compactados"
+      - "O gzip só aceita arquivos de texto"
+      - "As fotos têm permissões que bloqueiam o gzip"
+      - "O tar guardou apenas os nomes das fotos"
+    answerIndex: 0
+    explanation: >-
+      Compactadores exploram repetições. No JPEG, elas já foram eliminadas, e sobra pouco a reduzir. O
+      gzip aceita qualquer arquivo, só não ganha espaço nesse caso.
+code: []
+practice:
+  - id: copia-com-teste
+    title: Copiar, perder e restaurar
+    prompt: |
+      Crie o cenário:
+
+      ```bash
+      mkdir -p ~/oficina/tcc/capitulos ~/oficina/tcc/dados
+      cd ~/oficina
+      echo "Capítulo 1" > tcc/capitulos/cap1.txt
+      echo "Capítulo 2" > tcc/capitulos/cap2.txt
+      seq 1 50000 > tcc/dados/medidas.txt
+      ```
+
+      1. Crie um pacote compactado da pasta `tcc` com a data no nome, como `tcc-2027-03-15.tar.gz`.
+      2. Liste o conteúdo sem extrair.
+      3. Prove que a cópia é igual ao original, extraindo em outra pasta e comparando.
+      4. Apague **somente** `tcc/capitulos/cap2.txt`, simulando um acidente, e recupere só esse arquivo.
+
+      **Atenção:** o `rm` do passo 4 é definitivo. Faça-o apenas depois de o passo 3 dar certo.
+    hints:
+      - Na criação, o nome do pacote vem logo depois da letra f, e a pasta vem por último.
+      - Para comparar duas pastas inteiras, use diff com a opção r. Silêncio significa que são iguais.
+      - Para extrair um só arquivo, copie o caminho exatamente como aparece na listagem.
+    solution: |
+      ```bash
+      tar -czf tcc-2027-03-15.tar.gz tcc
+      tar -tf tcc-2027-03-15.tar.gz
+      mkdir teste
+      tar -xzf tcc-2027-03-15.tar.gz -C teste
+      diff -r tcc teste/tcc
+      ```
+
+      A listagem, cuja ordem pode variar, é:
+
+      ```text
+      tcc/
+      tcc/capitulos/
+      tcc/capitulos/cap1.txt
+      tcc/capitulos/cap2.txt
+      tcc/dados/
+      tcc/dados/medidas.txt
+      ```
+
+      O `diff` não mostra nada, portanto a cópia é fiel. Agora o acidente e a recuperação:
+
+      ```bash
+      rm tcc/capitulos/cap2.txt
+      tar -xzf tcc-2027-03-15.tar.gz tcc/capitulos/cap2.txt
+      cat tcc/capitulos/cap2.txt
+      ```
+
+      ```text
+      Capítulo 2
+      ```
+
+      A última extração foi feita em `~/oficina`, sem `-C`, porque o caminho guardado no pacote começa em `tcc/`. Se todo o pacote fosse extraído ali, as versões atuais dos outros arquivos seriam substituídas pelas da cópia.
+
+      Para a data entrar sozinha no nome, use `tar -czf "tcc-$(date +%F).tar.gz" tcc`. O shell troca `$(...)` pela saída do comando.
+  - id: comparar-compactadores
+    title: Comparar formatos com dados diferentes
+    prompt: |
+      Crie dois arquivos de um milhão de bytes, um muito repetitivo e outro aleatório:
+
+      ```bash
+      cd ~/oficina
+      head -c 1000000 /dev/zero > repetido.bin
+      head -c 1000000 /dev/urandom > aleatorio.bin
+      ```
+
+      1. Compacte os dois com `gzip`, mantendo os originais.
+      2. Compare os tamanhos com `ls -l`.
+      3. Explique a diferença.
+      4. Com base nisso, diga se vale a pena compactar com gzip uma pasta de vídeos e uma pasta de registros em texto.
+    hints:
+      - A opção que mantém o original é uma só letra e está na seção sobre gzip.
+      - O arquivo /dev/zero fornece sempre o mesmo byte, e /dev/urandom, bytes imprevisíveis.
+      - Pergunte-se que tipo de dado tem repetições que ainda não foram aproveitadas.
+    solution: |
+      ```bash
+      gzip -k repetido.bin
+      gzip -k aleatorio.bin
+      ls -l repetido.bin repetido.bin.gz aleatorio.bin aleatorio.bin.gz
+      ```
+
+      O repetitivo cai de 1.000.000 para cerca de mil bytes. O aleatório fica um pouco **maior** que o original, com cerca de duzentos bytes a mais.
+
+      O compactador descreve repetições de forma curta. Um milhão de bytes iguais tem uma descrição mínima. Em dados aleatórios não há padrão a aproveitar, e ainda é preciso guardar o cabeçalho e as informações de controle do formato.
+
+      - **Vídeos**: não vale a pena. Já estão compactados e se comportam quase como dados aleatórios. O `tar` sem compactação ainda é útil para juntá-los.
+      - **Registros em texto**: vale. Datas, endereços e mensagens se repetem em quase todas as linhas.
+
+      Ao terminar, você pode remover os quatro arquivos com `rm -i repetido.bin* aleatorio.bin*`.

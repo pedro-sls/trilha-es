@@ -1,0 +1,129 @@
+quiz:
+  - id: efeito-do-update
+    prompt: >-
+      O que muda no sistema depois de executar apenas `sudo apt update`?
+    options:
+      - "Todos os programas passam para a versão mais nova"
+      - "A distribuição passa para a próxima versão estável"
+      - "O índice local de pacotes disponíveis é renovado"
+      - "Os pacotes sem uso são removidos do disco"
+    answerIndex: 2
+    explanation: >-
+      `update` só baixa a lista do que existe nos repositórios. Quem atualiza os programas é
+      `apt upgrade`. O nome parecido leva muita gente a parar no primeiro passo.
+  - id: deb-com-dependencia
+    prompt: >-
+      Você baixou `editor.deb`, que depende de uma biblioteca não instalada. Qual comando instala os
+      dois de uma vez?
+    options:
+      - "`sudo apt install ./editor.deb`"
+      - "`sudo dpkg -i editor.deb`"
+      - "`sudo dpkg -S editor.deb`"
+      - "`sudo apt update editor.deb`"
+    answerIndex: 0
+    explanation: >-
+      O `apt` lê as dependências do arquivo e as busca nos repositórios. `dpkg -i` trabalha só com o
+      arquivo dado e deixaria a instalação incompleta. `dpkg -S` é uma consulta.
+  - id: origem-do-arquivo
+    prompt: >-
+      Você encontrou o executável `/usr/bin/pdftotext` e quer saber qual pacote o instalou. Qual
+      comando usar?
+    options:
+      - "`dpkg -L /usr/bin/pdftotext`"
+      - "`apt show /usr/bin/pdftotext`"
+      - "`dpkg -l /usr/bin/pdftotext`"
+      - "`dpkg -S /usr/bin/pdftotext`"
+    answerIndex: 3
+    explanation: >-
+      `-S` vai do arquivo para o pacote. `-L` faz o caminho contrário: recebe um pacote e lista seus
+      arquivos. `-l` e `apt show` também esperam nomes de pacotes.
+  - id: remover-com-configuracao
+    prompt: >-
+      Um serviço será abandonado, e a equipe quer remover o programa e também seus arquivos de
+      configuração em `/etc`. Qual comando faz isso?
+    options:
+      - "`sudo apt remove servico`"
+      - "`sudo apt purge servico`"
+      - "`sudo apt clean servico`"
+      - "`sudo apt autoremove`"
+    answerIndex: 1
+    explanation: >-
+      `purge` remove o programa e as configurações do sistema. `remove` mantém as configurações, o que
+      é útil para quem pretende reinstalar. `clean` só apaga pacotes baixados.
+  - id: repositorio-de-terceiros
+    prompt: >-
+      Por que adicionar um repositório de terceiros é uma decisão de segurança?
+    options:
+      - "Porque ele impede as atualizações do próprio Debian"
+      - "Porque repositórios só podem conter software pago"
+      - "Porque seus pacotes são instalados com privilégio de root"
+      - "Porque o `apt` deixa de resolver dependências"
+    answerIndex: 2
+    explanation: >-
+      Durante a instalação, o pacote pode executar scripts como administrador e gravar em qualquer
+      lugar. Confiar no repositório é confiar em quem o mantém, agora e nas próximas atualizações.
+code: []
+practice:
+  - id: ciclo-do-tree
+    title: Instalar, investigar e remover um pacote
+    prompt: |
+      Na sua VM ou no WSL, com Debian ou Ubuntu, faça o ciclo completo com o pacote `tree`. Estes comandos **alteram os programas instalados**, mas o `tree` é pequeno e nada depende dele.
+
+      1. Atualize o índice e instale o pacote.
+      2. Descubra a versão instalada e o caminho do executável.
+      3. Use o `tree` para mostrar só os **diretórios** de `/var`, com profundidade 1.
+      4. Remova o pacote e confirme que o comando deixou de existir.
+    hints:
+      - Para o caminho do executável, liste os arquivos do pacote com dpkg e procure por /usr/bin.
+      - A opção que limita a exibição a diretórios está no `man tree`. É uma letra minúscula.
+      - Depois da remoção, o Bash pode lembrar o caminho antigo. O comando `hash -r` limpa essa memória.
+    solution: |
+      ```bash
+      sudo apt update
+      sudo apt install tree
+      dpkg -l tree
+      dpkg -L tree
+      tree -d -L 1 /var
+      sudo apt remove tree
+      hash -r
+      tree
+      ```
+
+      `dpkg -l tree` traz uma linha iniciada por `ii`, com a versão na terceira coluna. Em `dpkg -L tree`, aparece `/usr/bin/tree`, junto da página de manual e dos arquivos de `/usr/share/doc/tree`.
+
+      `tree -d -L 1 /var` mostra diretórios como `backups`, `cache`, `lib`, `log`, `spool` e `tmp`.
+
+      Depois da remoção, o último comando falha:
+
+      ```text
+      bash: tree: command not found
+      ```
+
+      Em algumas instalações, a mensagem sugere o pacote a instalar. Sem o `hash -r`, ela pode ser `bash: /usr/bin/tree: No such file or directory`: o shell guardou o caminho e tentou usá-lo. A causa é a mesma.
+  - id: ler-as-fontes
+    title: Ler a configuração dos repositórios
+    prompt: |
+      Estes comandos só leem arquivos. Um dos dois primeiros pode mostrar um erro ou nada, conforme o formato usado na sua máquina.
+
+      ```bash
+      cat /etc/apt/sources.list
+      cat /etc/apt/sources.list.d/*.sources
+      apt policy bash
+      ```
+
+      1. Que formato a sua máquina usa?
+      2. Identifique endereço, codinome da versão e componentes.
+      3. De qual repositório viria uma atualização do `bash`?
+      4. O que poderia acontecer se alguém trocasse o codinome por `sid` e executasse `apt full-upgrade`?
+    hints:
+      - No formato novo, os campos têm nome, como Suites e Components.
+      - Em apt policy, compare as linhas de versão instalada e versão candidata.
+      - Lembre o que o nome sid significa no Debian.
+    solution: |
+      1. Linhas que começam com `deb` são o formato tradicional. Campos como `Types:` e `URIs:` são o formato novo. No Ubuntu atual, o arquivo é `/etc/apt/sources.list.d/ubuntu.sources`.
+
+      2. Na linha `deb http://deb.debian.org/debian trixie main non-free-firmware`, o endereço é `http://deb.debian.org/debian`, o codinome é `trixie` e os componentes são `main` e `non-free-firmware`. Costuma haver outra entrada para as correções de segurança, com `trixie-security`.
+
+      3. `apt policy bash` mostra a versão instalada, a candidata e os endereços que oferecem cada uma. Se a instalada e a candidata forem iguais, não há atualização pendente segundo o índice local.
+
+      4. `sid` é a linha de desenvolvimento do Debian, a _unstable_. O sistema inteiro migraria para versões em desenvolvimento, com muitas trocas e possíveis remoções. Voltar atrás não é uma operação suportada: o caminho realista seria restaurar um snapshot ou reinstalar. Por isso, alterações nesses arquivos pedem cópia de segurança e leitura cuidadosa.

@@ -1,0 +1,124 @@
+quiz:
+  - id: identificar-papeis
+    prompt: >-
+      Um notebook com Windows executa o VirtualBox, e dentro dele há um Debian. Qual afirmação está
+      correta?
+    options:
+      - "O Debian é o hospedeiro, e o VirtualBox é o convidado"
+      - "O Windows é o convidado, e o Debian é o hipervisor"
+      - "O Windows é o hospedeiro, e o Debian é o convidado"
+      - "O VirtualBox é o hospedeiro, e o Windows é o hipervisor"
+    answerIndex: 2
+    explanation: >-
+      Hospedeiro é o sistema do computador real, convidado é o que está dentro da máquina virtual, e o
+      hipervisor é o programa que faz a ligação, aqui o VirtualBox.
+  - id: disco-dinamico
+    prompt: >-
+      Uma VM tem disco dinâmico de 20 GB e o convidado gravou 3 GB até agora. Quanto espaço o arquivo
+      do disco ocupa, aproximadamente, no hospedeiro?
+    options:
+      - "Cerca de 3 GB, crescendo até o limite de 20 GB"
+      - "Exatamente 20 GB, reservados na criação"
+      - "Cerca de 17 GB, o espaço ainda livre na VM"
+      - "Nenhum, pois o disco virtual fica na memória"
+    answerIndex: 0
+    explanation: >-
+      Na alocação dinâmica, o arquivo cresce com o uso. Reservar tudo de uma vez é o comportamento do
+      disco de tamanho fixo, a outra opção oferecida na criação.
+  - id: limite-do-snapshot
+    prompt: >-
+      O disco do notebook queimou. A pessoa tinha snapshots recentes da VM guardados no mesmo
+      notebook. O que ela consegue recuperar?
+    options:
+      - "A VM inteira, pois o snapshot é uma cópia completa"
+      - "Apenas o sistema convidado, sem os arquivos pessoais"
+      - "A VM até o primeiro snapshot, e nada depois dele"
+      - "Nada, pois os snapshots estavam no disco que falhou"
+    answerIndex: 3
+    explanation: >-
+      Snapshots ficam junto dos arquivos da VM e dependem deles. Servem para desfazer mudanças, não
+      para sobreviver a uma falha de disco. Para isso, é preciso uma cópia em outro equipamento.
+  - id: nat-e-acesso-externo
+    prompt: >-
+      Uma VM em modo NAT navega normalmente, mas um colega na mesma rede não consegue abrir o site que
+      está nela. Qual mudança resolve?
+    options:
+      - "Dobrar a memória, pois o servidor está sem recursos"
+      - "Usar modo ponte ou redirecionar uma porta do hospedeiro"
+      - "Usar o modo host-only, que libera o acesso da rede local"
+      - "Instalar outro sistema, pois NAT não permite internet"
+    answerIndex: 1
+    explanation: >-
+      Com NAT, a VM alcança a rede, mas não recebe conexões vindas dela. A ponte dá à VM um endereço
+      próprio, e o redirecionamento usa o do hospedeiro. O host-only restringe ainda mais, pois exclui
+      os outros computadores.
+  - id: vm-ou-conteiner
+    prompt: >-
+      Você precisa testar uma versão diferente do núcleo Linux sem mexer no núcleo do seu computador
+      com Linux. O que usar?
+    options:
+      - "Um contêiner, porque inicia mais rápido"
+      - "Um contêiner, porque isola melhor que uma VM"
+      - "Uma máquina virtual, porque tem núcleo próprio"
+      - "Um diretório separado, porque o núcleo é um arquivo"
+    answerIndex: 2
+    explanation: >-
+      A VM inicia o próprio núcleo. O contêiner compartilha o do hospedeiro, por isso não serve para
+      esse teste, embora seja mais leve em muitas outras situações.
+code: []
+practice:
+  - id: planejar-recursos
+    title: Dividir os recursos do computador
+    prompt: |
+      Um computador tem 16 GB de memória, 8 núcleos e 120 GB livres em disco. O sistema do hospedeiro e os programas do dia a dia usam 6 GB de memória. Você quer manter **ligadas ao mesmo tempo**:
+
+      - uma VM Debian com ambiente gráfico;
+      - duas VMs Debian sem ambiente gráfico, para simular servidores.
+
+      Proponha memória, processadores e disco para cada VM. Mostre a soma e a folga de memória. Explique o que acontece com o disco se os três discos forem dinâmicos.
+    hints:
+      - Reserve primeiro o que o hospedeiro usa e só depois divida o que sobra.
+      - O Debian recomenda 2 GB de memória com ambiente gráfico e 1 GB sem ele. Dê um pouco mais à VM gráfica.
+      - Em discos dinâmicos, compare a soma dos limites com o espaço livre.
+    solution: |
+      Uma divisão possível:
+
+      | VM               | Memória | Processadores | Disco dinâmico |
+      | ---------------- | ------- | ------------- | -------------- |
+      | Debian gráfico   | 4 GB    | 2             | 30 GB          |
+      | Servidor 1       | 1 GB    | 1             | 15 GB          |
+      | Servidor 2       | 1 GB    | 1             | 15 GB          |
+      | **Total**        | 6 GB    | 4             | 60 GB          |
+
+      Memória: 6 GB do hospedeiro + 6 GB das VMs = 12 GB. Dos 16 GB, sobram 4 GB de folga, úteis para picos de uso.
+
+      Processadores: as VMs usam no máximo 4 dos 8 núcleos, então o hospedeiro continua respondendo.
+
+      Disco: os limites somam 60 GB, metade dos 120 GB livres. No começo, os arquivos ocuparão só o que foi gravado. Mesmo no pior caso, com os três cheios, cabem.
+
+      Seria possível criar discos cujos limites somassem mais de 120 GB, mas isso é arriscado: se todos crescessem, o disco real encheria e as VMs parariam com erro de gravação. Snapshots também consomem parte dessa folga.
+  - id: criar-e-restaurar
+    title: Criar a VM e testar um snapshot
+    prompt: |
+      Crie no VirtualBox a máquina virtual para o Debian, com 2 GB de memória, 2 processadores, 20 GB de disco dinâmico e rede NAT.
+
+      1. Baixe a ISO _netinst_ e confira o hash SHA-256 com o do arquivo `SHA256SUMS` do site oficial.
+      2. Crie a VM sem ligá-la e anote o tamanho do arquivo de disco no hospedeiro.
+      3. Tire um snapshot chamado `vazia`.
+      4. Mude a memória para 3 GB, restaure o snapshot e veja o valor da memória.
+
+      Registre o que observou em cada passo e explique o resultado do passo 4.
+    hints:
+      - No Windows, `Get-FileHash` seguido do nome do arquivo mostra o SHA-256. Letras maiúsculas e minúsculas não fazem diferença na comparação.
+      - O local do disco aparece nas configurações de armazenamento da VM.
+      - Ao restaurar, o VirtualBox pode oferecer um snapshot do estado atual. Para este teste, ele não é necessário.
+    solution: |
+      **1. Hash.** Os 64 caracteres hexadecimais precisam coincidir com a linha da mesma ISO no `SHA256SUMS`. Se diferirem, o download está incompleto ou foi alterado: apague e baixe de novo.
+
+      **2. Tamanho do disco.** O arquivo `.vdi` ocupa apenas alguns megabytes, embora o limite seja de 20 GB. Isso confirma a alocação dinâmica.
+
+      **3. Snapshot.** Ele aparece na lista de snapshots da VM, com o estado atual abaixo dele.
+
+      **4. Restauração.** A memória volta a 2 GB. O snapshot guarda não só o conteúdo do disco, mas também a configuração da máquina naquele momento, e restaurar descarta o que mudou depois.
+
+      Guarde essa VM: ela será usada na instalação do próximo tópico. Quando o Debian estiver instalado e atualizado, tire outro snapshot, que servirá de ponto de retorno para os exercícios que mexem no sistema.

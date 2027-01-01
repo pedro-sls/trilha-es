@@ -1,0 +1,157 @@
+quiz:
+  - id: escolher-a-ferramenta
+    prompt: >-
+      Você lembra que algum arquivo da pasta `projeto` contém o texto "taxa de entrega", mas não sabe
+      o nome dele. Qual comando ajuda?
+    options:
+      - "`find projeto -name 'taxa de entrega'`"
+      - "`which 'taxa de entrega'`"
+      - "`ls -R projeto 'taxa de entrega'`"
+      - "`grep -rl 'taxa de entrega' projeto`"
+    answerIndex: 3
+    explanation: >-
+      A busca é pelo conteúdo, tarefa do `grep`. O `-r` percorre as pastas, e o `-l` mostra só os nomes
+      dos arquivos. O `find -name` procuraria um arquivo que se chama "taxa de entrega".
+  - id: find-sem-aspas
+    prompt: >-
+      O diretório atual tem só um arquivo `.py`, chamado `a.py`, e há outros nas subpastas. O que
+      `find . -name *.py`, sem aspas, encontra?
+    options:
+      - "Só arquivos chamados `a.py`"
+      - "Todos os `.py`, inclusive os das subpastas"
+      - "Nada, porque o comando mostra um erro"
+      - "Só os `.py` das subpastas"
+    answerIndex: 0
+    explanation: >-
+      O shell troca `*.py` por `a.py` antes de iniciar o `find`, que passa a procurar esse nome. Com
+      dois ou mais arquivos, haveria erro. O caso de um só engana, porque parece funcionar.
+  - id: posicao-do-delete
+    prompt: >-
+      Por que `find . -delete -name '*.tmp'` é perigoso?
+    options:
+      - "Porque `-delete` só funciona com o root"
+      - "Porque os temporários vão para a lixeira do sistema"
+      - "Porque a remoção é avaliada antes do filtro de nome"
+      - "Porque as aspas fazem o `*` alcançar outros discos"
+    answerIndex: 2
+    explanation: >-
+      Os critérios são avaliados da esquerda para a direita. Com `-delete` primeiro, tudo é removido
+      sem passar pelo `-name`. A ordem certa é filtrar, conferir a lista e só depois pôr o `-delete`
+      no fim.
+  - id: combinar-criterios
+    prompt: >-
+      O que `find logs -type f -size +10M -mtime -2` procura?
+    options:
+      - "Arquivos com mais de 10 MiB ou alterados há mais de 2 dias"
+      - "Arquivos com mais de 10 MiB e alterados há menos de 2 dias"
+      - "Diretórios com mais de 10 MiB criados há 2 dias"
+      - "Arquivos com menos de 10 MiB alterados há menos de 2 dias"
+    answerIndex: 1
+    explanation: >-
+      Critérios em sequência valem todos ao mesmo tempo. O `+` significa mais que, e o `-`, menos que.
+      `-type f` restringe a arquivos comuns, e `-mtime` trata da modificação do conteúdo, não da
+      criação.
+  - id: inicio-da-linha
+    prompt: >-
+      Um registro tem linhas como `ERRO banco fora` e `INFO fim sem ERRO`. Qual comando traz só as
+      linhas do primeiro tipo?
+    options:
+      - "`grep -v 'ERRO' app.log`"
+      - "`grep 'ERRO$' app.log`"
+      - "`grep '^ERRO' app.log`"
+      - "`grep -i 'erro' app.log`"
+    answerIndex: 2
+    explanation: >-
+      `^` exige que o padrão esteja no começo da linha. `$` exigiria no fim, `-v` traria as linhas sem
+      ERRO e `-i` traria os dois tipos.
+code: []
+practice:
+  - id: faxina-segura
+    title: Encontrar registros antigos e remover com cuidado
+    prompt: |
+      Use a pasta `~/oficina/loja` criada no tópico.
+
+      1. Liste todos os diretórios de `loja`.
+      2. Liste os arquivos com mais de 1 MiB, mostrando o tamanho.
+      3. Liste os `.log` modificados há mais de 30 dias.
+      4. Remova **somente** os arquivos do item 3 e comprove que `app.log` continua lá.
+
+      **Atenção:** o passo 4 apaga de forma definitiva. Execute-o em `~/oficina` e só depois de conferir a lista do passo 3.
+    hints:
+      - Cada item combina o mesmo comando com critérios diferentes de tipo, tamanho e data.
+      - Para mostrar o tamanho, execute ls -lh sobre os resultados com -exec.
+      - No passo 4, repita exatamente a busca do passo 3 e acrescente a remoção no fim.
+    solution: |
+      ```bash
+      cd ~/oficina
+      find loja -type d
+      find loja -type f -size +1M -exec ls -lh {} +
+      find loja -type f -name '*.log' -mtime +30
+      ```
+
+      O passo 1 mostra `loja` e as pastas `src`, `docs` e `logs`. O passo 2 mostra `antigo.log`, com `3,0M` ou `3.0M`. O passo 3 mostra:
+
+      ```text
+      loja/logs/antigo.log
+      ```
+
+      A lista tem só o arquivo esperado, então a remoção pode ser feita:
+
+      ```bash
+      find loja -type f -name '*.log' -mtime +30 -delete
+      find loja -name '*.log'
+      ```
+
+      ```text
+      loja/logs/app.log
+      ```
+
+      Se houver dúvida, troque `-delete` por `-exec rm -i {} +`, que pergunta antes de cada remoção.
+
+      `app.log` não foi incluído porque acabou de ser criado. Só o nome não bastaria para protegê-lo: sem o critério de data, os dois seriam apagados.
+  - id: buscar-no-codigo
+    title: Procurar no código de um projeto
+    prompt: |
+      Ainda em `~/oficina`, com a pasta `loja`:
+
+      1. Encontre todas as anotações `TODO` do código, em maiúsculas ou minúsculas, com arquivo e linha.
+      2. Liste só os nomes dos arquivos de toda a pasta `loja` que contêm "total", sem diferenciar maiúsculas.
+      3. Procure a palavra "total" apenas em arquivos `.py`.
+      4. Descubra qual arquivo é executado quando você digita `grep`.
+
+      Compare os resultados dos itens 2 e 3 e explique a diferença.
+    hints:
+      - Combine as opções de percorrer pastas, numerar linhas e ignorar maiúsculas.
+      - Para o item 3, procure no manual do grep a opção --include, que recebe um padrão de nome entre aspas.
+      - No item 4, a busca é por um programa, e não por um arquivo comum.
+    solution: |
+      ```bash
+      grep -rni 'todo' loja/src
+      grep -ril 'total' loja
+      grep -rn --include='*.py' 'total' loja
+      which grep
+      ```
+
+      Saídas. A ordem pode variar:
+
+      ```text
+      loja/src/cliente.py:1:# todo: remover acentos
+      loja/src/venda.py:1:# TODO: validar o valor
+      ```
+
+      ```text
+      loja/docs/manual.txt
+      loja/src/venda.py
+      ```
+
+      ```text
+      loja/src/venda.py:2:def total(itens):
+      ```
+
+      ```text
+      /usr/bin/grep
+      ```
+
+      O item 2 inclui o manual, que tem "Total" com inicial maiúscula e não é um arquivo Python. O item 3 o exclui por dois motivos: o `--include` limita os nomes, e a busca sem `-i` diferencia maiúsculas.
+
+      Na primeira busca, cuidado com palavras maiores: `-i 'todo'` também encontraria "todos" e "método" sem acento. A opção `-w` restringe à palavra inteira.
