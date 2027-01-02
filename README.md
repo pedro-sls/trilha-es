@@ -4,6 +4,8 @@
 
 Guia de estudos de Engenharia de Software do IFPB (João Pessoa), feito por estudantes.
 
+**Acesse:** <https://trilha-es.pages.dev>
+
 > **Projeto independente e não oficial.** Não representa o IFPB. Para decisões de matrícula,
 > confirme as informações com a coordenação do curso.
 

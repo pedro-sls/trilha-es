@@ -1,6 +1,7 @@
 # Publicação na Cloudflare
 
 **Para quem:** quem mantém o site no ar.
+**Endereço:** <https://trilha-es.pages.dev>
 
 O `npm run build` gera o site inteiro em `out/`. Publicamos essa pasta no
 [Cloudflare Pages](https://developers.cloudflare.com/pages/), sem código de servidor. Cada mudança
