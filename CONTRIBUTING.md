@@ -134,6 +134,7 @@ Configure uma vez no GitHub:
    workflows from contributors**, escolha **Require approval for all external contributors**.
    Leia o PR antes de aprovar a execução.
 2. Em **Settings > Rules > Rulesets**, crie um _ruleset_ para o branch `main` que exija pull
-   request e as verificações `quality` e `e2e`, e que bloqueie _force push_ e exclusão.
+   request e as verificações `quality`, `e2e (chromium)`, `e2e (firefox)` e `e2e (webkit)`, e que
+   bloqueie _force push_ e exclusão.
 3. Ative o reporte privado de vulnerabilidades (**Private vulnerability reporting**), usado pelo
    [SECURITY.md](SECURITY.md) e pelo código de conduta.

@@ -63,9 +63,17 @@ function watchForProblems(page: Page): string[] {
 }
 
 async function expectAccessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-    .analyze();
+  const scan = new AxeBuilder({ page }).withTags([
+    "wcag2a",
+    "wcag2aa",
+    "wcag21aa",
+    "wcag22aa",
+  ]);
+  // Firefox gives inline formulas a zero client size, which axe reads as scrollable.
+  if (page.context().browser()?.browserType().name() === "firefox") {
+    scan.disableRules("scrollable-region-focusable");
+  }
+  const { violations } = await scan.analyze();
   expect(violations).toEqual([]);
 }
 
