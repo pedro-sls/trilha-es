@@ -27,7 +27,7 @@ Guia de estudos de Engenharia de Software do IFPB (João Pessoa), feito por estu
 
 As matérias do 5º período em diante ainda não têm texto, e ajuda para escrevê-las é muito
 bem-vinda. O conteúdo ainda não foi conferido por professores das matérias: se achar um erro, use
-**Sugerir correção** na página do tópico.
+**Avaliar este tópico** ou **Sugerir correção no GitHub**, no fim da página do tópico.
 
 ## Como rodar
 

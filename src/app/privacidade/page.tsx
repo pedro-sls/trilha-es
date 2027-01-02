@@ -37,6 +37,12 @@ export default function PrivacyPage() {
           outros aparelhos. Se você não quiser que esses dados sejam tratados, basta não
           entrar: o site inteiro funciona sem conta.
         </p>
+        <h2>Formulário de avaliação</h2>
+        <p>
+          “Avaliar este tópico” abre um formulário do Google. Ele recebe só o que você
+          escrever, e quem mantém o projeto lê as respostas. Informar nome ou contato é
+          opcional.
+        </p>
         <h2>Quem mais trata os dados</h2>
         <ul>
           <li>

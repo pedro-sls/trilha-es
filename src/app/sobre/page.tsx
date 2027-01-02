@@ -26,12 +26,19 @@ export default function AboutPage() {
           <a href={CURRICULUM_SOURCE_URL}>fluxograma publicado pelo curso</a>. Para
           decisões de matrícula, confirme com a coordenação.
         </p>
+        <h2 id="avaliacao">Conteúdo em avaliação</h2>
+        <p>
+          Os textos seguem os planos de ensino e a bibliografia do curso, mas ainda não
+          foram conferidos por professores das matérias. Se você dá aula de uma delas,
+          sua leitura é muito bem-vinda. No fim de cada tópico, “Avaliar este tópico”
+          abre um formulário curto, que não pede login.
+        </p>
         <h2>Como contribuir</h2>
         <p>
           Os textos e exercícios ficam no{" "}
           <a href={REPOSITORY_URL}>repositório no GitHub</a> e passam por revisão antes
-          de entrar no site. Em cada tópico, o link “Sugerir correção” abre o arquivo
-          certo para editar.
+          de entrar no site. Em cada tópico, o link “Sugerir correção no GitHub” abre o
+          arquivo certo para editar.
         </p>
         <h2>Programas de terceiros</h2>
         <p>

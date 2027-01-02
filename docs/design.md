@@ -18,7 +18,7 @@ Este é um projeto independente de estudantes. Não é um canal oficial do IFPB.
 - Indicação dos tópicos que convém rever antes de cada assunto.
 - Busca por matérias e tópicos.
 - Progresso salvo no navegador e, com login opcional, sincronizado entre aparelhos.
-- Link "Sugerir correção" que abre o arquivo do tópico no GitHub.
+- Em cada tópico, um formulário de avaliação sem login e um link que abre o arquivo no GitHub.
 
 ## Fora do escopo
 

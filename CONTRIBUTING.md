@@ -9,14 +9,15 @@ código e [CC BY-SA 4.0](content/LICENSE) para o que está em `content/`.
 
 ## Não quer editar arquivos?
 
-[Abra uma issue](https://github.com/pedro-sls/trilha-es/issues/new/choose) descrevendo o erro, o
+No fim de cada tópico do site, **Avaliar este tópico** abre um formulário que não pede login. Se
+preferir, [abra uma issue](https://github.com/pedro-sls/trilha-es/issues/new/choose) descrevendo o erro, o
 problema ou o tópico que falta. Issues são públicas: não escreva dados pessoais.
 
 ## Corrigir um tópico pelo GitHub, sem instalar nada
 
 Você só precisa de uma conta no GitHub.
 
-1. Na página do tópico, no site, clique em **Sugerir correção**. Se preferir, abra o arquivo em
+1. Na página do tópico, no site, clique em **Sugerir correção no GitHub**. Se preferir, abra o arquivo em
    [`content/topics/`](content/topics/) e clique no ícone de lápis (**Edit this file**).
 2. Se o GitHub pedir, clique em **Fork this repository**. Um _fork_ é a sua cópia do projeto.
 3. Faça a correção. A aba **Preview** mostra como o texto fica.

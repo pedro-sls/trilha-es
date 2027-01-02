@@ -7,6 +7,7 @@ import { CodeExercises } from "@/components/topic/code-exercises";
 import { LANGUAGE_NOTES } from "@/components/topic/languages";
 import { PracticeExercises } from "@/components/topic/practice-exercises";
 import { Quiz } from "@/components/topic/quiz";
+import { reviewFormUrl } from "@/components/topic/review-form";
 import { StudyButton } from "@/components/topic/study-button";
 import { TableOfContents } from "@/components/topic/table-of-contents";
 import { keepNumeralsTogether } from "@/components/ui/discipline-name";
@@ -208,16 +209,36 @@ export default async function TopicPage(props: Props) {
 
         <div className="border-line mt-10 border-t pt-6">
           <StudyButton topicId={topic.id} />
-          <p className="mt-4 text-sm">
-            Achou um erro?{" "}
+        </div>
+
+        <section className="panel mt-6 p-4" aria-labelledby="avaliacao">
+          <h2 id="avaliacao" className="text-lg">
+            Este conteúdo está certo?
+          </h2>
+          <p className="mt-1">
+            Conte o que está correto e o que precisa mudar. O formulário abre em outra
+            aba e não pede login.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a
+              className="button"
+              href={reviewFormUrl(
+                discipline?.name ?? topic.disciplineSlug,
+                topic.title,
+              )}
+              target="_blank"
+              rel="noopener"
+            >
+              Avaliar este tópico
+            </a>
             <a
               className="link"
               href={`${REPOSITORY_URL}/edit/main/${topic.sourcePath}`}
             >
-              Sugerir correção
+              Sugerir correção no GitHub
             </a>
-          </p>
-        </div>
+          </div>
+        </section>
 
         {(previous || next) && (
           <nav aria-label="Outros tópicos" className="mt-8 grid gap-3 sm:grid-cols-2">
