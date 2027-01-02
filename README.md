@@ -60,8 +60,9 @@ login e o progresso fica no navegador. Para ativar o login, siga
 | `npm run format:check` | Só confere a formatação                                                                     |
 | `npm run assets`       | Copia os ambientes de Python e SQL e gera o índice de busca (`dev` e `build` já fazem isso) |
 
-Antes da primeira execução de `npm run test:e2e`, instale o navegador com
-`npx playwright install chromium`.
+Antes da primeira execução de `npm run test:e2e`, instale os navegadores com
+`npx playwright install`. Para testar em um só, use `npm run test:e2e -- --project=chromium` (ou
+`firefox`, ou `webkit`, o motor do Safari).
 
 No Windows, o `out/` gerado localmente grava com nome errado alguns arquivos `__next.*.txt`, e o
 pré-carregamento de páginas responde 404. No Linux, usado na integração contínua, isso não

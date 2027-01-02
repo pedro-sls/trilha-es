@@ -18,6 +18,8 @@ export default defineConfig({
       // runs sandboxed frames apart from the page.
       use: { ...devices["Desktop Chrome"], channel: "chromium" },
     },
+    { name: "firefox", use: devices["Desktop Firefox"] },
+    { name: "webkit", use: devices["Desktop Safari"] },
   ],
   webServer: {
     command: `tsx tests/e2e/static-server.mts ${PORT}`,

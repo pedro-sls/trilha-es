@@ -62,7 +62,12 @@ const ENDLESS = [
 for (const [where, kind, source, message] of ENDLESS) {
   test(`stops an endless loop in ${where} and keeps the page usable`, async ({
     page,
+    browserName,
   }) => {
+    test.skip(
+      where === "an event attribute" && browserName !== "chromium",
+      "Only Chromium runs the sandboxed frame apart from the page.",
+    );
     test.slow();
     const report = await run(page, kind, source, [
       assertion("document.querySelector('button')?.click()"),
