@@ -204,6 +204,22 @@ test("the home page leads a newcomer to the first topic", async ({ page }) => {
   await expect(page).toHaveURL(path);
 });
 
+test("a visitor learns the content is under review and can review a topic", async ({
+  page,
+}) => {
+  const response = await page.goto(TOPIC);
+
+  expect(response?.headers()["x-robots-tag"]).toBe("noindex");
+  await expect(page.getByText("Versão em avaliação.")).toBeVisible();
+  const form = page.getByRole("link", { name: "Avaliar este tópico" });
+  const address = new URL((await form.getAttribute("href"))!);
+  const title = await page.getByRole("heading", { level: 1 }).innerText();
+  expect(address.host).toBe("docs.google.com");
+  expect([...address.searchParams.values()]).toContain(
+    `Introdução à Programação: ${title}`,
+  );
+});
+
 test("the header fits one line on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");

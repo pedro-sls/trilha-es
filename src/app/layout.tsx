@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Open_Sans, Source_Code_Pro } from "next/font/google";
+import { ReviewNotice } from "@/components/layout/review-notice";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { THEME_SCRIPT } from "@/components/layout/theme";
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Pular para o conteúdo
         </a>
         <SiteHeader />
+        <ReviewNotice />
         <AccountNotices />
         <main id="content" tabIndex={-1} className="flex-1">
           {children}
