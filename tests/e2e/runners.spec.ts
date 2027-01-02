@@ -23,12 +23,15 @@ test("checks the page the student wrote", async ({ page }) => {
   expect(report.results[2].message).toBe("Falta um h2.");
 });
 
-test("reports an error in the script of the page", async ({ page }) => {
+test("reports an error in the script of the page", async ({ page, browserName }) => {
   const report = await run(page, "html", "<script>naoExiste()</script>", [
     assertion("check(true)"),
   ]);
 
-  expect(report.error).toContain("naoExiste");
+  // WebKit hides the details of errors in a page with an opaque origin.
+  expect(report.error).toContain(
+    browserName === "webkit" ? "este navegador não diz qual" : "naoExiste",
+  );
 });
 
 test("runs JavaScript and reports what it printed", async ({ page }) => {

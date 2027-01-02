@@ -30,8 +30,10 @@ A permissão para avaliar código (`'unsafe-eval'`) vale só para a página isol
   de `_headers`. Ali não há dados do estudante além do código do exercício.
 - A página isolada pode dividir a thread com o site. Por isso, cada laço dos elementos `<script>`
   recebe uma verificação de tempo. Laços em atributos, como `onclick`, não recebem: o Chromium
-  descarta a página isolada e segue (a execução seguinte pode demorar cerca de 10 s a mais), mas
-  outros navegadores, que não foram testados, podem travar a aba.
+  descarta a página isolada e segue (a execução seguinte pode demorar cerca de 10 s a mais). No
+  Firefox e no WebKit, o motor do Safari, um laço infinito ali trava a aba, e é preciso fechá-la.
+- O WebKit esconde da página isolada o texto dos erros dos scripts. Nele, o estudante fica sabendo
+  que há um erro e recebe a sugestão de usar outro navegador para ver a mensagem.
 - SQLite e PostgreSQL diferem em alguns pontos. O conteúdo de Banco de Dados precisa avisar onde
   isso importa.
 - Nos testes locais, o JavaScript roda no Node (`node:vm`), que não isola. Veja

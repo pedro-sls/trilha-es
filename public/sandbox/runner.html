@@ -24,6 +24,11 @@
         /** The same message the site shows when it has to stop a run itself. */
         const TIMEOUT =
           "O código demorou demais e foi interrompido. Há um laço que nunca termina?";
+        const HIDDEN_ERROR =
+          "Há um erro no script da página, mas este navegador não diz qual. Em um computador com Chrome ou Firefox, a mensagem aparece completa.";
+
+        /** Kept because the error thrown to stop a loop may be hidden from this page. */
+        let loopStopped = false;
 
         /** An endless loop here is stopped by the site, which removes this page. */
         function runJavaScript({ harness, source, assertion }, reply) {
@@ -46,7 +51,8 @@
               // Runs only after the loop ends, which restarts the count.
               setTimeout(() => (since = 0));
             } else if (now - since > 2000) {
-              throw Object.assign(new Error(TIMEOUT), { endless: true });
+              loopStopped = true;
+              throw new Error(TIMEOUT);
             }
           };
         }
@@ -55,6 +61,13 @@
           guardLoops();
           document.write(source);
           document.close();
+        }
+
+        function describe({ message }) {
+          if (loopStopped) return TIMEOUT;
+          // All that WebKit tells about an error in a page with an opaque origin.
+          if (message === "Script error.") return HIDDEN_ERROR;
+          return `Erro no script da página: ${message}`;
         }
 
         /** Replaces this document with the student's page, then checks it. */
@@ -67,9 +80,7 @@
           document.open();
           console.log = console.info = log;
           addEventListener("error", (event) => {
-            error ??= event.error?.endless
-              ? TIMEOUT
-              : `Erro no script da página: ${event.message}`;
+            error ??= describe(event);
           });
           write(source);
           if (document.readyState !== "complete") {
@@ -86,10 +97,11 @@
           try {
             await new AsyncFunction("check", assertion)(check);
           } catch (thrown) {
-            failure = thrown?.endless
-              ? TIMEOUT
-              : (thrown?.failed ??
-                "Não foi possível verificar: falta um elemento ou nome esperado.");
+            failure =
+              thrown?.message === TIMEOUT
+                ? TIMEOUT
+                : (thrown?.failed ??
+                  "Não foi possível verificar: falta um elemento ou nome esperado.");
           }
           reply({ output, error, failure });
         }
