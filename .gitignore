@@ -48,6 +48,5 @@ next-env.d.ts
 # tooling
 /playwright-report/
 /test-results/
-/.wrangler/
 /supabase/.temp/
 !.env.example
